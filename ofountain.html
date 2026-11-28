@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>oFountain — Oddly, Inc.</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#080d1a; --bg2:#0e1528; --panel:#121b33; --line:#22304f;
+  --cola:#e2483d; --fizz:#5fe3ff; --caramel:#d99a4e;
+  --mint:#5ee6b0; --amber:#ffb547; --ink:#eef2fb; --dim:#9aa6c4;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:'Space Grotesk',Inter,system-ui,sans-serif;line-height:1.55;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+.mono{font-family:'JetBrains Mono',monospace}
+.wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+
+/* topbar */
+.top{position:sticky;top:0;z-index:50;background:rgba(8,13,26,.82);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+.brand{display:flex;align-items:center;gap:10px;font-family:'Fraunces',serif;font-weight:600;font-size:19px}
+.brand svg{width:30px;height:30px}
+.nav{display:flex;gap:22px;font-size:14px;color:var(--dim)}
+.nav a:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:999px;font-weight:600;font-size:14px;border:0;cursor:pointer;font-family:inherit;transition:transform .15s, box-shadow .2s}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:translateY(1px) scale(.98)}
+.btn-hot{background:var(--cola);color:#fff;box-shadow:0 8px 30px -8px rgba(226,72,61,.7)}
+.btn-ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+@media(max-width:760px){.nav{display:none}}
+
+/* hero */
+.hero{position:relative;padding:90px 0 70px;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:-20% -10% auto;height:120%;background:radial-gradient(600px 300px at 75% 30%,rgba(95,227,255,.14),transparent 70%),radial-gradient(500px 300px at 15% 60%,rgba(226,72,61,.16),transparent 70%);pointer-events:none}
+.eyebrow{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--fizz)}
+h1{font-family:'Fraunces',serif;font-weight:800;font-size:clamp(54px,10vw,124px);line-height:.92;letter-spacing:-.03em;margin:14px 0 18px}
+h1 em{font-style:normal;color:var(--cola)}
+.lede{font-size:clamp(18px,2.2vw,23px);color:var(--dim);max-width:640px}
+.lede b{color:var(--ink);font-weight:600}
+.hero-cta{display:flex;gap:12px;margin-top:30px;flex-wrap:wrap}
+.beamstage{position:relative;height:150px;margin-top:56px;border-top:1px dashed var(--line);border-bottom:1px dashed var(--line)}
+.unit{position:absolute;left:0;top:28px;width:64px;height:94px;border-radius:14px 14px 8px 8px;background:linear-gradient(180deg,#1c2747,#0f1730);border:1px solid #2d3d66}
+.unit::after{content:"";position:absolute;right:-18px;top:30px;width:20px;height:12px;background:#3a4a74;border-radius:0 6px 6px 0}
+.unit i{position:absolute;left:10px;right:10px;top:14px;height:4px;border-radius:2px;background:var(--mint);box-shadow:0 0 10px var(--mint)}
+.cupH{position:absolute;right:0;top:56px;width:34px;height:48px;background:linear-gradient(180deg,#d7dde9,#9aa3b8);clip-path:polygon(0 0,100% 0,86% 100%,14% 100%)}
+.beam{position:absolute;left:82px;top:62px;height:6px;right:40px;border-radius:3px;background:linear-gradient(90deg,#fff,var(--cola) 20%,var(--cola));box-shadow:0 0 18px var(--cola),0 0 4px #fff;transform-origin:left;animation:beam 3.2s infinite cubic-bezier(.2,.9,.2,1)}
+@keyframes beam{0%,40%{transform:scaleX(0);opacity:1}43%{transform:scaleX(1);opacity:1}60%{opacity:1}75%,100%{transform:scaleX(1);opacity:0}}
+.cupH{animation:cupfly 3.2s infinite}
+@keyframes cupfly{0%,42%{transform:none;opacity:1}55%{transform:translate(160px,-60px) rotate(220deg);opacity:0}56%,92%{transform:none;opacity:0}100%{opacity:1}}
+.beamlabel{position:absolute;left:84px;bottom:10px;font-size:11px;color:var(--dim)}
+.beamlabel.r{left:auto;right:0}
+
+/* sections */
+section{padding:90px 0}
+h2{font-family:'Fraunces',serif;font-weight:800;font-size:clamp(36px,5.5vw,64px);line-height:1;letter-spacing:-.02em;margin:12px 0 18px}
+.sub{color:var(--dim);font-size:18px;max-width:680px}
+
+/* problem */
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:40px}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 16px;position:relative;overflow:hidden}
+.step .n{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--dim)}
+.step .t{font-family:'Fraunces',serif;font-size:24px;font-weight:600;margin-top:6px}
+.step::after{content:"";position:absolute;left:10%;right:10%;top:58%;height:3px;background:var(--cola);transform:scaleX(0);transform-origin:left;transition:transform .5s cubic-bezier(.6,0,.2,1)}
+.steps.go .step::after{transform:scaleX(1)}
+.steps.go .step:nth-child(2)::after{transition-delay:.12s}.steps.go .step:nth-child(3)::after{transition-delay:.24s}.steps.go .step:nth-child(4)::after{transition-delay:.36s}.steps.go .step:nth-child(5)::after{transition-delay:.48s}
+.verdict{margin-top:26px;font-family:'Fraunces',serif;font-size:clamp(22px,3vw,32px)}
+.verdict span{color:var(--fizz)}
+@media(max-width:760px){.steps{grid-template-columns:1fr 1fr}.step:last-child{grid-column:span 2}}
+
+/* lineage */
+.lineage{display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:center}
+.lin-card{background:linear-gradient(160deg,#16213f,#0d1428);border:1px solid var(--line);border-radius:22px;padding:30px}
+.lin-row{display:flex;justify-content:space-between;padding:13px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.lin-row:last-child{border:0}
+.lin-row span:last-child{font-family:'JetBrains Mono',monospace;color:var(--amber);font-size:13px;text-align:right}
+@media(max-width:860px){.lineage{grid-template-columns:1fr}}
+
+/* demo */
+.demo{background:linear-gradient(180deg,var(--bg),var(--bg2) 30%,var(--bg))}
+.console{margin-top:34px;background:#0b1224;border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 40px 80px -40px rgba(0,0,0,.8)}
+.console-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line);background:#0e1730}
+.drinks{display:flex;gap:6px;flex-wrap:wrap}
+.chip{padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--dim);font:500 13px 'Space Grotesk',sans-serif;cursor:pointer;display:flex;align-items:center;gap:7px}
+.chip i{width:10px;height:10px;border-radius:50%}
+.chip.on{color:var(--ink);border-color:#4a5c8c;background:#18244a}
+.toggle{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--dim);cursor:pointer;user-select:none}
+.toggle input{accent-color:var(--mint);width:16px;height:16px}
+canvas#game{display:block;width:100%;aspect-ratio:900/440;cursor:crosshair;touch-action:manipulation;background:#141c33}
+.console-foot{display:grid;grid-template-columns:1.4fr repeat(4,1fr);border-top:1px solid var(--line)}
+.console-foot>div{padding:14px 16px;border-right:1px solid var(--line)}
+.console-foot>div:last-child{border:0}
+.lbl{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.val{font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:600;margin-top:3px}
+#msg{font-family:'Fraunces',serif;font-size:19px;font-weight:600;margin-top:3px;min-height:28px}
+#msgsub{font-size:13px;color:var(--dim)}
+.fire-row{display:flex;justify-content:center;gap:12px;padding:16px;border-top:1px solid var(--line);flex-wrap:wrap;align-items:center}
+.firebtn{background:var(--cola);color:#fff;font:700 16px 'JetBrains Mono',monospace;letter-spacing:.12em;padding:14px 34px;border-radius:12px;border:0;cursor:pointer;box-shadow:0 6px 0 #8d241c,0 14px 30px -10px rgba(226,72,61,.8);transition:transform .08s, box-shadow .08s}
+.firebtn:active,.firebtn.press{transform:translateY(5px);box-shadow:0 1px 0 #8d241c}
+.hint{font-size:12.5px;color:var(--dim)}
+@media(max-width:760px){.console-foot{grid-template-columns:1fr 1fr}.console-foot>div:first-child{grid-column:span 2;border-right:0;border-bottom:1px solid var(--line)}.console-foot>div:nth-child(3){border-right:0}.console-foot>div:nth-child(2),.console-foot>div:nth-child(3){border-bottom:1px solid var(--line)}}
+
+/* features */
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:40px}
+.feat{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:26px;transition:border-color .2s, transform .2s}
+.feat:hover{border-color:#3d5288;transform:translateY(-3px)}
+.feat .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:21px;background:#1b2850;margin-bottom:16px}
+.feat h3{font-family:'Fraunces',serif;font-size:23px;font-weight:600;margin-bottom:8px}
+.feat p{color:var(--dim);font-size:15px}
+.feat .tag{display:inline-block;margin-top:12px;font:600 11px 'JetBrains Mono',monospace;color:var(--amber);letter-spacing:.06em}
+@media(max-width:900px){.grid3{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.grid3{grid-template-columns:1fr}}
+
+/* specs */
+.specs{margin-top:36px;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.spec{display:grid;grid-template-columns:260px 1fr;border-bottom:1px solid var(--line)}
+.spec:last-child{border:0}
+.spec>div{padding:15px 20px}
+.spec>div:first-child{background:#0f1730;font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--dim)}
+.spec>div:last-child{font-size:15.5px}
+.spec small{display:block;color:var(--dim);font-size:13px;margin-top:2px}
+.pending{display:inline-block;font:700 11px 'JetBrains Mono',monospace;letter-spacing:.1em;padding:4px 9px;border-radius:6px;background:rgba(255,181,71,.12);color:var(--amber);border:1px solid rgba(255,181,71,.4)}
+@media(max-width:640px){.spec{grid-template-columns:1fr}.spec>div:first-child{padding-bottom:6px}}
+
+/* quotes */
+.quotes{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:40px}
+.quote{background:linear-gradient(160deg,#141f3d,#0d1429);border:1px solid var(--line);border-radius:22px;padding:32px;position:relative}
+.quote::before{content:"\201C";position:absolute;top:6px;right:22px;font-family:'Fraunces',serif;font-size:110px;line-height:1;color:rgba(95,227,255,.12)}
+.quote p{font-family:'Fraunces',serif;font-size:21px;line-height:1.4;margin-bottom:12px}
+.quote p.beat{font-weight:800}
+.who{display:flex;align-items:center;gap:12px;margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
+.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:700 15px 'JetBrains Mono',monospace}
+.who b{display:block}
+.who span{font-size:13px;color:var(--dim)}
+@media(max-width:800px){.quotes{grid-template-columns:1fr}}
+
+/* cta */
+.cta{text-align:center;padding:110px 0;background:radial-gradient(600px 300px at 50% 40%,rgba(226,72,61,.18),transparent 70%)}
+.price{font-family:'Fraunces',serif;font-size:clamp(44px,7vw,80px);font-weight:800;margin:10px 0 4px}
+.price-sub{color:var(--dim);font-size:15px;margin-bottom:28px}
+
+/* fine print */
+.fine{padding:50px 0 70px;border-top:1px solid var(--line);font-size:12px;color:#6f7c9e;line-height:1.7}
+.fine p{margin-bottom:10px}
+.fine b{color:#9aa6c4}
+.sign{margin-top:24px;font-family:'JetBrains Mono',monospace;color:var(--dim)}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,140%);background:#16213f;border:1px solid #3d5288;border-radius:14px;padding:16px 22px;max-width:92vw;z-index:100;transition:transform .45s cubic-bezier(.2,.9,.2,1.2);box-shadow:0 20px 50px -10px rgba(0,0,0,.7)}
+.toast.show{transform:translate(-50%,0)}
+.toast b{font-family:'Fraunces',serif;font-size:18px;display:block}
+.toast span{font-size:13.5px;color:var(--dim)}
+
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .7s, transform .7s cubic-bezier(.2,.8,.2,1)}
+.reveal.in{opacity:1;transform:none}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Oddly, Inc. home">
+      <svg viewBox="-128 -128 256 256" aria-hidden="true"><g fill="none" stroke-width="18" stroke-linecap="round"><path stroke="#7B4FFF" d="M96.59 25.88A100 100 0 0 1 -96.59 25.88 M-96.59 -25.88A100 100 0 0 1 96.59 -25.88"/><path stroke="#2EE9A5" d="M-21.13 50.75A50 56 0 0 1 -21.13 -50.75 M21.13 -50.75A50 56 0 0 1 21.13 50.75"/></g></svg>
+      Oddly
+    </a>
+    <nav class="nav">
+      <a href="#problem">The Problem</a><a href="#demo">Fire Control</a><a href="#features">Features</a><a href="#specs">Specs</a>
+    </nav>
+    <button class="btn btn-hot reserve">Reserve</button>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <div class="eyebrow">New · From the Oddly Roadster propulsion team</div>
+    <h1>oFountain.<br><em>Stay seated.</em></h1>
+    <p class="lede">The world's first soda fountain that comes to you. Pressurized to <b>10,000 PSI</b>, it delivers your drink at <b>Mach 1.08</b>. The walk to the fountain took two minutes. The oFountain takes <b>eight milliseconds</b>.</p>
+    <div class="hero-cta">
+      <a class="btn btn-hot" href="#demo">Try Fire Control</a>
+      <a class="btn btn-ghost" href="#specs">See specs</a>
+    </div>
+    <div class="beamstage" aria-hidden="true">
+      <div class="unit"><i></i></div>
+      <div class="beam"></div>
+      <div class="cupH"></div>
+      <div class="beamlabel mono">NOZZLE · 10,000 PSI</div>
+      <div class="beamlabel r mono">YOUR CUP · BRIEFLY</div>
+    </div>
+  </div>
+</section>
+
+<section id="problem">
+  <div class="wrap reveal">
+    <div class="eyebrow">The Problem</div>
+    <h2>Getting a drink takes five steps.</h2>
+    <p class="sub">For decades, the beverage industry has asked customers to do the delivery themselves. Oddly, Inc. looked at this and said — this can be improved.</p>
+    <div class="steps" id="steps">
+      <div class="step"><div class="n mono">01</div><div class="t">Get up.</div></div>
+      <div class="step"><div class="n mono">02</div><div class="t">Walk.</div></div>
+      <div class="step"><div class="n mono">03</div><div class="t">Fill cup.</div></div>
+      <div class="step"><div class="n mono">04</div><div class="t">Walk back.</div></div>
+      <div class="step"><div class="n mono">05</div><div class="t">Sit down.</div></div>
+    </div>
+    <p class="verdict">oFountain removes all five. <span>You were already sitting.</span></p>
+  </div>
+</section>
+
+<section id="lineage">
+  <div class="wrap lineage reveal">
+    <div>
+      <div class="eyebrow">Engineering</div>
+      <h2>Built by rocket engineers. On purpose.</h2>
+      <p class="sub">The team behind the Oddly Roadster put real rockets on a minivan. When we asked them to build a drink dispenser, they did not see the difference. Neither did we.</p>
+      <p class="sub" style="margin-top:14px">The oFountain uses the same carbon-fiber pressure vessel as the Roadster's thruster pack, refilled with soda instead of propellant. The Roadster team considers this a downgrade in danger. Testing has not confirmed this.</p>
+    </div>
+    <div class="lin-card">
+      <div class="lin-row"><span>Pressure vessel</span><span>Roadster-derived</span></div>
+      <div class="lin-row"><span>Nozzle</span><span>Converging, 0.8 mm</span></div>
+      <div class="lin-row"><span>Exit velocity</span><span>371 m/s</span></div>
+      <div class="lin-row"><span>Speed of sound</span><span>343 m/s (beaten)</span></div>
+      <div class="lin-row"><span>Engineers on project</span><span>11 (formerly rockets)</span></div>
+      <div class="lin-row"><span>Made at</span><span>Terafab, Santa Barbara</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="demo" class="demo">
+  <div class="wrap reveal">
+    <div class="eyebrow">Fire Control · Live Simulation</div>
+    <h2>Aim. Fire. Receive.</h2>
+    <p class="sub">Move to aim the nozzle. Click, tap, or press Space to serve. At 371 meters per second, gravity does not have time to get involved. The stream travels in a straight line. So does everything it hits.</p>
+
+    <div class="console">
+      <div class="console-head">
+        <div class="drinks" id="drinks">
+          <button class="chip on" data-c="#6b4220" data-n="Oddly Cola"><i style="background:#6b4220"></i>Oddly Cola</button>
+          <button class="chip" data-c="#c9e86a" data-n="Lemon-Lime Oddly"><i style="background:#c9e86a"></i>Lemon-Lime</button>
+          <button class="chip" data-c="#ff8a1f" data-n="Oddly Orange"><i style="background:#ff8a1f"></i>Orange</button>
+          <button class="chip" data-c="#bfe9ff" data-n="Water"><i style="background:#bfe9ff"></i>Water</button>
+        </div>
+        <label class="toggle"><input type="checkbox" id="auto"> Oddly Autonomous Aim™</label>
+      </div>
+      <canvas id="game"></canvas>
+      <div class="console-foot">
+        <div><div class="lbl">Status</div><div id="msg">Ready to serve.</div><div id="msgsub">Remain seated.</div></div>
+        <div><div class="lbl">Servings</div><div class="val" id="sShots">0</div></div>
+        <div><div class="lbl">Delivery rate</div><div class="val" id="sRate" style="color:var(--mint)">—</div></div>
+        <div><div class="lbl">Retained by cup</div><div class="val" id="sRet" style="color:var(--cola)">—</div></div>
+        <div><div class="lbl">Time to drink</div><div class="val" id="sTof">—</div></div>
+      </div>
+      <div class="fire-row">
+        <button class="firebtn" id="fire">FIRE</button>
+        <span class="hint">Footage slowed 2,000× for human comprehension.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="features">
+  <div class="wrap reveal">
+    <div class="eyebrow">Features</div>
+    <h2>Every feature is a feature.</h2>
+    <div class="grid3">
+      <div class="feat"><div class="ic">⚡</div><h3>Supersonic Delivery</h3><p>Your drink breaks the sound barrier on the way to you. You will hear it after you have it. Each serving includes one complimentary sonic boom.</p><span class="tag">MACH 1.08</span></div>
+      <div class="feat"><div class="ic">🎯</div><h3>Oddly Autonomous Aim™</h3><p>Do not want to aim? oFountain chooses a target for you. The target is a surprise. The same technology that drives Oddly Autonomous now serves beverages.</p><span class="tag">TARGET: UNDISCLOSED</span></div>
+      <div class="feat"><div class="ic">🥫</div><h3>Self-Opening Cans</h3><p>The stream opens aluminum cans on contact. It also opens the table beneath the can. We call this a two-in-one.</p><span class="tag">ALSO OPENS TABLES</span></div>
+      <div class="feat"><div class="ic">🧊</div><h3>On-Site Ice Cutting</h3><p>Place a block of ice in the stream. oFountain cuts it into cubes. The cubes then leave at a similar speed.</p><span class="tag">CUBES: AIRBORNE</span></div>
+      <div class="feat"><div class="ic">🎙️</div><h3>Voice Firing</h3><p>Say "oSiri, fire." oSiri 1.0 handles the rest. oSiri 2.0 Mini support is available to waitlist members, who cannot use it.</p><span class="tag">OSIRI 1.0</span></div>
+      <div class="feat"><div class="ic">🏠</div><h3>Whole-Home Hydration</h3><p>Missed the cup? Nothing is wasted. The drink goes into your wall, where it will remain. Your drywall has never been this refreshed.</p><span class="tag">THIS IS NOT A BUG</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="specs">
+  <div class="wrap reveal">
+    <div class="eyebrow">Technical Specifications</div>
+    <h2>The numbers.</h2>
+    <div class="specs">
+      <div class="spec"><div>Operating pressure</div><div>10,000 PSI (68.9 MPa)<small>Not adjustable. Lower pressures require walking.</small></div></div>
+      <div class="spec"><div>Exit velocity</div><div>371 m/s · Mach 1.08<small>Calculated from pressure. We checked twice.</small></div></div>
+      <div class="spec"><div>Time to drink (3 m)</div><div>8 milliseconds<small>Eight excellent milliseconds.</small></div></div>
+      <div class="spec"><div>Theoretical range</div><div>14 km at 45°, without air<small>Recommended range: your table.</small></div></div>
+      <div class="spec"><div>Trajectory</div><div>Straight line<small>Stream drops 0.3 mm over a 3 m serve. Aim is required.</small></div></div>
+      <div class="spec"><div>Carbonation</div><div>Retained until impact<small>Released all at once at impact.</small></div></div>
+      <div class="spec"><div>Cup compatibility</div><div>oCup Ti (sold separately)<small>Paper and plastic cups are delivered elsewhere.</small></div></div>
+      <div class="spec"><div>Drinks</div><div>Oddly Cola, Lemon-Lime Oddly, Oddly Orange, Water<small>Water mode is not available in some states, where it is classified as a cutting tool.</small></div></div>
+      <div class="spec"><div>Voice</div><div>oSiri 1.0</div></div>
+      <div class="spec"><div>Safety certification</div><div><span class="pending">CERTIFICATION: PENDING</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="leadership">
+  <div class="wrap reveal">
+    <div class="eyebrow">Leadership</div>
+    <h2>From the Stephens.</h2>
+    <div class="quotes">
+      <div class="quote">
+        <p>People walk to the soda fountain. Then they walk back. That is twice the walking.</p>
+        <p>We asked the Roadster team to fix it. They build rockets. Rockets do not walk.</p>
+        <p>Now the drink comes to you. At Mach 1.08.</p>
+        <p class="beat">Eight excellent milliseconds.</p>
+        <div class="who"><div class="av" style="overflow:hidden;padding:0"><img src="media/stephen-stubborn-face.jpg" alt="Stephen Stubborn" width="96" height="96" style="width:100%;height:100%;border-radius:50%;object-fit:cover;display:block"></div><div><b><a href="stephen-stubborn.html">Stephen Stubborn</a></b><span>CEO · pronounced "Stefen Stu-Born"</span></div></div>
+      </div>
+      <div class="quote">
+        <p>Each serving uses four ounces of soda and one section of drywall. Oddly, Inc. sells both.</p>
+        <p>The drinks are a one-time purchase. The wall repair is a subscription.</p>
+        <p>The margins are astronomical. We have not checked which direction.</p>
+        <div class="who"><div class="av" style="overflow:hidden;padding:0"><img src="media/stephen-stupid-face.jpg" alt="Stephen Stupid" width="96" height="96" style="width:100%;height:100%;border-radius:50%;object-fit:cover;display:block"></div><div><b><a href="stephen-stupid.html">Stephen Stupid</a></b><span>CFO · pronounced "Stefen Stupid" · no relation</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="wrap reveal">
+    <div class="eyebrow">Available Now · Certification Pending</div>
+    <div class="price">$11,999</div>
+    <div class="price-sub">Includes oFountain, one oCup Ti, and a 30-day trial of Oddly Drywall+.</div>
+    <button class="btn btn-hot reserve" style="padding:15px 34px;font-size:16px">Reserve oFountain</button>
+  </div>
+</section>
+
+<footer class="fine">
+  <div class="wrap">
+    <p><b>Fine print.</b> oFountain is a beverage appliance. It is not a pressure washer, a waterjet cutter, or a weapon. It is legally a beverage. Do not place hands, pets, guests, or anything you value between the oFountain and the cup. The space between the oFountain and the cup is the oFountain's space.</p>
+    <p>"Time to drink" refers to the time for the drink to reach the cup, not to remain in it. Retention rates are not a metric Oddly, Inc. tracks. Delivery rate is 100%. Every drink is delivered somewhere.</p>
+    <p>Warranty void if drink is caught, intercepted, sipped mid-flight, or served below 10,000 PSI. Warranty also void if oFountain is pointed at the oFountain. Oddly Autonomous Aim™ chooses targets independently; Oddly, Inc. is not responsible for its choices, and neither is it. Sonic booms may be audible to neighbors. Neighbors may be audible after sonic booms.</p>
+    <p>oCup Ti arrives pre-dented for your convenience. Paper and plastic cups are compatible in the sense that they will be delivered to the far wall. Oddly Drywall+ renews automatically. oSiri is a voice assistant and cannot be held responsible for what it is told to fire at. Made at the Oddly Terafab, Santa Barbara. Shipping: please remain seated.</p>
+    <p><span class="pending">CERTIFICATION: PENDING</span></p>
+    <div class="sign">This is not a bug. — Oddly, Inc. · <a href="/">oddly-inc.com</a> · © Oddly, Inc.</div>
+  </div>
+</footer>
+
+<div class="toast" id="toast"><b>Reservation received.</b><span>Please remain seated. It will come to you.</span></div>
+
+<script>
+(()=>{
+/* ---------- page bits ---------- */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');if(e.target.querySelector('#steps'))setTimeout(()=>document.getElementById('steps').classList.add('go'),450);io.unobserve(e.target);}}),{threshold:.18});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+const toast=document.getElementById('toast');let tt;
+document.querySelectorAll('.reserve').forEach(b=>b.addEventListener('click',()=>{toast.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('show'),3600);}));
+
+/* ---------- Fire Control ---------- */
+const cv=document.getElementById('game'),ctx=cv.getContext('2d');
+const W=900,H=440,FLOOR=384,PXM=100; // 100px = 1 m
+const V=371; // m/s
+let S=1;
+function resize(){const r=cv.getBoundingClientRect();const d=Math.min(window.devicePixelRatio||1,2);cv.width=Math.round(r.width*d);cv.height=Math.round(r.width*H/W*d);S=cv.width/W;}
+window.addEventListener('resize',resize);resize();
+
+const NOZ={x:168,y:232};
+let drink={c:'#6b4220',n:'Oddly Cola'};
+let aim=-0.06, mouse=null, auto=false;
+let table, cup, person={hit:0,dx:0}, holes=[], cuts=[], puddles=[], parts=[], jet=null, shake=0, flash=0, booms=[];
+let stats={shots:0};
+let respawnT=0, lastFire=-9;
+
+function newTable(){
+  const x=330+Math.random()*230;
+  table={x,y:312,w:78};
+  cup={x:x+table.w/2,y:312,w:26,h:36,vx:0,vy:0,rot:0,vr:0,state:'table',fill:0.75};
+}
+newTable();
+
+const COUCH={x:640,y:300,w:230,h:84};
+const BODY={x:712,y:236,w:40,h:66};
+const HEAD={x:731,y:214,r:19};
+
+function inRect(x,y,r){return x>=r.x&&x<=r.x+r.w&&y>=r.y&&y<=r.y+r.h;}
+function cast(a){
+  const dx=Math.cos(a),dy=Math.sin(a);
+  let x=NOZ.x,y=NOZ.y;
+  for(let i=0;i<1400;i++){
+    x+=dx*1.5;y+=dy*1.5;
+    if(cup.state==='table'&&inRect(x,y,{x:cup.x-cup.w/2,y:cup.y-cup.h,w:cup.w,h:cup.h}))return{x,y,t:'cup'};
+    const hx=HEAD.x-person.dx;
+    if((x-hx)**2+(y-HEAD.y)**2<HEAD.r**2)return{x,y,t:'person'};
+    if(inRect(x,y,{x:BODY.x-person.dx*.4,y:BODY.y,w:BODY.w,h:BODY.h}))return{x,y,t:'person'};
+    if(inRect(x,y,COUCH)||inRect(x,y,{x:COUCH.x+COUCH.w-34,y:COUCH.y-62,w:34,h:62}))return{x,y,t:'couch'};
+    if(inRect(x,y,{x:table.x,y:table.y,w:table.w,h:10}))return{x,y,t:'table'};
+    if(y>=FLOOR)return{x,y:FLOOR,t:'floor'};
+    if(y<=0)return{x,y:0,t:'ceiling'};
+    if(x>=W)return{x:W,y,t:'wall'};
+    if(x<=0)return{x:0,y,t:'wall'};
+  }
+  return{x,y,t:'wall'};
+}
+function clampAim(a){return Math.max(-1.25,Math.min(1.25,a));}
+
+function setAimFrom(ev){
+  const r=cv.getBoundingClientRect();
+  const x=(ev.clientX-r.left)*W/r.width,y=(ev.clientY-r.top)*H/r.height;
+  mouse={x,y};
+  if(x>NOZ.x+4)aim=clampAim(Math.atan2(y-NOZ.y,x-NOZ.x));
+  else aim=clampAim(y<NOZ.y?-1.25:1.25);
+}
+cv.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')setAimFrom(e);});
+cv.addEventListener('pointerdown',e=>{setAimFrom(e);fire();});
+window.addEventListener('keydown',e=>{if(e.code==='Space'&&document.getElementById('demo').getBoundingClientRect().top<innerHeight*.6&&document.getElementById('demo').getBoundingClientRect().bottom>0){e.preventDefault();pressBtn();fire();}});
+const fb=document.getElementById('fire');
+fb.addEventListener('click',()=>fire());
+function pressBtn(){fb.classList.add('press');setTimeout(()=>fb.classList.remove('press'),110);}
+document.getElementById('auto').addEventListener('change',e=>auto=e.target.checked);
+document.querySelectorAll('#drinks .chip').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('#drinks .chip').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+  drink={c:b.dataset.c,n:b.dataset.n};
+}));
+
+/* audio */
+let AC=null;
+function sfx(){
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    const t=AC.currentTime;
+    // hiss
+    const len=AC.sampleRate*.35,buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0);
+    for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2);
+    const n=AC.createBufferSource();n.buffer=buf;
+    const hp=AC.createBiquadFilter();hp.type='highpass';hp.frequency.value=2500;
+    const g1=AC.createGain();g1.gain.value=.22;
+    n.connect(hp).connect(g1).connect(AC.destination);n.start(t);
+    // boom
+    const o=AC.createOscillator(),g=AC.createGain();
+    o.type='sine';o.frequency.setValueAtTime(140,t+.03);o.frequency.exponentialRampToValueAtTime(32,t+.5);
+    g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(.7,t+.04);g.gain.exponentialRampToValueAtTime(.0001,t+.6);
+    o.connect(g).connect(AC.destination);o.start(t);o.stop(t+.65);
+  }catch(e){}
+}
+function splat(){
+  try{if(!AC)return;const t=AC.currentTime;
+    const len=AC.sampleRate*.25,buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0);
+    for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3);
+    const n=AC.createBufferSource();n.buffer=buf;const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1200;
+    const g=AC.createGain();g.gain.value=.5;n.connect(lp).connect(g).connect(AC.destination);n.start(t);}catch(e){}
+}
+function clink(){
+  try{if(!AC)return;const t=AC.currentTime;const o=AC.createOscillator(),g=AC.createGain();
+    o.type='triangle';o.frequency.setValueAtTime(1800+Math.random()*600,t);
+    g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.0001,t+.18);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+.2);}catch(e){}
+}
+
+const MSG={
+  cup:[['Delivered.','The cup has left the table. The drink is with it.'],['Delivered.','Cup relocated at %v m/s. Premium relocation.'],['Delivered.','Direct hit. The cup did not hold. Cups rarely do.']],
+  person:[['Direct-to-Customer Delivery.','The customer received the drink. The customer received all of it.'],['Delivered to customer.','Hydration achieved. Hairstyle adjusted.']],
+  wall:[['Wall hydrated.','Your wall has been served. Drywall+ subscription recommended.'],['Delivered.','The drink is now part of the house.']],
+  ceiling:[['Ceiling service.','The drink is on the ceiling. It will come down eventually. That is also delivery.']],
+  floor:[['Floor service.','The floor received a beverage. The floor did not order one.']],
+  couch:[['Upholstery hydrated.','The couch is now Oddly Cola–scented. Premium.']],
+  table:[['Table opened.','The stream opened the table. Self-opening cans technology, generalized.']]
+};
+function pick(a){return a[Math.floor(Math.random()*a.length)];}
+const $=id=>document.getElementById(id);
+
+function fire(){
+  const now=performance.now()/1000;
+  if(now-lastFire<.55)return;
+  lastFire=now;
+  if(auto)aim=(Math.random()*2-1)*1.2;
+  const h=cast(aim);
+  const dist=Math.hypot(h.x-NOZ.x,h.y-NOZ.y)/PXM;
+  jet={a:aim,hx:h.x,hy:h.y,t:0,hit:false,type:h.t,dist,color:drink.c};
+  stats.shots++;
+  sfx();
+  shake=Math.max(shake,5);flash=1;
+  booms.push({x:NOZ.x+8,y:NOZ.y,t:0});
+  // recoil puff
+  for(let i=0;i<14;i++)parts.push({x:NOZ.x,y:NOZ.y,vx:-Math.random()*120,vy:(Math.random()-.5)*120,life:.5,max:.5,c:'rgba(220,230,255,.6)',r:3+Math.random()*4,smoke:1});
+  $('sShots').textContent=stats.shots;
+  $('sTof').textContent=(dist/V*1000).toFixed(1)+' ms';
+}
+
+function impact(j){
+  const dx=Math.cos(j.a),dy=Math.sin(j.a);
+  shake=Math.max(shake,j.type==='cup'||j.type==='person'?14:9);
+  splat();
+  const n=j.type==='cup'?70:46;
+  for(let i=0;i<n;i++){
+    // spray back from the surface
+    let nx=-dx,ny=-dy;
+    if(j.type==='floor'){nx=dx*.6;ny=-1;}
+    if(j.type==='ceiling'){nx=dx*.6;ny=1;}
+    if(j.type==='cup'){nx=dx;ny=-.6;}
+    const sp=120+Math.random()*520, spread=(Math.random()-.5)*2.2;
+    const ang=Math.atan2(ny,nx)+spread;
+    parts.push({x:j.hx,y:j.hy,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp-60,life:.7+Math.random()*.7,max:1.4,c:j.color,r:1.5+Math.random()*3});
+  }
+  // fizz
+  for(let i=0;i<24;i++)parts.push({x:j.hx,y:j.hy,vx:(Math.random()-.5)*200,vy:-80-Math.random()*200,life:1+Math.random(),max:2,c:'rgba(255,255,255,.75)',r:1+Math.random()*2,fizz:1});
+  if(['wall','ceiling','floor','couch'].includes(j.type)){holes.push({x:j.hx,y:j.hy,c:j.color,r:5+Math.random()*3,rot:Math.random()*6});if(holes.length>40)holes.shift();}
+  if(j.type==='table'){cuts.push(j.hx-table.x);}
+  if(j.type==='cup'){
+    const sp=900+Math.random()*200;
+    cup.state='flying';cup.vx=dx*sp;cup.vy=dy*sp-380;cup.vr=(14+Math.random()*10)*(Math.random()<.5?-1:1);cup.fill=0;
+    cup.y-=cup.h/2; // pivot at center while flying
+    clink();
+    respawnT=2.2;
+  }
+  if(j.type==='person'){person.hit=1;}
+  const m=pick(MSG[j.type]);
+  $('msg').textContent=m[0];
+  $('msgsub').textContent=m[1].replace('%v',(cup.vx/PXM*4).toFixed(0)).replace('Oddly Cola',drink.n);
+  $('sRate').textContent='100%';
+  $('sRet').textContent='0%';
+}
+
+/* ---------- loop ---------- */
+let last=performance.now();
+function loop(now){
+  const dt=Math.min(.033,(now-last)/1000);last=now;
+  update(dt);draw();
+  requestAnimationFrame(loop);
+}
+function update(dt){
+  if(jet){
+    jet.t+=dt;
+    if(!jet.hit&&jet.t>=.09){jet.hit=true;impact(jet);}
+    if(jet.t>.55)jet=null;
+  }
+  shake*=Math.pow(.0009,dt);flash=Math.max(0,flash-dt*6);
+  booms.forEach(b=>b.t+=dt);booms=booms.filter(b=>b.t<.6);
+  person.hit=Math.max(0,person.hit-dt*1.4);
+  person.dx=Math.sin(person.hit*Math.PI)*16*(person.hit>0?1:0);
+  // cup physics
+  if(cup.state==='flying'){
+    cup.vy+=1500*dt;cup.x+=cup.vx*dt;cup.y+=cup.vy*dt;cup.rot+=cup.vr*dt;
+    if(cup.x>W-14){cup.x=W-14;cup.vx*=-.45;cup.vr*=-.7;clink();shake=Math.max(shake,4);}
+    if(cup.x<14){cup.x=14;cup.vx*=-.45;clink();}
+    if(cup.y<14){cup.y=14;cup.vy*=-.4;clink();}
+    if(cup.y>FLOOR-14){cup.y=FLOOR-14;if(Math.abs(cup.vy)>120)clink();cup.vy*=-.38;cup.vx*=.7;cup.vr*=.6;
+      if(Math.abs(cup.vy)<60&&Math.abs(cup.vx)<30){cup.state='floor';cup.rot=Math.PI/2*(cup.vr>0?1:-1);}}
+  }
+  if(respawnT>0){respawnT-=dt;if(respawnT<=0){newTable();cuts=[];$('msgsub').textContent='A fresh oCup Ti has been placed. Pre-dented.';}}
+  // particles
+  for(const p of parts){
+    p.life-=dt;
+    if(p.smoke){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.92;p.vy*=.92;p.r+=dt*14;continue;}
+    if(p.fizz){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy-=30*dt;p.vx*=.97;continue;}
+    p.vy+=1300*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;
+    if(p.y>FLOOR){p.life=0;if(puddles.length<160&&Math.random()<.35)puddles.push({x:p.x,w:6+Math.random()*16,c:p.c});}
+    if(p.x>W||p.x<0){p.vx*=-.3;p.x=Math.max(0,Math.min(W,p.x));}
+  }
+  parts=parts.filter(p=>p.life>0);
+}
+
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+
+function drawCup(x,y,rot,fill,pivotCenter){
+  ctx.save();ctx.translate(x,y);ctx.rotate(rot);
+  const w=26,h=36,oy=pivotCenter?-h/2:-h;
+  ctx.beginPath();ctx.moveTo(-w/2,oy);ctx.lineTo(w/2,oy);ctx.lineTo(w/2-4,oy+h);ctx.lineTo(-w/2+4,oy+h);ctx.closePath();
+  const g=ctx.createLinearGradient(-w/2,0,w/2,0);g.addColorStop(0,'#c9d1e2');g.addColorStop(.5,'#eef2fa');g.addColorStop(1,'#8f99b0');
+  ctx.fillStyle=g;ctx.fill();
+  if(fill>0){ctx.save();ctx.clip();ctx.fillStyle=drink.c;ctx.globalAlpha=.85;ctx.fillRect(-w/2,oy+h*(1-fill),w,h*fill);ctx.restore();}
+  // dent
+  ctx.strokeStyle='rgba(60,70,95,.6)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-4,oy+10);ctx.lineTo(1,oy+14);ctx.lineTo(-2,oy+19);ctx.stroke();
+  ctx.fillStyle='#1b2850';ctx.font='600 7px JetBrains Mono';ctx.textAlign='center';ctx.fillText('Ti',0,oy+h-6);
+  ctx.restore();
+}
+
+function draw(){
+  ctx.setTransform(S,0,0,S,0,0);
+  const sx=(Math.random()-.5)*shake,sy=(Math.random()-.5)*shake;
+  ctx.translate(sx,sy);
+  // wall
+  const wg=ctx.createLinearGradient(0,0,0,FLOOR);wg.addColorStop(0,'#1a2442');wg.addColorStop(1,'#212d52');
+  ctx.fillStyle=wg;ctx.fillRect(-20,-20,W+40,FLOOR+20);
+  ctx.strokeStyle='rgba(255,255,255,.035)';ctx.lineWidth=1;
+  for(let x=60;x<W;x+=90){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,FLOOR);ctx.stroke();}
+  // window
+  rr(380,48,150,104,6);ctx.fillStyle='#0d1530';ctx.fill();ctx.strokeStyle='#33416a';ctx.lineWidth=3;ctx.stroke();
+  ctx.beginPath();ctx.moveTo(455,48);ctx.lineTo(455,152);ctx.moveTo(380,100);ctx.lineTo(530,100);ctx.stroke();
+  ctx.fillStyle='rgba(255,226,150,.85)';ctx.beginPath();ctx.arc(500,74,9,0,7);ctx.fill();
+  // poster
+  ctx.save();ctx.translate(640,60);ctx.rotate(-.03);rr(0,0,120,84,4);ctx.fillStyle='#f4ecd8';ctx.fill();
+  ctx.fillStyle='#e2483d';ctx.fillRect(8,8,104,20);ctx.fillStyle='#fff';ctx.font='700 10px JetBrains Mono';ctx.textAlign='center';ctx.fillText('ODDLY, INC.',60,22);
+  ctx.fillStyle='#1b2850';ctx.font='700 9.5px JetBrains Mono';ctx.fillText('CERTIFICATION:',60,48);ctx.fillText('PENDING',60,62);
+  ctx.font='7px JetBrains Mono';ctx.fillStyle='#6a6a6a';ctx.fillText('days since incident: 0',60,77);ctx.restore();
+  // floor
+  const fg=ctx.createLinearGradient(0,FLOOR,0,H);fg.addColorStop(0,'#3a2b22');fg.addColorStop(1,'#241a14');
+  ctx.fillStyle=fg;ctx.fillRect(-20,FLOOR,W+40,H-FLOOR+20);
+  ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(-20,FLOOR,W+40,4);
+  // puddles
+  for(const p of puddles){ctx.fillStyle=p.c;ctx.globalAlpha=.4;ctx.beginPath();ctx.ellipse(p.x,FLOOR+3,p.w,2.2,0,0,7);ctx.fill();}
+  ctx.globalAlpha=1;
+  // holes
+  for(const h of holes){
+    ctx.save();ctx.translate(h.x,h.y);ctx.rotate(h.rot);
+    ctx.fillStyle=h.c;ctx.globalAlpha=.35;ctx.beginPath();ctx.arc(0,0,h.r*2.6,0,7);ctx.fill();
+    ctx.globalAlpha=.25;ctx.fillRect(-1.5,0,3,h.r*5);
+    ctx.globalAlpha=1;ctx.fillStyle='#05070e';ctx.beginPath();ctx.arc(0,0,h.r,0,7);ctx.fill();
+    ctx.strokeStyle='rgba(5,7,14,.7)';ctx.lineWidth=1.2;ctx.beginPath();
+    for(let k=0;k<5;k++){const a=k*1.3;ctx.moveTo(Math.cos(a)*h.r,Math.sin(a)*h.r);ctx.lineTo(Math.cos(a+.2)*h.r*2.4,Math.sin(a+.2)*h.r*2.4);}
+    ctx.stroke();ctx.restore();
+  }
+  // counter
+  ctx.fillStyle='#2b3355';ctx.fillRect(20,262,180,FLOOR-262);
+  ctx.fillStyle='#3a4470';ctx.fillRect(14,256,192,10);
+  ctx.strokeStyle='rgba(255,255,255,.06)';ctx.strokeRect(36,286,148,80);
+  // oFountain unit
+  rr(52,150,96,108,14);const ug=ctx.createLinearGradient(52,0,148,0);ug.addColorStop(0,'#101831');ug.addColorStop(.5,'#26345e');ug.addColorStop(1,'#0e152b');ctx.fillStyle=ug;ctx.fill();
+  ctx.strokeStyle='#3a4b7c';ctx.lineWidth=1.5;ctx.stroke();
+  ctx.fillStyle='#5ee6b0';ctx.shadowColor='#5ee6b0';ctx.shadowBlur=10;ctx.fillRect(64,162,72,3);ctx.shadowBlur=0;
+  ctx.fillStyle='#eef2fb';ctx.font='600 13px Fraunces';ctx.textAlign='center';ctx.fillText('oFountain',100,186);
+  // gauge
+  ctx.beginPath();ctx.arc(100,222,20,0,7);ctx.fillStyle='#0a0f1f';ctx.fill();ctx.strokeStyle='#5a6a99';ctx.lineWidth=2;ctx.stroke();
+  ctx.strokeStyle='#ffb547';ctx.lineWidth=3;ctx.beginPath();ctx.arc(100,222,15,Math.PI*.75,Math.PI*2.25);ctx.stroke();
+  ctx.strokeStyle='#e2483d';ctx.beginPath();ctx.arc(100,222,15,Math.PI*2,Math.PI*2.25);ctx.stroke();
+  const needle=Math.PI*2.22+(Math.random()-.5)*.04+(jet?.12*Math.sin(jet.t*60):0);
+  ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(100,222);ctx.lineTo(100+Math.cos(needle)*14,222+Math.sin(needle)*14);ctx.stroke();
+  ctx.fillStyle='#9aa6c4';ctx.font='600 6.5px JetBrains Mono';ctx.fillText('10,000 PSI',100,252);
+  // nozzle (rotates)
+  ctx.save();ctx.translate(140,NOZ.y);ctx.rotate(aim*.9);
+  ctx.fillStyle='#4a5a8c';rr(0,-7,32,14,4);ctx.fill();ctx.fillStyle='#c7d0e6';ctx.fillRect(26,-4,8,8);
+  ctx.restore();
+  // table
+  ctx.fillStyle='#6b4b33';ctx.fillRect(table.x,table.y,table.w,9);
+  ctx.fillStyle='#4f3624';ctx.fillRect(table.x+8,table.y+9,6,FLOOR-table.y-9);ctx.fillRect(table.x+table.w-14,table.y+9,6,FLOOR-table.y-9);
+  ctx.fillStyle='#0a0d18';for(const c of cuts){ctx.fillRect(table.x+c-2,table.y,4,9);}
+  // couch
+  rr(COUCH.x,COUCH.y,COUCH.w,COUCH.h,12);ctx.fillStyle='#5a2f3e';ctx.fill();
+  rr(COUCH.x+COUCH.w-34,COUCH.y-62,34,COUCH.h+62,12);ctx.fillStyle='#4b2633';ctx.fill();
+  rr(COUCH.x-8,COUCH.y-10,30,COUCH.h+10,10);ctx.fillStyle='#4b2633';ctx.fill();
+  ctx.fillStyle='#6a3a4b';rr(COUCH.x+24,COUCH.y-4,COUCH.w-62,22,8);ctx.fill();
+  // person
+  const pdx=person.dx;
+  ctx.fillStyle='#3b6fd6';rr(BODY.x-pdx*.4,BODY.y,BODY.w,BODY.h,12);ctx.fill();
+  ctx.fillStyle='#2a3a66';rr(BODY.x-30-pdx*.2,COUCH.y-6,52,18,8);ctx.fill();
+  ctx.fillRect(BODY.x-34,COUCH.y+4,14,FLOOR-COUCH.y-4);
+  ctx.fillStyle='#e8b98f';ctx.beginPath();ctx.arc(HEAD.x-pdx,HEAD.y,HEAD.r,0,7);ctx.fill();
+  ctx.fillStyle='#2b1d14';ctx.beginPath();ctx.arc(HEAD.x-pdx,HEAD.y-6,HEAD.r,Math.PI*1.05,Math.PI*1.95);ctx.fill();
+  ctx.fillStyle='#1a1a1a';
+  if(person.hit>0){ctx.font='700 10px JetBrains Mono';ctx.textAlign='center';ctx.fillText('x  x',HEAD.x-pdx-4,HEAD.y+2);}
+  else{ctx.beginPath();ctx.arc(HEAD.x-7,HEAD.y,2,0,7);ctx.arc(HEAD.x+3,HEAD.y,2,0,7);ctx.fill();
+    ctx.strokeStyle='#1a1a1a';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(HEAD.x-7,HEAD.y+9);ctx.lineTo(HEAD.x+2,HEAD.y+9);ctx.stroke();}
+  // cup
+  if(cup.state==='table')drawCup(cup.x,cup.y,0,cup.fill,false);
+  else drawCup(cup.x,cup.y,cup.rot,0,true);
+  // aim preview
+  if(!jet&&!auto){
+    const h=cast(aim);
+    ctx.save();ctx.setLineDash([6,7]);ctx.lineDashOffset=-performance.now()/30;
+    ctx.strokeStyle='rgba(95,227,255,.55)';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(NOZ.x+6,NOZ.y+aim*6);ctx.lineTo(h.x,h.y);ctx.stroke();ctx.restore();
+    const on=h.t==='cup';
+    ctx.strokeStyle=on?'#5ee6b0':'rgba(95,227,255,.8)';ctx.lineWidth=2;
+    ctx.beginPath();ctx.arc(h.x,h.y,on?10:7,0,7);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(h.x-14,h.y);ctx.lineTo(h.x-5,h.y);ctx.moveTo(h.x+5,h.y);ctx.lineTo(h.x+14,h.y);ctx.moveTo(h.x,h.y-14);ctx.lineTo(h.x,h.y-5);ctx.moveTo(h.x,h.y+5);ctx.lineTo(h.x,h.y+14);ctx.stroke();
+    ctx.fillStyle=on?'#5ee6b0':'rgba(154,166,196,.9)';ctx.font='600 10px JetBrains Mono';ctx.textAlign='left';
+    const lab={cup:'TARGET: CUP',person:'TARGET: CUSTOMER',wall:'TARGET: WALL',ceiling:'TARGET: CEILING',floor:'TARGET: FLOOR',couch:'TARGET: COUCH',table:'TARGET: TABLE'}[h.t];
+    ctx.fillText(lab,Math.min(h.x+16,W-110),Math.max(h.y-12,14));
+  }
+  if(auto&&!jet){
+    ctx.fillStyle='rgba(255,181,71,.9)';ctx.font='600 10px JetBrains Mono';ctx.textAlign='left';
+    ctx.fillText('AUTONOMOUS AIM ENGAGED · TARGET: UNDISCLOSED',NOZ.x+20,NOZ.y-26);
+  }
+  // jet
+  if(jet){
+    const ext=Math.min(1,jet.t/.09);
+    const fade=jet.t<.25?1:Math.max(0,1-(jet.t-.25)/.3);
+    const sx0=NOZ.x+6,sy0=NOZ.y+jet.a*6;
+    const ex=sx0+(jet.hx-sx0)*ext,ey=sy0+(jet.hy-sy0)*ext;
+    ctx.save();ctx.globalAlpha=fade;ctx.lineCap='round';
+    ctx.strokeStyle=jet.color;ctx.shadowColor=jet.color;ctx.shadowBlur=18;ctx.lineWidth=9;
+    ctx.beginPath();ctx.moveTo(sx0,sy0);ctx.lineTo(ex,ey);ctx.stroke();
+    ctx.shadowBlur=0;ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(sx0,sy0);ctx.lineTo(ex,ey);ctx.stroke();
+    // shock diamonds
+    const L=Math.hypot(ex-sx0,ey-sy0),ux=(ex-sx0)/(L||1),uy=(ey-sy0)/(L||1);
+    ctx.fillStyle='rgba(255,255,255,.85)';
+    for(let d=14;d<Math.min(L,90);d+=16){ctx.beginPath();ctx.ellipse(sx0+ux*d,sy0+uy*d,4,2,Math.atan2(uy,ux),0,7);ctx.fill();}
+    ctx.restore();
+  }
+  // mach cones
+  for(const b of booms){
+    const r=b.t*700,a=Math.max(0,1-b.t/.6);
+    ctx.strokeStyle=`rgba(200,225,255,${a*.5})`;ctx.lineWidth=2;
+    ctx.beginPath();ctx.arc(b.x,b.y,r,-1.2,1.2);ctx.stroke();
+  }
+  // particles
+  for(const p of parts){
+    ctx.globalAlpha=Math.max(0,Math.min(1,p.life/(p.max*.5)));
+    ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill();
+  }
+  ctx.globalAlpha=1;
+  // flash
+  if(flash>0){ctx.fillStyle=`rgba(255,255,255,${flash*.12})`;ctx.fillRect(-20,-20,W+40,H+40);}
+  // HUD
+  ctx.setTransform(S,0,0,S,0,0);
+  ctx.fillStyle='rgba(8,13,26,.6)';rr(12,12,330,24,6);ctx.fill();
+  ctx.fillStyle='#9aa6c4';ctx.font='600 11px JetBrains Mono';ctx.textAlign='left';
+  ctx.fillText('10,000 PSI  ·  371 m/s  ·  MACH 1.08  ·  '+drink.n.toUpperCase(),22,28);
+  if(jet&&jet.t<.4){ctx.fillStyle=`rgba(255,255,255,${1-jet.t/.4})`;ctx.font='800 30px Fraunces';ctx.textAlign='center';ctx.fillText('BOOM',W/2,H/2-60);ctx.font='600 10px JetBrains Mono';ctx.fillText('(sonic, complimentary)',W/2,H/2-42);}
+}
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
