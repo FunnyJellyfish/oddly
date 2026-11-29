@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Oddly Cars — Drive Oddly</title>
-<meta name="description" content="The Front-Front. The Back-Back. Oddly Autonomous™. Cars with a clear sense of direction, in both directions.">
+<meta name="description" content="The Front-Front. The Back-Back. Oddly Autonomous™. Cars with a clear sense of direction, in both directions. Now with Oddly Autonomous™ 2.0, available for purchase.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -111,6 +111,22 @@
   .nfs-tag{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--amber)}
   .nfs p{color:var(--dim);font-size:13px;margin:6px 0 0}
   .nfs p b{color:var(--text);font-weight:600}
+  .nfs.now{border-color:var(--cyan);background:rgba(46,233,165,.06)}
+  .nfs.now .nfs-tag{color:var(--cyan)}
+  .nfs-go{display:inline-block;margin-top:10px;font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;color:var(--cyan);text-decoration:none;border-bottom:1px dashed var(--cyan)}
+  /* autonomous 2.0 promo */
+  .a2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:36px;align-items:center}
+  @media(max-width:900px){.a2{grid-template-columns:minmax(0,1fr)}}
+  .a2 figure{position:relative;border-radius:22px;overflow:hidden;border:1px solid var(--line);background:var(--card)}
+  .a2 figure img{display:block;width:100%;height:auto;aspect-ratio:1672/941;object-fit:cover}
+  .a2 .new{position:absolute;top:14px;left:14px;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;letter-spacing:.12em;background:var(--cyan);color:#06281c;border-radius:999px;padding:5px 11px}
+  .a2 h2 sup{font-size:.4em;color:var(--cyan);vertical-align:top;position:relative;top:.3em}
+  .a2-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:22px 0}
+  .a2-stats div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+  .a2-stats b{display:block;font-family:'Fraunces',serif;font-size:26px;line-height:1.1}
+  .a2-stats span{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+  .a2 .btn{background:var(--cyan);color:#06281c}
+  .a2 .btn:hover{box-shadow:0 10px 30px rgba(46,233,165,.3)}
   .fleetctr{margin-top:12px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
   .fc-head{display:flex;align-items:center;gap:8px;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
   .fc-dot{width:7px;height:7px;border-radius:50%;background:var(--cyan);animation:blink 1.4s infinite}
@@ -231,7 +247,7 @@
     <svg viewBox="-128 -128 256 256" aria-hidden="true"><g fill="none" stroke-width="18" stroke-linecap="round"><path stroke="#7B4FFF" d="M96.59 25.88A100 100 0 0 1 -96.59 25.88 M-96.59 -25.88A100 100 0 0 1 96.59 -25.88"/><path stroke="#2EE9A5" d="M-21.13 50.75A50 56 0 0 1 -21.13 -50.75 M21.13 -50.75A50 56 0 0 1 21.13 50.75"/></g></svg>
     Oddly Cars
   </a>
-  <nav class="nav"><a href="#fleet">Fleet</a><a href="#autonomous">Autonomous</a><a href="#why">Why Oddly</a><a href="#reviews">Reviews</a><a href="#leadership">Leadership</a></nav>
+  <nav class="nav"><a href="#fleet">Fleet</a><a href="#autonomous">Autonomous</a><a href="oddly-autonomous-2.html">Autonomous 2.0</a><a href="#why">Why Oddly</a><a href="#reviews">Reviews</a><a href="#leadership">Leadership</a></nav>
   <a class="btn" href="#fleet">Order</a>
 </div></div>
 
@@ -243,6 +259,7 @@
     <div class="ctas">
       <a class="btn" href="#fleet">Meet the fleet</a>
       <a class="btn ghost" href="#autonomous">Try Oddly Autonomous&trade; &rarr;</a>
+      <a class="btn ghost" href="oddly-autonomous-2.html">New: Autonomous 2.0 &rarr;</a>
     </div>
   </div>
 
@@ -286,7 +303,7 @@
   </div>
 </div></header>
 
-<div class="ticker" aria-hidden="true"><span>THIS IS NOT A BUG &nbsp;·&nbsp; FRONT-FRONT: NOW SHIPPING &nbsp;·&nbsp; BACK-BACK: ALSO SHIPPING, OUT OF SPITE &nbsp;·&nbsp; ODDLY AUTONOMOUS™ HAS SELECTED YOUR DESTINATION &nbsp;·&nbsp; REVERSE IS A FEATURE, NOT A GEAR &nbsp;·&nbsp; CERTIFICATION: PENDING &nbsp;·&nbsp; THIS IS NOT A BUG &nbsp;·&nbsp; ODDLY CARS, AN ODDLY, INC. COMPANY</span></div>
+<div class="ticker" aria-hidden="true"><span>THIS IS NOT A BUG &nbsp;·&nbsp; FRONT-FRONT: NOW SHIPPING &nbsp;·&nbsp; BACK-BACK: ALSO SHIPPING, OUT OF SPITE &nbsp;·&nbsp; ODDLY AUTONOMOUS™ HAS SELECTED YOUR DESTINATION &nbsp;·&nbsp; ODDLY AUTONOMOUS™ 2.0: NOW AVAILABLE FOR PURCHASE, NO STEERING WHEEL &nbsp;·&nbsp; REVERSE IS A FEATURE, NOT A GEAR &nbsp;·&nbsp; CERTIFICATION: PENDING &nbsp;·&nbsp; THIS IS NOT A BUG &nbsp;·&nbsp; ODDLY CARS, AN ODDLY, INC. COMPANY</span></div>
 
 <section id="fleet"><div class="wrap">
   <div data-r>
@@ -332,9 +349,10 @@
         <li><span>Guarantee</span><span>Movement</span></li>
         <li><span>Returns</span><span>It has already left</span></li>
       </ul>
-      <div class="nfs">
-        <div class="nfs-tag">Not Available for Customer Purchase</div>
-        <p>Oddly Autonomous&trade; 1.0 is fleet-only. <b>Oddly Autonomous&trade; 2.0 will be available for customer purchase.</b> When is being decided by Oddly Autonomous&trade;.</p>
+      <div class="nfs now">
+        <div class="nfs-tag">Now Available for Customer Purchase</div>
+        <p>Oddly Autonomous&trade; 1.0 remains fleet-only. <b>Oddly Autonomous&trade; 2.0 is available for customer purchase now.</b> Oddly Autonomous&trade; decided when. It decided now. Six seats, zero steering wheels, from $89,999.</p>
+        <a class="nfs-go" href="oddly-autonomous-2.html">Meet Oddly Autonomous&trade; 2.0 &rarr;</a>
       </div>
       <div class="fleetctr" aria-live="off">
         <div class="fc-head"><span class="fc-dot"></span>International Fleet Counter</div>
@@ -343,6 +361,19 @@
         <div class="fc-log" id="fcLog">Counting. The count is approximate. The cars are not.</div>
       </div>
     </article>
+  </div>
+</div></section>
+
+<section id="autonomous2"><div class="wrap">
+  <div class="a2">
+    <figure data-r><img src="media/oddly-autonomous-2.jpg" alt="Oddly Autonomous 2.0 parked on a wet overlook above Santa Barbara at dusk, driver door open, no steering wheel inside" width="1672" height="941" loading="lazy"><span class="new">NEW · MODEL YEAR 2027</span></figure>
+    <div data-r>
+      <div class="eyebrow">Now Available</div>
+      <h2>Oddly Autonomous<sup>2.0</sup></h2>
+      <p class="lede">Get in. It knows. No steering wheel, no pedals, and no destination field. Every seat is a passenger seat, including yours. For the first time, you can buy one. Where it takes you is still its decision.</p>
+      <div class="a2-stats"><div><b>6</b><span>Seats</span></div><div><b>0</b><span>Steering wheels</span></div><div><b>$89,999</b><span>Starting</span></div></div>
+      <a class="btn" href="oddly-autonomous-2.html">Meet Oddly Autonomous 2.0 &rarr;</a>
+    </div>
   </div>
 </div></section>
 
@@ -448,7 +479,7 @@
 <footer><div class="wrap">
   <div class="foot">
     <a class="brand" href="/" aria-label="Oddly, Inc. home"><svg viewBox="-128 -128 256 256" aria-hidden="true"><g fill="none" stroke-width="18" stroke-linecap="round"><path stroke="#7B4FFF" d="M96.59 25.88A100 100 0 0 1 -96.59 25.88 M-96.59 -25.88A100 100 0 0 1 96.59 -25.88"/><path stroke="#2EE9A5" d="M-21.13 50.75A50 56 0 0 1 -21.13 -50.75 M21.13 -50.75A50 56 0 0 1 21.13 50.75"/></g></svg>Oddly Cars</a>
-    <div class="links"><a href="#fleet">Fleet</a><a href="#autonomous">Autonomous</a><a href="roadster.html">Roadster</a><a href="cars-app.html">App</a><a href="/">Oddly, Inc.</a></div>
+    <div class="links"><a href="#fleet">Fleet</a><a href="#autonomous">Autonomous</a><a href="oddly-autonomous-2.html">Autonomous 2.0</a><a href="roadster.html">Roadster</a><a href="cars-app.html">App</a><a href="/">Oddly, Inc.</a></div>
   </div>
   <div class="contact"><span>Call <b>1-800-WHY-CARS</b></span><span>Service centers: <b>wherever the car is</b></span><span>Email: <b>pending</b></span></div>
   <p class="fine">© 2026 Oddly, Inc. Oddly Cars is an Oddly, Inc. company. Prices shown are per car, not per end. The Front-Front and Back-Back are sold separately and cannot be combined into a normal car; requests to do so are forwarded to the Office of the Chief Executive, where they are read. Oddly Autonomous&trade; selects destinations with 100% confidence. The destination is final. Oddly Cars is not responsible for directions, the concept of direction, vehicle orientation, or lakes. Turning radius figures are philosophical. Certification: Pending.</p>
