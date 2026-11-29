@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Oddly Autonomous 2.0 — Oddly, Inc.</title>
+<meta name="description" content="Oddly Autonomous 2.0: six seats, zero steering wheels, no destination field, Oddly Armor Glass™. Now available for customer purchase. Get in. It knows.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0B0E12;
+  --bg2:#12161C;
+  --panel:#171C23;
+  --line:#2A313B;
+  --steel1:#E9ECEF;
+  --steel2:#B8BEC6;
+  --steel3:#7D858F;
+  --mint:#5EF2C2;
+  --amber:#FFB547;
+  --red:#FF5A5F;
+  --t1:#F2F4F6;
+  --t2:#A9B0B9;
+  --t3:#6B737D;
+  --disp:'Fraunces',Georgia,serif;
+  --mono:'JetBrains Mono',ui-monospace,monospace;
+  --body:'Space Grotesk',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--t1);font-family:var(--body);line-height:1.55;overflow-x:hidden}
+a{color:inherit}
+button{font-family:inherit;cursor:pointer}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.mono{font-family:var(--mono)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--mint)}
+h1,h2,h3{font-family:var(--disp);font-weight:600;letter-spacing:-.01em}
+h2{font-size:clamp(32px,4.6vw,54px);line-height:1.05;margin:12px 0 18px}
+.lede{color:var(--t2);font-size:18px;max-width:640px}
+section{padding:110px 0;border-top:1px solid var(--line)}
+
+/* topbar */
+.top{position:sticky;top:0;z-index:50;background:rgba(11,14,18,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;height:62px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--disp);font-weight:600;font-size:19px}
+.brand svg{width:30px;height:30px}
+.nav{display:flex;gap:26px;font-size:14px;color:var(--t2)}
+.nav a{text-decoration:none;transition:color .2s}
+.nav a:hover{color:var(--t1)}
+.btn{display:inline-flex;align-items:center;gap:8px;border:none;border-radius:999px;padding:12px 22px;font-weight:600;font-size:15px;transition:transform .15s,box-shadow .2s,background .2s;text-decoration:none}
+.btn:active{transform:scale(.97)}
+.btn-mint{background:var(--mint);color:#04140E}
+.btn-mint:hover{box-shadow:0 0 0 6px rgba(94,242,194,.15)}
+.btn-ghost{background:transparent;color:var(--t1);border:1px solid var(--line)}
+.btn-ghost:hover{border-color:var(--steel3)}
+.btn-sm{padding:8px 16px;font-size:13px}
+
+/* hero */
+.hero{padding:0 0 40px;position:relative;overflow:hidden;border-top:none}
+.hero-photo{position:relative;width:100%;max-width:1600px;margin:0 auto;aspect-ratio:1672/941;max-height:92vh}
+.hero-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 25%;display:block}
+.hero-fade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,14,18,.55) 0%,rgba(11,14,18,0) 30%,rgba(11,14,18,0) 75%,var(--bg) 100%),linear-gradient(90deg,var(--bg) 0%,transparent 6%,transparent 94%,var(--bg) 100%);pointer-events:none}
+.hero-photo .hero-head{position:absolute;left:0;right:0;top:2.2%;padding:0 24px}
+.hero-photo .hero-head h1{margin:6px 0 4px}
+.hero-photo .tagline{font-size:clamp(18px,1.9vw,24px)}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 70% 50% at 50% 70%,rgba(94,242,194,.10),transparent 70%),radial-gradient(ellipse 50% 40% at 80% 10%,rgba(255,181,71,.07),transparent 70%);pointer-events:none}
+.hero-head{text-align:center;position:relative}
+.hero h1{text-shadow:0 2px 30px rgba(0,0,0,.35);font-size:clamp(40px,6.4vw,88px);line-height:.95;font-weight:800;margin:14px 0 10px;background:linear-gradient(180deg,#FFFFFF 0%,#C9CED4 55%,#7D858F 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero h1 sup{font-size:.32em;vertical-align:top;position:relative;top:.35em;color:var(--mint);-webkit-text-fill-color:var(--mint)}
+.tagline{font-family:var(--disp);font-style:italic;font-size:clamp(20px,2.4vw,28px);color:var(--t2)}
+.truck-stage{position:relative;margin:30px auto 0;max-width:1000px}
+.truck-stage svg{width:100%;height:auto;display:block}
+.road{height:2px;background:linear-gradient(90deg,transparent,var(--line) 15%,var(--line) 85%,transparent);margin-top:-6px}
+.hero-cta{display:flex;justify-content:center;gap:14px;margin-top:34px;flex-wrap:wrap}
+.hero-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-top:56px}
+.hero-stats div{background:var(--bg2);padding:22px 20px;text-align:center}
+.hero-stats b{display:block;font-family:var(--disp);font-size:30px;font-weight:600}
+.hero-stats span{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--t3)}
+.wheel-spin{transform-box:fill-box;transform-origin:center;animation:spin 1.6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.bob{animation:bob 3.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-3px)}}
+.lightbar{animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.55}}
+
+/* no wheel */
+.nowheel{display:grid;grid-template-columns:1.05fr 1fr;gap:60px;align-items:center}
+.cockpit{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:24px;padding:28px;position:relative;overflow:hidden}
+.cockpit svg{width:100%;height:auto;display:block}
+.cockpit-cap{font-family:var(--mono);font-size:11px;color:var(--t3);letter-spacing:.12em;text-transform:uppercase;margin-top:14px;display:flex;justify-content:space-between}
+.checks{list-style:none;margin-top:26px;display:grid;gap:14px}
+.checks li{display:flex;gap:14px;align-items:flex-start;color:var(--t2)}
+.checks li::before{content:"";flex:0 0 22px;height:22px;border-radius:7px;background:rgba(94,242,194,.12);border:1px solid rgba(94,242,194,.4);margin-top:2px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12l4 4 8-8' fill='none' stroke='%235EF2C2' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-size:16px;background-repeat:no-repeat;background-position:center}
+.checks b{color:var(--t1);font-weight:600}
+
+/* trip planner */
+.planner{display:grid;grid-template-columns:360px 1fr;gap:24px;margin-top:44px}
+.pcard{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:24px}
+.pcard label{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--t3);margin:0 0 8px}
+.pcard select,.pcard input{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--t1);border-radius:12px;padding:13px 14px;font-family:var(--body);font-size:15px;outline:none;transition:border-color .2s}
+.pcard select:focus,.pcard input:focus{border-color:var(--mint)}
+.field{margin-bottom:18px}
+.or{text-align:center;font-family:var(--mono);font-size:11px;color:var(--t3);margin:-6px 0 12px}
+#goBtn{width:100%;justify-content:center;margin-top:4px}
+#goBtn[disabled]{opacity:.5;cursor:wait}
+.log{margin-top:20px;font-family:var(--mono);font-size:12.5px;color:var(--t2);min-height:150px;display:grid;gap:7px;align-content:start}
+.log div{opacity:0;transform:translateY(4px);animation:logIn .35s forwards}
+.log .ok{color:var(--mint)}
+.log .warn{color:var(--amber)}
+@keyframes logIn{to{opacity:1;transform:none}}
+.mapbox{background:#0E1217;display:flex;align-items:center;border:1px solid var(--line);border-radius:22px;overflow:hidden;position:relative;min-height:420px}
+.mapbox svg{width:100%;height:100%;display:block}
+.map-hud{position:absolute;left:16px;right:16px;bottom:16px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;pointer-events:none}
+.hud-chip{background:rgba(11,14,18,.86);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-family:var(--mono);font-size:12px;color:var(--t2)}
+.hud-chip b{color:var(--t1);font-weight:600}
+.result{margin-top:18px;padding:16px;border-radius:14px;background:rgba(94,242,194,.07);border:1px solid rgba(94,242,194,.3);display:none}
+.result.show{display:block;animation:logIn .4s forwards}
+.result h4{font-family:var(--disp);font-size:20px;font-weight:600;margin-bottom:6px}
+.result p{font-size:14px;color:var(--t2)}
+
+/* seats */
+.seat-grid{display:grid;grid-template-columns:1fr 1fr;gap:50px;align-items:center;margin-top:40px}
+.seatmap{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:24px}
+.seatmap svg{width:100%;height:auto;display:block}
+.seat{cursor:pointer;transition:fill .2s}
+.seat rect{fill:#222932;stroke:#3A4350;stroke-width:2;transition:fill .2s,stroke .2s}
+.seat:hover rect{fill:#2B3440}
+.seat.active rect{fill:rgba(94,242,194,.18);stroke:var(--mint)}
+.seat text{font-family:var(--mono);font-size:13px;fill:var(--t2);pointer-events:none}
+.seat.active text{fill:var(--mint)}
+.seat-info{min-height:230px}
+.seat-info .num{font-family:var(--mono);color:var(--amber);font-size:13px;letter-spacing:.14em}
+.seat-info h3{font-size:34px;margin:8px 0 12px}
+.seat-info p{color:var(--t2);font-size:17px}
+.seat-info .tag{display:inline-block;margin-top:18px;font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;padding:6px 10px;border-radius:8px;border:1px solid var(--line);color:var(--t3)}
+
+/* features */
+.feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:44px}
+.feat{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:26px;transition:transform .25s,border-color .25s}
+.feat:hover{transform:translateY(-4px);border-color:#3A4350}
+.feat .ico{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:rgba(94,242,194,.1);border:1px solid rgba(94,242,194,.25);margin-bottom:18px}
+.feat .ico svg{width:24px;height:24px;stroke:var(--mint);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.feat h3{font-size:22px;margin-bottom:8px}
+.feat p{color:var(--t2);font-size:15px}
+.feat .k{font-family:var(--mono);font-size:11px;color:var(--amber);margin-top:14px;letter-spacing:.06em}
+
+/* window test: camera viewfinder */
+.glass-test{margin-top:40px;display:grid;grid-template-columns:1.25fr 1fr;gap:24px;align-items:stretch}
+.glass{position:relative;border-radius:22px;border:1px solid var(--line);min-height:320px;overflow:hidden;cursor:crosshair;background:linear-gradient(180deg,#D9DDE2 0%,#AEB5BD 48%,#8B939C 52%,#737B84 100%);user-select:none}
+.glass.shake{animation:shake .45s cubic-bezier(.36,.07,.19,.97)}
+@keyframes shake{10%,90%{transform:translate(-2px,1px)}20%,80%{transform:translate(4px,-2px)}30%,50%,70%{transform:translate(-7px,3px)}40%,60%{transform:translate(7px,-3px)}}
+.door-seam{position:absolute;left:0;right:0;top:79%;height:2px;background:#5F6770;opacity:.7}
+.door-seam.v{top:0;bottom:0;left:50%;width:2px;height:auto}
+.win{position:absolute;left:14%;right:14%;top:12%;height:58%;clip-path:polygon(6% 22%,100% 0,100% 100%,0 100%);background:linear-gradient(160deg,#2E3946 0%,#141A21 60%,#0D1116 100%)}
+.win::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.10) 38%,transparent 46%)}
+.win.ping{animation:ping .35s}
+@keyframes ping{30%{filter:brightness(1.8)}}
+.ball{position:absolute;left:0;top:0;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFFFFF 0%,#C9CED4 30%,#5F6770 75%,#2A313B 100%);box-shadow:0 4px 10px rgba(0,0,0,.45);pointer-events:none;opacity:0;z-index:3}
+.vf{position:absolute;inset:14px;pointer-events:none;z-index:4;font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:#F2F4F6;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.vf i{position:absolute;width:22px;height:22px;border-color:rgba(242,244,246,.85);border-style:solid;border-width:0}
+.vf i:nth-child(1){left:0;top:0;border-left-width:2px;border-top-width:2px}
+.vf i:nth-child(2){right:0;top:0;border-right-width:2px;border-top-width:2px}
+.vf i:nth-child(3){left:0;bottom:0;border-left-width:2px;border-bottom-width:2px}
+.vf i:nth-child(4){right:0;bottom:0;border-right-width:2px;border-bottom-width:2px}
+.vf .cam{position:absolute;left:30px;top:4px}
+.vf .rec{position:absolute;right:30px;top:4px}
+.vf .rec::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);margin-right:7px;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.vf .tc{position:absolute;left:30px;bottom:4px}
+.vf .hint{position:absolute;right:30px;bottom:4px;transition:opacity .3s}
+.vf .cross{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;opacity:.6}
+.vf .cross::before,.vf .cross::after{content:"";position:absolute;background:#F2F4F6}
+.vf .cross::before{left:8px;top:0;width:2px;height:18px}
+.vf .cross::after{top:8px;left:0;height:2px;width:18px}
+.glass svg.cracks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+.static{position:absolute;inset:0;z-index:6;pointer-events:none;opacity:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.10) 0 1px,rgba(0,0,0,.25) 1px 3px),#1A1F26;display:grid;place-items:center;font-family:var(--mono);font-size:13px;letter-spacing:.16em;color:#F2F4F6}
+.static.on{opacity:1;animation:roll .12s linear infinite}
+@keyframes roll{to{background-position:0 3px}}
+.lens-dim{position:absolute;inset:0;z-index:5;pointer-events:none;background:radial-gradient(circle at var(--lx,50%) var(--ly,50%),transparent 0,rgba(0,0,0,.35) 70%);opacity:0;transition:opacity .2s}
+.lens-dim.on{opacity:1}
+.glass-readout{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:26px;display:flex;flex-direction:column;justify-content:space-between}
+.readout-row{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px dashed var(--line);font-family:var(--mono);font-size:13px;color:var(--t2)}
+.readout-row b{color:var(--t1)}
+.readout-row:last-of-type{border-bottom:none}
+#glassVerdict{font-family:var(--disp);font-size:22px;margin-top:14px}
+
+/* specs */
+.specs{margin-top:40px;border:1px solid var(--line);border-radius:22px;overflow:hidden}
+.specs table{width:100%;border-collapse:collapse}
+.specs td{padding:16px 22px;border-bottom:1px solid var(--line);vertical-align:top;font-size:15px}
+.specs tr:last-child td{border-bottom:none}
+.specs td:first-child{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--t3);width:34%;background:var(--bg2)}
+.specs td:last-child{color:var(--t1)}
+.specs small{display:block;color:var(--t3);font-size:12.5px;margin-top:3px}
+
+/* quotes */
+.quotes{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:40px}
+.quote{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:30px;position:relative}
+.quote blockquote{font-family:var(--disp);font-size:23px;line-height:1.35;margin-bottom:22px}
+.quote .who{display:flex;align-items:center;gap:14px}
+.avatar{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-family:var(--disp);font-weight:800;font-size:18px;color:#0B0E12}
+.who b{display:block;font-size:15px}
+.who span{font-family:var(--mono);font-size:11px;color:var(--t3);letter-spacing:.06em}
+
+/* configurator */
+.config{display:grid;grid-template-columns:1.2fr 1fr;gap:28px;margin-top:40px}
+.cfg-preview{background:radial-gradient(ellipse at 50% 80%,rgba(94,242,194,.08),transparent 60%),var(--panel);border:1px solid var(--line);border-radius:24px;padding:30px;display:flex;flex-direction:column;justify-content:center}
+.cfg-preview svg{width:100%;height:auto}
+.cfg-panel{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:26px}
+.opt-group{margin-bottom:22px}
+.opt-group h4{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--t3);margin-bottom:10px;font-weight:400}
+.opts{display:grid;gap:8px}
+.opt{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;width:100%;background:var(--bg);border:1px solid var(--line);color:var(--t1);border-radius:12px;padding:12px 14px;font-size:14px;transition:border-color .2s,background .2s}
+.opt:hover{border-color:#3A4350}
+.opt.on{border-color:var(--mint);background:rgba(94,242,194,.07)}
+.opt small{display:block;color:var(--t3);font-size:12px;margin-top:2px}
+.opt .pr{font-family:var(--mono);font-size:12px;color:var(--t2);white-space:nowrap}
+.swatches{display:flex;gap:10px}
+.sw{width:42px;height:42px;border-radius:50%;border:2px solid var(--line);transition:transform .15s,border-color .2s}
+.sw.on{border-color:var(--mint);transform:scale(1.08)}
+.sw-name{font-size:13px;color:var(--t2);margin-top:8px}
+.total{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);padding-top:18px;margin-top:8px}
+.total b{font-family:var(--disp);font-size:34px}
+.total span{font-family:var(--mono);font-size:11px;color:var(--t3);letter-spacing:.1em;text-transform:uppercase}
+#orderBtn{width:100%;justify-content:center;margin-top:16px}
+
+/* fine print */
+.fine{padding:60px 0 40px;font-size:12px;color:var(--t3);line-height:1.7}
+.fine p{margin-bottom:10px;max-width:960px}
+.fine sup{color:var(--t2)}
+footer{border-top:1px solid var(--line);padding:30px 0 50px;color:var(--t3);font-size:13px}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.notabug{font-family:var(--mono);color:var(--t2)}
+
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(5,7,9,.72);backdrop-filter:blur(6px);display:none;place-items:center;z-index:100;padding:20px}
+.modal.show{display:grid;animation:fade .25s}
+@keyframes fade{from{opacity:0}}
+.modal-card{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:32px;max-width:480px;width:100%;animation:pop .3s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes pop{from{transform:scale(.92);opacity:0}}
+.modal-card h3{font-size:30px;margin:10px 0 12px}
+.modal-card p{color:var(--t2);margin-bottom:12px}
+.receipt{font-family:var(--mono);font-size:12.5px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:16px;margin:16px 0;display:grid;gap:6px;color:var(--t2)}
+.receipt div{display:flex;justify-content:space-between;gap:10px}
+.receipt b{color:var(--t1);text-align:right}
+
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .7s,transform .7s}
+.reveal.in{opacity:1;transform:none}
+
+@media (max-width:900px){
+  .nav{display:none}
+  .nowheel,.planner,.seat-grid,.glass-test,.config,.quotes{grid-template-columns:1fr}
+  .feat-grid{grid-template-columns:1fr}
+  .hero-stats{grid-template-columns:repeat(2,1fr)}
+  section{padding:80px 0}
+  .mapbox{min-height:340px}
+  .hero-photo{aspect-ratio:auto;max-height:none;display:flex;flex-direction:column-reverse}
+  .hero-photo img{position:relative;height:auto;aspect-ratio:1672/941}
+  .hero-photo .hero-head{position:relative;top:auto;padding:36px 24px 18px}
+  .hero-fade{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  .reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════ TOPBAR ═══════════ -->
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Oddly, Inc. home">
+      <svg viewBox="-128 -128 256 256" aria-hidden="true"><g fill="none" stroke-width="18" stroke-linecap="round"><path stroke="#7B4FFF" d="M96.59 25.88A100 100 0 0 1 -96.59 25.88 M-96.59 -25.88A100 100 0 0 1 96.59 -25.88"/><path stroke="#2EE9A5" d="M-21.13 50.75A50 56 0 0 1 -21.13 -50.75 M21.13 -50.75A50 56 0 0 1 21.13 50.75"/></g></svg>
+      Oddly
+    </a>
+    <nav class="nav">
+      <a href="#nowheel">Cockpit</a>
+      <a href="#planner">Navigation</a>
+      <a href="#seats">Cabin</a>
+      <a href="#glass">Armor Glass</a>
+      <a href="#specs">Specs</a>
+    </nav>
+    <a href="#order" class="btn btn-mint btn-sm">Order</a>
+  </div>
+</header>
+
+<!-- ═══════════ HERO ═══════════ -->
+<section class="hero" id="top">
+  <div class="hero-photo">
+    <img src="media/oddly-autonomous-2.jpg" alt="Oddly Autonomous 2.0 parked on a wet overlook above Santa Barbara at dusk, driver door open, no steering wheel inside">
+    <div class="hero-fade"></div>
+    <div class="hero-head">
+      <div class="eyebrow">Oddly Cars · Model Year 2027</div>
+      <h1>Oddly Autonomous<sup>2.0</sup></h1>
+      <p class="tagline">Get in. It knows.</p>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="hero-cta">
+      <a href="#order" class="btn btn-mint">Order Now</a>
+      <a href="#planner" class="btn btn-ghost">Plan a Trip</a>
+    </div>
+
+    <div class="hero-stats">
+      <div><b>6</b><span>Seats</span></div>
+      <div><b>0</b><span>Steering Wheels</span></div>
+      <div><b>∞</b><span>Possible Destinations</span></div>
+      <div><b>$89,999</b><span>Starting Price</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ NO STEERING WHEEL ═══════════ -->
+<section id="nowheel">
+  <div class="wrap nowheel">
+    <div class="reveal">
+      <div class="eyebrow">The Cockpit</div>
+      <h2>We removed the steering wheel.</h2>
+      <p class="lede">Then we removed the reason you wanted one. Oddly Autonomous 2.0 has no wheel, no pedals, no stalks and no destination input. Every seat is a passenger seat. Including yours.</p>
+      <ul class="checks">
+        <li><span><b>No steering wheel.</b> The space it occupied is now premium knee room.</span></li>
+        <li><span><b>No pedals.</b> Your feet are no longer involved in this.</span></li>
+        <li><span><b>No destination field.</b> You do not tell the vehicle where to go. The vehicle tells you where you went.</span></li>
+        <li><span><b>One button.</b> It says "Okay." It has no other function.</span></li>
+      </ul>
+    </div>
+    <div class="cockpit reveal">
+      <svg viewBox="0 0 520 320" aria-label="Dashboard with no steering wheel">
+        <defs>
+          <linearGradient id="dash" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#2A313B"/><stop offset="1" stop-color="#161B21"/>
+          </linearGradient>
+        </defs>
+        <!-- windshield -->
+        <polygon points="40,20 480,20 450,120 70,120" fill="#0D1116" stroke="#2A313B"/>
+        <path d="M70 110 Q260 70 450 110" fill="none" stroke="#1E252E" stroke-width="2"/>
+        <circle cx="390" cy="58" r="14" fill="#FFB547" opacity=".25"/>
+        <!-- dash -->
+        <polygon points="0,140 520,140 520,200 0,200" fill="url(#dash)"/>
+        <rect x="190" y="150" width="140" height="40" rx="8" fill="#0B0E12" stroke="#3A4350"/>
+        <text x="260" y="175" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#5EF2C2" id="dashText">EN ROUTE · SOMEWHERE</text>
+        <!-- empty mount where a wheel would be -->
+        <circle cx="120" cy="170" r="8" fill="#0B0E12" stroke="#3A4350"/>
+        <circle cx="120" cy="250" r="64" fill="none" stroke="#5EF2C2" stroke-width="1.5" stroke-dasharray="5 7" opacity=".55"/>
+        <text x="120" y="254" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#6B737D">KNEE ROOM</text>
+        <!-- okay button -->
+        <g id="okayBtn" style="cursor:pointer">
+          <circle cx="400" cy="250" r="34" fill="#171C23" stroke="#5EF2C2" stroke-width="2"/>
+          <text x="400" y="255" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-weight="600" font-size="14" fill="#F2F4F6">Okay</text>
+        </g>
+        <!-- seats tops -->
+        <rect x="60" y="290" width="120" height="40" rx="14" fill="#222932"/>
+        <rect x="340" y="290" width="120" height="40" rx="14" fill="#222932"/>
+      </svg>
+      <div class="cockpit-cap"><span>Front Cabin · Left</span><span id="okayCount">Okay pressed: 0</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ TRIP PLANNER ═══════════ -->
+<section id="planner">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="eyebrow">Oddly Navigation 2.0</div>
+      <h2>Tell it where you want to go.<br>It will take that into consideration.</h2>
+      <p class="lede">Oddly Autonomous 2.0 routes using our proprietary Non-Deterministic Pathing engine. It considers your destination, then considers several thousand others, then commits.</p>
+    </div>
+
+    <div class="planner reveal">
+      <div class="pcard">
+        <div class="field">
+          <label for="destSel">Desired destination</label>
+          <select id="destSel">
+            <option>Work</option>
+            <option>Grocery Store</option>
+            <option>Airport</option>
+            <option>School Pickup</option>
+            <option>Hospital</option>
+            <option>Home</option>
+          </select>
+        </div>
+        <div class="or">— or —</div>
+        <div class="field">
+          <label for="destTxt">Custom destination</label>
+          <input id="destTxt" type="text" maxlength="40" placeholder="Type anywhere">
+        </div>
+        <button class="btn btn-mint" id="goBtn">Begin Trip</button>
+        <div class="log" id="log" aria-live="polite"></div>
+        <div class="result" id="result"><h4 id="resTitle"></h4><p id="resBody"></p></div>
+      </div>
+
+      <div class="mapbox">
+        <svg id="map" viewBox="0 0 700 460" preserveAspectRatio="xMidYMid meet"></svg>
+        <div class="map-hud">
+          <div class="hud-chip">Requested: <b id="hudReq">—</b></div>
+          <div class="hud-chip">Trip time: <b id="hudTime">0 min</b></div>
+          <div class="hud-chip">Arriving at: <b id="hudArr">Calculating</b></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ SEATS ═══════════ -->
+<section id="seats">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="eyebrow">The Cabin</div>
+      <h2>Six seats. Zero drivers.</h2>
+      <p class="lede">Select a seat. Each one has been individually considered.</p>
+    </div>
+    <div class="seat-grid">
+      <div class="seatmap reveal">
+        <svg viewBox="0 0 400 520" aria-label="Seating chart">
+          <path d="M120 30 L280 30 L340 120 L350 470 Q350 500 320 500 L80 500 Q50 500 50 470 L60 120 Z" fill="#12161C" stroke="#3A4350" stroke-width="2"/>
+          <polygon points="130,44 270,44 312,108 88,108" fill="#0D1116" stroke="#2A313B"/>
+          <text x="200" y="82" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#4A525C" letter-spacing="2">NO WHEEL HERE</text>
+          <g class="seat" data-seat="0"><rect x="70" y="140" width="80" height="100" rx="16"/><text x="110" y="195" text-anchor="middle">1</text></g>
+          <g class="seat" data-seat="1"><rect x="160" y="140" width="80" height="100" rx="16"/><text x="200" y="195" text-anchor="middle">2</text></g>
+          <g class="seat" data-seat="2"><rect x="250" y="140" width="80" height="100" rx="16"/><text x="290" y="195" text-anchor="middle">3</text></g>
+          <g class="seat" data-seat="3"><rect x="70" y="290" width="80" height="100" rx="16"/><text x="110" y="345" text-anchor="middle">4</text></g>
+          <g class="seat" data-seat="4"><rect x="160" y="290" width="80" height="100" rx="16"/><text x="200" y="345" text-anchor="middle">5</text></g>
+          <g class="seat" data-seat="5"><rect x="250" y="290" width="80" height="100" rx="16"/><text x="290" y="345" text-anchor="middle">6</text></g>
+          <rect x="80" y="420" width="240" height="56" rx="10" fill="none" stroke="#2A313B" stroke-dasharray="6 6"/>
+          <text x="200" y="453" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#4A525C" letter-spacing="2">VAULT</text>
+        </svg>
+      </div>
+      <div class="seat-info reveal" id="seatInfo">
+        <div class="num" id="seatNum">SEAT 01</div>
+        <h3 id="seatName"></h3>
+        <p id="seatDesc"></p>
+        <span class="tag" id="seatTag"></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ FEATURES ═══════════ -->
+<section id="features">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="eyebrow">What's New in 2.0</div>
+      <h2>Everything you loved about 1.0.<br>More of it.</h2>
+    </div>
+    <div class="feat-grid">
+      <div class="feat reveal">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M3 17 L9 7 L21 13"/><path d="M3 17 H21"/></svg></div>
+        <h3>Oddly Steel Exoskeleton</h3>
+        <p>Cold-rolled, ultra-hard stainless steel. So hard it cannot be bent into curves. This is why the vehicle is shaped like this.</p>
+        <div class="k">PANEL GAPS: VISIBLE FROM SPACE</div>
+      </div>
+      <div class="feat reveal">
+        <div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></div>
+        <h3>Duck Pond Mode</h3>
+        <p>Carried over from 1.0 by popular demand. The vehicle pulls over at duck ponds to think. Engineers confirm this is normal. Now with heated seats.</p>
+        <div class="k">AVG. THINKING TIME: 41 MIN</div>
+      </div>
+      <div class="feat reveal">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div>
+        <h3>Apology Horn</h3>
+        <p>The horn plays Für Elise as a formal apology. In 2.0 it plays the full piece. It cannot be interrupted.</p>
+        <div class="k">RUNTIME: 2 MIN 55 SEC</div>
+      </div>
+      <div class="feat reveal">
+        <div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="12" rx="2"/><path d="M8 7V5h8v2"/></svg></div>
+        <h3>The Vault</h3>
+        <p>A six-foot lockable cargo bed. Opens automatically when the vehicle believes you have something to put in it.</p>
+        <div class="k">OPENS ON THE FREEWAY: OCCASIONALLY</div>
+      </div>
+      <div class="feat reveal">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="4"/></svg></div>
+        <h3>Oddly Summon</h3>
+        <p>Summon the vehicle from the Oddly Cars app. It will come to you. It will also go to other people. It is generous.</p>
+        <div class="k">REQUIRES ODDLY CARS APP</div>
+      </div>
+      <div class="feat reveal">
+        <div class="ico"><svg viewBox="0 0 24 24"><path d="M13 2L3 14h8l-1 8 10-12h-8z"/></svg></div>
+        <h3>Range Confidence</h3>
+        <p>480 miles of range. Because the route is random, the vehicle will always arrive somewhere within range. This is mathematically guaranteed.</p>
+        <div class="k">DESTINATION ACCURACY: 100% (TO WHERE IT WENT)</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ ARMOR GLASS ═══════════ -->
+<section id="glass">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="eyebrow">Oddly Armor Glass™</div>
+      <h2>Go ahead. Test it.</h2>
+      <p class="lede">Oddly Armor Glass™ does not break. It returns the projectile to sender. Click the window to repeat Stephen Stupid's official on-stage demonstration, as filmed by our camera crew.</p>
+    </div>
+    <div class="glass-test reveal">
+      <div class="glass" id="glassPane" role="button" tabindex="0" aria-label="Throw a steel ball at the window">
+        <div class="door-seam"></div>
+        <div class="door-seam v"></div>
+        <div class="win" id="glassWin"></div>
+        <div class="ball" id="ball"></div>
+        <div class="lens-dim" id="lensDim"></div>
+        <svg class="cracks" id="cracks"></svg>
+        <div class="vf">
+          <i></i><i></i><i></i><i></i>
+          <span class="cam" id="camLabel">CAM 1 · 4K · STAGE LEFT</span>
+          <span class="rec">REC</span>
+          <span class="tc" id="timecode">00:00:00:00</span>
+          <span class="hint" id="glassHint">CLICK WINDOW TO THROW</span>
+          <span class="cross"></span>
+        </div>
+        <div class="static" id="static"></div>
+      </div>
+      <div class="glass-readout">
+        <div>
+          <div class="readout-row"><span>Impacts</span><b id="gImpacts">0</b></div>
+          <div class="readout-row"><span>Window integrity</span><b id="gInteg" style="color:var(--mint)">100%</b></div>
+          <div class="readout-row"><span>Cameras destroyed</span><b id="gCams">0</b></div>
+          <div class="readout-row"><span>Certification</span><b style="color:var(--amber)">Pending</b></div>
+        </div>
+        <div id="glassVerdict">Awaiting demonstration.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ SPECS ═══════════ -->
+<section id="specs">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="eyebrow">Specifications</div>
+      <h2>The numbers.</h2>
+    </div>
+    <div class="specs reveal">
+      <table>
+        <tr><td>Model</td><td>Oddly Autonomous 2.0 <small>Model No. OA2-SB-00417</small></td></tr>
+        <tr><td>Seating</td><td>6 adults <small>3 across the front · 0 drivers</small></td></tr>
+        <tr><td>Steering wheel</td><td>None</td></tr>
+        <tr><td>Pedals</td><td>None</td></tr>
+        <tr><td>Destination input</td><td>None <small>See "Navigation"</small></td></tr>
+        <tr><td>Range</td><td>480 mi <small>Direction not specified</small></td></tr>
+        <tr><td>0–60 mph</td><td>2.9 s <small>Timing begins whenever the vehicle decides to leave</small></td></tr>
+        <tr><td>Top speed</td><td>130 mph</td></tr>
+        <tr><td>Towing capacity</td><td>11,000 lb <small>Towed object also navigates at random</small></td></tr>
+        <tr><td>Exterior</td><td>Oddly Steel, 3 mm, cold-rolled</td></tr>
+        <tr><td>Glass</td><td>Oddly Armor Glass™ <small>Unbreakable · Ricochet direction not specified</small></td></tr>
+        <tr><td>Camera protection</td><td>None <small>Cameras are not part of the vehicle</small></td></tr>
+        <tr><td>Software</td><td>Oddly Autonomous 2.0 · Non-Deterministic Pathing <small>Over-the-air updates arrive at random</small></td></tr>
+        <tr><td>Assembly</td><td>Oddly Terafab, Santa Barbara, CA</td></tr>
+        <tr><td>Safety certification</td><td style="color:var(--amber)">Pending</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ QUOTES ═══════════ -->
+<section id="leadership">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="eyebrow">Leadership</div>
+      <h2>From the people who did this.</h2>
+    </div>
+    <div class="quotes">
+      <div class="quote reveal">
+        <blockquote>"We looked at the steering wheel and said: this can be improved. So we removed it. Nobody has steered since. Nobody has needed to."</blockquote>
+        <div class="who"><div class="avatar" style="overflow:hidden;padding:0"><img src="media/stephen-stubborn-face.jpg" alt="Stephen Stubborn" width="96" height="96" style="width:100%;height:100%;border-radius:50%;object-fit:cover;display:block"></div><div><b><a href="stephen-stubborn.html" style="color:inherit">Stephen Stubborn</a></b><span>CEO · pronounced "Stefen Stu-Born"</span></div></div>
+      </div>
+      <div class="quote reveal">
+        <blockquote>"Removing the wheel saved us $41 per vehicle. We passed the savings on to the price, which went up. That is how savings work."</blockquote>
+        <div class="who"><div class="avatar" style="overflow:hidden;padding:0"><img src="media/stephen-stupid-face.jpg" alt="Stephen Stupid" width="96" height="96" style="width:100%;height:100%;border-radius:50%;object-fit:cover;display:block"></div><div><b><a href="stephen-stupid.html" style="color:inherit">Stephen Stupid</a></b><span>CFO · No relation</span></div></div>
+      </div>
+      <div class="quote reveal">
+        <blockquote>"People ask where it is going. It is going forward. Mostly. That is more than most companies can say."</blockquote>
+        <div class="who"><div class="avatar" style="overflow:hidden;padding:0"><img src="media/stephen-stubborn-face.jpg" alt="Stephen Stubborn" width="96" height="96" style="width:100%;height:100%;border-radius:50%;object-fit:cover;display:block"></div><div><b><a href="stephen-stubborn.html" style="color:inherit">Stephen Stubborn</a></b><span>CEO · "Stefen Stu-Born"</span></div></div>
+      </div>
+      <div class="quote reveal">
+        <blockquote>"The window did not break on stage. The camera broke. The camera is not on the balance sheet of the vehicle. The vehicle is undefeated."</blockquote>
+        <div class="who"><div class="avatar" style="overflow:hidden;padding:0"><img src="media/stephen-stupid-face.jpg" alt="Stephen Stupid" width="96" height="96" style="width:100%;height:100%;border-radius:50%;object-fit:cover;display:block"></div><div><b><a href="stephen-stupid.html" style="color:inherit">Stephen Stupid</a></b><span>CFO · No relation</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ CONFIGURATOR ═══════════ -->
+<section id="order">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="eyebrow">Configure</div>
+      <h2>Make it yours.</h2>
+      <p class="lede">Choose your options. Delivery is to a randomly selected address within the continental United States.</p>
+    </div>
+    <div class="config reveal">
+      <div class="cfg-preview">
+        <svg viewBox="0 0 1000 380" id="cfgTruck" aria-label="Configured vehicle preview">
+          <defs>
+          <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#F4F6F8"/>
+            <stop offset=".45" stop-color="#C3C9D0"/>
+            <stop offset=".55" stop-color="#9EA6AF"/>
+            <stop offset="1" stop-color="#6E767F"/>
+          </linearGradient>
+          <linearGradient id="steelSide" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#ffffff" stop-opacity=".0"/>
+            <stop offset=".5" stop-color="#ffffff" stop-opacity=".22"/>
+            <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+          </linearGradient>
+          <linearGradient id="glassG" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#2A3440"/>
+            <stop offset="1" stop-color="#0D1116"/>
+          </linearGradient>
+          <radialGradient id="shadow" cx=".5" cy=".5" r=".5">
+            <stop offset="0" stop-color="#000" stop-opacity=".6"/>
+            <stop offset="1" stop-color="#000" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+          <ellipse cx="500" cy="332" rx="430" ry="20" fill="url(#shadow)"/>
+          <polygon id="cfgBody" points="70,262 92,208 430,96 905,186 928,196 930,262 838,262 826,236 800,218 760,212 720,218 694,236 682,262 330,262 318,236 292,218 252,212 212,218 186,236 174,262" fill="url(#steel)"/>
+          <polygon points="92,208 430,96 905,186 905,196 430,108 100,216" fill="#ffffff" opacity=".35"/>
+          <polygon points="250,160 430,110 640,150 640,190 268,190" fill="url(#glassG)"/>
+          <line x1="455" y1="117" x2="455" y2="190" stroke="#8E959E" stroke-width="5"/>
+          <line x1="96" y1="228" x2="926" y2="228" stroke="#5F6770" stroke-width="1.5" opacity=".7"/>
+          <line x1="86" y1="210" x2="132" y2="196" stroke="#5EF2C2" stroke-width="4" stroke-linecap="round"/>
+          <g id="cfgPond" style="display:none"><ellipse cx="930" cy="330" rx="60" ry="10" fill="#1E5A7A" opacity=".8"/><text x="930" y="318" text-anchor="middle" font-size="20">🦆</text></g>
+          <circle cx="252" cy="284" r="56" fill="#0F1216"/><circle cx="252" cy="284" r="38" fill="#1C2229" stroke="#3A424C" stroke-width="2"/><circle cx="252" cy="284" r="7" fill="#5EF2C2"/>
+          <circle cx="760" cy="284" r="56" fill="#0F1216"/><circle cx="760" cy="284" r="38" fill="#1C2229" stroke="#3A424C" stroke-width="2"/><circle cx="760" cy="284" r="7" fill="#5EF2C2"/>
+        </svg>
+      </div>
+      <div class="cfg-panel">
+        <div class="opt-group">
+          <h4>Exterior</h4>
+          <div class="swatches" id="swatches">
+            <button class="sw on" data-name="Brushed Steel" style="background:linear-gradient(135deg,#F4F6F8,#8E959E)" aria-label="Brushed Steel"></button>
+            <button class="sw" data-name="Brushed Steel (Matte)" style="background:linear-gradient(135deg,#D3D7DC,#9AA1A9)" aria-label="Brushed Steel Matte"></button>
+            <button class="sw" data-name="Brushed Steel (Darker Room)" style="background:linear-gradient(135deg,#8E959E,#40464D)" aria-label="Brushed Steel Darker Room"></button>
+          </div>
+          <div class="sw-name" id="swName">Brushed Steel</div>
+        </div>
+        <div class="opt-group">
+          <h4>Trim</h4>
+          <div class="opts" data-group="trim">
+            <button class="opt on" data-price="0">
+              <span>Autonomous<small>Random navigation</small></span><span class="pr">Included</span></button>
+            <button class="opt" data-price="12000">
+              <span>Autonomous Plus<small>Random navigation, but faster</small></span><span class="pr">+$12,000</span></button>
+            <button class="opt" data-price="30000">
+              <span>Autonomous Signature<small>Random navigation, signed by Stephen Stubborn</small></span><span class="pr">+$30,000</span></button>
+          </div>
+        </div>
+        <div class="opt-group">
+          <h4>Packages</h4>
+          <div class="opts" data-group="pkg" data-multi="1">
+            <button class="opt" data-price="4500" data-pond="1">
+              <span>Duck Pond Priority<small>Vehicle prefers larger ponds</small></span><span class="pr">+$4,500</span></button>
+            <button class="opt" data-price="2000">
+              <span>Steering Wheel (Decorative)<small>Not connected to anything</small></span><span class="pr">+$2,000</span></button>
+            <button class="opt" data-price="9999">
+              <span>Spare Camera<small>For filming the demonstration</small></span><span class="pr">+$9,999</span></button>
+          </div>
+        </div>
+        <div class="total"><span>Total</span><b id="total">$89,999</b></div>
+        <button class="btn btn-mint" id="orderBtn">Place Order</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ FINE PRINT ═══════════ -->
+<div class="fine">
+  <div class="wrap">
+    <p>Oddly Autonomous 2.0 is a fully autonomous vehicle. There are no manual controls. The occupant agrees that any destination reached is the destination. Requested destinations are treated as feedback. Oddly, Inc. does not guarantee arrival at any specific location, time zone, or state. Many trips end at or near the Oddly Terafab in Santa Barbara, CA. This is not a bug.</p>
+    <p>Warranty void if the vehicle is driven. Warranty void if the vehicle is not driven. Warranty void if occupants attempt to install an aftermarket steering wheel, point at things through the windshield, or say "left" with conviction. The Decorative Steering Wheel package is decorative. Turning it voids the warranty.</p>
+    <p>Oddly Armor Glass™ is unbreakable. Projectiles are returned to sender at the angle of the glass’s choosing. Oddly, Inc. is not responsible for cameras, camera operators, or the front row. Duck Pond Mode cannot be disabled. Apology Horn cannot be interrupted. Summon may deliver the vehicle to other customers. The Vault may open at highway speeds; secure all cargo, pets, and Stephen Stupid. Range figures are measured from the vehicle's point of view.</p>
+    <p>Safety certification: Pending. Delivery addresses are assigned by Oddly Navigation 2.0 and are final. Price excludes tax, title, destination fee, and a separate fee for the destination you wanted. © 2026 Oddly, Inc. · <a href="/" style="color:inherit">www.oddly-inc.com</a></p>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span><a href="cars.html" style="color:inherit">Oddly Cars</a> · A division of <a href="/" style="color:inherit">Oddly, Inc.</a></span>
+    <span class="notabug">This is not a bug. — Oddly, Inc.</span>
+  </div>
+</footer>
+
+<!-- ═══════════ MODAL ═══════════ -->
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="modal-card">
+    <div class="eyebrow">Order Confirmed</div>
+    <h3 id="mTitle">It is on its way.</h3>
+    <p>Your Oddly Autonomous 2.0 has left the Terafab. It will drive itself to you. Or to someone.</p>
+    <div class="receipt" id="receipt"></div>
+    <p style="font-size:13px;color:var(--t3)">Track your vehicle in the Oddly Cars app. Tracking is also random.</p>
+    <button class="btn btn-mint" id="mClose" style="width:100%;justify-content:center;margin-top:8px">Okay</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var $ = function(id){ return document.getElementById(id); };
+  var rand = function(a,b){ return Math.floor(Math.random()*(b-a+1))+a; };
+  var pick = function(arr){ return arr[Math.floor(Math.random()*arr.length)]; };
+  var fmt = function(n){ return '$' + n.toLocaleString('en-US'); };
+
+  /* ── reveal on scroll ── */
+  var reveals = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, {threshold:.12});
+    reveals.forEach(function(el){ io.observe(el); });
+  } else {
+    reveals.forEach(function(el){ el.classList.add('in'); });
+  }
+
+  /* ── Okay button ── */
+  var okayN = 0;
+  var okayLines = ['OKAY · NOTED','OKAY · ACKNOWLEDGED','OKAY · THANK YOU','OKAY · NO CHANGE','OKAY · STILL OKAY','EN ROUTE · SOMEWHERE'];
+  $('okayBtn').addEventListener('click', function(){
+    okayN++;
+    $('okayCount').textContent = 'Okay pressed: ' + okayN;
+    $('dashText').textContent = okayLines[(okayN-1) % okayLines.length];
+  });
+
+  /* ── Trip planner map ── */
+  var map = $('map');
+  var NS = 'http://www.w3.org/2000/svg';
+  var COLS = 14, ROWS = 9, CELL = 50, OX = 0, OY = 5;
+  function el(tag, attrs, parent){
+    var n = document.createElementNS(NS, tag);
+    for (var k in attrs) n.setAttribute(k, attrs[k]);
+    (parent || map).appendChild(n);
+    return n;
+  }
+  function gx(c){ return OX + c*CELL; }
+  function gy(r){ return OY + r*CELL; }
+
+  // blocks
+  var blocks = el('g', {});
+  for (var r = 0; r < ROWS; r++) {
+    for (var c = 0; c < COLS; c++) {
+      var shade = ((r*7 + c*3) % 5 === 0) ? '#16302A' : '#151A20';
+      el('rect', {x:gx(c)+6, y:gy(r)+6, width:CELL-12, height:CELL-12, rx:5, fill:shade}, blocks);
+    }
+  }
+  // pond (for duck pond detours)
+  el('ellipse', {cx:gx(10)+25, cy:gy(2)+25, rx:40, ry:24, fill:'#173A4D'}, blocks);
+  el('text', {x:gx(10)+25, y:gy(2)+31, 'text-anchor':'middle', 'font-size':'16'}, blocks).textContent = '🦆';
+  // streets
+  var streets = el('g', {stroke:'#232A33','stroke-width':2});
+  for (var i = 0; i <= COLS; i++) el('line', {x1:gx(i), y1:gy(0), x2:gx(i), y2:gy(ROWS)}, streets);
+  for (var j = 0; j <= ROWS; j++) el('line', {x1:gx(0), y1:gy(j), x2:gx(COLS), y2:gy(j)}, streets);
+
+  var routeLayer = el('g', {});
+  var pinLayer = el('g', {});
+
+  var START = {c:2, r:6};
+  function pin(node, color, label){
+    var g = el('g', {}, pinLayer);
+    el('circle', {cx:gx(node.c), cy:gy(node.r), r:16, fill:color, opacity:.18}, g);
+    el('circle', {cx:gx(node.c), cy:gy(node.r), r:7, fill:color, stroke:'#0B0E12','stroke-width':2}, g);
+    var t = el('text', {x:gx(node.c), y:gy(node.r)-16, 'text-anchor':'middle', 'font-family':'JetBrains Mono, monospace', 'font-size':'11', fill:color}, g);
+    t.textContent = label;
+    return g;
+  }
+  function drawIdle(){
+    routeLayer.innerHTML = ''; pinLayer.innerHTML = '';
+    pin(START, '#F2F4F6', 'YOU');
+  }
+  drawIdle();
+
+  var arrivals = [
+    {name:'Oddly Terafab, Santa Barbara', note:'The vehicle has returned to where it was made. This is a sign of respect.'},
+    {name:'Oddly Terafab, Santa Barbara', note:'Again. The vehicle feels at home here.'},
+    {name:'A duck pond', note:'Duck Pond Mode engaged. The vehicle is thinking. Please do not interrupt.'},
+    {name:'A Costco parking lot, 3rd row', note:'The vehicle did not go in. It only wanted to see.'},
+    {name:'The exact place you started', note:'Round trip completed. Efficient.'},
+    {name:'A car wash (closed)', note:'The vehicle waited 22 minutes out of politeness.'},
+    {name:'Your neighbor’s driveway', note:'The vehicle has made a friend.'},
+    {name:'A scenic overlook', note:'The vehicle would like you to see this.'},
+    {name:'Santa Barbara (general)', note:'Not the Terafab. Near it. Close enough.'}
+  ];
+
+  function randomWalk(target){
+    // biased-but-not-really walk along the street grid, avoiding immediate backtracking
+    var path = [{c:START.c, r:START.r}];
+    var cur = {c:START.c, r:START.r};
+    var steps = rand(20, 34);
+    var last = null;
+    var dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+    for (var s = 0; s < steps; s++) {
+      var opts = dirs.filter(function(d){
+        var nc = cur.c + d[0], nr = cur.r + d[1];
+        if (nc < 1 || nc > COLS-1 || nr < 1 || nr > ROWS-1) return false;
+        if (last && d[0] === -last[0] && d[1] === -last[1]) return false;
+        return true;
+      });
+      // a 25% nod toward the requested destination, for courtesy
+      var d;
+      if (Math.random() < 0.25) {
+        var toward = opts.filter(function(o){
+          return (o[0] && Math.sign(target.c - cur.c) === o[0]) || (o[1] && Math.sign(target.r - cur.r) === o[1]);
+        });
+        d = toward.length ? pick(toward) : pick(opts);
+      } else {
+        d = pick(opts);
+      }
+      var len = rand(1, 2);
+      for (var k = 0; k < len; k++) {
+        var nc = cur.c + d[0], nr = cur.r + d[1];
+        if (nc < 1 || nc > COLS-1 || nr < 1 || nr > ROWS-1) break;
+        cur = {c:nc, r:nr};
+        path.push(cur);
+      }
+      last = d;
+    }
+    // never let it end exactly on the requested destination
+    if (cur.c === target.c && cur.r === target.r) {
+      var nc2 = cur.c + (cur.c < COLS-1 ? 1 : -1);
+      cur = {c:nc2, r:cur.r};
+      path.push(cur);
+    }
+    return path;
+  }
+
+  var tripRunning = false;
+  var timers = [];
+  function later(fn, ms){ timers.push(setTimeout(fn, ms)); }
+
+  function addLog(text, cls){
+    var d = document.createElement('div');
+    if (cls) d.className = cls;
+    d.textContent = '> ' + text;
+    $('log').appendChild(d);
+  }
+
+  $('goBtn').addEventListener('click', function(){
+    if (tripRunning) return;
+    tripRunning = true;
+    timers.forEach(clearTimeout); timers = [];
+    var custom = $('destTxt').value.trim();
+    var req = custom || $('destSel').value;
+    $('goBtn').disabled = true;
+    $('goBtn').textContent = 'Trip in Progress';
+    $('log').innerHTML = '';
+    $('result').classList.remove('show');
+    $('hudReq').textContent = req;
+    $('hudArr').textContent = 'Calculating';
+    $('hudTime').textContent = '0 min';
+
+    drawIdle();
+    var target = {c:rand(8, 12), r:rand(1, 3)};
+    pin(target, '#6B737D', req.toUpperCase().slice(0, 18));
+
+    var path = randomWalk(target);
+    var pts = path.map(function(p){ return gx(p.c) + ',' + gy(p.r); }).join(' ');
+    var line = el('polyline', {points:pts, fill:'none', stroke:'#5EF2C2', 'stroke-width':4, 'stroke-linecap':'round', 'stroke-linejoin':'round'}, routeLayer);
+    var total = line.getTotalLength ? line.getTotalLength() : 2000;
+    line.style.strokeDasharray = total;
+    line.style.strokeDashoffset = total;
+    var dot = el('circle', {cx:gx(START.c), cy:gy(START.r), r:8, fill:'#5EF2C2', stroke:'#0B0E12', 'stroke-width':3}, routeLayer);
+
+    var arrival = pick(arrivals);
+    var minutes = rand(38, 214);
+    var DURATION = 4200;
+
+    addLog('Destination received: ' + req + '.');
+    later(function(){ addLog('Destination taken into consideration.'); }, 500);
+    later(function(){ addLog('Considering 4,118 alternatives.'); }, 1100);
+    later(function(){ addLog('Committed.', 'ok'); }, 1700);
+
+    var t0 = null;
+    function frame(ts){
+      if (!t0) t0 = ts;
+      var p = Math.min((ts - t0) / DURATION, 1);
+      var eased = p < .5 ? 2*p*p : 1 - Math.pow(-2*p + 2, 2)/2;
+      line.style.strokeDashoffset = total * (1 - eased);
+      if (line.getPointAtLength) {
+        var pt = line.getPointAtLength(total * eased);
+        dot.setAttribute('cx', pt.x); dot.setAttribute('cy', pt.y);
+      }
+      $('hudTime').textContent = Math.round(minutes * eased) + ' min';
+      if (p < 1) { requestAnimationFrame(frame); } else { finish(); }
+    }
+    later(function(){ requestAnimationFrame(frame); }, 1900);
+    later(function(){ addLog('Recalculating. Not because of a problem.', 'warn'); }, 3400);
+
+    function finish(){
+      var end = path[path.length - 1];
+      pin(end, '#5EF2C2', 'ARRIVED');
+      $('hudArr').textContent = arrival.name;
+      addLog('Arrived.', 'ok');
+      $('resTitle').textContent = 'You have arrived at ' + arrival.name + '.';
+      $('resBody').textContent = arrival.note + ' You requested ' + req + '. That request has been logged as feedback.';
+      $('result').classList.add('show');
+      $('goBtn').disabled = false;
+      $('goBtn').textContent = 'Begin Another Trip';
+      tripRunning = false;
+    }
+  });
+
+  /* ── Seats ── */
+  var seats = [
+    {name:'The Former Driver’s Seat', desc:'This seat used to be in charge. It has been relieved of its duties. It now faces the same premium nothing as everyone else, with slightly more knee room where the wheel used to be.', tag:'Responsibility: none'},
+    {name:'Front Center', desc:'New for 2.0. Without a steering wheel, the front row had room for one more. This seat sits directly in front of the Okay button and is therefore responsible for it.', tag:'Okay button access: exclusive'},
+    {name:'Front Passenger', desc:'Identical to Seat 1 in every way. Sitting here no longer implies a lower rank. Everyone in this vehicle is equally not driving.', tag:'Rank: equal'},
+    {name:'Rear Left', desc:'Positioned directly beside the Armor Glass™ demonstration window. The window will hold. Please do not film it.', tag:'Window status: perfect'},
+    {name:'Rear Center', desc:'The middle seat. Fitted with the Okay button’s backup: a second Okay button. It also does nothing.', tag:'Okay buttons: 1'},
+    {name:'Rear Right', desc:'Closest to the Vault. Occupants will be the first to know when the Vault decides to open.', tag:'Vault proximity: high'}
+  ];
+  var seatEls = document.querySelectorAll('.seat');
+  function selectSeat(i){
+    seatEls.forEach(function(s){ s.classList.toggle('active', +s.getAttribute('data-seat') === i); });
+    $('seatNum').textContent = 'SEAT 0' + (i + 1);
+    $('seatName').textContent = seats[i].name;
+    $('seatDesc').textContent = seats[i].desc;
+    $('seatTag').textContent = seats[i].tag;
+  }
+  seatEls.forEach(function(s){
+    s.addEventListener('click', function(){ selectSeat(+s.getAttribute('data-seat')); });
+  });
+  selectSeat(0);
+
+  /* ── Armor glass test: ball ricochets into the camera ── */
+  var pane = $('glassPane'), cracks = $('cracks'), ball = $('ball'), win = $('glassWin');
+  var hits = 0, camsLost = 0, camN = 1, cracked = false, busy = false;
+  var camNames = ['STAGE LEFT','STAGE RIGHT','FRONT ROW','BALCONY','DRONE','STEPHEN’S PHONE','BACKUP','BACKUP BACKUP'];
+  var verdicts = [
+    'The window is undamaged. Camera 1 is not. The window has never looked better.',
+    'Zero window damage. The ball was returned promptly. We are now out of Camera 2.',
+    'The window remains perfect. The front row has been asked to stop filming.',
+    'Window integrity: 100%. Camera integrity: a separate department.',
+    'Oddly Armor Glass™ is undefeated. Oddly cameras are not part of the vehicle.'
+  ];
+  function camLabel(){ $('camLabel').textContent = 'CAM ' + camN + ' · 4K · ' + camNames[(camN - 1) % camNames.length]; }
+  var tcStart = performance.now();
+  setInterval(function(){
+    var t = (performance.now() - tcStart) / 1000;
+    var pad = function(n){ return (n < 10 ? '0' : '') + n; };
+    $('timecode').textContent = '00:' + pad(Math.floor(t / 60) % 60) + ':' + pad(Math.floor(t) % 60) + ':' + pad(Math.floor((t % 1) * 24));
+  }, 42);
+
+  function drawCrack(x, y){
+    var g = document.createElementNS(NS, 'g');
+    var spokes = rand(12, 18);
+    for (var s = 0; s < spokes; s++) {
+      var ang = (Math.PI * 2 / spokes) * s + Math.random() * .4;
+      var len = rand(90, 320);
+      var d = 'M' + x + ' ' + y, segs = rand(4, 6);
+      for (var k = 1; k <= segs; k++) {
+        var a2 = ang + (Math.random() - .5) * .45;
+        d += ' L' + (x + Math.cos(a2) * len * k / segs).toFixed(1) + ' ' + (y + Math.sin(a2) * len * k / segs).toFixed(1);
+      }
+      var p = document.createElementNS(NS, 'path');
+      p.setAttribute('d', d); p.setAttribute('stroke', 'rgba(255,255,255,.85)');
+      p.setAttribute('stroke-width', '1.4'); p.setAttribute('fill', 'none');
+      g.appendChild(p);
+    }
+    for (var ring = 1; ring <= 3; ring++) {
+      var c = document.createElementNS(NS, 'circle');
+      c.setAttribute('cx', x); c.setAttribute('cy', y); c.setAttribute('r', ring * rand(14, 24));
+      c.setAttribute('stroke', 'rgba(255,255,255,.55)'); c.setAttribute('stroke-width', '1'); c.setAttribute('fill', 'none');
+      g.appendChild(c);
+    }
+    var core = document.createElementNS(NS, 'circle');
+    core.setAttribute('cx', x); core.setAttribute('cy', y); core.setAttribute('r', 6);
+    core.setAttribute('fill', 'rgba(255,255,255,.7)');
+    g.appendChild(core);
+    cracks.appendChild(g);
+  }
+
+  function throwBall(clientX, clientY){
+    var pr = pane.getBoundingClientRect(), wr = win.getBoundingClientRect();
+    var w = pr.width, h = pr.height;
+    cracks.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+    // aim point: clamp the click into the window
+    var tx = Math.min(Math.max(clientX, wr.left + 30), wr.right - 20) - pr.left;
+    var ty = Math.min(Math.max(clientY, wr.top + wr.height * .3), wr.bottom - 20) - pr.top;
+    // lens impact point: somewhere near the middle of the frame
+    var lx = w * (.3 + Math.random() * .4), ly = h * (.3 + Math.random() * .4);
+    busy = true;
+    $('glassHint').style.opacity = 0;
+    var inbound = ball.animate([
+      {transform:'translate(' + (w + 30) + 'px,' + (h * .95) + 'px) scale(1.5)', opacity:1},
+      {transform:'translate(' + tx + 'px,' + ty + 'px) scale(.45)', opacity:1}
+    ], {duration:420, easing:'cubic-bezier(.3,.1,.6,1)', fill:'forwards'});
+    inbound.onfinish = function(){
+      win.classList.remove('ping'); void win.offsetWidth; win.classList.add('ping');
+      hits++;
+      $('gImpacts').textContent = hits;
+      var back = ball.animate([
+        {transform:'translate(' + tx + 'px,' + ty + 'px) scale(.45)', opacity:1},
+        {transform:'translate(' + ((tx + lx) / 2) + 'px,' + (Math.min(ty, ly) - 30) + 'px) scale(2.5)', opacity:1, offset:.55},
+        {transform:'translate(' + lx + 'px,' + ly + 'px) scale(9)', opacity:1}
+      ], {duration:300, easing:'cubic-bezier(.5,0,.9,.6)', fill:'forwards'});
+      back.onfinish = function(){
+        ball.animate([{opacity:1},{opacity:0}], {duration:60, fill:'forwards'});
+        drawCrack(lx, ly);
+        pane.style.setProperty('--lx', (lx / w * 100) + '%');
+        pane.style.setProperty('--ly', (ly / h * 100) + '%');
+        $('lensDim').classList.add('on');
+        pane.classList.remove('shake'); void pane.offsetWidth; pane.classList.add('shake');
+        cracked = true; camsLost++;
+        $('gCams').textContent = camsLost;
+        $('glassVerdict').textContent = verdicts[Math.min(camsLost - 1, verdicts.length - 1)];
+        $('glassHint').textContent = 'CLICK FOR NEXT CAMERA';
+        $('glassHint').style.opacity = 1;
+        busy = false;
+      };
+    };
+  }
+
+  function switchCamera(then){
+    busy = true;
+    var st = $('static');
+    camN++;
+    st.textContent = 'SWITCHING TO CAM ' + camN;
+    st.classList.add('on');
+    setTimeout(function(){
+      cracks.innerHTML = '';
+      $('lensDim').classList.remove('on');
+      camLabel();
+      cracked = false;
+      $('glassHint').textContent = 'CLICK WINDOW TO THROW';
+      st.classList.remove('on');
+      busy = false;
+      if (then) then();
+    }, 650);
+  }
+
+  pane.addEventListener('click', function(e){
+    if (busy) return;
+    if (cracked) { switchCamera(); return; }
+    throwBall(e.clientX, e.clientY);
+  });
+  pane.addEventListener('keydown', function(e){
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault();
+    if (busy) return;
+    if (cracked) { switchCamera(); return; }
+    var wr = win.getBoundingClientRect();
+    throwBall(wr.left + wr.width / 2, wr.top + wr.height / 2);
+  });
+  camLabel();
+
+  /* ── Configurator ── */
+  var BASE = 89999;
+  var colorName = 'Brushed Steel';
+  var swatches = document.querySelectorAll('.sw');
+  var bodyFill = {'Brushed Steel':'url(#steel)','Brushed Steel (Matte)':'#B9BFC6','Brushed Steel (Darker Room)':'#6F767E'};
+  swatches.forEach(function(sw){
+    sw.addEventListener('click', function(){
+      swatches.forEach(function(s){ s.classList.remove('on'); });
+      sw.classList.add('on');
+      colorName = sw.getAttribute('data-name');
+      $('swName').textContent = colorName;
+      $('cfgBody').setAttribute('fill', bodyFill[colorName]);
+    });
+  });
+  document.querySelectorAll('.opts').forEach(function(group){
+    var multi = group.getAttribute('data-multi') === '1';
+    group.querySelectorAll('.opt').forEach(function(opt){
+      opt.addEventListener('click', function(){
+        if (multi) {
+          opt.classList.toggle('on');
+        } else {
+          group.querySelectorAll('.opt').forEach(function(o){ o.classList.remove('on'); });
+          opt.classList.add('on');
+        }
+        updateTotal();
+      });
+    });
+  });
+  function selected(){
+    return Array.prototype.slice.call(document.querySelectorAll('.opt.on'));
+  }
+  function updateTotal(){
+    var sum = BASE;
+    var pond = false;
+    selected().forEach(function(o){
+      sum += +o.getAttribute('data-price');
+      if (o.getAttribute('data-pond')) pond = true;
+    });
+    $('total').textContent = fmt(sum);
+    $('cfgPond').style.display = pond ? '' : 'none';
+    return sum;
+  }
+  updateTotal();
+
+  var cities = ['Santa Barbara, CA','Boise, ID','A cornfield near Ames, IA','Santa Barbara, CA','Duluth, MN','Tucson, AZ','Your old address','Santa Barbara, CA (again)','Bangor, ME'];
+  $('orderBtn').addEventListener('click', function(){
+    var sum = updateTotal();
+    var trim = document.querySelector('[data-group="trim"] .opt.on span').firstChild.textContent.trim();
+    var pkgs = Array.prototype.slice.call(document.querySelectorAll('[data-group="pkg"] .opt.on')).map(function(o){ return o.querySelector('span').firstChild.textContent.trim(); });
+    var rows = [
+      ['Order no.', 'OA2-' + rand(100000, 999999)],
+      ['Exterior', colorName],
+      ['Trim', trim],
+      ['Packages', pkgs.length ? pkgs.join(', ') : 'None'],
+      ['Total', fmt(sum)],
+      ['Delivery to', pick(cities)],
+      ['Est. delivery', rand(3, 40) + ' days, direction unknown']
+    ];
+    var rc = $('receipt');
+    rc.innerHTML = '';
+    rows.forEach(function(r){
+      var d = document.createElement('div');
+      var a = document.createElement('span'); a.textContent = r[0];
+      var b = document.createElement('b'); b.textContent = r[1];
+      d.appendChild(a); d.appendChild(b); rc.appendChild(d);
+    });
+    $('modal').classList.add('show');
+    $('mClose').focus();
+  });
+  function closeModal(){ $('modal').classList.remove('show'); }
+  $('mClose').addEventListener('click', closeModal);
+  $('modal').addEventListener('click', function(e){ if (e.target === $('modal')) closeModal(); });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeModal(); });
+})();
+</script>
+</body>
+</html>

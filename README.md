@@ -17,6 +17,7 @@ The site is plain static HTML. Each page is a single self-contained file with it
 | `cars.html` | Oddly Cars: Front-Front, Back-Back, Oddly Autonomous™ | Mobility |
 | `roadster.html` | Oddly Roadster: eight seats, thirteen rockets | Mobility |
 | `cars-app.html` | Oddly Cars App, version 1.0.4 | Mobility |
+| `oddly-autonomous-2.html` | Oddly Autonomous 2.0: no steering wheel, trip planner, Armor Glass demo, configurator (photo in `media/oddly-autonomous-2.jpg`) | Mobility |
 | `elevator.html` | Oddly Elevators | Facilities |
 | `human.html` | Oddly Human 1: Precision Force Delivery™ | Robotics |
 | `pool.html` | Oddly Pool Cleaner | Home |
