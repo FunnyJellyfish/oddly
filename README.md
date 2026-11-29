@@ -40,6 +40,7 @@ The site is plain static HTML. Each page is a single self-contained file with it
 | `stephen-stupid.html` | About Stephen Stupid, CFO (no relation): law and finance degrees, résumé, Deferred Win Calculator, FAQ | Corporate |
 | `vincenzo.html` | Vincenzo, co-inventor of the Hair Lubricator (under Stubborn's Friends on the Stephen Stubborn page) | Corporate |
 | `crew.html` | Our Crew (under Leadership): the five engineer classes, the Butlermobile, the All-Day Work Setup, and the fourteen teams | Corporate |
+| `hq.html` | Oddly Headquarters: 75 stories next to the Terafab, with a ride-the-elevator directory, Level 75 (Stephen Stubborn's office), First Class on 74, the Butler Charging Level and the Soixante-Douze restaurant | Corporate |
 
 ### Software
 
