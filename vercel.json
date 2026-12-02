@@ -43,6 +43,16 @@
       ],
       "destination": "/war.html",
       "permanent": false
+    },
+    {
+      "source": "/vison",
+      "destination": "/vision",
+      "permanent": false
+    },
+    {
+      "source": "/vison/",
+      "destination": "/vision",
+      "permanent": false
     }
   ]
 }
