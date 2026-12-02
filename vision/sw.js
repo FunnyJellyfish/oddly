@@ -1,0 +1,66 @@
+/* oVision offline worker.
+   The app itself: fetched fresh when you're online (so updates arrive), served from storage when you're not.
+   Hand tracking, fonts and everything else: kept after the first download and served from storage after that. */
+const VERSION = 'ovision-1.5';
+const SHELL = ['./ovision.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
+const MP = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+const HEAVY = [
+  `${MP}/vision_bundle.mjs`,
+  `${MP}/wasm/vision_wasm_internal.js`,
+  `${MP}/wasm/vision_wasm_internal.wasm`,
+  'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',
+  'https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=JetBrains+Mono:wght@500&family=Space+Grotesk:wght@400;500;600&family=Press+Start+2P&display=swap',
+];
+
+self.addEventListener('install', e => {
+  e.waitUntil((async () => {
+    const c = await caches.open(VERSION);
+    await c.addAll(SHELL);
+    // the big hand-tracking files: best effort, one at a time, so one failure doesn't stop the rest
+    for (const url of HEAVY) {
+      try { if (!(await c.match(url))) { const r = await fetch(url, { mode: 'cors' }); if (r.ok) await c.put(url, r); } } catch (err) {}
+    }
+    self.skipWaiting();
+  })());
+});
+
+self.addEventListener('activate', e => {
+  e.waitUntil((async () => {
+    for (const k of await caches.keys()) if (k !== VERSION) await caches.delete(k);
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener('fetch', e => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.protocol !== 'https:' && url.protocol !== 'http:') return;
+  const isApp = req.mode === 'navigate' || (url.origin === location.origin && url.pathname.endsWith('.html'));
+  if (isApp) {
+    e.respondWith((async () => {
+      const c = await caches.open(VERSION);
+      try {
+        const r = await fetch(req, { cache: 'no-cache' });
+        if (r.ok) c.put('./ovision.html', r.clone());
+        return r;
+      } catch {
+        return (await c.match('./ovision.html')) || (await c.match(req)) || new Response('oVision is offline and not saved yet. Open it once with internet first.', { status: 503, headers: { 'Content-Type': 'text/plain' } });
+      }
+    })());
+    return;
+  }
+  // everything else: storage first, then network (and keep a copy)
+  e.respondWith((async () => {
+    const c = await caches.open(VERSION);
+    const hit = await c.match(req, { ignoreVary: true }) || await c.match(req.url, { ignoreVary: true });
+    if (hit) return hit;
+    try {
+      const r = await fetch(req);
+      if (r && (r.ok || r.type === 'opaque') && !url.pathname.endsWith('.mp4')) c.put(req, r.clone()).catch(() => {});
+      return r;
+    } catch (err) {
+      return new Response('', { status: 504 });
+    }
+  })());
+});
