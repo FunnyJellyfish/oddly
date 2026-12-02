@@ -45,13 +45,28 @@
       "permanent": false
     },
     {
+      "source": "/vision",
+      "destination": "/vision/ovision.html",
+      "permanent": false
+    },
+    {
+      "source": "/vision/",
+      "destination": "/vision/ovision.html",
+      "permanent": false
+    },
+    {
       "source": "/vison",
-      "destination": "/vision",
+      "destination": "/vision/ovision.html",
       "permanent": false
     },
     {
       "source": "/vison/",
-      "destination": "/vision",
+      "destination": "/vision/ovision.html",
+      "permanent": false
+    },
+    {
+      "source": "/vision/index.html",
+      "destination": "/vision/ovision.html",
       "permanent": false
     }
   ]
