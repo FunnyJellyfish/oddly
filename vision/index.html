@@ -2,688 +2,928 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#000">
-<title>Vision Test</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1b1c2e">
+<title>oVision</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=JetBrains+Mono:wght@500&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--glass:rgba(60,60,64,.42);--glass-hi:rgba(255,255,255,.16);--line:rgba(255,255,255,.22);--ink:#fff;--dim:rgba(255,255,255,.62)}
+:root{--navy:#1b1c2e;--violet:#7b4fff;--mint:#2ee9a5;--glass:rgba(58,58,72,.40);--line:rgba(255,255,255,.22);--dim:rgba(255,255,255,.62);
+  --disp:"Fraunces",Georgia,serif;--body:"Space Grotesk",system-ui,"Roboto",sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;background:#000;color:var(--ink);font:16px/1.4 system-ui,"Google Sans","Roboto","Segoe UI",sans-serif;overflow:hidden;user-select:none;touch-action:none}
-#video{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;background:radial-gradient(ellipse at 50% 40%,#3a4250,#101318 70%)}
-#video.mirror{transform:scaleX(-1)}
-#viewport{position:fixed;inset:0;overflow:hidden}
-#cam{position:absolute;inset:0;transform-style:preserve-3d;pointer-events:none}
+html,body{height:100%;background:#000;color:#fff;font:16px/1.4 var(--body);overflow:hidden;user-select:none;touch-action:none}
+
+/* ---------- eyes ---------- */
+.eye{position:fixed;overflow:hidden;background:#000;contain:strict}
+.eye.off{display:none}
+.eye video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:radial-gradient(ellipse at 50% 40%,#30344a,#0d0e16 72%);transform-origin:50% 50%}
+.eye canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.vp{position:absolute;inset:0;overflow:hidden}
+.camroot{position:absolute;inset:0;transform-style:preserve-3d;pointer-events:none}
 .obj{position:absolute;left:0;top:0;transform-style:preserve-3d;pointer-events:auto}
 .obj.hidden{visibility:hidden}
-#hands{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
-#reticle{position:fixed;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;border:2px solid rgba(255,255,255,.85);box-shadow:0 0 6px rgba(0,0,0,.5);pointer-events:none;transition:transform .12s,background .12s}
-#reticle.hov{transform:scale(.6);background:rgba(255,255,255,.9)}
-#reticle.pinch{transform:scale(1.5);background:#fff;border-color:#fff}
+.obj.dim{opacity:.28;pointer-events:none;transition:opacity .25s}
+.ret{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;border:2px solid rgba(255,255,255,.85);box-shadow:0 0 6px rgba(0,0,0,.5);pointer-events:none;transition:transform .12s,background .12s,opacity .2s}
+.ret.hov{transform:scale(.6);background:#fff}
+.ret.pinch{transform:scale(1.5);background:var(--mint);border-color:var(--mint)}
+.ret.dim{opacity:.25}
+.ret.hold{border-color:var(--violet);box-shadow:0 0 0 6px rgba(123,79,255,.35)}
+.estats{position:absolute;left:8px;top:8px;font:500 10px/1.45 var(--mono);background:rgba(0,0,0,.5);padding:5px 7px;border-radius:8px;white-space:pre;pointer-events:none;display:none}
+body.stats .estats{display:block}
+.etoast{position:absolute;left:50%;bottom:12%;transform:translateX(-50%);background:rgba(20,20,32,.72);padding:7px 13px;border-radius:14px;font-size:13px;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
+.etoast.on{opacity:1}
 
-/* glass windows */
+/* ---------- glass windows ---------- */
 .win{background:var(--glass);border-radius:34px;box-shadow:inset 0 0 0 1px var(--line),inset 0 1px 0 rgba(255,255,255,.28),0 24px 60px rgba(0,0,0,.35);overflow:hidden;position:relative}
-body.noblur .win{background:rgba(40,40,44,.84)}
-#glass{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
-.win h2{font-size:28px;font-weight:650;letter-spacing:-.01em}
-.win .sub{color:var(--dim);font-size:16px}
-.hit{transition:background .15s,transform .15s,box-shadow .15s;border-radius:18px}
-.hit.hov{background:var(--glass-hi);box-shadow:0 0 0 1px rgba(255,255,255,.12)}
-.hit.press{transform:scale(.94);background:rgba(255,255,255,.28)}
+body.noblur .win{background:rgba(34,35,52,.86)}
+.win h2{font:650 28px/1.1 var(--disp);letter-spacing:-.01em}
+.sub{color:var(--dim);font-size:15px}
+.lbl{font:500 11px/1 var(--mono);color:var(--mint);text-transform:none;letter-spacing:.02em}
+[data-act],[data-slider]{transition:background .15s,transform .15s,box-shadow .15s}
+.hit{border-radius:18px}
+.hit.hov{background:rgba(255,255,255,.16);box-shadow:0 0 0 1px rgba(255,255,255,.12)}
+.hit.press{transform:scale(.95);background:rgba(255,255,255,.28)}
 .wctl{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:14px;height:30px}
-.dot{width:26px;height:26px;border-radius:50%;background:rgba(80,80,84,.6);display:grid;place-items:center}
+.dot{width:28px;height:28px;border-radius:50%;background:rgba(80,80,96,.65);display:grid;place-items:center}
 .dot svg{width:12px;height:12px}
-.grab{width:150px;height:12px;border-radius:8px;background:rgba(230,230,235,.55)}
-.grab.hov,.dot.hov{background:rgba(255,255,255,.95)}
+.grab{width:150px;height:12px;border-radius:8px;background:rgba(230,230,240,.55);transition:transform .15s,background .15s}
+.grab.hov,.dot.hov{background:#fff}
 .grab.hov{transform:scaleY(1.4)}
 .dot.hov svg path{stroke:#222}
-.wrapping.dragging .win{box-shadow:inset 0 0 0 2px rgba(255,255,255,.6),0 30px 80px rgba(0,0,0,.45)}
+.wrapping.dragging .win{box-shadow:inset 0 0 0 2px var(--mint),0 30px 80px rgba(0,0,0,.45)}
 
 /* home */
-#home .win,body.noblur #home .win{background:transparent;box-shadow:none;overflow:visible;padding:10px}
-.grid{display:grid;grid-template-columns:repeat(4,128px);gap:22px 26px}
+.home .win{background:transparent!important;box-shadow:none;overflow:visible;padding:6px}
+.grid{display:grid;grid-template-columns:repeat(4,124px);gap:16px 22px}
 .app{display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px 0;border-radius:24px}
-.ico{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 2px 0 rgba(255,255,255,.4),0 10px 24px rgba(0,0,0,.35)}
-.ico svg{width:46px;height:46px}
-.app span{font-size:17px;text-shadow:0 1px 3px rgba(0,0,0,.6)}
-.app.hov .ico{transform:scale(1.08);box-shadow:inset 0 2px 0 rgba(255,255,255,.55),0 0 0 4px rgba(255,255,255,.35),0 14px 30px rgba(0,0,0,.4)}
+.ico{width:92px;height:92px;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 2px 0 rgba(255,255,255,.4),0 10px 24px rgba(0,0,0,.35);transition:transform .15s,box-shadow .15s}
+.ico svg{width:44px;height:44px}
+.app span{font-size:16px;font-weight:500;text-shadow:0 1px 3px rgba(0,0,0,.7)}
 .app.hov{background:none;box-shadow:none}
-.ico{transition:transform .15s,box-shadow .15s}
+.app.hov .ico{transform:scale(1.08);box-shadow:inset 0 2px 0 rgba(255,255,255,.55),0 0 0 4px rgba(46,233,165,.55),0 14px 30px rgba(0,0,0,.4)}
+.app.press .ico{transform:scale(.94)}
+.strip{display:flex;justify-content:center;gap:10px;margin-top:22px}
+.pill{height:52px;min-width:52px;padding:0 18px;border-radius:26px;display:flex;align-items:center;justify-content:center;gap:8px;background:rgba(40,40,56,.62);box-shadow:inset 0 0 0 1px var(--line);font-weight:500;font-size:15px}
+.pill svg{width:20px;height:20px}
+.pill.on{background:rgba(46,233,165,.28);box-shadow:inset 0 0 0 1px rgba(46,233,165,.7)}
+.pill .zv{font:500 14px var(--mono);min-width:44px;text-align:center}
+
+/* scrollers */
+.scroller{overflow:hidden;position:relative}
+.scroller .inner{}
 
 /* notes */
-.notes{display:grid;grid-template-columns:230px 1fr;height:440px}
-.nlist{border-right:1px solid var(--line);overflow:hidden;padding:18px 10px}
-.scroller{overflow:hidden;height:100%;position:relative}
-.scroller .inner{will-change:transform}
+.notes{display:grid;grid-template-columns:230px 1fr;width:680px;height:440px}
+.nlist{border-right:1px solid var(--line);padding:16px 10px}
+.nlist .scroller{height:100%}
 .nitem{padding:12px 14px;margin-bottom:4px}
-.nitem b{display:block;font-size:17px;font-weight:600}
-.nitem small{color:var(--dim);font-size:14px}
-.nitem.sel{background:rgba(255,255,255,.22)}
-.nbody{padding:26px 30px;overflow:hidden}
-.nbody p{color:rgba(255,255,255,.86);font-size:17px;margin-top:12px}
+.nitem b{display:block;font-size:16px;font-weight:600}
+.nitem small{color:var(--dim);font-size:13px}
+.nitem.sel{background:rgba(123,79,255,.38)}
+.nbody{padding:26px 30px}
+.nbody p{color:rgba(255,255,255,.88);font-size:17px;margin-top:14px;white-space:pre-line}
 
 /* photos */
-.photos{width:560px;height:460px;padding:22px}
+.photos{width:580px;height:480px;padding:22px}
 .pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
-.ph{aspect-ratio:1;border-radius:14px}
-.ph.hov{outline:3px solid #fff;outline-offset:-3px;transform:scale(1.03)}
-.big{position:absolute;inset:0;border-radius:34px;display:none}
+.ph{aspect-ratio:1;border-radius:14px;background-size:cover}
+.ph.hov{outline:3px solid #fff;outline-offset:-3px}
+.big{position:absolute;inset:0;display:none;background:#000;overflow:hidden}
 .big.on{display:block}
+.bigimg{position:absolute;inset:0;background-size:contain;background-repeat:no-repeat;background-position:center;transform-origin:50% 50%}
+.zbar{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:8px;z-index:2}
+.zbar .pill{height:44px;min-width:44px;padding:0 14px;background:rgba(20,20,32,.7)}
+.bigx{position:absolute;right:14px;top:14px;z-index:2}
 
 /* music */
-.music{width:460px;padding:24px;display:grid;grid-template-columns:130px 1fr;gap:20px;align-items:center}
-.art{width:130px;height:130px;border-radius:20px;background:conic-gradient(from 210deg,#ff5f6d,#ffc371,#47d1a8,#4a7cff,#ff5f6d);box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.music{width:480px;padding:24px;display:grid;grid-template-columns:130px 1fr;gap:20px;align-items:center}
+.art{width:130px;height:130px;border-radius:22px;background:conic-gradient(from 210deg,#7b4fff,#2ee9a5,#ffb547,#7b4fff);box-shadow:0 10px 30px rgba(0,0,0,.4);display:grid;place-items:center}
+.art svg{width:70px;height:70px}
 .bar{height:6px;border-radius:3px;background:rgba(255,255,255,.25);margin:14px 0 6px;overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:#fff}
+.bar i{display:block;height:100%;width:0;background:var(--mint)}
 .mctl{display:flex;gap:10px;margin-top:8px}
 .btn{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.12)}
 .btn svg{width:22px;height:22px}
 
 /* clock */
-.clock{width:300px;padding:24px 28px}
-.clock .t{font-size:64px;font-weight:300;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1}
+.clock{width:340px;padding:24px 28px}
+.clock .t{font:300 62px/1 var(--body);letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin-top:6px}
+.clock .row2{display:flex;justify-content:space-between;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:15px}
+
+/* environments */
+.envs{width:620px;padding:24px}
+.ecards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+.ecard{border-radius:22px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.ecard .sw{height:110px;border-radius:16px;box-shadow:inset 0 0 0 1px var(--line)}
+.ecard b{font-weight:600;font-size:15px;padding:0 4px}
+.ecard small{color:var(--dim);font-size:13px;padding:0 4px;margin-top:-6px}
+.ecard.sel{background:rgba(46,233,165,.2);box-shadow:inset 0 0 0 2px rgba(46,233,165,.75)}
 
 /* settings */
-.settings{width:520px;padding:24px 26px}
-.row{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;margin-top:6px;gap:16px}
-.row label{font-size:17px}
-.row .v{color:var(--dim);font-variant-numeric:tabular-nums;font-size:15px;min-width:52px;text-align:right}
+.settings{width:560px;height:480px;padding:22px 24px 0}
+.settings .scroller{height:410px;margin-top:8px}
+.sect{margin:16px 4px 4px}
+.row{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;margin-top:4px;gap:14px;min-height:50px}
+.row label{font-size:16px;flex:none;max-width:210px}
+.row .v{color:var(--dim);font:500 13px var(--mono);min-width:58px;text-align:right}
 .tog{width:56px;height:32px;border-radius:16px;background:rgba(255,255,255,.22);position:relative;transition:background .2s;flex:none}
 .tog::after{content:"";position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:left .2s}
-.tog.on{background:#34c759}.tog.on::after{left:27px}
+.tog.on{background:var(--mint)}.tog.on::after{left:27px}
 .sl{flex:1;height:30px;position:relative;border-radius:15px;background:rgba(255,255,255,.14);overflow:hidden}
-.sl i{position:absolute;inset:0 auto 0 0;background:rgba(255,255,255,.75);border-radius:15px}
-.sl.hov{box-shadow:0 0 0 2px rgba(255,255,255,.5)}
+.sl i{position:absolute;inset:0 auto 0 0;background:rgba(255,255,255,.78);border-radius:15px}
+.sl.hov{box-shadow:0 0 0 2px rgba(46,233,165,.8)}
+.valbtn{font:500 13px var(--mono);color:var(--mint);max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
-/* tester */
-.tester{width:380px;padding:22px;text-align:center}
-.big-btn{margin:16px auto 6px;width:170px;height:170px;border-radius:50%;display:grid;place-items:center;font-size:44px;font-weight:600;background:rgba(255,255,255,.12);font-variant-numeric:tabular-nums}
+/* calibrate */
+.cal{width:420px;padding:22px;text-align:center}
+.target{margin:16px auto 6px;width:170px;height:170px;border-radius:50%;display:grid;place-items:center;font:600 46px var(--body);background:rgba(123,79,255,.3);box-shadow:inset 0 0 0 2px rgba(123,79,255,.7);font-variant-numeric:tabular-nums}
+.meter{height:10px;border-radius:5px;background:rgba(255,255,255,.15);margin:14px 10px 4px;position:relative;overflow:hidden}
+.meter i{position:absolute;inset:0 auto 0 0;background:var(--mint)}
+.meter b{position:absolute;top:0;bottom:0;width:2px;background:#fff}
 
-/* HUD */
-#hud{position:fixed;top:max(10px,env(safe-area-inset-top));left:10px;right:10px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;font-size:12px}
-#stats{background:rgba(0,0,0,.45);padding:6px 9px;border-radius:10px;line-height:1.45;font-variant-numeric:tabular-nums;white-space:pre}
-#hudbtns{display:flex;gap:8px;pointer-events:auto}
-#hudbtns button{font:600 13px system-ui,sans-serif;color:#fff;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.25);border-radius:20px;padding:9px 14px}
-#hud.min #stats{display:none}
+/* about */
+.about{width:520px;padding:26px}
+.about .top{display:flex;gap:18px;align-items:center}
+.about .top svg{width:76px;height:76px;flex:none;border-radius:20px}
+.spec{margin-top:16px;border-top:1px solid var(--line)}
+.spec div{display:flex;justify-content:space-between;padding:8px 2px;border-bottom:1px solid rgba(255,255,255,.1);font-size:15px}
+.spec span:first-child{color:var(--dim)}
+.quote{margin-top:14px;font-size:15px}
+.quote cite{display:block;color:var(--dim);font-style:normal;font-size:13px;margin-top:2px}
+.fine{margin-top:14px;font:500 10.5px/1.5 var(--mono);color:rgba(255,255,255,.45)}
 
-/* start */
-#start{position:fixed;inset:0;display:flex;overflow-y:auto;background:radial-gradient(ellipse at 50% 30%,#2b3140,#07080a 75%);z-index:10;padding:24px}
-#start .card{max-width:440px;text-align:center;margin:auto}
-@media (max-height:560px){#start p{margin-top:6px}#go{margin-top:14px}}
-#start h1{font-size:34px;font-weight:650;letter-spacing:-.02em}
-#start p{color:var(--dim);margin-top:12px;font-size:16px}
-#start ul{text-align:left;color:rgba(255,255,255,.82);margin:18px auto 0;padding-left:20px;font-size:15px;max-width:360px}
-#start li{margin-top:6px}
-#go{margin-top:26px;font:600 18px system-ui,sans-serif;color:#000;background:#fff;border:0;border-radius:30px;padding:15px 38px}
-#status{margin-top:14px;color:var(--dim);font-size:14px;min-height:20px}
-#toast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(0,0,0,.6);padding:8px 14px;border-radius:16px;font-size:13px;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
-#toast.on{opacity:1}
+/* ---------- boot ---------- */
+.boot{position:absolute;inset:0;background:var(--navy);display:grid;place-items:center;z-index:5;transition:opacity .7s}
+.boot.gone{opacity:0;pointer-events:none}
+.boot .in{text-align:center;width:80%}
+.boot svg{width:min(42vh,56%);height:auto;overflow:visible}
+.boot .ring{stroke-dasharray:640;stroke-dashoffset:640;animation:draw 1.1s cubic-bezier(.6,0,.2,1) .15s forwards}
+.boot .brk{opacity:0;animation:brk .7s cubic-bezier(.2,.8,.2,1) .9s forwards}
+.boot .brk.l{--dx:-60px}.boot .brk.r{--dx:60px}
+.boot .wm{font:650 clamp(22px,7vh,44px)/1 var(--disp);letter-spacing:-.02em;margin-top:2vh;opacity:0;animation:fade .6s 1.5s forwards}
+.boot .by{font:500 clamp(9px,2.4vh,12px) var(--mono);color:var(--dim);margin-top:.8vh;opacity:0;animation:fade .6s 1.7s forwards}
+.boot .prog{width:46%;height:3px;border-radius:2px;background:rgba(255,255,255,.12);margin:3.5vh auto 0;overflow:hidden;opacity:0;animation:fade .4s 1.8s forwards}
+.boot .prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--violet),var(--mint));transition:width .4s}
+.boot .line{font:500 clamp(9px,2.3vh,11px) var(--mono);color:rgba(255,255,255,.5);margin-top:1.2vh;min-height:1.4em}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes brk{from{opacity:0;transform:translateX(var(--dx))}to{opacity:1;transform:none}}
+@keyframes fade{to{opacity:1}}
+
+/* ---------- setup (phone screen, before the headset) ---------- */
+#setup{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 20%,#2a2b48,var(--navy) 70%);display:flex;overflow-y:auto;z-index:20;padding:20px max(20px,env(safe-area-inset-right)) 20px max(20px,env(safe-area-inset-left))}
+#setup .card{margin:auto;max-width:620px;width:100%;text-align:center}
+#setup .logo{width:84px;height:84px;border-radius:22px}
+#setup h1{font:650 40px/1.05 var(--disp);letter-spacing:-.02em;margin-top:10px}
+#setup .tag{font:500 12px var(--mono);color:var(--mint);margin-top:6px}
+#setup p{color:var(--dim);margin:12px auto 0;max-width:480px}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}
+.modes button{font:inherit;color:#fff;text-align:left;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);border-radius:20px;padding:16px;min-height:44px}
+.modes button b{display:block;font-size:18px;font-weight:600}
+.modes button span{display:block;color:var(--dim);font-size:14px;margin-top:4px}
+.modes button.pri{background:var(--violet);border-color:var(--violet)}
+.modes button.pri span{color:rgba(255,255,255,.85)}
+#setup ul{text-align:left;margin:20px auto 0;padding-left:20px;color:rgba(255,255,255,.8);font-size:14.5px;max-width:520px}
+#setup li{margin-top:5px}
+#setup .err{color:#ffb547;margin-top:12px;font-size:14px;min-height:18px}
+@media(max-width:520px){.modes{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<video id="video" playsinline muted autoplay></video>
-<canvas id="glass"></canvas>
-<div id="viewport"><div id="cam"></div></div>
-<canvas id="hands"></canvas>
-<div id="reticle"></div>
-<div id="hud"><div id="stats">starting…</div><div id="hudbtns"><button id="bHome">Home</button><button id="bRecenter">Recenter</button><button id="bHud">Stats</button></div></div>
-<div id="toast"></div>
-<div id="start"><div class="card">
-  <h1>Vision Test</h1>
-  <p>A single-screen test of a visionOS-style interface: your camera is the room, windows float in it, and you select by aiming and pinching.</p>
-  <button id="go">Start</button>
-  <div id="status"></div>
+
+<div id="setup"><div class="card">
+  <svg class="logo" viewBox="0 0 1024 1024" data-logo></svg>
+  <h1>oVision</h1>
+  <div class="tag">Spatial computing by Oddly, Inc.</div>
+  <p>Put your phone in a headset, plug in a camera, and the room becomes your screen. Choose how you're using it.</p>
+  <div class="modes">
+    <button class="pri" id="goHeadset"><b>Headset</b><span>Two views, one per eye. Start, then slide the phone into the headset.</span></button>
+    <button id="goHand"><b>Handheld</b><span>One full-screen view, for testing without a headset.</span></button>
+  </div>
+  <div class="err" id="setupErr"></div>
   <ul>
-    <li><b>Aim:</b> move the phone. The dot in the middle is where you're looking.</li>
-    <li><b>Tap:</b> hold your free hand in front of the back camera and pinch thumb and index finger.</li>
-    <li><b>Move a window:</b> pinch and hold the bar under it, then turn or move your hand.</li>
-    <li><b>Scroll / sliders:</b> pinch on them and move your hand.</li>
-    <li><b>Home:</b> pinch and hold on empty space for about a second (or tap Home at the top).</li>
-    <li><b>No hand handy?</b> Touching the screen counts as a pinch at the dot.</li>
+    <li><b>Aim</b> with your head, or point with your hand: the circle by your fingers selects too.</li>
+    <li><b>Pinch</b> thumb and index finger to tap. Pinch the bar under a window to move it.</li>
+    <li><b>Two-hand pinch:</b> on a window to resize it, on a photo to zoom it, on empty space to zoom the room.</li>
+    <li><b>Home:</b> pinch and hold on empty space for about a second.</li>
+    <li>A Bluetooth controller button, Enter or Space also count as a pinch. A USB webcam is picked automatically if your phone shares it with the browser; change it in Settings.</li>
   </ul>
 </div></div>
 
+<div class="eye" id="eye0"></div>
+<div class="eye off" id="eye1"></div>
+
 <script type="module">
 {
-const $ = s => document.querySelector(s);
-const video = $('#video'), cam = $('#cam'), viewport = $('#viewport'), hcv = $('#hands'), hctx = hcv.getContext('2d');
-const reticle = $('#reticle'), stats = $('#stats'), statusEl = $('#status'), toastEl = $('#toast');
-const D2R = Math.PI/180, R = 1000;
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const D2R = Math.PI/180, R = 1000;           // 1 world unit = 1 mm, windows sit about 1 m away
 const MP_VER = '0.10.14';
 const MP_URL = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VER}/vision_bundle.mjs`;
 const MP_WASM = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VER}/wasm`;
 const MODEL = 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
 
-/* ---------- settings ---------- */
-const S = { camFov: 70, blur: true, skeleton: true, mirror: false, pinchOn: 0.32, smooth: 0.5 };
-try { Object.assign(S, JSON.parse(localStorage.getItem('vt-settings') || '{}')); } catch {}
-const save = () => { try { localStorage.setItem('vt-settings', JSON.stringify(S)); } catch {} };
+/* ================= settings ================= */
+const DEF = { mode: 'stereo', ipd: 400, eyeSize: 1, eyeY: 0, depth: 60, camFov: 80, zoom: 1, camId: '', mirror: null,
+  pinchOn: 0.32, smooth: 0.5, skeleton: true, handCursor: true, blur: true, stats: false, env: 'reality' };
+const S = { ...DEF };
+try { Object.assign(S, JSON.parse(localStorage.getItem('ovision') || '{}')); } catch {}
+const save = () => { try { localStorage.setItem('ovision', JSON.stringify(S)); } catch {} };
 
-/* ---------- quaternion / matrix math (three.js conventions) ---------- */
-const qMul = (a, b) => [
-  a[3]*b[0] + a[0]*b[3] + a[1]*b[2] - a[2]*b[1],
-  a[3]*b[1] - a[0]*b[2] + a[1]*b[3] + a[2]*b[0],
-  a[3]*b[2] + a[0]*b[1] - a[1]*b[0] + a[2]*b[3],
-  a[3]*b[3] - a[0]*b[0] - a[1]*b[1] - a[2]*b[2]];
-const qAxis = (ax, ay, az, ang) => { const s = Math.sin(ang/2); return [ax*s, ay*s, az*s, Math.cos(ang/2)]; };
-const qEulerYXZ = (x, y, z) => {
-  const c1 = Math.cos(x/2), c2 = Math.cos(y/2), c3 = Math.cos(z/2), s1 = Math.sin(x/2), s2 = Math.sin(y/2), s3 = Math.sin(z/2);
-  return [s1*c2*c3 + c1*s2*s3, c1*s2*c3 - s1*c2*s3, c1*c2*s3 - s1*s2*c3, c1*c2*c3 + s1*s2*s3];
-};
+/* ================= math (three.js conventions) ================= */
+const qMul = (a, b) => [a[3]*b[0]+a[0]*b[3]+a[1]*b[2]-a[2]*b[1], a[3]*b[1]-a[0]*b[2]+a[1]*b[3]+a[2]*b[0], a[3]*b[2]+a[0]*b[1]-a[1]*b[0]+a[2]*b[3], a[3]*b[3]-a[0]*b[0]-a[1]*b[1]-a[2]*b[2]];
+const qAxis = (x, y, z, a) => { const s = Math.sin(a/2); return [x*s, y*s, z*s, Math.cos(a/2)]; };
+const qEulerYXZ = (x, y, z) => { const c1 = Math.cos(x/2), c2 = Math.cos(y/2), c3 = Math.cos(z/2), s1 = Math.sin(x/2), s2 = Math.sin(y/2), s3 = Math.sin(z/2);
+  return [s1*c2*c3 + c1*s2*s3, c1*s2*c3 - s1*c2*s3, c1*c2*s3 - s1*s2*c3, c1*c2*c3 + s1*s2*s3]; };
 const qConj = q => [-q[0], -q[1], -q[2], q[3]];
 const qRot = (q, v) => { const p = qMul(qMul(q, [v[0], v[1], v[2], 0]), qConj(q)); return [p[0], p[1], p[2]]; };
-const compose = (p, q, s) => {
-  const [x, y, z, w] = q, x2 = x+x, y2 = y+y, z2 = z+z;
-  const xx = x*x2, xy = x*y2, xz = x*z2, yy = y*y2, yz = y*z2, zz = z*z2, wx = w*x2, wy = w*y2, wz = w*z2;
-  return [(1-(yy+zz))*s, (xy+wz)*s, (xz-wy)*s, 0, (xy-wz)*s, (1-(xx+zz))*s, (yz+wx)*s, 0,
-          (xz+wy)*s, (yz-wx)*s, (1-(xx+yy))*s, 0, p[0], p[1], p[2], 1];
-};
+const compose = (p, q, s) => { const [x, y, z, w] = q, x2 = x+x, y2 = y+y, z2 = z+z, xx = x*x2, xy = x*y2, xz = x*z2, yy = y*y2, yz = y*z2, zz = z*z2, wx = w*x2, wy = w*y2, wz = w*z2;
+  return [(1-(yy+zz))*s, (xy+wz)*s, (xz-wy)*s, 0, (xy-wz)*s, (1-(xx+zz))*s, (yz+wx)*s, 0, (xz+wy)*s, (yz-wx)*s, (1-(xx+yy))*s, 0, p[0], p[1], p[2], 1]; };
 const n = v => Math.abs(v) < 1e-10 ? 0 : +v.toFixed(6);
 const camCSS = e => `matrix3d(${[e[0],-e[1],e[2],e[3],e[4],-e[5],e[6],e[7],e[8],-e[9],e[10],e[11],e[12],-e[13],e[14],e[15]].map(n)})`;
 const objCSS = e => `translate(-50%,-50%) matrix3d(${[e[0],e[1],e[2],e[3],-e[4],-e[5],-e[6],-e[7],e[8],e[9],e[10],e[11],e[12],e[13],e[14],e[15]].map(n)})`;
 const dirOf = (yaw, pitch) => [-Math.cos(pitch)*Math.sin(yaw), Math.sin(pitch), -Math.cos(pitch)*Math.cos(yaw)];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
-/* ---------- head pose ---------- */
-const head = { q: [0,0,0,1], yaw: 0, pitch: 0, gyro: false, yawOffset: 0, lookYaw: 0, lookPitch: 0, dev: null };
-const zee = [0,0,1], q1 = [-Math.SQRT1_2, 0, 0, Math.SQRT1_2];
-function deviceQuat(a, b, g, orient) {
-  let q = qEulerYXZ(b*D2R, a*D2R, -g*D2R);
-  q = qMul(q, q1);
-  return qMul(q, qAxis(0, 0, 1, -orient*D2R));
-}
+/* ================= Oddly logo ================= */
+const LOGO = `<rect width="1024" height="1024" fill="#1b1c2e"/>
+<g fill="none" stroke-linecap="round" stroke-width="54">
+<path class="ring" pathLength="320" stroke="#7b4fff" d="M225 435A297 297 0 0 1 799 435"/>
+<path class="ring" pathLength="320" stroke="#7b4fff" d="M799 589A297 297 0 0 1 225 589"/>
+<path class="brk l" stroke="#2ee9a5" d="M450 361A222 190 0 0 0 450 662"/>
+<path class="brk r" stroke="#2ee9a5" d="M574 361A222 190 0 0 1 574 662"/></g>`;
+$$('[data-logo]').forEach(s => s.innerHTML = LOGO);
+
+/* ================= head pose ================= */
+const head = { q: [0,0,0,1], fwd: [0,0,-1], yaw: 0, pitch: 0, gyro: false, yawOffset: 0, lookYaw: 0, lookPitch: 0, dev: null };
+const q1 = [-Math.SQRT1_2, 0, 0, Math.SQRT1_2];
 const screenAngle = () => (screen.orientation && screen.orientation.angle) || window.orientation || 0;
+const deviceQuat = (a, b, g, o) => qMul(qMul(qEulerYXZ(b*D2R, a*D2R, -g*D2R), q1), qAxis(0, 0, 1, -o*D2R));
 function onOrient(e) {
   if (e.alpha == null && e.beta == null) return;
   head.dev = [e.alpha || 0, e.beta || 0, e.gamma || 0];
   if (!head.gyro) { head.gyro = true; recenter(false); }
 }
 function updateHead() {
-  let q;
-  if (head.gyro && head.dev) q = qMul(qAxis(0, 1, 0, -head.yawOffset), deviceQuat(...head.dev, screenAngle()));
-  else q = qMul(qAxis(0, 1, 0, head.lookYaw), qAxis(1, 0, 0, head.lookPitch));
-  head.q = q;
-  const f = qRot(q, [0, 0, -1]);
-  head.pitch = Math.asin(Math.max(-1, Math.min(1, f[1])));
-  head.yaw = Math.atan2(-f[0], -f[2]);
-  head.fwd = f;
+  const q = head.gyro && head.dev ? qMul(qAxis(0, 1, 0, -head.yawOffset), deviceQuat(...head.dev, screenAngle()))
+                                  : qMul(qAxis(0, 1, 0, head.lookYaw), qAxis(1, 0, 0, head.lookPitch));
+  head.q = q; const f = head.fwd = qRot(q, [0, 0, -1]);
+  head.pitch = Math.asin(clamp(f[1], -1, 1)); head.yaw = Math.atan2(-f[0], -f[2]);
 }
 function recenter(show = true) {
-  if (head.gyro && head.dev) {
-    const q = deviceQuat(...head.dev, screenAngle()); const f = qRot(q, [0, 0, -1]);
-    head.yawOffset = Math.atan2(-f[0], -f[2]);
-  } else { head.lookYaw = 0; head.lookPitch = 0; }
+  if (head.gyro && head.dev) { const f = qRot(deviceQuat(...head.dev, screenAngle()), [0, 0, -1]); head.yawOffset = Math.atan2(-f[0], -f[2]); }
+  else { head.lookYaw = 0; head.lookPitch = 0; }
   if (show) toast('Recentered');
 }
 
-/* ---------- projection ---------- */
-let W = innerWidth, H = innerHeight, persp = 600;
-function fitView() {
-  W = innerWidth; H = innerHeight;
-  hcv.width = W * devicePixelRatio; hcv.height = H * devicePixelRatio;
-  const vw = video.videoWidth || 16, vh = video.videoHeight || 9;
-  const TL = Math.tan(S.camFov/2*D2R);               // half-tan along the video's long side
-  const tY = vw >= vh ? TL * vh/vw : TL;
-  const sc = Math.max(W/vw, H/vh);
-  const fracY = H / (vh*sc);                          // portion of video height that is visible
-  let tVis = tY * fracY;
-  if (!head.gyro) tVis = Math.tan(30*D2R);            // desktop: fixed 60° view
-  persp = (H/2) / tVis;
-  viewport.style.perspective = persp + 'px';
-}
-addEventListener('resize', () => setTimeout(fitView, 60));
+/* ================= eyes ================= */
+const EYE_HTML = `<video playsinline muted autoplay></video><canvas class="env"></canvas><canvas class="glass"></canvas>
+<div class="vp"><div class="camroot"></div></div><canvas class="hand"></canvas><div class="ret"></div>
+<div class="estats" data-b="stats"></div><div class="etoast" data-b="toast"></div>
+<div class="boot"><div class="in"><svg viewBox="0 0 1024 1024">${LOGO.replace('<rect width="1024" height="1024" fill="#1b1c2e"/>', '')}</svg>
+<div class="wm">oVision</div><div class="by">by Oddly, Inc.</div><div class="prog"><i data-b="bootbar"></i></div><div class="line" data-b="bootline"></div></div></div>`;
+const eyes = [0, 1].map(i => {
+  const box = $('#eye' + i); box.innerHTML = EYE_HTML;
+  const e = { i, box, video: $('video', box), env: $('.env', box), glass: $('.glass', box), vp: $('.vp', box), root: $('.camroot', box),
+    hand: $('.hand', box), ret: $('.ret', box), boot: $('.boot', box), x: 0, y: 0, w: 1, h: 1, persp: 600, off: 0, on: i === 0 };
+  e.ectx = e.env.getContext('2d'); e.gctx = e.glass.getContext('2d'); e.hctx = e.hand.getContext('2d');
+  return e;
+});
+const E0 = eyes[0];
+let W = innerWidth, H = innerHeight;
 
-/* ---------- scene objects ---------- */
-const icon = {
-  photos: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="7" r="3.2"/><circle cx="7" cy="14" r="3.2"/><circle cx="17" cy="14" r="3.2"/></svg>',
+function layout() {
+  W = innerWidth; H = innerHeight;
+  const stereo = S.mode === 'stereo';
+  document.body.classList.toggle('stereo', stereo);
+  eyes[1].on = stereo; eyes[1].box.classList.toggle('off', !stereo);
+  if (stereo) {
+    const ipd = clamp(S.ipd, 200, W), ew = Math.min(ipd, W - ipd, W/2) * S.eyeSize || W/2, eh = H * S.eyeSize;
+    eyes.forEach((e, i) => { const cx = W/2 + (i ? 1 : -1) * ipd/2; Object.assign(e, { x: cx - ew/2, y: (H - eh)/2 + S.eyeY, w: ew, h: eh, off: (i ? 1 : -1) * S.depth/2 }); });
+  } else Object.assign(E0, { x: 0, y: 0, w: W, h: H, off: 0 });
+  for (const e of eyes) {
+    Object.assign(e.box.style, { left: e.x + 'px', top: e.y + 'px', width: e.w + 'px', height: e.h + 'px' });
+    for (const c of [e.env, e.glass, e.hand]) { c.width = Math.round(e.w * (c === e.hand ? devicePixelRatio : 1)); c.height = Math.round(e.h * (c === e.hand ? devicePixelRatio : 1)); }
+  }
+  fit();
+}
+function fit() {
+  for (const e of eyes) {
+    const vw = e.video.videoWidth || 16, vh = e.video.videoHeight || 9;
+    const TL = Math.tan(S.camFov/2*D2R), tY = vw >= vh ? TL * vh/vw : TL;
+    const sc = Math.max(e.w/vw, e.h/vh), fracY = e.h / (vh*sc);
+    const tVis = head.gyro ? tY * fracY : Math.tan(30*D2R);
+    e.persp = (e.h/2) / tVis * S.zoom;
+    e.vp.style.perspective = e.persp + 'px';
+    e.video.style.transform = `scale(${S.mirror ? -S.zoom : S.zoom},${S.zoom})`;
+  }
+}
+addEventListener('resize', () => setTimeout(layout, 80));
+
+/* ================= content ================= */
+const ICON = {
+  photos: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="7.5" r="3.2"/><circle cx="7.5" cy="14.5" r="3.2"/><circle cx="16.5" cy="14.5" r="3.2"/></svg>',
   notes: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M6 6h12M6 11h12M6 16h7"/></svg>',
   clock: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg>',
   music: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M9 17V6l10-2v11"/><circle cx="7" cy="17" r="2.2"/><circle cx="17" cy="15" r="2.2"/></svg>',
+  envs: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M3 17l5-6 4 4 3-3 6 5"/><circle cx="16" cy="7" r="2"/></svg>',
+  cal: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>',
   settings: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>',
-  tester: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>',
-  recenter: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/></svg>',
-  blur: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="5"/><path d="M4 12h16" opacity=".5"/></svg>',
+  about: `<svg viewBox="0 0 1024 1024"><g fill="none" stroke-linecap="round" stroke-width="70"><path stroke="#fff" d="M225 435A297 297 0 0 1 799 435M799 589A297 297 0 0 1 225 589"/><path stroke="#2ee9a5" d="M450 361A222 190 0 0 0 450 662M574 361A222 190 0 0 1 574 662"/></g></svg>`,
 };
-const apps = [
-  ['photos', 'Photos', 'linear-gradient(135deg,#ff9a5a,#ff4f8b)'],
-  ['notes', 'Notes', 'linear-gradient(135deg,#ffd25a,#f7a400)'],
-  ['clock', 'Clock', 'linear-gradient(135deg,#4a4a52,#18181c)'],
-  ['music', 'Music', 'linear-gradient(135deg,#ff6b7a,#e3174d)'],
-  ['tester', 'Pinch Test', 'linear-gradient(135deg,#5ad1ff,#2f6bff)'],
-  ['settings', 'Settings', 'linear-gradient(135deg,#9aa0ab,#5d636e)'],
-  ['recenter', 'Recenter', 'linear-gradient(135deg,#6be39b,#1fa45a)'],
-  ['blur', 'Glass', 'linear-gradient(135deg,#c08bff,#7a4dff)'],
+const APPS = [['photos', 'oPhotos', 'linear-gradient(135deg,#ff9a5a,#ff4f8b)'], ['notes', 'oNotes', 'linear-gradient(135deg,#ffd25a,#f7a400)'],
+  ['clock', 'Clock', 'linear-gradient(135deg,#4a4a5e,#16161f)'], ['music', 'oMusic', 'linear-gradient(135deg,#ff6b7a,#d41a52)'],
+  ['envs', 'Environments', 'linear-gradient(135deg,#5ad1ff,#2f6bff)'], ['cal', 'Calibrate', 'linear-gradient(135deg,#9b7bff,#5a2fe0)'],
+  ['settings', 'Settings', 'linear-gradient(135deg,#9aa0ab,#5d636e)'], ['about', 'About', 'linear-gradient(135deg,#2a2b48,#1b1c2e)']];
+const NOTES = [
+  ['Welcome to oVision', 'Start here', 'Look at something and pinch to open it. Or point at it with your hand: the circle by your fingers selects too.\n\nPinch and hold on empty space to bring Home back.'],
+  ['Gestures', 'The whole list', 'Pinch: tap.\nPinch the bar under a window: move it.\nPinch and move on a list: scroll.\nTwo hands on a window: resize.\nTwo hands on a photo: zoom. One hand: pan.\nTwo hands on empty space: zoom the room.'],
+  ['Headset setup', 'Lining up the lenses', 'Open Settings and adjust Lens spacing until the two views merge into one. Use Vertical offset if the image sits too high or low.\n\nTilt the camera down about 15° so your hands stay in view.'],
+  ['Memo from the CEO', 'Re: "lag"', 'oVision does not lag. Reality is early. Please stop filing tickets about reality.\n— Stephen Stubborn (pronounced Stefen Stu-Born)'],
+  ['Finance update', 'From the CFO', 'oVision ships without a phone. Customers supply the phone. This saves Oddly, Inc. the cost of the phone.\n— Stephen Stupid, CFO (no relation)'],
+  ['Terafab cafeteria', 'Santa Barbara', 'Monday: tacos.\nTuesday: tacos (spatial).\nWednesday: closed for certification. Certification: Pending.'],
+  ['Battery', 'Charge while you use it', 'The camera and hand tracking use a lot of power. A USB-C adapter with a charging port keeps sessions long.'],
+  ['Known issues', 'None', 'There are no known issues. This is not a bug. — Oddly, Inc.'],
+  ['Ideas', 'For later', 'Spatial whiteboard. A floating timer. A card that appears in the room.'],
 ];
-const notes = [
-  ['Headset build', 'Parts list and ideas', 'DESTEK V5 shell, wide-angle 60fps camera board, small USB-C OTG adapter. Tilt the camera down about 15° so hands stay in view.'],
-  ['Gesture ideas', 'Pinch, drag, resize', 'Pinch to tap. Pinch and hold the bar to move a window. Two hands pinching resizes the window you are looking at.'],
-  ['Latency notes', 'Keep it under 50 ms', 'Render windows from the gyroscope so they never lag, even if the camera feed does.'],
-  ['Card routine', 'Silent act, version 3', 'Open with the colour change, then the ambitious card, finish on the signed card in the wallet.'],
-  ['Groceries', 'Saturday', 'Eggs, rice, tortillas, coffee, apples, batteries (AA).'],
-  ['App list', 'For the home view', 'Photos, Notes, Clock, Music, Settings, a pinch tester, maybe a browser later.'],
-  ['Bug log', 'From the last test', 'Windows jitter when the phone is still — add a small dead zone to the gyroscope.'],
-  ['Ideas', 'Big and small', 'Spatial whiteboard. A floating timer. A magic trick where a card appears in the room.'],
-  ['Shopping', 'Electronics', 'Spare USB-C cable, Velcro strips, hot glue sticks.'],
-  ['Reading', 'To finish', 'Two chapters on computer vision basics.'],
-  ['Weekend', 'Plans', 'Test the headset outside in daylight; compare tracking quality.'],
-  ['Questions', 'To look up', 'Can Chrome on Android open a USB webcam with getUserMedia?'],
-];
-const photoGrads = ['#ff9966,#ff5e62','#56ccf2,#2f80ed','#a8e063,#56ab2f','#f7971e,#ffd200','#c471f5,#fa71cd','#43cea2,#185a9d','#ee0979,#ff6a00','#8e9eab,#eef2f3','#00c6ff,#0072ff','#f953c6,#b91d73','#11998e,#38ef7d','#fc4a1a,#f7b733','#4568dc,#b06ab3','#ffafbd,#ffc3a0','#2193b0,#6dd5ed','#cc2b5e,#753a88','#ee9ca7,#ffdde1','#bdc3c7,#2c3e50'];
-const wctl = `<div class="wctl"><div class="dot hit" data-action="close"><svg viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg></div><div class="grab" data-grab></div></div>`;
+function rng(seed) { let s = seed * 9301 + 49297; return () => ((s = (s * 9301 + 49297) % 233280) / 233280); }
+function photoSVG(i) {        // procedural photos (vector, so they stay sharp when zoomed)
+  const r = rng(i + 3), t = i % 4, P = [];
+  const skies = [['#ffb36b','#ff5e7e','#5b2a86'], ['#9ee7ff','#4aa3ff','#2347a8'], ['#0b1030','#1d2a6b','#5a3f9e'], ['#ffd88a','#ff9e5e','#c2416b']];
+  const sk = skies[(i + t) % 4];
+  P.push(`<defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sk[2]}"/><stop offset=".6" stop-color="${sk[1]}"/><stop offset="1" stop-color="${sk[0]}"/></linearGradient></defs><rect width="400" height="400" fill="url(#s)"/>`);
+  if (t === 2) for (let k = 0; k < 90; k++) P.push(`<circle cx="${(r()*400).toFixed(1)}" cy="${(r()*230).toFixed(1)}" r="${(r()*1.3+.3).toFixed(2)}" fill="#fff" opacity="${(r()*.7+.3).toFixed(2)}"/>`);
+  const sy = 120 + r()*110, sx = 60 + r()*280;
+  P.push(`<circle cx="${sx}" cy="${sy}" r="${18 + r()*26}" fill="${t === 2 ? '#f4f1e6' : '#fff4d6'}" opacity=".92"/>`);
+  if (t === 0 || t === 2) for (let L = 0; L < 4; L++) {        // mountain ridges
+    let d = `M0 400L0 ${230 + L*35}`; for (let x = 0; x <= 400; x += 20) d += `L${x} ${(220 + L*38 + Math.sin(x/37 + L*2 + i) * (40 - L*6) + r()*18).toFixed(1)}`;
+    P.push(`<path d="${d}L400 400Z" fill="hsl(${250 + L*8 + i*7},${30 + L*5}%,${32 - L*7}%)"/>`);
+  }
+  if (t === 1) {                                              // ocean + pier
+    P.push(`<rect y="270" width="400" height="130" fill="#1e5aa8"/>`);
+    for (let k = 0; k < 26; k++) P.push(`<rect x="${(r()*380).toFixed(0)}" y="${(280 + r()*110).toFixed(0)}" width="${(10 + r()*40).toFixed(0)}" height="2" fill="#fff" opacity=".35"/>`);
+    P.push(`<rect x="230" y="262" width="170" height="8" fill="#3a2a22"/>`); for (let x = 236; x < 400; x += 18) P.push(`<rect x="${x}" y="268" width="4" height="34" fill="#3a2a22"/>`);
+  }
+  if (t === 3) {                                              // city at dusk
+    for (let x = 0; x < 400; x += 26 + (x % 3) * 6) { const h = 80 + r()*170, w = 22 + r()*16; P.push(`<rect x="${x}" y="${400 - h}" width="${w}" height="${h}" fill="#241a3a"/>`);
+      for (let wy = 400 - h + 8; wy < 392; wy += 12) for (let wx = x + 4; wx < x + w - 4; wx += 7) if (r() > .55) P.push(`<rect x="${wx}" y="${wy}" width="3" height="5" fill="#ffd27a"/>`); }
+  }
+  if (t === 0) for (let k = 0; k < 14; k++) { const x = r()*400, y = 330 + r()*60, h = 30 + r()*30; P.push(`<path d="M${x} ${y - h}L${x - h/3} ${y}L${x + h/3} ${y}Z" fill="#14241e"/>`); }
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">${P.join('')}</svg>`;
+}
+const PHOTOS = Array.from({ length: 12 }, (_, i) => `url('data:image/svg+xml,${encodeURIComponent(photoSVG(i))}')`);
+const ENVS = [['reality', 'Reality', 'Your room, live', 'linear-gradient(135deg,#30344a,#0d0e16)'],
+  ['dusk', 'Santa Barbara Dusk', 'The Terafab overlook', 'linear-gradient(180deg,#3b2a6b,#ff7a59 70%,#1d3f7a 71%)'],
+  ['void', 'The Void', 'Nothing, beautifully', 'radial-gradient(circle at 50% 80%,#2a2b48,#07070d 70%)']];
 
-const win = {
-  home: { yaw: 0, pitch: -2, s: 1, open: true, html: `<div class="win"><div class="grid">${apps.map(([id, name, bg]) =>
-    `<div class="app hit" data-action="open:${id}"><div class="ico" style="background:${bg}">${icon[id]}</div><span>${name}</span></div>`).join('')}</div></div>` },
-  notes: { yaw: -42, pitch: 0, s: 1, open: false, html: `<div class="win" style="width:680px"><div class="notes">
-    <div class="nlist"><div class="scroller" data-scroll><div class="inner">${notes.map((x, i) =>
-      `<div class="nitem hit${i ? '' : ' sel'}" data-action="note:${i}"><b>${x[0]}</b><small>${x[1]}</small></div>`).join('')}</div></div></div>
-    <div class="nbody"><h2 id="nT"></h2><div class="sub" id="nS"></div><p id="nP"></p></div></div></div>${wctl}` },
-  photos: { yaw: 42, pitch: 0, s: 1, open: false, html: `<div class="win photos"><h2>Photos</h2><div class="sub">Pinch a tile to open it, pinch again to close</div>
-    <div class="scroller" data-scroll style="height:360px"><div class="inner"><div class="pgrid">${photoGrads.map((g, i) =>
-      `<div class="ph hit" data-action="photo:${i}" style="background:linear-gradient(135deg,${g})"></div>`).join('')}</div></div></div>
-    <div class="big hit" id="big" data-action="photo:-1"></div></div>${wctl}` },
-  clock: { yaw: -30, pitch: 26, s: 1, open: false, html: `<div class="win clock"><div class="sub" id="cD"></div><div class="t" id="cT"></div><div class="sub" id="cS" style="margin-top:8px"></div></div>${wctl}` },
-  music: { yaw: 30, pitch: 26, s: 1, open: false, html: `<div class="win music"><div class="art"></div><div>
-    <h2 style="font-size:22px">Night Drive</h2><div class="sub">Demo track</div><div class="bar"><i id="mBar"></i></div>
-    <div class="mctl"><div class="btn hit" data-action="mprev"><svg viewBox="0 0 24 24" fill="#fff"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></div>
-    <div class="btn hit" data-action="mplay" id="mPlay"></div>
-    <div class="btn hit" data-action="mnext"><svg viewBox="0 0 24 24" fill="#fff"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></div></div></div></div>${wctl}` },
-  tester: { yaw: 0, pitch: 30, s: 1, open: false, html: `<div class="win tester"><h2>Pinch Test</h2><div class="sub">Pinch the circle as fast as you can</div>
-    <div class="big-btn hit" data-action="count" id="tN">0</div><div class="sub" id="tR">pinches registered</div>
-    <div class="row hit" data-action="countreset" style="justify-content:center;margin-top:10px">Reset</div></div>${wctl}` },
-  settings: { yaw: 0, pitch: -34, s: 1, open: false, html: `<div class="win settings"><h2>Settings</h2>
-    <div class="row"><label>Camera field of view</label><div class="sl hit" data-slider="camFov" data-min="40" data-max="110"><i></i></div><span class="v" data-v="camFov"></span></div>
-    <div class="row"><label>Pinch sensitivity</label><div class="sl hit" data-slider="pinchOn" data-min="0.15" data-max="0.6"><i></i></div><span class="v" data-v="pinchOn"></span></div>
-    <div class="row"><label>Hand smoothing</label><div class="sl hit" data-slider="smooth" data-min="0" data-max="0.9"><i></i></div><span class="v" data-v="smooth"></span></div>
-    <div class="row hit" data-action="tog:blur"><label>Glass blur</label><div class="tog" data-tog="blur"></div></div>
-    <div class="row hit" data-action="tog:skeleton"><label>Show hand skeleton</label><div class="tog" data-tog="skeleton"></div></div>
-    <div class="row hit" data-action="tog:mirror"><label>Mirror camera (front or laptop camera)</label><div class="tog" data-tog="mirror"></div></div></div>${wctl}` },
+const k = (key, extra = '') => `data-k="${key}" ${extra}`;
+const WCTL = id => `<div class="wctl"><div class="dot hit" ${k(id + ':close', 'data-act="close:' + id + '"')}><svg viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg></div><div class="grab" ${k(id + ':grab', 'data-grab="' + id + '"')}></div></div>`;
+const row = (label, inner) => `<div class="row">${'<label>' + label + '</label>'}${inner}</div>`;
+const slider = (key, lo, hi, label) => row(label, `<div class="sl hit" ${k('sl:' + key, `data-slider="${key}" data-min="${lo}" data-max="${hi}"`)}><i data-fill="${key}"></i></div><span class="v" data-b="v:${key}"></span>`);
+const toggle = (key, label) => `<div class="row hit" ${k('tog:' + key, `data-act="tog:${key}"`)}><label>${label}</label><div class="tog" data-tog="${key}"></div></div>`;
+const actRow = (key, label, val) => `<div class="row hit" ${k(key, `data-act="${key}"`)}><label>${label}</label><span class="valbtn" data-b="${key}">${val}</span></div>`;
+
+const WIN = {
+  home: { yaw: 0, pitch: -4, html: () => `<div class="win"><div class="grid">${APPS.map(([id, name, bg]) =>
+    `<div class="app hit" ${k('app:' + id, `data-act="open:${id}"`)}><div class="ico" style="background:${bg}">${ICON[id]}</div><span>${name}</span></div>`).join('')}</div>
+    <div class="strip">
+      <div class="pill hit" ${k('recenter', 'data-act="recenter"')}><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/></svg>Recenter</div>
+      <div class="pill hit" ${k('zout', 'data-act="zoom:-"')}><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M6 12h12"/></svg></div>
+      <div class="pill hit" ${k('zreset', 'data-act="zoom:1"')}><span class="zv" data-b="zoomv">1.0×</span></div>
+      <div class="pill hit" ${k('zin', 'data-act="zoom:+"')}><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M6 12h12M12 6v12"/></svg></div>
+      <div class="pill hit" ${k('reality', 'data-act="reality"')} data-on="reality">Reality</div>
+    </div></div>` },
+  notes: { yaw: -40, pitch: 0, html: () => `<div class="win"><div class="notes"><div class="nlist"><div class="scroller" ${k('notes:list', 'data-scroll')}><div class="inner">${NOTES.map((x, i) =>
+    `<div class="nitem hit" ${k('note:' + i, `data-act="note:${i}"`)}><b>${x[0]}</b><small>${x[1]}</small></div>`).join('')}</div></div></div>
+    <div class="nbody"><h2 data-b="nT"></h2><div class="sub" data-b="nS"></div><p data-b="nP"></p></div></div></div>${WCTL('notes')}` },
+  photos: { yaw: 40, pitch: 0, html: () => `<div class="win photos"><h2>oPhotos</h2><div class="sub">Pinch a photo to open it. Two hands zoom, one hand pans.</div>
+    <div class="scroller" ${k('photos:grid', 'data-scroll')} style="height:370px"><div class="inner"><div class="pgrid">${PHOTOS.map((p, i) =>
+      `<div class="ph hit" ${k('ph:' + i, `data-act="photo:${i}"`)} style="background-image:${p}"></div>`).join('')}</div></div></div>
+    <div class="big" data-on="big"><div class="bigimg" data-pan ${k('bigimg')}></div>
+      <div class="pill hit bigx" ${k('bigclose', 'data-act="photo:-1"')}>Done</div>
+      <div class="zbar"><div class="pill hit" ${k('pzout', 'data-act="pzoom:-"')}>−</div><div class="pill hit" ${k('pzreset', 'data-act="pzoom:1"')}><span class="zv" data-b="pzoomv">1.0×</span></div><div class="pill hit" ${k('pzin', 'data-act="pzoom:+"')}>+</div></div></div>
+    </div>${WCTL('photos')}` },
+  clock: { yaw: -32, pitch: 26, html: () => `<div class="win clock"><div class="lbl">LOCAL</div><div class="t" data-b="cT"></div><div class="sub" data-b="cD"></div>
+    <div class="row2"><span>Terafab, Santa Barbara</span><span data-b="cSB"></span></div></div>${WCTL('clock')}` },
+  music: { yaw: 32, pitch: 26, html: () => `<div class="win music"><div class="art">${ICON.music}</div><div>
+    <h2 style="font-size:22px">Terafab Nights</h2><div class="sub">Oddly Sound Lab</div><div class="bar"><i data-fill="prog"></i></div>
+    <div class="mctl"><div class="btn hit" ${k('mprev', 'data-act="mprev"')}><svg viewBox="0 0 24 24" fill="#fff"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></div>
+    <div class="btn hit" ${k('mplay', 'data-act="mplay"')} data-b="mplay"></div>
+    <div class="btn hit" ${k('mnext', 'data-act="mnext"')}><svg viewBox="0 0 24 24" fill="#fff"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></div></div></div></div>${WCTL('music')}` },
+  envs: { yaw: 0, pitch: 28, html: () => `<div class="win envs"><h2>Environments</h2><div class="sub">Swap your room for somewhere else. Reality is the default.</div>
+    <div class="ecards">${ENVS.map(([id, name, sub, bg]) => `<div class="ecard hit" ${k('env:' + id, `data-act="env:${id}"`)} data-envc="${id}"><div class="sw" style="background:${bg}"></div><b>${name}</b><small>${sub}</small></div>`).join('')}</div></div>${WCTL('envs')}` },
+  cal: { yaw: 0, pitch: 30, html: () => `<div class="win cal"><h2>Calibrate</h2><div class="sub">Pinch the circle. Watch the meter cross the line.</div>
+    <div class="target hit" ${k('count', 'data-act="count"')} data-b="count">0</div>
+    <div class="meter"><i data-fill="pinch"></i><b data-mark></b></div><div class="sub" data-b="pinchtxt">Show a hand to the camera</div>
+    <div class="row hit" ${k('countreset', 'data-act="countreset"')} style="justify-content:center;margin-top:8px">Reset</div></div>${WCTL('cal')}` },
+  settings: { yaw: 0, pitch: -32, html: () => `<div class="win settings"><h2>Settings</h2><div class="scroller" ${k('set:list', 'data-scroll')}><div class="inner">
+    <div class="sect lbl">DISPLAY</div>
+    ${actRow('mode', 'View', 'Headset')}
+    ${slider('ipd', 260, 560, 'Lens spacing')}${slider('eyeSize', 0.6, 1, 'View size')}${slider('eyeY', -80, 80, 'Vertical offset')}${slider('depth', 0, 120, '3D depth')}
+    <div class="sect lbl">CAMERA</div>
+    ${actRow('cam', 'Camera', '…')}${slider('camFov', 40, 120, 'Field of view')}${slider('zoom', 1, 4, 'Zoom')}${toggle('mirror', 'Mirror camera')}
+    <div class="sect lbl">HANDS</div>
+    ${toggle('handCursor', 'Hand circle selects')}${slider('pinchOn', 0.15, 0.6, 'Pinch sensitivity')}${slider('smooth', 0, 0.9, 'Smoothing')}${toggle('skeleton', 'Show hand skeleton')}
+    <div class="sect lbl">SYSTEM</div>
+    ${toggle('blur', 'Glass blur')}${toggle('stats', 'Show stats')}${actRow('recenter2', 'Recenter', 'Now')}${actRow('reset', 'Reset all settings', 'Reset')}
+    <div style="height:20px"></div></div></div></div>${WCTL('settings')}` },
+  about: { yaw: 0, pitch: 0, html: () => `<div class="win about"><div class="top"><svg viewBox="0 0 1024 1024">${LOGO.replace(/ class="[^"]*"/g, '')}</svg>
+    <div><h2>oVision 1.0</h2><div class="sub">Spatial computing by Oddly, Inc.</div></div></div>
+    <div class="spec"><div><span>Display</span><span>Your phone</span></div><div><span>Cameras</span><span>1 (yours)</span></div>
+    <div><span>Eye tracking</span><span>Your neck</span></div><div><span>Weight</span><span>Varies by phone</span></div><div><span>Certification</span><span>Pending</span></div></div>
+    <div class="quote">“oVision does not lag. Reality is early.”<cite>Stephen Stubborn (pronounced Stefen Stu-Born), CEO</cite></div>
+    <div class="quote">“The phone is included. You supply it.”<cite>Stephen Stupid, CFO (no relation)</cite></div>
+    <div class="fine">Do not wear oVision while driving, swimming, or operating an Oddly Elevator. Reality may differ from Reality™. This is not a bug. — Oddly, Inc.</div></div>${WCTL('about')}` },
 };
-for (const [id, w] of Object.entries(win)) {
-  const el = document.createElement('div');
-  el.className = 'obj wrapping'; el.id = id; el.innerHTML = w.html;
-  if (id === 'home') el.querySelector('.win').insertAdjacentHTML('afterend', '');
-  cam.appendChild(el); w.el = el; w.yaw *= D2R; w.pitch *= D2R;
+const winIds = Object.keys(WIN);
+for (const [id, w] of Object.entries(WIN)) {
+  Object.assign(w, { id, yaw: w.yaw*D2R, pitch: w.pitch*D2R, s: 1, open: id === 'home', els: [] });
+  for (const e of eyes) {
+    const el = document.createElement('div'); el.className = 'obj wrapping' + (id === 'home' ? ' home' : ''); el.dataset.win = id;
+    el.innerHTML = w.html(); e.root.appendChild(el); w.els.push(el);
+  }
 }
 
-/* ---------- app state ---------- */
-let noteSel = 0, playing = false, prog = 0, count = 0;
-function showNote(i) {
-  noteSel = i;
-  win.notes.el.querySelectorAll('.nitem').forEach((e, j) => e.classList.toggle('sel', j === i));
-  $('#nT').textContent = notes[i][0]; $('#nS').textContent = notes[i][1]; $('#nP').textContent = notes[i][2];
-}
-const playSvg = '<svg viewBox="0 0 24 24" fill="#fff"><path d="M7 4v16l13-8z"/></svg>';
-const pauseSvg = '<svg viewBox="0 0 24 24" fill="#fff"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>';
+/* ---------- synced DOM helpers (both eyes hold a copy of every window) ---------- */
+const bind = (b, text) => $$(`[data-b="${b}"]`).forEach(x => { if (x.textContent !== text) x.textContent = text; });
+const bindHTML = (b, html) => $$(`[data-b="${b}"]`).forEach(x => x.innerHTML = html);
+const keyed = key => $$(`[data-k="${key}"]`);
+const cls = (key, c, on) => keyed(key).forEach(x => x.classList.toggle(c, on));
+const onFlag = (f, on) => $$(`[data-on="${f}"]`).forEach(x => x.classList.toggle('on', on));
+const fill = (f, pct) => $$(`[data-fill="${f}"]`).forEach(x => x.style.width = pct + '%');
+let toastT;
+function toast(m) { bind('toast', m); $$('.etoast').forEach(x => x.classList.add('on')); clearTimeout(toastT); toastT = setTimeout(() => $$('.etoast').forEach(x => x.classList.remove('on')), 1700); }
+
+/* ================= app state ================= */
+let noteSel = 0, playing = false, prog = 0, count = 0, front = null;
+const pz = { s: 1, x: 0, y: 0, open: false };
+const PLAY = '<svg viewBox="0 0 24 24" fill="#fff"><path d="M7 4v16l13-8z"/></svg>', PAUSE = '<svg viewBox="0 0 24 24" fill="#fff"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>';
+function showNote(i) { noteSel = i; NOTES.forEach((_, j) => cls('note:' + j, 'sel', j === i)); bind('nT', NOTES[i][0]); bind('nS', NOTES[i][1]); bind('nP', NOTES[i][2]); }
+function applyPZ() { pz.s = clamp(pz.s, 1, 6); const m = 200 * (pz.s - 1); pz.x = clamp(pz.x, -m, m); pz.y = clamp(pz.y, -m, m);
+  keyed('bigimg').forEach(x => x.style.transform = `translate(${pz.x}px,${pz.y}px) scale(${pz.s})`); bind('pzoomv', pz.s.toFixed(1) + '×'); }
+function setZoom(z) { S.zoom = clamp(z, 1, 4); fit(); syncSettings(); }
 function syncSettings() {
-  document.body.classList.toggle('noblur', !S.blur);
-  video.classList.toggle('mirror', S.mirror);
-  document.querySelectorAll('[data-tog]').forEach(t => t.classList.toggle('on', !!S[t.dataset.tog]));
-  document.querySelectorAll('[data-slider]').forEach(s => {
-    const k = s.dataset.slider, lo = +s.dataset.min, hi = +s.dataset.max;
-    s.querySelector('i').style.width = ((S[k] - lo) / (hi - lo) * 100) + '%';
-  });
-  document.querySelectorAll('[data-v]').forEach(v => {
-    const k = v.dataset.v; v.textContent = k === 'camFov' ? Math.round(S[k]) + '°' : S[k].toFixed(2);
-  });
+  document.body.classList.toggle('noblur', !S.blur); document.body.classList.toggle('stats', S.stats);
+  $$('[data-tog]').forEach(t => t.classList.toggle('on', !!S[t.dataset.tog]));
+  $$('[data-slider]').forEach(s => { const key = s.dataset.slider, lo = +s.dataset.min, hi = +s.dataset.max; s.firstElementChild.style.width = ((S[key] - lo)/(hi - lo)*100) + '%'; });
+  const fmt = { ipd: v => Math.round(v) + ' px', eyeSize: v => Math.round(v*100) + '%', eyeY: v => Math.round(v) + ' px', depth: v => Math.round(v) + ' mm', camFov: v => Math.round(v) + '°', zoom: v => v.toFixed(1) + '×' };
+  for (const key of ['ipd', 'eyeSize', 'eyeY', 'depth', 'camFov', 'zoom', 'pinchOn', 'smooth']) bind('v:' + key, fmt[key] ? fmt[key](S[key]) : S[key].toFixed(2));
+  bind('mode', S.mode === 'stereo' ? 'Headset (two views)' : 'Handheld (one view)');
+  bind('zoomv', S.zoom.toFixed(1) + '×');
+  onFlag('reality', S.env === 'reality');
+  $$('[data-envc]').forEach(c => c.classList.toggle('sel', c.dataset.envc === S.env));
+  for (const e of eyes) e.video.style.visibility = S.env === 'reality' ? 'visible' : 'hidden';
 }
+function angleTo(w) { const d = dirOf(w.yaw, w.pitch), f = head.fwd; return Math.acos(clamp(d[0]*f[0] + d[1]*f[1] + d[2]*f[2], -1, 1)); }
 function openWin(id) {
-  const w = win[id]; if (!w) return;
-  if (!w.open || angleTo(w) > 35*D2R) {
-    w.yaw = head.yaw; w.pitch = Math.max(-25*D2R, Math.min(25*D2R, head.pitch)); w.s = 1;
-  }
-  w.open = true; bringFront(w);
-  if (id !== 'home') win.home.open = false;   // like visionOS: launching an app dismisses Home
+  const w = WIN[id]; if (!w) return;
+  if (!w.open || angleTo(w) > 35*D2R) { w.yaw = head.yaw; w.pitch = clamp(head.pitch, -25*D2R, 25*D2R); w.s = 1; }
+  w.open = true; front = w; WIN.home.open = false;
 }
-let front = null; const bringFront = w => { if (w !== win.home) front = w; };
-function showHome() { const h = win.home; h.yaw = head.yaw; h.pitch = Math.max(-20*D2R, Math.min(20*D2R, head.pitch)); h.open = true; front = null; }
-function angleTo(w) { const d = dirOf(w.yaw, w.pitch), f = head.fwd || [0,0,-1]; return Math.acos(Math.max(-1, Math.min(1, d[0]*f[0] + d[1]*f[1] + d[2]*f[2]))); }
+function showHome() { const h = WIN.home; h.yaw = head.yaw; h.pitch = clamp(head.pitch - 4*D2R, -20*D2R, 20*D2R); h.open = true; front = null; }
 
+/* ---------- a tiny synth for oMusic ---------- */
+let ac = null, nextT = 0, step = 0, song = 0;
+const SONGS = [[57, 60, 64, 67, 64, 60, 55, 59, 62, 67, 62, 59, 53, 57, 60, 65, 60, 57, 52, 55, 59, 64, 59, 55], [62, 66, 69, 74, 69, 66, 59, 62, 66, 71, 66, 62, 55, 59, 62, 67, 62, 59, 57, 61, 64, 69, 64, 61]];
+function audio() { if (!ac) try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch {} if (ac && ac.state === 'suspended') ac.resume(); return ac; }
+function blip(f, t, d, g = .05, type = 'triangle') { const o = ac.createOscillator(), v = ac.createGain(); o.type = type; o.frequency.value = f;
+  v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(g, t + .015); v.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(v).connect(ac.destination); o.start(t); o.stop(t + d + .05); }
+function musicTick() {
+  if (!playing || !ac) return;
+  while (nextT < ac.currentTime + .25) { const notes = SONGS[song], m = notes[step % notes.length]; blip(440 * 2 ** ((m - 69)/12), nextT, .4);
+    if (step % 6 === 0) blip(440 * 2 ** ((m - 81)/12), nextT, 1.2, .06, 'sine'); nextT += .18; step++; }
+  prog = (step % 96) / 96;
+}
+function chime() { if (!audio()) return; const t = ac.currentTime + .05; [[72, 0], [79, .16], [84, .32]].forEach(([m, d]) => blip(440 * 2 ** ((m - 69)/12), t + d, 1.4, .06, 'sine')); }
+
+/* ================= actions ================= */
 function act(a, el) {
-  const [k, v] = a.split(':');
-  if (k === 'open') {
-    if (v === 'recenter') { recenter(); win.home.yaw = 0; win.home.pitch = -2*D2R; return; }
-    if (v === 'blur') { S.blur = !S.blur; save(); syncSettings(); toast('Glass blur ' + (S.blur ? 'on' : 'off')); return; }
-    return openWin(v);
+  const [kk, v] = a.split(':');
+  switch (kk) {
+    case 'open': return openWin(v);
+    case 'close': WIN[v].open = false; if (front === WIN[v]) front = null; return;
+    case 'recenter': case 'recenter2': recenter(); return;
+    case 'zoom': setZoom(v === '+' ? S.zoom + .5 : v === '-' ? S.zoom - .5 : 1); save(); toast('Zoom ' + S.zoom.toFixed(1) + '×'); return;
+    case 'reality': S.env = S.env === 'reality' ? (S.lastEnv || 'dusk') : 'reality'; if (S.env !== 'reality') S.lastEnv = S.env; save(); syncSettings(); return;
+    case 'env': S.env = v; if (v !== 'reality') S.lastEnv = v; save(); syncSettings(); return;
+    case 'note': return showNote(+v);
+    case 'photo': if (+v < 0) { pz.open = false; onFlag('big', false); return; }
+      keyed('bigimg').forEach(x => x.style.backgroundImage = PHOTOS[+v]); pz.open = true; pz.s = 1; pz.x = pz.y = 0; applyPZ(); onFlag('big', true); return;
+    case 'pzoom': pz.s = v === '+' ? pz.s * 1.5 : v === '-' ? pz.s / 1.5 : 1; if (pz.s <= 1) pz.x = pz.y = 0; applyPZ(); return;
+    case 'mplay': playing = !playing; if (playing && audio()) nextT = ac.currentTime + .05; bindHTML('mplay', playing ? PAUSE : PLAY); return;
+    case 'mprev': case 'mnext': song = (song + 1) % SONGS.length; step = 0; prog = 0; return;
+    case 'count': count++; bind('count', String(count)); return;
+    case 'countreset': count = 0; bind('count', '0'); return;
+    case 'tog': S[v] = !S[v]; save(); syncSettings(); if (v === 'mirror') fit(); return;
+    case 'mode': S.mode = S.mode === 'stereo' ? 'mono' : 'stereo'; save(); layout(); syncSettings(); return;
+    case 'cam': return nextCamera();
+    case 'reset': { const keep = S.camId; Object.assign(S, DEF, { camId: keep }); save(); layout(); syncSettings(); toast('Settings reset'); return; }
   }
-  if (k === 'close') { const w = win[el.closest('.wrapping').id]; w.open = false; return; }
-  if (k === 'note') return showNote(+v);
-  if (k === 'photo') { const b = $('#big'); if (+v < 0) b.classList.remove('on'); else { b.style.background = `linear-gradient(135deg,${photoGrads[+v]})`; b.classList.add('on'); } return; }
-  if (k === 'mplay') { playing = !playing; $('#mPlay').innerHTML = playing ? pauseSvg : playSvg; return; }
-  if (k === 'mprev') { prog = 0; return; }
-  if (k === 'mnext') { prog = 0; return; }
-  if (k === 'count') { count++; $('#tN').textContent = count; return; }
-  if (k === 'countreset') { count = 0; $('#tN').textContent = 0; return; }
-  if (k === 'tog') { S[v] = !S[v]; save(); syncSettings(); return; }
 }
 
-/* ---------- render ---------- */
+/* ================= render ================= */
 function render() {
-  const e = compose([0,0,0], qConj(head.q), 1);
-  cam.style.transform = `translateZ(${n(persp)}px) ${camCSS(e)} translate(${W/2}px,${H/2}px)`;
-  for (const w of Object.values(win)) {
+  const qi = qConj(head.q);
+  for (const e of eyes) {
+    if (!e.on) continue;
+    const m = compose([0, 0, 0], qi, 1); m[12] = -e.off;     // each eye sits a little left or right of centre
+    e.root.style.transform = `translateZ(${n(e.persp)}px) ${camCSS(m)} translate(${n(e.w/2)}px,${n(e.h/2)}px)`;
+  }
+  for (const w of Object.values(WIN)) {
     const vis = w.open && angleTo(w) < 100*D2R;
-    w.el.classList.toggle('hidden', !vis);
+    const dim = WIN.home.open && w.id !== 'home';   // Home comes forward, everything else steps back
+    for (const el of w.els) { el.classList.toggle('hidden', !vis); el.classList.toggle('dim', dim); }
+    w.dim = dim;
     if (!vis) continue;
-    const q = qMul(qAxis(0, 1, 0, w.yaw), qAxis(1, 0, 0, w.pitch));
-    const d = dirOf(w.yaw, w.pitch), r = w === front ? R*0.92 : w === win.home ? R*0.96 : R;   // focused window sits a bit closer
-    w.q = q; w.pos = [d[0]*r, d[1]*r, d[2]*r];
-    w.el.style.transform = objCSS(compose(w.pos, q, w.s));
+    w.q = qMul(qAxis(0, 1, 0, w.yaw), qAxis(1, 0, 0, w.pitch));
+    const d = dirOf(w.yaw, w.pitch), r = w.id === 'home' ? R*0.86 : w === front ? R*0.92 : R;
+    w.pos = [d[0]*r, d[1]*r, d[2]*r];
+    const t = objCSS(compose(w.pos, w.q, w.s));
+    for (const el of w.els) if (el.style.transform !== t) el.style.transform = t;
   }
-  drawGlass();
+}
+function project(e, w, lx, ly, qi) {
+  const v = qRot(w.q, [lx*w.s, -ly*w.s, 0]), c = qRot(qi, [v[0] + w.pos[0], v[1] + w.pos[1], v[2] + w.pos[2]]);
+  c[0] -= e.off; if (c[2] > -10) return null;
+  return [e.w/2 + e.persp*c[0]/-c[2], e.h/2 - e.persp*c[1]/-c[2]];
 }
 
-/* ---------- frosted glass ----------
-   Chrome's backdrop-filter breaks on 3D-tilted elements, so the blur is drawn here instead:
-   a heavily downscaled + blurred copy of the camera, clipped to each window's projected outline. */
-const gcv = $('#glass'), gctx = gcv.getContext('2d');
-const sm = document.createElement('canvas'), smx = sm.getContext('2d');
-const bl = document.createElement('canvas'), blx = bl.getContext('2d');
-const qInvHead = () => qConj(head.q);
-function project(w, lx, ly, qi) {
-  const v = qRot(w.q, [lx*w.s, -ly*w.s, 0]);
-  const c = qRot(qi, [v[0] + w.pos[0], v[1] + w.pos[1], v[2] + w.pos[2]]);
-  if (c[2] > -10) return null;
-  return [W/2 + persp*c[0]/-c[2], H/2 - persp*c[1]/-c[2]];
+/* ---------- environments (drawn per eye on a canvas) ---------- */
+const STARS = Array.from({ length: 420 }, (_, i) => { const r = rng(i + 77); const y = r()*1.9 - .9, a = r()*Math.PI*2, c = Math.sqrt(1 - y*y);
+  return [c*Math.cos(a), y, c*Math.sin(a), r()*1.4 + .4, r()*.7 + .3]; });
+function clipHalf(poly, f) {   // keep the part of polygon where f(p) >= 0
+  const out = []; for (let i = 0; i < poly.length; i++) { const a = poly[i], b = poly[(i + 1) % poly.length], fa = f(a), fb = f(b);
+    if (fa >= 0) out.push(a); if ((fa >= 0) !== (fb >= 0)) { const t = fa / (fa - fb); out.push([a[0] + (b[0] - a[0])*t, a[1] + (b[1] - a[1])*t]); } } return out; }
+function drawEnv(e, qi) {
+  const c = e.ectx, w = e.w, h = e.h, cx = w/2, cy = h/2, P = e.persp;
+  if (S.env === 'reality') { if (e.envDrawn) { c.clearRect(0, 0, w, h); e.envDrawn = false; } return; }
+  e.envDrawn = true;
+  const u = qRot(qi, [0, 1, 0]);                                 // world "up" in camera space
+  const side = p => u[0]*(p[0] - cx) - u[1]*(p[1] - cy) - u[2]*P; // > 0 = sky
+  const nx = u[0], ny = -u[1], nl = Math.hypot(nx, ny) || 1, t = u[2]*P / (nl*nl);
+  const hx = cx + nx*t, hy = cy + ny*t;                           // point on the horizon line
+  const sky = (a, b, d) => { const g = c.createLinearGradient(hx, hy, hx + nx/nl*d, hy + ny/nl*d); a.forEach(([o, col]) => g.addColorStop(o, col)); return g; };
+  const dusk = S.env === 'dusk';
+  c.fillStyle = dusk ? sky([[0, '#ffb070'], [.25, '#ff7a59'], [.6, '#8a3d7a'], [1, '#2a1f55']], 0, P*1.3) : sky([[0, '#1a1838'], [.4, '#0c0c1e'], [1, '#05050b']], 0, P*1.4);
+  c.fillRect(0, 0, w, h);
+  const proj = d => { const v = qRot(qi, d); return v[2] < -1e-3 ? [cx + P*v[0]/-v[2], cy - P*v[1]/-v[2]] : null; };
+  if (!dusk) for (const s of STARS) { if (s[1] < -0.02) continue; const p = proj(s); if (p && p[0] > -2 && p[0] < w + 2 && p[1] > -2 && p[1] < h + 2) { c.globalAlpha = s[4]; c.fillStyle = '#fff'; c.fillRect(p[0], p[1], s[3], s[3]); } }
+  c.globalAlpha = 1;
+  if (dusk) { const sp = proj(dirOf(25*D2R, 4*D2R)); if (sp) { const g = c.createRadialGradient(sp[0], sp[1], 0, sp[0], sp[1], P*.5);
+    g.addColorStop(0, 'rgba(255,240,200,1)'); g.addColorStop(.06, 'rgba(255,220,150,.95)'); g.addColorStop(.25, 'rgba(255,150,90,.35)'); g.addColorStop(1, 'rgba(255,120,80,0)'); c.fillStyle = g; c.fillRect(0, 0, w, h); } }
+  const ground = clipHalf([[0, 0], [w, 0], [w, h], [0, h]], p => -side(p));
+  if (ground.length > 2) {
+    c.beginPath(); ground.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath();
+    c.fillStyle = dusk ? sky([[0, '#ff9a6a'], [.04, '#3d4f9a'], [.4, '#1b2a5e'], [1, '#0d1430']], 0, -P*1.2) : sky([[0, '#3b2f7a'], [.03, '#14142a'], [1, '#07070d']], 0, -P*1.2);
+    c.fill();
+    if (!dusk) {   // a faint floor grid in the void
+      c.save(); c.clip(); c.strokeStyle = 'rgba(123,79,255,.25)'; c.lineWidth = 1; c.beginPath();
+      for (let gx = -6; gx <= 6; gx++) for (const [ax, az, bx, bz] of [[gx, 1, gx, 12], [-6, gx + 7, 6, gx + 7]]) {
+        const A = qRot(qi, [ax, -1.5, -az]), B = qRot(qi, [bx, -1.5, -bz]); if (A[2] < -.1 && B[2] < -.1) { c.moveTo(cx + P*A[0]/-A[2], cy - P*A[1]/-A[2]); c.lineTo(cx + P*B[0]/-B[2], cy - P*B[1]/-B[2]); }
+      } c.stroke(); c.restore();
+    }
+    if (dusk) { const sp = proj(dirOf(25*D2R, -6*D2R)); if (sp) { c.save(); c.clip(); const g = c.createRadialGradient(sp[0], sp[1], 0, sp[0], sp[1], P*.35); g.addColorStop(0, 'rgba(255,200,140,.55)'); g.addColorStop(1, 'rgba(255,200,140,0)'); c.fillStyle = g; c.fillRect(0, 0, w, h); c.restore(); } }
+  }
 }
-function drawGlass() {
-  if (gcv.width !== W || gcv.height !== H) { gcv.width = W; gcv.height = H; }
-  gctx.clearRect(0, 0, W, H);
-  if (!S.blur || video.readyState < 2) return;
-  // 1. tiny screen-shaped copy of the camera (cover-fit, mirrored if needed)
-  const sw = 72, sh = Math.max(8, Math.round(72*H/W));
+
+/* ---------- frosted glass: blurred copy of the background, clipped to each window ---------- */
+const sm = document.createElement('canvas'), smx = sm.getContext('2d'), bl = document.createElement('canvas'), blx = bl.getContext('2d');
+function blurSource(e) {
+  const sw = 64, sh = Math.max(8, Math.round(64*e.h/e.w));
   if (sm.width !== sw || sm.height !== sh) { sm.width = sw; sm.height = sh; bl.width = sw*3; bl.height = sh*3; }
-  const vw = video.videoWidth, vh = video.videoHeight, sc = Math.max(sw/vw, sh/vh);
-  smx.save(); if (S.mirror) { smx.translate(sw, 0); smx.scale(-1, 1); }
-  smx.drawImage(video, (sw - vw*sc)/2, (sh - vh*sc)/2, vw*sc, vh*sc); smx.restore();
-  // 2. soften it
-  blx.filter = 'blur(4px) saturate(1.4)'; blx.drawImage(sm, 0, 0, bl.width, bl.height); blx.filter = 'none';
-  // 3. paint it inside every glass window's outline
-  const qi = qInvHead();
-  for (const w of Object.values(win)) {
-    if (w === win.home || !w.open || w.el.classList.contains('hidden') || !w.q) continue;
-    if (!w.box) { const g = w.el.querySelector('.win'), ww = w.el.offsetWidth, wh = w.el.offsetHeight;   // measured once, not every frame
-      w.box = [g.offsetLeft - ww/2, g.offsetTop - wh/2, g.offsetWidth, g.offsetHeight]; }
-    const [x0, y0, gw, gh] = w.box, rad = 34;
-    const pts = [];
-    const corner = (cx, cy, a0) => { for (let i = 0; i <= 4; i++) { const a = a0 + i*Math.PI/8; pts.push(project(w, cx + Math.cos(a)*rad, cy + Math.sin(a)*rad, qi)); } };
-    corner(x0 + gw - rad, y0 + rad, -Math.PI/2); corner(x0 + gw - rad, y0 + gh - rad, 0);
-    corner(x0 + rad, y0 + gh - rad, Math.PI/2); corner(x0 + rad, y0 + rad, Math.PI);
+  if (S.env === 'reality') {
+    const v = e.video, vw = v.videoWidth, vh = v.videoHeight; if (!vw) return false;
+    const sc = Math.max(sw/vw, sh/vh) * S.zoom; smx.save(); smx.translate(sw/2, sh/2); if (S.mirror) smx.scale(-1, 1);
+    smx.drawImage(v, -vw*sc/2, -vh*sc/2, vw*sc, vh*sc); smx.restore();
+  } else smx.drawImage(e.env, 0, 0, sw, sh);
+  blx.filter = 'blur(4px) saturate(1.4)'; blx.drawImage(sm, 0, 0, bl.width, bl.height); blx.filter = 'none'; return true;
+}
+function drawGlass(e, qi, fresh) {
+  const c = e.gctx; c.clearRect(0, 0, e.w, e.h);
+  if (!S.blur || !fresh) return;
+  for (const w of Object.values(WIN)) {
+    if (w.id === 'home' || w.dim || !w.open || w.els[0].classList.contains('hidden') || !w.q) continue;
+    if (!w.box) { const el = w.els[0], g = $('.win', el); w.box = [g.offsetLeft - el.offsetWidth/2, g.offsetTop - el.offsetHeight/2, g.offsetWidth, g.offsetHeight]; }
+    const [x0, y0, gw, gh] = w.box, rad = 34, pts = [];
+    const corner = (cx, cy, a0) => { for (let i = 0; i <= 4; i++) { const a = a0 + i*Math.PI/8; pts.push(project(e, w, cx + Math.cos(a)*rad, cy + Math.sin(a)*rad, qi)); } };
+    corner(x0 + gw - rad, y0 + rad, -Math.PI/2); corner(x0 + gw - rad, y0 + gh - rad, 0); corner(x0 + rad, y0 + gh - rad, Math.PI/2); corner(x0 + rad, y0 + rad, Math.PI);
     if (pts.some(p => !p)) continue;
-    gctx.save(); gctx.beginPath(); pts.forEach((p, i) => i ? gctx.lineTo(p[0], p[1]) : gctx.moveTo(p[0], p[1])); gctx.closePath();
-    gctx.clip(); gctx.drawImage(bl, 0, 0, W, H); gctx.restore();
+    c.save(); c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath(); c.clip();
+    c.drawImage(bl, 0, 0, e.w, e.h); c.restore();
   }
 }
 
-/* ---------- input: pinch sources ---------- */
-// A source is { id, x, y, pinching } in screen pixels. Hands and touch both produce sources.
-const touchSrc = { id: 'touch', x: W/2, y: H/2, pinching: false, active: false };
-let handSrcs = [];
-const act0 = { src: null, mode: null, el: null, sx: 0, sy: 0, moved: 0 };
-let resize = null, hovEl = null;
-
+/* ================= input ================= */
+// Every pointer-like thing is a "source" {id, x, y, pinching} in eye-0 pixels.
+// Selection point: the hand circle if it is over something, otherwise the centre dot.
+const center = () => [E0.w/2, E0.h/2];
 function targetAt(x, y) {
-  const el = document.elementFromPoint(x, y);
-  if (!el || !el.closest) return null;
-  return el.closest('[data-grab],[data-slider],[data-action],[data-scroll]');
-}
-function setHover(el) {
-  if (hovEl === el) return;
-  hovEl && hovEl.classList.remove('hov');
-  hovEl = el; hovEl && hovEl.classList.add('hov');
-}
-function pinchStart(src) {
-  const el = targetAt(W/2, H/2);
-  Object.assign(act0, { src, el, sx: src.x, sy: src.y, moved: 0, mode: null, t: performance.now() });
-  if (!el) { act0.mode = 'none'; return; }
-  const wrap = el.closest('.wrapping'); const w = wrap && win[wrap.id];
-  if (w) bringFront(w);
-  if (el.matches('[data-grab]')) {
-    act0.mode = 'drag'; act0.w = w; act0.offYaw = w.yaw - head.yaw; act0.offPitch = w.pitch - head.pitch;
-    wrap.classList.add('dragging');
-  } else if (el.matches('[data-slider]')) {
-    act0.mode = 'slider'; act0.key = el.dataset.slider; act0.v0 = S[act0.key]; act0.wpx = el.getBoundingClientRect().width || 200;
-  } else {
-    act0.mode = 'press'; act0.scroll = el.closest('[data-scroll]');
-    if (act0.scroll) act0.st0 = +(act0.scroll.dataset.st || 0);
-    if (el.matches('[data-action]')) el.classList.add('press');
+  if (!isFinite(x) || !isFinite(y)) return null;
+  // Chrome's hit-testing inside 3D-transformed windows can put a transformed child (like a zoomed photo)
+  // above the buttons drawn on top of it, so look through the whole stack and prefer real controls.
+  let fallback = null;
+  for (const el of document.elementsFromPoint(E0.x + x, E0.y + y)) {
+    if (!el.closest || el.closest('.eye') !== E0.box) continue;
+    const t = el.closest('[data-k]'); if (!t) { if (el.closest('.wrapping')) break; continue; }
+    if (t.dataset.act || t.dataset.grab || t.dataset.slider) return t;
+    fallback = fallback || t;
   }
+  return fallback;
+}
+function winAt(x, y) {
+  const el = document.elementFromPoint(E0.x + x, E0.y + y);
+  const wrap = el && el.closest && el.closest('.eye') === E0.box && el.closest('.wrapping:not(.dim)');
+  return wrap ? WIN[wrap.dataset.win] : null;
+}
+const act0 = { src: null, mode: null, el: null };
+let hovKey = null, aim = { pt: center(), by: 'head' }, resize = null, holdStart = 0;
+const touchSrc = { id: 'touch', x: 0, y: 0, pinching: false };
+const btnSrc = { id: 'button', x: 0, y: 0, pinching: false };
+let handSrcs = [];
+
+function computeAim(hands = true) {
+  if (hands && S.handCursor) for (const s of handSrcs) { const t = targetAt(s.x, s.y); if (t) return { pt: [s.x, s.y], by: 'hand', src: s, el: t }; }
+  const c = center(); return { pt: c, by: 'head', el: targetAt(...c) };
+}
+function setHover(key) { if (hovKey === key) return; if (hovKey) cls(hovKey, 'hov', false); hovKey = key; if (key) cls(key, 'hov', true); }
+function pinchStart(src) {
+  if (act0.src) return;
+  // hands select with their own circle (or the centre dot); buttons, keys and touch always use the centre dot
+  const a = !src.id.startsWith('hand') ? computeAim(false) : (aim.by === 'hand' && aim.src !== src) ? computeAim() : aim;
+  const el = a.el && a.el.isConnected ? a.el : null;
+  Object.assign(act0, { src, el, key: el && el.dataset.k, sx: src.x, sy: src.y, moved: 0, mode: 'none', t: performance.now(), by: a.by });
+  holdStart = performance.now(); act0.onWin = !!winAt(...(a.by === 'hand' ? [src.x, src.y] : center()));
+  if (!el) return;
+  const wrap = el.closest('.wrapping'), w = wrap && WIN[wrap.dataset.win];
+  if (w && w.id !== 'home') front = w;
+  if (el.dataset.grab) { act0.mode = 'drag'; act0.w = w; act0.offYaw = w.yaw - head.yaw; act0.offPitch = w.pitch - head.pitch; w.els.forEach(x => x.classList.add('dragging')); }
+  else if (el.dataset.slider) { act0.mode = 'slider'; act0.skey = el.dataset.slider; act0.v0 = S[act0.skey]; act0.wpx = el.getBoundingClientRect().width || 200; }
+  else { act0.mode = 'press'; act0.scroll = el.closest('[data-scroll]'); act0.pan = el.matches('[data-pan]');
+    if (act0.scroll) act0.st0 = +(act0.scroll.dataset.st || 0);
+    if (act0.pan) { act0.px0 = pz.x; act0.py0 = pz.y; }
+    if (el.dataset.act) cls(act0.key, 'press', true); }
 }
 function pinchMove(src) {
   if (act0.src !== src) return;
-  const dx = src.x - act0.sx, dy = src.y - act0.sy;
+  const dx = src.x - act0.sx, dy = src.y - act0.sy, P = E0.persp, gain = src.id.startsWith('hand') ? 1.6 : 1;
   act0.moved = Math.max(act0.moved, Math.hypot(dx, dy));
   if (act0.mode === 'drag') {
-    const a = act0.w, k = 1 / persp;  // px -> radians
-    a.yaw = head.yaw + act0.offYaw - Math.atan(dx * k) * (src.id === 'touch' ? 1 : 1.6);
-    a.pitch = Math.max(-70*D2R, Math.min(70*D2R, head.pitch + act0.offPitch - Math.atan(dy * k) * (src.id === 'touch' ? 1 : 1.6)));
+    const w = act0.w;   // the window follows your head and your hand
+    w.yaw = head.yaw + act0.offYaw - Math.atan(dx/P)*gain;
+    w.pitch = clamp(head.pitch + act0.offPitch - Math.atan(dy/P)*gain, -70*D2R, 70*D2R);
   } else if (act0.mode === 'slider') {
     const el = act0.el, lo = +el.dataset.min, hi = +el.dataset.max;
-    S[act0.key] = Math.max(lo, Math.min(hi, act0.v0 + dx / act0.wpx * (hi - lo)));
-    syncSettings(); if (act0.key === 'camFov') fitView();
-  } else if (act0.mode === 'press' || act0.mode === 'scroll') {
-    if (act0.scroll && (act0.mode === 'scroll' || Math.abs(dy) > 14)) {
-      if (act0.mode !== 'scroll') { act0.mode = 'scroll'; act0.el.classList.remove('press'); act0.syBase = dy; }
-      scrollTo(act0.scroll, act0.st0 - (dy - act0.syBase) * 1.5);
-    } else if (act0.moved > 40) { act0.el.classList.remove('press'); act0.mode = 'cancel'; }
+    S[act0.skey] = clamp(act0.v0 + dx/act0.wpx*(hi - lo), lo, hi); syncSettings();
+    if (['ipd', 'eyeSize', 'eyeY', 'depth'].includes(act0.skey)) layout(); else if (['camFov', 'zoom'].includes(act0.skey)) fit();
+  } else if (act0.mode === 'press' || act0.mode === 'scroll' || act0.mode === 'pan') {
+    if (act0.pan && pz.s > 1.01 && (act0.mode === 'pan' || act0.moved > 12)) {
+      if (act0.mode !== 'pan') { act0.mode = 'pan'; cls(act0.key, 'press', false); }
+      pz.x = act0.px0 + dx*1.4; pz.y = act0.py0 + dy*1.4; applyPZ();
+    } else if (act0.scroll && (act0.mode === 'scroll' || Math.abs(dy) > 14)) {
+      if (act0.mode !== 'scroll') { act0.mode = 'scroll'; cls(act0.key, 'press', false); act0.dy0 = dy; }
+      scrollTo(act0.scroll, act0.st0 - (dy - act0.dy0)*1.5);
+    } else if (act0.moved > 44) { cls(act0.key, 'press', false); act0.mode = 'cancel'; }
   }
 }
 function scrollTo(sc, v) {
-  const inner = sc.firstElementChild, max = Math.max(0, inner.scrollHeight - sc.clientHeight);
-  v = Math.max(0, Math.min(max, v)); sc.dataset.st = v; inner.style.transform = `translateY(${-v}px)`;
+  const inner = sc.firstElementChild, max = Math.max(0, inner.scrollHeight - sc.clientHeight); v = clamp(v, 0, max);
+  $$(`[data-k="${sc.dataset.k}"]`).forEach(s => { s.dataset.st = v; s.firstElementChild.style.transform = `translateY(${-v}px)`; });
 }
 function pinchEnd(src) {
   if (act0.src !== src) return;
   const { mode, el } = act0;
   if (mode === 'press' && el) {
-    el.classList.remove('press');
-    const r = el.getBoundingClientRect(), m = 12;   // still aiming at it (with a little slack)?
-    if (el.matches('[data-action]') && W/2 > r.left - m && W/2 < r.right + m && H/2 > r.top - m && H/2 < r.bottom + m) act(el.dataset.action, el);
+    cls(act0.key, 'press', false);
+    const pt = act0.by === 'hand' && src.id.startsWith('hand') ? [src.x, src.y] : center();
+    const r = el.getBoundingClientRect(), m = 16, x = E0.x + pt[0], y = E0.y + pt[1];
+    if (el.dataset.act && x > r.left - m && x < r.right + m && y > r.top - m && y < r.bottom + m) { act(el.dataset.act, el); click(); }
   }
-  if (mode === 'drag') act0.w.el.classList.remove('dragging');
+  if (mode === 'drag') act0.w.els.forEach(x => x.classList.remove('dragging'));
   if (mode === 'slider') save();
-  if (mode === 'none' && performance.now() - act0.t > 700 && act0.moved < 40) showHome();   // pinch-and-hold on empty space = Home (the Digital Crown press)
-  act0.src = null; act0.mode = null;
+  if (mode === 'none' && !act0.onWin && performance.now() - act0.t > 700 && act0.moved < 50) showHome();
+  act0.src = null; act0.mode = null; holdStart = 0;
+}
+function click() { if (ac && ac.state === 'running') blip(1400, ac.currentTime, .05, .025, 'sine'); }
+const pinchStartWrapped = pinchStart;
+
+/* two hands pinching: zoom a photo, resize a window, or zoom the room */
+function twoHands() {
+  const p = handSrcs.filter(s => s.pinching);
+  if (p.length < 2) { resize = null; return; }
+  const d = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y);
+  if (!resize) {
+    const w = winAt(...center()) || winAt(p[0].x, p[0].y) || winAt(p[1].x, p[1].y);
+    if (act0.src) { cls(act0.key, 'press', false); act0.mode = 'cancel'; }
+    if (w && w.id === 'photos' && pz.open) resize = { kind: 'photo', d0: d, s0: pz.s };
+    else if (w && w.id !== 'home') resize = { kind: 'win', w, d0: d, s0: w.s };
+    else resize = { kind: 'room', d0: d, s0: S.zoom };
+  } else {
+    const f = d / Math.max(resize.d0, 1);
+    if (resize.kind === 'photo') { pz.s = resize.s0 * f; applyPZ(); }
+    else if (resize.kind === 'win') resize.w.s = clamp(resize.s0 * f, 0.5, 2.2);
+    else { setZoom(resize.s0 * f); bind('toast', 'Zoom ' + S.zoom.toFixed(1) + '×'); $$('.etoast').forEach(x => x.classList.add('on')); clearTimeout(toastT); toastT = setTimeout(() => { $$('.etoast').forEach(x => x.classList.remove('on')); save(); }, 900); }
+  }
 }
 
-/* two-source resize: both pinching → scale the window you are looking at */
-function checkResize(srcs) {
-  const p = srcs.filter(s => s.pinching);
-  if (p.length >= 2) {
-    const d = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y);
-    if (!resize) {
-      const el = targetAt(W/2, H/2), wrap = el && el.closest('.wrapping');
-      const w = wrap ? win[wrap.id] : (act0.w || null);
-      if (w && w !== win.home) {
-        resize = { w, d0: d, s0: w.s };
-        if (act0.src) { act0.el && act0.el.classList.remove('press'); act0.mode = 'cancel'; }
-      }
-    } else resize.w.s = Math.max(0.5, Math.min(2.2, resize.s0 * d / resize.d0));
-  } else resize = null;
-}
-
-/* touch / mouse */
-let lookDrag = null;
-viewport.addEventListener('pointerdown', e => {
-  if (head.gyro) {
-    Object.assign(touchSrc, { x: e.clientX, y: e.clientY, pinching: true, active: true });
-    pinchStart(touchSrc);
-  } else lookDrag = { x: e.clientX, y: e.clientY, yaw: head.lookYaw, pitch: head.lookPitch, moved: 0, shift: e.shiftKey };
-  viewport.setPointerCapture(e.pointerId);
+/* touch (handheld testing), keys and controllers → pinch at the current aim */
+addEventListener('pointerdown', e => {
+  if (!started || e.target.closest('#setup')) return;
+  if (!head.gyro) { look = { x: e.clientX, y: e.clientY, yaw: head.lookYaw, pitch: head.lookPitch, moved: 0 }; return; }
+  Object.assign(touchSrc, { x: e.clientX - E0.x, y: e.clientY - E0.y, pinching: true }); pinchStartWrapped(touchSrc);
 });
-viewport.addEventListener('pointermove', e => {
-  if (touchSrc.active) { touchSrc.x = e.clientX; touchSrc.y = e.clientY; pinchMove(touchSrc); return; }
-  if (lookDrag) {
-    const dx = e.clientX - lookDrag.x, dy = e.clientY - lookDrag.y;
-    lookDrag.moved = Math.max(lookDrag.moved, Math.hypot(dx, dy));
-    if (lookDrag.pinch) { touchSrc.x = e.clientX; touchSrc.y = e.clientY; pinchMove(touchSrc); return; }
-    if (lookDrag.moved > 6 && !lookDrag.shift) {
-      head.lookYaw = lookDrag.yaw + dx / persp; head.lookPitch = Math.max(-1.4, Math.min(1.4, lookDrag.pitch + dy / persp));
-    }
-    if (lookDrag.shift && !lookDrag.pinch) { lookDrag.pinch = true; Object.assign(touchSrc, { x: lookDrag.x, y: lookDrag.y, pinching: true, active: false }); pinchStart(touchSrc); }
-  }
+let look = null;
+addEventListener('pointermove', e => {
+  if (touchSrc.pinching) { touchSrc.x = e.clientX - E0.x; touchSrc.y = e.clientY - E0.y; pinchMove(touchSrc); return; }
+  if (look) { const dx = e.clientX - look.x, dy = e.clientY - look.y; look.moved = Math.max(look.moved, Math.hypot(dx, dy));
+    if (look.moved > 6) { head.lookYaw = look.yaw + dx/E0.persp; head.lookPitch = clamp(look.pitch + dy/E0.persp, -1.4, 1.4); } }
 });
-const endPointer = () => {
-  if (touchSrc.active) { touchSrc.active = false; touchSrc.pinching = false; pinchEnd(touchSrc); }
-  if (lookDrag) {
-    if (lookDrag.pinch) { touchSrc.pinching = false; pinchEnd(touchSrc); }
-    else if (lookDrag.moved <= 6) { Object.assign(touchSrc, { pinching: true }); pinchStart(touchSrc); touchSrc.pinching = false; pinchEnd(touchSrc); }
-    lookDrag = null;
-  }
+const pUp = () => {
+  if (touchSrc.pinching) { touchSrc.pinching = false; pinchEnd(touchSrc); }
+  if (look) { if (look.moved <= 6) { Object.assign(touchSrc, { pinching: true, x: E0.w/2, y: E0.h/2 }); pinchStartWrapped(touchSrc); touchSrc.pinching = false; pinchEnd(touchSrc); } look = null; }
 };
-viewport.addEventListener('pointerup', endPointer);
-viewport.addEventListener('pointercancel', endPointer);
+addEventListener('pointerup', pUp); addEventListener('pointercancel', pUp);
+const PKEYS = ['Enter', ' ', 'MediaPlayPause', 'GamepadA'];
 addEventListener('keydown', e => {
-  if (head.gyro) return;
-  const k = 0.06;
-  if (e.key === 'ArrowLeft' || e.key === 'a') head.lookYaw += k;
-  if (e.key === 'ArrowRight' || e.key === 'd') head.lookYaw -= k;
-  if (e.key === 'ArrowUp' || e.key === 'w') head.lookPitch += k;
-  if (e.key === 'ArrowDown' || e.key === 's') head.lookPitch -= k;
+  if (!started) return;
+  if (PKEYS.includes(e.key) && !btnSrc.pinching) { e.preventDefault(); Object.assign(btnSrc, { pinching: true, x: E0.w/2, y: E0.h/2 }); pinchStartWrapped(btnSrc); return; }
+  if (!head.gyro) { const s = .06; if (e.key === 'ArrowLeft') head.lookYaw += s; if (e.key === 'ArrowRight') head.lookYaw -= s; if (e.key === 'ArrowUp') head.lookPitch += s; if (e.key === 'ArrowDown') head.lookPitch -= s; }
 });
-
-/* ---------- hand tracking ---------- */
-let landmarker = null, lastVT = -1, trackMs = 0, trackFps = 0, tCount = 0, tStamp = performance.now();
-let hands = [];            // [{lm, ratio, pinching, x, y}]
-const handState = [];      // persistent per-slot smoothing + hysteresis
-const BONES = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[0,17],[17,18],[18,19],[19,20]];
-
-function toScreen(p) {
-  const vw = video.videoWidth || W, vh = video.videoHeight || H, sc = Math.max(W/vw, H/vh);
-  let x = (W - vw*sc)/2 + p.x*vw*sc; const y = (H - vh*sc)/2 + p.y*vh*sc;
-  if (S.mirror) x = W - x;
-  return [x, y];
+addEventListener('keyup', e => { if (PKEYS.includes(e.key) && btnSrc.pinching) { btnSrc.pinching = false; pinchEnd(btnSrc); } });
+let padDown = false;
+function pollPad() {
+  const pads = navigator.getGamepads ? navigator.getGamepads() : []; let down = false;
+  for (const p of pads) if (p) for (const b of p.buttons.slice(0, 8)) if (b && b.pressed) down = true;
+  if (down && !padDown) { Object.assign(btnSrc, { pinching: true, x: E0.w/2, y: E0.h/2 }); pinchStartWrapped(btnSrc); }
+  if (!down && padDown && btnSrc.pinching) { btnSrc.pinching = false; pinchEnd(btnSrc); }
+  padDown = down;
 }
-function processHands(list) {   // list: array of 21-landmark arrays in normalized video coords
-  const vw = video.videoWidth || 16, vh = video.videoHeight || 9, ax = vw / vh;
+
+/* ================= hand tracking ================= */
+let landmarker = null, lastVT = -1, trackMs = 0, trackFps = 0, tCount = 0, tStamp = performance.now(), hands = [];
+const hState = [];
+const BONES = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[0,17],[17,18],[18,19],[19,20]];
+function toEye(e, p) {   // normalized video coords → pixel inside an eye view (cover-fit, zoom, mirror)
+  const v = E0.video, vw = v.videoWidth || e.w, vh = v.videoHeight || e.h, sc = Math.max(e.w/vw, e.h/vh);
+  let x = (e.w - vw*sc)/2 + p.x*vw*sc, y = (e.h - vh*sc)/2 + p.y*vh*sc;
+  if (S.mirror) x = e.w - x;
+  return [e.w/2 + (x - e.w/2)*S.zoom, e.h/2 + (y - e.h/2)*S.zoom];
+}
+function processHands(list) {
+  const v = E0.video, ax = (v.videoWidth || 16) / (v.videoHeight || 9);
   const d = (a, b) => Math.hypot((a.x - b.x)*ax, a.y - b.y, (a.z - b.z)*ax);
   hands = list.map((lm, i) => {
-    const st = handState[i] || (handState[i] = { pinching: false, x: null, y: null, ratio: 1 });
-    const size = d(lm[0], lm[9]) || 1e-3;
-    const ratio = d(lm[4], lm[8]) / size;
-    st.ratio = ratio;
-    if (!st.pinching && ratio < S.pinchOn) st.pinching = true;
-    else if (st.pinching && ratio > S.pinchOn * 1.45) st.pinching = false;
-    const mid = { x: (lm[4].x + lm[8].x)/2, y: (lm[4].y + lm[8].y)/2 };
-    const [px, py] = toScreen(mid);
-    const a = 1 - S.smooth;
-    st.x = st.x == null ? px : st.x + (px - st.x)*a; st.y = st.y == null ? py : st.y + (py - st.y)*a;
+    const st = hState[i] || (hState[i] = { pinching: false, x: null, y: null });
+    const ratio = d(lm[4], lm[8]) / (d(lm[0], lm[9]) || 1e-3);
+    if (!st.pinching && ratio < S.pinchOn) st.pinching = true; else if (st.pinching && ratio > S.pinchOn*1.45) st.pinching = false;
+    const [px, py] = toEye(E0, { x: (lm[4].x + lm[8].x)/2, y: (lm[4].y + lm[8].y)/2 });
+    const a = 1 - S.smooth; st.x = st.x == null ? px : st.x + (px - st.x)*a; st.y = st.y == null ? py : st.y + (py - st.y)*a;
     return { lm, ratio, pinching: st.pinching, x: st.x, y: st.y, slot: i };
   });
-  handState.length = list.length;
-  // update sources & fire pinch events
-  const prev = handSrcs; handSrcs = hands.map(h => {
-    const old = prev.find(s => s.id === 'hand' + h.slot);
-    const s = old || { id: 'hand' + h.slot, pinching: false };
-    const was = s.pinching; s.x = h.x; s.y = h.y; s.pinching = h.pinching;
-    if (!was && s.pinching && !act0.src) pinchStart(s);
-    else if (was && s.pinching) pinchMove(s);
-    else if (was && !s.pinching) pinchEnd(s);
-    return s;
-  });
+  hState.length = list.length;
+  const prev = handSrcs;
+  // pick the aim before firing a new pinch so the hand circle can select
+  handSrcs = hands.map(h => { const s = prev.find(p => p.id === 'hand' + h.slot) || { id: 'hand' + h.slot, pinching: false }; s.was = s.pinching; s.x = h.x; s.y = h.y; s.pinching = h.pinching; return s; });
+  if (!act0.src) aim = computeAim();
+  for (const s of handSrcs) {
+    if (!s.was && s.pinching && !act0.src && handSrcs.filter(o => o.pinching).length < 2) pinchStartWrapped(s);
+    else if (s.was && s.pinching) pinchMove(s);
+    else if (s.was && !s.pinching) pinchEnd(s);
+  }
   for (const s of prev) if (!handSrcs.includes(s) && s.pinching) { s.pinching = false; pinchEnd(s); }
 }
 function drawHands() {
-  hctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
-  hctx.clearRect(0, 0, W, H);
-  for (const h of hands) {
-    if (S.skeleton) {
-      const pts = h.lm.map(toScreen);
-      hctx.strokeStyle = 'rgba(255,255,255,.7)'; hctx.lineWidth = 2; hctx.beginPath();
-      for (const [a, b] of BONES) { hctx.moveTo(...pts[a]); hctx.lineTo(...pts[b]); }
-      hctx.stroke();
-      hctx.fillStyle = '#fff';
-      for (const p of pts) { hctx.beginPath(); hctx.arc(p[0], p[1], 2.5, 0, 7); hctx.fill(); }
+  for (const e of eyes) {
+    if (!e.on) continue;
+    const c = e.hctx; c.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0); c.clearRect(0, 0, e.w, e.h);
+    for (const h of hands) {
+      if (S.skeleton) {
+        const pts = h.lm.map(p => toEye(e, p));
+        c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = 2; c.beginPath();
+        for (const [a, b] of BONES) { c.moveTo(...pts[a]); c.lineTo(...pts[b]); } c.stroke();
+      }
+      const over = aim.by === 'hand' && aim.src && aim.src.id === 'hand' + h.slot;
+      c.beginPath(); c.arc(h.x, h.y, h.pinching ? 13 : over ? 11 : 9, 0, 7);
+      c.fillStyle = h.pinching ? 'rgba(46,233,165,.9)' : over ? 'rgba(46,233,165,.35)' : 'rgba(255,255,255,.22)'; c.fill();
+      c.lineWidth = 2; c.strokeStyle = over || h.pinching ? '#2ee9a5' : '#fff'; c.stroke();
     }
-    hctx.beginPath(); hctx.arc(h.x, h.y, h.pinching ? 14 : 9, 0, 7);
-    hctx.fillStyle = h.pinching ? 'rgba(52,199,89,.85)' : 'rgba(255,255,255,.25)'; hctx.fill();
-    hctx.lineWidth = 2; hctx.strokeStyle = '#fff'; hctx.stroke();
   }
 }
 function track() {
-  if (!landmarker || video.readyState < 2) return;
-  if (video.currentTime === lastVT) return;
-  lastVT = video.currentTime;
-  const t0 = performance.now();
-  let r; try { r = landmarker.detectForVideo(video, t0); } catch (e) { console.warn(e); return; }
-  trackMs = trackMs*0.8 + (performance.now() - t0)*0.2;
-  tCount++; if (t0 - tStamp > 1000) { trackFps = tCount * 1000 / (t0 - tStamp); tCount = 0; tStamp = t0; }
+  if (!landmarker || E0.video.readyState < 2 || E0.video.currentTime === lastVT) return;
+  lastVT = E0.video.currentTime;
+  const t0 = performance.now(); let r;
+  try { r = landmarker.detectForVideo(E0.video, t0); } catch (e) { console.warn(e); return; }
+  trackMs = trackMs*.8 + (performance.now() - t0)*.2;
+  tCount++; if (t0 - tStamp > 1000) { trackFps = tCount*1000/(t0 - tStamp); tCount = 0; tStamp = t0; }
   processHands(r.landmarks || []);
 }
 async function loadHands() {
-  status('Loading hand tracking…');
   const vision = await import(MP_URL);
   const files = await vision.FilesetResolver.forVisionTasks(MP_WASM);
-  const opts = d => ({ baseOptions: { modelAssetPath: MODEL, delegate: d }, runningMode: 'VIDEO', numHands: 2,
-    minHandDetectionConfidence: 0.5, minHandPresenceConfidence: 0.5, minTrackingConfidence: 0.5 });
+  const opts = d => ({ baseOptions: { modelAssetPath: MODEL, delegate: d }, runningMode: 'VIDEO', numHands: 2, minHandDetectionConfidence: .5, minHandPresenceConfidence: .5, minTrackingConfidence: .5 });
   try { landmarker = await vision.HandLandmarker.createFromOptions(files, opts('GPU')); }
-  catch (e) { console.warn('GPU failed, using CPU', e); landmarker = await vision.HandLandmarker.createFromOptions(files, opts('CPU')); }
+  catch (e) { console.warn('GPU delegate failed, using CPU', e); landmarker = await vision.HandLandmarker.createFromOptions(files, opts('CPU')); }
 }
 
-/* ---------- main loop ---------- */
-let fps = 0, fN = 0, fT = performance.now(), hudMin = false;
+/* ================= camera ================= */
+let stream = null, cams = [];
+const label = d => (d && d.label) || 'Camera';
+async function openCam(deviceId) {
+  if (stream) stream.getTracks().forEach(t => t.stop());
+  const base = { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 60 } };
+  stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: deviceId ? { ...base, deviceId: { exact: deviceId } } : { ...base, facingMode: { ideal: 'environment' } } });
+  for (const e of eyes) { e.video.srcObject = stream; e.video.play().catch(() => {}); }
+  const tr = stream.getVideoTracks()[0], st = tr.getSettings();
+  S.camId = st.deviceId || deviceId || ''; S.camLabel = tr.label;
+  if (S.mirror == null) S.mirror = st.facingMode === 'user';
+  bind('cam', S.camLabel || 'Camera');
+  await new Promise(r => E0.video.readyState >= 1 ? r() : E0.video.addEventListener('loadedmetadata', r, { once: true }));
+  fit(); lastVT = -1;
+}
+async function pickCamera() {
+  await openCam(S.camId || null).catch(() => openCam(null));
+  cams = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
+  const ext = cams.find(d => /usb|external|uvc|webcam/i.test(d.label)) || cams.find(d => d.label && !/front|back|rear|facing/i.test(d.label));
+  if (!localStorage.getItem('ovision-cam-chosen') && ext && ext.deviceId !== S.camId) { await openCam(ext.deviceId); toast('Using ' + label(ext)); }
+}
+async function nextCamera() {
+  cams = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
+  if (cams.length < 2) { toast('Only one camera found'); return; }
+  const i = cams.findIndex(d => d.deviceId === S.camId), nx = cams[(i + 1) % cams.length];
+  try { await openCam(nx.deviceId); S.mirror = /front|user/i.test(nx.label); localStorage.setItem('ovision-cam-chosen', '1'); save(); syncSettings(); fit(); toast(label(nx)); }
+  catch (e) { toast('That camera would not open'); console.warn(e); }
+}
+
+/* ================= main loop ================= */
+let fps = 0, fN = 0, fT = performance.now(), slow = 0, started = false;
 function loop() {
-  updateHead();
-  track();
+  updateHead(); pollPad(); track();
+  if (!act0.src) aim = computeAim();
+  twoHands();
   render();
-  const srcs = [...handSrcs, touchSrc];
-  checkResize(srcs);
-  // hover follows the reticle, unless something is being held
-  if (!act0.src) setHover(targetAt(W/2, H/2));
-  const pinching = srcs.some(s => s.pinching);
-  reticle.classList.toggle('pinch', pinching);
-  reticle.classList.toggle('hov', !!hovEl && !pinching);
+  setHover(act0.src ? hovKey : aim.el && aim.el.dataset.k);
+  const qi = qConj(head.q), pinching = [...handSrcs, touchSrc, btnSrc].some(s => s.pinching);
+  const holding = holdStart && act0.mode === 'none' && performance.now() - holdStart > 250;
+  for (const e of eyes) if (e.on) {
+    e.ret.classList.toggle('pinch', pinching && act0.by !== 'hand'); e.ret.classList.toggle('hov', !!hovKey && !pinching && aim.by === 'head');
+    e.ret.classList.toggle('dim', aim.by === 'hand'); e.ret.classList.toggle('hold', !!holding);
+    drawEnv(e, qi);
+  }
+  const fresh = S.blur && blurSource(E0);
+  for (const e of eyes) if (e.on) drawGlass(e, qi, fresh);
   drawHands();
-  // clock + music
-  const now = new Date();
-  if (win.clock.open) { $('#cT').textContent = now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-    $('#cS').textContent = now.toLocaleTimeString([], { second: '2-digit' }).padStart(2, '0') + ' seconds';
-    $('#cD').textContent = now.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' }); }
-  if (playing) { prog = (prog + 0.0012) % 1; }
-  $('#mBar').style.width = (prog*100) + '%';
+  musicTick(); fill('prog', prog*100);
+  if (WIN.cal.open) { const h = hands[0]; fill('pinch', h ? clamp((1 - h.ratio/1.2)*100, 0, 100) : 0);
+    $$('[data-mark]').forEach(m => m.style.left = clamp((1 - S.pinchOn/1.2)*100, 0, 100) + '%');
+    bind('pinchtxt', h ? (h.pinching ? 'Pinching' : 'Open hand') + ' · ' + h.ratio.toFixed(2) : 'Show a hand to the camera'); }
   fN++; const t = performance.now();
-  if (t - fT > 500) { fps = fN*1000/(t - fT); fN = 0; fT = t;
-    const h = hands.map((x, i) => `hand ${i+1}: ${x.pinching ? 'PINCH' : 'open '} ${x.ratio.toFixed(2)}`).join('\n') || 'no hands seen';
-    stats.textContent = `${fps.toFixed(0)} fps · tracking ${landmarker ? trackFps.toFixed(0) + ' fps, ' + trackMs.toFixed(0) + ' ms' : 'off'}\n` +
-      `${head.gyro ? 'gyro' : 'drag to look'} · yaw ${(head.yaw/D2R).toFixed(0)}° pitch ${(head.pitch/D2R).toFixed(0)}°\n${h}`;
+  if (t - fT > 500) {
+    fps = fN*1000/(t - fT); fN = 0; fT = t;
+    const now = new Date();
+    if (WIN.clock.open) { bind('cT', now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })); bind('cD', now.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' }));
+      bind('cSB', now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', timeZone: 'America/Los_Angeles' })); }
+    if (S.stats) bind('stats', `${fps.toFixed(0)} fps · hands ${landmarker ? trackFps.toFixed(0) + ' fps ' + trackMs.toFixed(0) + ' ms' : 'loading'}\n` +
+      `${head.gyro ? 'gyro' : 'drag'} yaw ${(head.yaw/D2R).toFixed(0)}° pitch ${(head.pitch/D2R).toFixed(0)}° · ${S.zoom.toFixed(1)}×\n` +
+      (hands.map((h, i) => `hand ${i + 1} ${h.pinching ? 'PINCH' : 'open'} ${h.ratio.toFixed(2)}`).join(' · ') || 'no hands'));
+    // if things get slow, drop the glass blur automatically (once)
+    if (S.blur && fps < 24) { if (++slow > 8) { S.blur = false; syncSettings(); toast('Glass blur off to keep things smooth'); } } else slow = 0;
   }
   requestAnimationFrame(loop);
 }
 
-/* ---------- UI helpers ---------- */
-let toastT; function toast(m) { toastEl.textContent = m; toastEl.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('on'), 1600); }
-function status(m) { statusEl.textContent = m; }
-$('#bRecenter').onclick = () => recenter();
-$('#bHome').onclick = () => showHome();
-$('#bHud').onclick = () => { hudMin = !hudMin; $('#hud').classList.toggle('min', hudMin); };
-
-async function start() {
-  const params = new URLSearchParams(location.search);
+/* ================= boot ================= */
+async function start(mode) {
+  if (started) return; started = true;
+  S.mode = mode; save();
+  $('#setup').style.display = 'none';
+  layout(); syncSettings(); showNote(0); bindHTML('mplay', PLAY); bind('count', '0'); bind('pzoomv', '1.0×');
   try { await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); } catch {}
+  try { await screen.orientation.lock('landscape'); } catch {}
+  try { if (navigator.wakeLock) { const lock = () => navigator.wakeLock.request('screen').catch(() => {}); lock(); document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && lock()); } } catch {}
   try { if (typeof DeviceOrientationEvent !== 'undefined' && DeviceOrientationEvent.requestPermission) await DeviceOrientationEvent.requestPermission(); } catch {}
   addEventListener('deviceorientation', onOrient);
-  status('Opening camera…');
-  try {
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: false,
-      video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 60 } } });
-    video.srcObject = stream; await video.play();
-    window.__fm = stream.getVideoTracks()[0].getSettings().facingMode;
-  } catch (e) { console.warn(e); toast('No camera — showing a plain background'); }
-  await new Promise(r => setTimeout(r, 300));   // give the gyroscope a moment to report
-  let saved = null; try { saved = localStorage.getItem('vt-settings'); } catch {}
-  if (saved == null && (window.__fm === 'user' || !head.gyro)) S.mirror = true;   // laptop / selfie camera: mirror it
-  fitView(); syncSettings(); showNote(0); $('#mPlay').innerHTML = playSvg;
-  $('#start').style.display = 'none';
+  audio(); setTimeout(chime, 900);
   requestAnimationFrame(loop);
-  if (!params.has('nohands')) loadHands().then(() => toast('Hand tracking ready — pinch to tap'))
-    .catch(e => { console.warn(e); toast('Hand tracking failed to load — touch still works'); });
-  else toast('Hand tracking off');
+  const steps = [[12, 'Loading spatial runtime'], [30, 'Opening camera'], [55, 'Locating reality… found'], [75, 'Teaching hands to pinch'], [100, 'Certification: Pending']];
+  const say = i => { bind('bootline', steps[i][1]); fill('bootbar', steps[i][0]); };
+  const t0 = performance.now(); say(0);
+  const hp = loadHands().then(() => toast('Hand tracking ready. Pinch to select.')).catch(e => { console.warn(e); toast('Hand tracking unavailable. Controller, keys and touch still work.'); });
+  await new Promise(r => setTimeout(r, 700)); say(1);
+  try { await pickCamera(); } catch (e) { console.warn(e); toast('No camera found. Environments still work.'); if (S.env === 'reality') { S.env = 'void'; syncSettings(); } }
+  say(2); setTimeout(() => layout(), 50);
+  await new Promise(r => setTimeout(r, 500)); say(3);
+  await Promise.race([hp, new Promise(r => setTimeout(r, 1800))]); say(4);
+  await new Promise(r => setTimeout(r, Math.max(400, 3400 - (performance.now() - t0))));
+  recenter(false); showHome();
+  eyes.forEach(e => e.boot.classList.add('gone'));
 }
-$('#go').onclick = start;
-video.addEventListener('loadedmetadata', fitView);
+$('#goHeadset').onclick = () => start('stereo');
+$('#goHand').onclick = () => start('mono');
+if (!window.isSecureContext) $('#setupErr').textContent = 'This page needs https:// (or localhost) for the camera to work.';
+layout(); syncSettings();
 
 /* test hooks */
-window.__vt = { head, win, S, act0, setOrient: (a, b, g) => onOrient({ alpha: a, beta: b, gamma: g }),
-  hands: list => processHands(list), recenter, get hover() { return hovEl && (hovEl.dataset.action || hovEl.dataset.slider || (hovEl.dataset.grab != null ? 'grab' : 'scroll')); },
-  state: () => ({ count, noteSel, playing, S: { ...S } }) };
+window.__ov = { head, WIN, S, eyes, act0, pz, setOrient: (a, b, g) => onOrient({ alpha: a, beta: b, gamma: g }), hands: processHands, recenter, act,
+  get hover() { return hovKey; }, get aim() { return { by: aim.by, key: aim.el && aim.el.dataset.k }; }, showHome, state: () => ({ count, noteSel, playing, zoom: S.zoom, env: S.env }) };
 }
 </script>
 </body>
