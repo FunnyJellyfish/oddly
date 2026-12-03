@@ -1,0 +1,54 @@
+oVision - Third-Party Notices
+=============================
+
+oVision uses the open-source software listed below. Each component stays
+under its own license. Because oVision includes GPL-3.0 code (AlvaAR), the
+oVision source code is published on GitHub.
+
+
+1. AlvaAR (room tracking)
+   Files:    alva_ar.js, used by track-worker.js
+   Author:   Alan Ross
+   Source:   https://github.com/alanross/AlvaAR
+   License:  GNU General Public License v3.0 (GPL-3.0)
+             https://www.gnu.org/licenses/gpl-3.0.txt
+
+   This program is free software: you can redistribute it and/or modify it
+   under the terms of the GNU General Public License as published by the
+   Free Software Foundation, either version 3 of the License, or (at your
+   option) any later version. It is distributed WITHOUT ANY WARRANTY;
+   without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+   PARTICULAR PURPOSE. See the GNU General Public License for details.
+
+   AlvaAR builds on other open-source projects, including OV2SLAM (GPL-3.0)
+   and OpenCV (Apache-2.0). See the AlvaAR repository for its own notices.
+
+
+2. MediaPipe Tasks Vision and the Hand Landmarker model (hand tracking)
+   Loaded from: cdn.jsdelivr.net (@mediapipe/tasks-vision 0.10.14) and
+                storage.googleapis.com (hand_landmarker.task)
+   Author:   Google LLC
+   Source:   https://github.com/google-ai-edge/mediapipe
+   License:  Apache License 2.0
+             https://www.apache.org/licenses/LICENSE-2.0
+
+
+3. WebLLM (pet "smart brain" runtime, optional download)
+   Loaded from: esm.run (@mlc-ai/web-llm 0.2)
+   Author:   MLC AI
+   Source:   https://github.com/mlc-ai/web-llm
+   License:  Apache License 2.0
+             https://www.apache.org/licenses/LICENSE-2.0
+
+
+4. Qwen2.5-0.5B-Instruct (pet "smart brain" model, optional download)
+   Author:   Alibaba Cloud (Qwen team)
+   Source:   https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct
+   License:  Apache License 2.0
+             https://www.apache.org/licenses/LICENSE-2.0
+
+
+5. Fonts (loaded from Google Fonts)
+   Space Grotesk, JetBrains Mono, Fraunces, Press Start 2P
+   License:  SIL Open Font License 1.1
+             https://openfontlicense.org

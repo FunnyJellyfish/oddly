@@ -194,6 +194,8 @@ body.gl .win{background:transparent;box-shadow:0 28px 60px rgba(0,0,0,.28)}
 .spec div{display:flex;justify-content:space-between;gap:16px;padding:9px 2px;border-bottom:1px solid rgba(255,255,255,.1);font-size:15px}
 .spec span:first-child{color:var(--dim)}
 .spec span:last-child{text-align:right;max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.credits{margin-top:14px;font-size:12.5px;line-height:1.5;color:var(--dim)}
+.credits b{color:rgba(255,255,255,.86);font-weight:500}
 
 /* lock */
 .lockw{width:420px;padding:26px 26px 22px;text-align:center}
@@ -2989,7 +2991,13 @@ const WIN = {
     <div class="spec"><div><span>Camera</span><span data-b="ab:cam">–</span></div><div><span>Video</span><span data-b="ab:res">–</span></div><div><span>Lap camera</span><span data-b="ab:lap">–</span></div><div><span>Room tracking</span><span data-b="ab:trk">–</span></div>
     <div><span>Hand tracking</span><span data-b="ab:hands">–</span></div><div><span>Glass renderer</span><span data-b="ab:gl">–</span></div>
     <div><span>Library</span><span data-b="ab:lib">–</span></div><div><span>Storage used</span><span data-b="ab:store">–</span></div>
-    <div><span>Screen lock</span><span data-b="ab:lock">–</span></div></div></div>${WCTL('about')}` },
+    <div><span>Screen lock</span><span data-b="ab:lock">–</span></div></div>
+    <div class="credits"><b>Open-source credits</b><br>
+    Room tracking: AlvaAR by Alan Ross, GPL-3.0 (github.com/alanross/AlvaAR)<br>
+    Hand tracking: MediaPipe by Google, Apache-2.0<br>
+    Smart brain: WebLLM by MLC AI, Apache-2.0, running Qwen2.5-0.5B by Alibaba Cloud, Apache-2.0<br>
+    Fonts: Space Grotesk, JetBrains Mono, Fraunces, Press Start 2P, SIL Open Font License<br>
+    oVision includes GPL-3.0 code, and its full source is available on GitHub. Full notices: THIRD_PARTY_NOTICES.txt</div></div>${WCTL('about')}` },
   lock: { html: () => `<div class="win lockw"><svg class="lg" viewBox="0 0 1024 1024">${LOGO_STATIC}</svg>
     <h2 data-b="locktitle">oVision</h2><div class="msg" data-b="lockmsg"></div>
     <div class="pgrid3" ${k('lockgrid')} data-lockgrid><svg class="lines" viewBox="0 0 300 300" data-b="locklines"></svg>${PDOTS}</div>
