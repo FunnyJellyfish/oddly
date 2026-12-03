@@ -1,7 +1,7 @@
 /* oVision offline worker.
    The app itself: fetched fresh when you're online (so updates arrive), served from storage when you're not.
    Hand tracking, fonts and everything else: kept after the first download and served from storage after that. */
-const VERSION = 'ovision-1.5';
+const VERSION = 'ovision-1.6';
 const SHELL = ['./ovision.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 const MP = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
 const HEAVY = [
@@ -26,7 +26,8 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
-    for (const k of await caches.keys()) if (k !== VERSION) await caches.delete(k);
+    // only clear oVision's own old copies; the pet's smart-brain download keeps its own storage
+    for (const k of await caches.keys()) if (k.startsWith('ovision-') && k !== VERSION) await caches.delete(k);
     await self.clients.claim();
   })());
 });
@@ -36,6 +37,8 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.protocol !== 'https:' && url.protocol !== 'http:') return;
+  // the smart brain's model files are large and already saved by the model loader itself
+  if (/(^|\.)huggingface\.co$|(^|\.)hf\.co$|raw\.githubusercontent\.com$/.test(url.hostname)) return;
   const isApp = req.mode === 'navigate' || (url.origin === location.origin && url.pathname.endsWith('.html'));
   if (isApp) {
     e.respondWith((async () => {
