@@ -639,7 +639,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 
 /* ================= settings ================= */
 const DEF = { mode: 'stereo', ipd: 400, eyeSize: 1, eyeY: 0, depth: 60, camFov: 100, zoom: 1, camId: '', mirror: null,
-  pinchOn: 0.32, smooth: 0.5, skeleton: true, handCursor: true, frosted: false, stats: false, env: 'reality', timer: 0, lapId: '', lapFlip: false, track: true, camRoll: 0, camDX: 0, camDY: 0, lens: 0, lensGrid: false };
+  pinchOn: 0.32, smooth: 0.5, skeleton: true, handCursor: true, frosted: false, stats: false, env: 'reality', timer: 0, lapId: '', lapFlip: false, track: true, camRoll: 0, camDX: 0, camDY: 0, lens: 0, lensGrid: false, camDelay: -1, camLever: .1, handPredict: true };
 const S = { ...DEF };
 try { Object.assign(S, JSON.parse(localStorage.getItem('ovision') || '{}')); } catch {}
 const save = () => { try { localStorage.setItem('ovision', JSON.stringify(S)); } catch {} };
@@ -677,19 +677,84 @@ const head = { q: [0,0,0,1], fwd: [0,0,-1], yaw: 0, pitch: 0, gyro: false, yawOf
 const q1 = [-Math.SQRT1_2, 0, 0, Math.SQRT1_2];
 const screenAngle = () => (screen.orientation && screen.orientation.angle) || window.orientation || 0;
 const deviceQuat = (a, b, g, o) => qMul(qMul(qEulerYXZ(b*D2R, a*D2R, -g*D2R), q1), qAxis(0, 0, 1, -o*D2R));
-function onOrient(e) {
-  if (e.alpha == null && e.beta == null) return;
-  head.dev = [e.alpha || 0, e.beta || 0, e.gamma || 0];
-  if (!head.gyro) { head.gyro = true; recenter(false); }
-}
+/* ---------- head orientation ----------
+   Chrome's orientation sensor gives a quaternion straight from the gyroscope (no angle flips when
+   the phone stands on its side, as it does in a headset); the older deviceorientation event is the
+   fallback. Every reading is kept with its time, so the view can be drawn for any recent moment.
+   That matters for passthrough: the camera picture is about 50-120 ms old by the time you see it,
+   so windows are drawn for the moment that picture was taken. Then they stay locked to the room
+   instead of running ahead of it when you turn. */
+const ORI = (() => {
+  const buf = []; let sensor = null, kind = 'none';
+  const CAM = { cap: 0, lag: 0, n: 0, auto: false };     // measured camera delay
+  function push(q, t) {
+    const last = buf[buf.length - 1]; if (last && t <= last.t) t = last.t + .1;
+    if (last && last.q[0]*q[0] + last.q[1]*q[1] + last.q[2]*q[2] + last.q[3]*q[3] < 0) q = q.map(x => -x);   // keep neighbours on the same side
+    buf.push({ q, t }); if (buf.length > 160) buf.shift();
+    if (!head.gyro) { head.gyro = true; head.dev = [0, 0, 0]; recenter(false); }
+  }
+  function startSensor() {
+    try {
+      if (!('RelativeOrientationSensor' in window)) return false;
+      sensor = new RelativeOrientationSensor({ frequency: 60, referenceFrame: 'device' });
+      sensor.addEventListener('reading', () => { const q = sensor.quaternion; if (!q) return; kind = 'sensor'; push(qMul(q1, [q[0], q[1], q[2], q[3]]), sensor.timestamp || performance.now()); });
+      sensor.addEventListener('error', e => { console.warn('orientation sensor', e.error && e.error.name); kind = 'event'; try { sensor.stop(); } catch {} sensor = null; });
+      sensor.start(); return true;
+    } catch (e) { console.warn('orientation sensor unavailable', e); return false; }
+  }
+  function onEvent(e) {
+    if (kind === 'sensor' && buf.length && performance.now() - buf[buf.length - 1].t < 250) return;
+    if (e.alpha == null && e.beta == null) return; if (kind !== 'sensor') kind = 'event';
+    head.dev = [e.alpha || 0, e.beta || 0, e.gamma || 0];
+    push(deviceQuat(e.alpha || 0, e.beta || 0, e.gamma || 0, 0), e.timeStamp || performance.now());
+  }
+  // a → b, s = 0..1 between them (and a little past 1 to look slightly ahead)
+  function slerp(a, b, s) {
+    const r = qMul(qConj(a), b), w = clamp(r[3], -1, 1), ang = 2*Math.acos(w), sn = Math.sqrt(Math.max(0, 1 - w*w));
+    if (sn < 1e-6) return b.slice();
+    const k = ang*s, ax = [r[0]/sn, r[1]/sn, r[2]/sn];
+    return qMul(a, qAxis(ax[0], ax[1], ax[2], k));
+  }
+  function at(t) {
+    const n = buf.length; if (!n) return null;
+    if (t >= buf[n - 1].t) {                      // newer than the newest reading: carry the recent turning forward a little
+      const b = buf[n - 1]; let a = null; for (let i = n - 2; i >= 0; i--) if (b.t - buf[i].t >= 25) { a = buf[i]; break; }
+      if (!a || b.t - a.t > 120 || t - b.t > 60) return b.q;          // only carry fresh turning forward
+      return slerp(a.q, b.q, 1 + Math.min(t - b.t, 40)/(b.t - a.t));
+    }
+    if (t <= buf[0].t) return buf[0].q;
+    let i = n - 2; while (i > 0 && buf[i].t > t) i--;
+    const a = buf[i], b = buf[i + 1]; return slerp(a.q, b.q, (t - a.t)/((b.t - a.t) || 1));
+  }
+  // the camera: Chrome tells us when each frame was captured (if the camera reports it)
+  function watchCamera(v) {
+    if (!v || !v.requestVideoFrameCallback || v._oriWatch) return; v._oriWatch = true;
+    const cb = (now, md) => {
+      const cap = md.captureTime || 0;
+      if (cap && cap < now && now - cap < 400) { const lag = now - cap; CAM.lag = CAM.n ? CAM.lag*.93 + lag*.07 : lag; CAM.n++; CAM.auto = CAM.n > 10; }
+      v.requestVideoFrameCallback(cb);
+    };
+    v.requestVideoFrameCallback(cb);
+  }
+  // how old the camera picture is, in ms
+  const camDelay = () => S.camDelay >= 0 ? S.camDelay : CAM.auto ? clamp(CAM.lag + 8, 20, 250) : 90;
+  // which moment to draw the view for: the camera's moment in passthrough, a touch ahead otherwise
+  const lag = () => S.env === 'reality' && typeof stream !== 'undefined' && stream ? camDelay() : -15;
+  return { push, startSensor, onEvent, at, watchCamera, camDelay, lag, CAM, get kind() { return kind; }, get ready() { return buf.length > 0; } };
+})();
+const onOrient = e => ORI.onEvent(e);
+const baseQ = t => { const q = ORI.at(t); return q ? qMul(q, qAxis(0, 0, 1, -screenAngle()*D2R)) : null; };
 function updateHead() {
-  const q = head.gyro && head.dev ? qMul(qAxis(0, 1, 0, -(head.yawOffset + head.corr)), deviceQuat(...head.dev, screenAngle()))
-                                  : qMul(qAxis(0, 1, 0, head.lookYaw), qAxis(1, 0, 0, head.lookPitch));
+  head.qT = performance.now() - (head.gyro ? ORI.lag() : 0);
+  const qb = head.gyro ? baseQ(head.qT) : null;
+  const q = qb ? qMul(qAxis(0, 1, 0, -(head.yawOffset + head.corr)), qb)
+               : qMul(qAxis(0, 1, 0, head.lookYaw), qAxis(1, 0, 0, head.lookPitch));
   head.q = q; const f = head.fwd = qRot(q, [0, 0, -1]);
   head.pitch = Math.asin(clamp(f[1], -1, 1)); head.yaw = Math.atan2(-f[0], -f[2]);
 }
 function recenter(show = true) {
-  if (head.gyro && head.dev) { const f = qRot(deviceQuat(...head.dev, screenAngle()), [0, 0, -1]); head.yawOffset = Math.atan2(-f[0], -f[2]); }
+  const qb = head.gyro ? baseQ(performance.now() - ORI.lag()) : null;
+  if (qb) { const f = qRot(qb, [0, 0, -1]); head.yawOffset = Math.atan2(-f[0], -f[2]); }
   else { head.lookYaw = 0; head.lookPitch = 0; }
   if (typeof TRK !== 'undefined') TRK.recentered();
   if (show) toast('Recentered');
@@ -2896,7 +2961,7 @@ const TRK = (() => {
     return { q: best.q, yaw: best.yaw, rate };
   }
   function anchor(m, g, keepScale) {
-    T.A = qMul(g.q, qConj(m.q)); T.p0 = m.p.slice(); T.prevY = null; T.off = T.target.slice(); T.rel = [0, 0, 0]; T.plane = null;
+    T.A = qMul(g.q, qConj(m.q)); T.p0 = m.p.slice(); T.q0 = g.q; T.prevY = null; T.off = T.target.slice(); T.rel = [0, 0, 0]; T.plane = null;
     T.est.reset(); if (!keepScale) T.scale = 0;
     T.anchored = true;
   }
@@ -2927,7 +2992,9 @@ const TRK = (() => {
     T.rel = qRot(T.A, sub(m.p, T.p0));
     T.est.addPose(m.t, T.rel);
     if (T.est.ok) { const s = T.est.s; T.scale = T.scale ? T.scale + (s - T.scale)*.04 : s; if (!T.told.scale) { T.told.scale = 1; toast('Room scale found. Things now stay put when you move.'); } }
-    if (T.scale) T.target = add(T.off, mul(T.rel, T.scale));
+    // the camera sits about 10 cm in front of your eyes, so turning your head swings it around in an arc;
+    // take that swing out, or windows slide sideways every time you turn
+    if (T.scale) { const L = [0, 0, -(S.camLever ?? .1)], swing = sub(qRot(g.q, L), qRot(T.q0 || g.q, L)); T.target = sub(add(T.off, mul(T.rel, T.scale)), swing); }
     // 3. the surface you're looking at
     if (m.plane) { let n = qRot(qMul(T.A, m.plane.q), [0, 0, 1]); const c = qRot(T.A, sub(m.plane.p, T.p0));
       if (dot(n, sub(T.rel, c)) < 0) n = mul(n, -1);                // normal faces you
@@ -2936,13 +3003,13 @@ const TRK = (() => {
   // called every frame from the main loop
   function frame(dt) {
     const now = performance.now();
-    T.hist.push({ t: now, q: head.q, yaw: head.yaw }); if (T.hist.length > 90) T.hist.shift();
+    T.hist.push({ t: head.qT || now, q: head.q, yaw: head.yaw }); if (T.hist.length > 120) T.hist.shift();
     if (S.track === false) return;
     if (!T.worker) { if (stream && started) start(); return; }
     const v = E0.video;
     if (T.dims && v.videoWidth && (v.videoWidth !== T.dims[0] || v.videoHeight !== T.dims[1])) { restart(); return; }
     if (T.ready && !T.busy && v.readyState >= 2 && !document.hidden) {
-      T.busy = true; const t = now, want = !!(RD.active || T.wantPlane), pts = RD.active && RD.scanning;
+      T.busy = true; const t = now - ORI.camDelay(), want = !!(RD.active || T.wantPlane), pts = RD.active && RD.scanning;
       const [, , w, h] = T.dims;
       createImageBitmap(v, { resizeWidth: w, resizeHeight: h, resizeQuality: 'low' })
         .then(bmp => { if (!T.worker) { bmp.close(); return; } T.worker.postMessage({ type: 'frame', bmp, t, plane: want && T.frames % 3 === 0, points: pts }, [bmp]); })
@@ -2969,8 +3036,8 @@ const TRK = (() => {
   }
   // devicemotion: real acceleration (gravity removed), turned into the room's frame
   addEventListener('devicemotion', e => {
-    const a = e.acceleration; if (!a || a.x == null || !head.dev || !T.worker) return;
-    const q = qMul(qAxis(0, 1, 0, -(head.yawOffset + head.corr)), deviceQuat(head.dev[0], head.dev[1], head.dev[2], 0));
+    const a = e.acceleration; if (!a || a.x == null || !ORI.ready || !T.worker) return;
+    const q = qMul(qAxis(0, 1, 0, -(head.yawOffset + head.corr)), ORI.at(e.timeStamp || performance.now()));
     T.est.addImu(performance.now(), qRot(q, [a.x, a.y, a.z]));
   });
   return { T, ScaleEst, start, stop, restart, setOn, frame, surface, status, recentered,
@@ -5450,6 +5517,8 @@ const WIN = {
     <div class="row hit" ${k('cal:pin', 'data-act="calpin"')} style="justify-content:center;margin-top:6px">📍 Pin marker</div>
     <div class="sect lbl" style="margin-top:12px">LENS CORRECTION</div><div class="sub">Turn on the grid. Raise the slider until its lines look straight all the way to the edges.</div>
     ${toggle('lensGrid', 'Show straight-line grid')}${slider('lens', 0, .6, 'Lens correction')}
+    <div class="sect lbl" style="margin-top:12px">CAMERA DELAY</div><div class="sub" data-b="caldelay">Windows are drawn for the moment the camera picture was taken, so they stay locked to the room.</div>
+    ${toggle('camDelayAuto', 'Measure it automatically')}${slider('camDelay', 0, 250, 'Delay')}${slider('camLever', 0, .2, 'Camera to eyes')}
     <div class="sect lbl" style="margin-top:12px">CAMERA</div>${slider('camFov', 40, 130, 'Field of view')}${slider('camRoll', -15, 15, 'Roll')}${slider('camDX', -.2, .2, 'Left / right')}${slider('camDY', -.2, .2, 'Up / down')}</div>${WCTL('cal')}` },
   settings: { html: () => `<div class="win settings"><h2>Settings</h2><div class="scroller" ${k('set:list', 'data-scroll')}><div class="inner">
     <div class="sect lbl">DISPLAY</div>
@@ -5466,7 +5535,7 @@ const WIN = {
     ${toggle('stats', 'Show stats')}${actRow('rerunsetup', 'Run setup again', 'Start')}${actRow('recenter2', 'Recenter', 'Now')}${actRow('reset', 'Reset display settings', 'Reset')}
     <div style="height:20px"></div></div></div></div>${WCTL('settings')}` },
   about: { html: () => `<div class="win about"><div class="top"><svg viewBox="0 0 1024 1024">${LOGO_STATIC}</svg>
-    <div><h2>oVision UnPro 2.6</h2><div class="sub">Spatial interface for phone headsets, by Oddly, Inc.</div></div></div>
+    <div><h2>oVision UnPro 2.7</h2><div class="sub">Spatial interface for phone headsets, by Oddly, Inc.</div></div></div>
     <div class="spec"><div><span>Camera</span><span data-b="ab:cam">–</span></div><div><span>Video</span><span data-b="ab:res">–</span></div><div><span>Lap camera</span><span data-b="ab:lap">–</span></div><div><span>Room tracking</span><span data-b="ab:trk">–</span></div>
     <div><span>Hand tracking</span><span data-b="ab:hands">–</span></div><div><span>Glass renderer</span><span data-b="ab:gl">–</span></div>
     <div><span>Library</span><span data-b="ab:lib">–</span></div><div><span>Storage used</span><span data-b="ab:store">–</span></div>
@@ -5880,12 +5949,13 @@ function shutterSound() { if (!ac) return; const t = ac.currentTime; blip(2200, 
 /* ---------- settings sync ---------- */
 function setZoom(z) { S.zoom = clamp(z, 1, 4); fit(); syncSettings(); }
 function syncSettings() {
+  S.camDelayAuto = S.camDelay < 0;
   document.body.classList.toggle('stats', S.stats);
   $$('[data-tog]').forEach(t => t.classList.toggle('on', !!S[t.dataset.tog]));
   $$('[data-slider]').forEach(s => { const key = s.dataset.slider, lo = +s.dataset.min, hi = +s.dataset.max; s.firstElementChild.style.width = ((S[key] - lo)/(hi - lo)*100) + '%'; });
   const fmt = { ipd: v => Math.round(v) + ' px', eyeSize: v => Math.round(v*100) + '%', eyeY: v => Math.round(v) + ' px', depth: v => Math.round(v) + ' mm', camFov: v => Math.round(v) + '°', zoom: v => v.toFixed(1) + '×' };
-  Object.assign(fmt, { lens: v => v < .005 ? 'Off' : Math.round(v/.6*100) + '%', camRoll: v => v.toFixed(1) + '°', camDX: v => Math.round(v*100) + '%', camDY: v => Math.round(v*100) + '%' });
-  for (const key of ['ipd', 'eyeSize', 'eyeY', 'depth', 'camFov', 'zoom', 'pinchOn', 'smooth', 'lens', 'camRoll', 'camDX', 'camDY']) bind('v:' + key, fmt[key] ? fmt[key](S[key]) : S[key].toFixed(2));
+  Object.assign(fmt, { camLever: v => Math.round(v*100) + ' cm', camDelay: v => S.camDelay < 0 ? `Auto (${Math.round(ORI.camDelay())} ms)` : Math.round(v) + ' ms', lens: v => v < .005 ? 'Off' : Math.round(v/.6*100) + '%', camRoll: v => v.toFixed(1) + '°', camDX: v => Math.round(v*100) + '%', camDY: v => Math.round(v*100) + '%' });
+  for (const key of ['ipd', 'eyeSize', 'eyeY', 'depth', 'camFov', 'zoom', 'pinchOn', 'smooth', 'lens', 'camRoll', 'camDX', 'camDY', 'camDelay', 'camLever']) bind('v:' + key, fmt[key] ? fmt[key](S[key]) : S[key].toFixed(2));
   if (typeof LENS !== 'undefined') LENS.update();
   bind('mode', S.mode === 'stereo' ? 'Headset (two views)' : 'Handheld (one view)');
   bind('zoomv', S.zoom.toFixed(1) + '×'); bind('timerv', S.timer ? `Timer ${S.timer}s` : 'Timer off');
@@ -5961,7 +6031,8 @@ function act(a, el) {
     case 'mus': return MUS.act(v);
     case 'count': count++; bind('count', String(count)); return;
     case 'countreset': count = 0; bind('count', '0'); return;
-    case 'tog': if (v === 'track') { TRK.setOn(S.track === false); syncSettings(); toast(S.track ? 'Room tracking on' : 'Room tracking off'); return; } S[v] = !S[v]; save(); syncSettings(); if (v === 'mirror') fit(); return;
+    case 'tog': if (v === 'camDelayAuto') { S.camDelay = S.camDelay < 0 ? Math.round(ORI.camDelay()) : -1; save(); syncSettings(); return; }
+      if (v === 'track') { TRK.setOn(S.track === false); syncSettings(); toast(S.track ? 'Room tracking on' : 'Room tracking off'); return; } S[v] = !S[v]; save(); syncSettings(); if (v === 'mirror') fit(); return;
     case 'mode': S.mode = S.mode === 'stereo' ? 'mono' : 'stereo'; save(); layout(); syncSettings(); return;
     case 'cam': return nextCamera();
     case 'lapcam': return nextLap();
@@ -6276,7 +6347,16 @@ function toEye(e, p) {
   if (S.mirror) x = e.w - x;
   return [e.w/2 + (x - e.w/2)*S.zoom, e.h/2 + (y - e.h/2)*S.zoom];
 }
-function processHands(list) {
+/* The cursor follows a "One Euro" filter: heavy smoothing while your hand is nearly still (no jitter),
+   almost none while it moves fast (no lag). The Smoothing setting picks how calm it is at rest. */
+function euro(st, key, x, t) {
+  const f = st[key] || (st[key] = { x, dx: 0, t }); const dt = Math.max(.004, (t - f.t)/1000); f.t = t;
+  const alpha = fc => { const r = 2*Math.PI*fc*dt; return r/(r + 1); };
+  const dx = (x - f.x)/dt; f.dx += (dx - f.dx)*alpha(1.2);
+  const fc = (4 - 3.4*S.smooth) + .012*Math.abs(f.dx);
+  f.x += (x - f.x)*alpha(fc); return f.x;
+}
+function processHands(list, tCap = performance.now()) {
   const v = E0.video, ax = (v.videoWidth || 16) / (v.videoHeight || 9);
   const d = (a, b) => Math.hypot((a.x - b.x)*ax, a.y - b.y, (a.z - b.z)*ax);
   hands = list.map((lm, i) => {
@@ -6284,8 +6364,13 @@ function processHands(list) {
     const ratio = d(lm[4], lm[8]) / (d(lm[0], lm[9]) || 1e-3);
     if (!st.pinching && ratio < S.pinchOn) st.pinching = true; else if (st.pinching && ratio > S.pinchOn*1.45) st.pinching = false;
     const [px, py] = toEye(E0, { x: (lm[4].x + lm[8].x)/2, y: (lm[4].y + lm[8].y)/2 });
-    const a = 1 - S.smooth; st.x = st.x == null ? px : st.x + (px - st.x)*a; st.y = st.y == null ? py : st.y + (py - st.y)*a;
-    return { lm, ratio, pinching: st.pinching, x: st.x, y: st.y, slot: i, palm: Math.hypot(lm[0].x - lm[9].x, lm[0].y - lm[9].y) };
+    st.x = euro(st, 'fx', px, tCap); st.y = euro(st, 'fy', py, tCap);
+    // how fast each joint is moving (camera units per ms), to draw the hand where it is now rather than where it was
+    if (st.prevLm && st.prevT && tCap > st.prevT && tCap - st.prevT < 200) { const dt = tCap - st.prevT, k = .5;
+      st.vel = lm.map((p, j) => { const q = st.prevLm[j], o = st.vel && st.vel[j]; const vx = (p.x - q.x)/dt, vy = (p.y - q.y)/dt; return o ? { x: o.x + (vx - o.x)*k, y: o.y + (vy - o.y)*k } : { x: vx, y: vy }; }); }
+    else st.vel = null;
+    st.prevLm = lm; st.prevT = tCap;
+    return { lm, ratio, pinching: st.pinching, x: st.x, y: st.y, slot: i, palm: Math.hypot(lm[0].x - lm[9].x, lm[0].y - lm[9].y), vel: st.vel, t: tCap };
   });
   hState.length = list.length;
   const prev = handSrcs;
@@ -6366,8 +6451,9 @@ function drawHands() {
     if (!e.on) continue;
     const c = e.hctx; c.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0); c.clearRect(0, 0, e.w, e.h);
     for (const h of hands) {
+      const ahead = S.handPredict && h.vel ? Math.min(90, Math.max(0, performance.now() - h.t)) : 0;   // the picture on screen is newer than the one the model looked at
       if (S.skeleton) {
-        const pts = h.lm.map(p => toEye(e, p));
+        const pts = h.lm.map((p, j) => toEye(e, ahead ? { x: p.x + h.vel[j].x*ahead, y: p.y + h.vel[j].y*ahead } : p));
         c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = 2; c.beginPath();
         for (const [a, b] of BONES) { c.moveTo(...pts[a]); c.lineTo(...pts[b]); } c.stroke();
       }
@@ -6387,7 +6473,7 @@ function drawHands() {
 // 1280x720 camera picture only adds work. It gets a small copy instead, which keeps the headset smooth.
 const HANDIN = {};
 function handFrame(v, slot) {
-  const w = 320, h = Math.round(w * (v.videoHeight || 720) / (v.videoWidth || 1280));
+  const w = 480, h = Math.round(w * (v.videoHeight || 720) / (v.videoWidth || 1280));
   let c = HANDIN[slot]; if (!c) { c = HANDIN[slot] = document.createElement('canvas'); c.cx = c.getContext('2d'); }
   if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
   c.cx.drawImage(v, 0, 0, w, h); return c;
@@ -6401,14 +6487,14 @@ function track() {
   try { r = landmarker.detectForVideo(handFrame(E0.video, 'main'), t0); } catch (e) { console.warn(e); return; }
   trackMs = trackMs*.8 + (performance.now() - t0)*.2;
   tCount++; if (t0 - tStamp > 1000) { trackFps = tCount*1000/(t0 - tStamp); tCount = 0; tStamp = t0; }
-  processHands(r.landmarks || []);
+  processHands(r.landmarks || [], t0);
 }
 let MPV = null;
 async function makeMarker() {
   if (!MPV) { const vision = await import(MP_URL); MPV = { vision, files: await vision.FilesetResolver.forVisionTasks(MP_WASM) }; }
   const opts = d => ({ baseOptions: { modelAssetPath: MODEL, delegate: d }, runningMode: 'VIDEO', numHands: 2, minHandDetectionConfidence: .5, minHandPresenceConfidence: .5, minTrackingConfidence: .5 });
-  try { return await MPV.vision.HandLandmarker.createFromOptions(MPV.files, opts('GPU')); }
-  catch (e) { console.warn('GPU delegate failed, using CPU', e); return await MPV.vision.HandLandmarker.createFromOptions(MPV.files, opts('CPU')); }
+  try { const m = await MPV.vision.HandLandmarker.createFromOptions(MPV.files, opts('GPU')); m.__gpu = true; handDelegate = handDelegate || 'GPU'; return m; }
+  catch (e) { console.warn('GPU delegate failed, using CPU', e); handDelegate = handDelegate || 'CPU'; return await MPV.vision.HandLandmarker.createFromOptions(MPV.files, opts('CPU')); }
 }
 // Hand tracking runs in hand-worker.js when the browser allows it, so the headset view keeps drawing
 // while the model works. If the worker can't start, it runs here on the main thread as before.
@@ -6436,11 +6522,17 @@ function onHands(m) {
   if (m.slot === 'main') {
     trackMs = trackMs*.8 + m.ms*.2;
     const now = performance.now(); tCount++; if (now - tStamp > 1000) { trackFps = tCount*1000/(now - tStamp); tCount = 0; tStamp = now; }
-    processHands(m.landmarks || []);
+    processHands(m.landmarks || [], m.t);
   } else if (m.slot === 'lap' && m.landmarks) lapHands(m.landmarks);
 }
+let handDelegate = '';
 async function loadHands() {
-  try { landmarker = await startHandWorker(); return; } catch (e) { console.warn('hand worker unavailable, tracking on the main thread', e); handW = null; }
+  try { landmarker = await startHandWorker(); handDelegate = landmarker.delegate;
+    if (landmarker.delegate === 'GPU') return;
+    // the worker only got the slow processor version: the graphics chip on the page is much faster
+    try { const mk = await makeMarker(); if (mk && mk.__gpu) { handW.terminate(); handW = null; landmarker = mk; handDelegate = 'GPU (page)'; } else if (mk) mk.close && mk.close(); } catch (e) { console.warn(e); }
+    return;
+  } catch (e) { console.warn('hand worker unavailable, tracking on the main thread', e); handW = null; }
   landmarker = await makeMarker();
 }
 
@@ -6453,7 +6545,7 @@ async function openCam(deviceId) {
   if (deviceId && deviceId === S.lapId) { closeLap(); S.lapId = ''; save(); }
   const base = { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 60 } };
   stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: deviceId ? { ...base, deviceId: { exact: deviceId } } : { ...base, facingMode: { ideal: 'environment' } } });
-  E0.video.srcObject = stream; E0.video.play().catch(() => {});
+  E0.video.srcObject = stream; E0.video.play().catch(() => {}); ORI.watchCamera(E0.video);
   if (!GL.ok) { eyes[1].video.srcObject = stream; eyes[1].video.play().catch(() => {}); }
   const tr = stream.getVideoTracks()[0], st = tr.getSettings();
   S.camId = st.deviceId || deviceId || '';
@@ -6532,6 +6624,7 @@ async function nextLap() {
 }
 function trackLap() {
   if (!LAP.stream || !LAP.video || LAP.video.readyState < 2) return;
+  if (LAP.marker && LAP.marker.worker && !handW) { LAP.marker = null; LAP.making = false; }   // hand tracking moved from the worker to the page: make a page tracker for the lap camera too
   if (!LAP.marker) { if (landmarker && !LAP.making) { LAP.making = true; if (handW) LAP.marker = { worker: true }; else makeMarker().then(m => LAP.marker = m).catch(e => console.warn(e)); } return; }
   const now = performance.now();
   if (LAP.video.currentTime === LAP.lastVT || now - LAP.lastT < 60) return;
@@ -7809,7 +7902,7 @@ function loop() {
     if (WIN.about.open && !(fN % 2)) updateAbout();
     if (WIN.settings.open) bind('trkstat', TRK.status());
     if (LK.until > Date.now() && LK.mode === 'locked') bind('lockmsg', `Too many tries. Wait ${Math.ceil((LK.until - Date.now())/1000)} seconds`);
-    if (S.stats) bind('stats', `${fps.toFixed(0)} fps · hands ${landmarker ? trackFps.toFixed(0) + ' fps ' + trackMs.toFixed(0) + ' ms' : handsFailed ? 'off' : 'loading'}\n` +
+    if (S.stats) bind('stats', `${fps.toFixed(0)} fps · hands ${landmarker ? trackFps.toFixed(0) + ' fps ' + trackMs.toFixed(0) + ' ms ' + handDelegate + (handW ? ' worker' : '') : handsFailed ? 'off' : 'loading'} · head ${ORI.kind} · cam delay ${Math.round(ORI.camDelay())} ms${ORI.CAM.auto ? '' : S.camDelay >= 0 ? ' (set)' : ' (guess)'}\n` +
       `${head.gyro ? 'gyro' : 'drag'} yaw ${(head.yaw/D2R).toFixed(0)}° pitch ${(head.pitch/D2R).toFixed(0)}° · ${S.zoom.toFixed(1)}× · ${GL.ok ? 'glass' : 'basic'}\n` +
       (hands.map((h, i) => `hand ${i + 1} ${h.pinching ? 'PINCH' : 'open'} ${h.ratio.toFixed(2)}`).join(' · ') || 'no hands') +
       (LAP.stream ? `\nlap ${LAP.fps.toFixed(0)} fps · ${LAP.ratio == null ? 'no hand' : (lapSrc.pinching ? 'PINCH ' : 'open ') + LAP.ratio.toFixed(2)}` : ''));
@@ -7828,7 +7921,7 @@ async function start(mode) {
   try { if (navigator.wakeLock) { const lock = () => navigator.wakeLock.request('screen').catch(() => {}); lock(); document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && lock()); } } catch {}
   try { if (typeof DeviceOrientationEvent !== 'undefined' && DeviceOrientationEvent.requestPermission) await DeviceOrientationEvent.requestPermission(); } catch {}
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch {}
-  addEventListener('deviceorientation', onOrient);
+  ORI.startSensor(); addEventListener('deviceorientation', onOrient);
   audio(); setTimeout(chime, 900);
   requestAnimationFrame(loop);
   const steps = [[12, 'Loading spatial runtime'], [30, 'Opening camera'], [55, 'Loading your library'], [75, 'Starting hand tracking'], [100, 'Ready']];
