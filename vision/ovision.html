@@ -17,7 +17,7 @@ html,body{height:100%;background:#000;color:#fff;font:16px/1.4 var(--body);overf
 #gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 #vr{position:fixed;inset:0;background:#000}#vr.lens{filter:url(#lensF)}
 /* the headset view stays hidden behind the start page until you press Start (some phone browsers let it show through) */
-body:not(.started) #vr{display:none}
+body:not(.started) #vr{visibility:hidden}
 
 /* ---------- eyes ---------- */
 .eye{position:fixed;overflow:hidden;background:#000;contain:strict}
@@ -6383,11 +6383,22 @@ function drawHands() {
     }
   }
 }
+// The hand model shrinks every frame to about 224 px before it looks at it, so handing it the full
+// 1280x720 camera picture only adds work. It gets a small copy instead, which keeps the headset smooth.
+const HANDIN = {};
+function handFrame(v, slot) {
+  const w = 320, h = Math.round(w * (v.videoHeight || 720) / (v.videoWidth || 1280));
+  let c = HANDIN[slot]; if (!c) { c = HANDIN[slot] = document.createElement('canvas'); c.cx = c.getContext('2d'); }
+  if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+  c.cx.drawImage(v, 0, 0, w, h); return c;
+}
+let lastTT = 0;
 function track() {
   if (!landmarker || E0.video.readyState < 2 || E0.video.currentTime === lastVT) return;
-  lastVT = E0.video.currentTime;
-  const t0 = performance.now(); let r;
-  try { r = landmarker.detectForVideo(E0.video, t0); } catch (e) { console.warn(e); return; }
+  const t0 = performance.now(); if (t0 - lastTT < 30) return;          // about 30 checks a second is plenty for hands
+  if (handW) { if (handBusy.main) return; lastVT = E0.video.currentTime; lastTT = t0; sendHands('main', E0.video, t0); return; }
+  lastVT = E0.video.currentTime; lastTT = t0; let r;
+  try { r = landmarker.detectForVideo(handFrame(E0.video, 'main'), t0); } catch (e) { console.warn(e); return; }
   trackMs = trackMs*.8 + (performance.now() - t0)*.2;
   tCount++; if (t0 - tStamp > 1000) { trackFps = tCount*1000/(t0 - tStamp); tCount = 0; tStamp = t0; }
   processHands(r.landmarks || []);
@@ -6399,7 +6410,39 @@ async function makeMarker() {
   try { return await MPV.vision.HandLandmarker.createFromOptions(MPV.files, opts('GPU')); }
   catch (e) { console.warn('GPU delegate failed, using CPU', e); return await MPV.vision.HandLandmarker.createFromOptions(MPV.files, opts('CPU')); }
 }
-async function loadHands() { landmarker = await makeMarker(); }
+// Hand tracking runs in hand-worker.js when the browser allows it, so the headset view keeps drawing
+// while the model works. If the worker can't start, it runs here on the main thread as before.
+let handW = null; const handBusy = { main: false, lap: false };
+function startHandWorker() {
+  return new Promise((res, rej) => {
+    let w; try { w = new Worker('hand-worker.js', { type: 'module' }); } catch (e) { rej(e); return; }
+    const fail = err => { clearTimeout(to); w.terminate(); rej(err instanceof Error ? err : new Error(String(err))); };
+    const to = setTimeout(() => fail('hand worker took too long to start'), 60000);
+    w.onerror = e => { e.preventDefault && e.preventDefault(); fail(e.message || 'hand worker error'); };
+    w.onmessage = ({ data: m }) => {
+      if (m.type === 'ready') { clearTimeout(to); handW = w; w.onerror = e => console.warn('hand worker', e.message); res({ worker: true, delegate: m.delegate }); }
+      else if (m.type === 'fail') fail(m.error);
+      else if (m.type === 'hands') onHands(m);
+    };
+    w.postMessage({ type: 'init', mpUrl: MP_URL, wasm: MP_WASM, model: MODEL });
+  });
+}
+function sendHands(slot, v, t) {
+  handBusy[slot] = true;                                   // one frame in flight per camera; newer frames wait their turn
+  createImageBitmap(handFrame(v, slot)).then(bmp => handW.postMessage({ type: 'frame', slot, bmp, t }, [bmp])).catch(e => { console.warn(e); handBusy[slot] = false; });
+}
+function onHands(m) {
+  handBusy[m.slot] = false;
+  if (m.slot === 'main') {
+    trackMs = trackMs*.8 + m.ms*.2;
+    const now = performance.now(); tCount++; if (now - tStamp > 1000) { trackFps = tCount*1000/(now - tStamp); tCount = 0; tStamp = now; }
+    processHands(m.landmarks || []);
+  } else if (m.slot === 'lap' && m.landmarks) lapHands(m.landmarks);
+}
+async function loadHands() {
+  try { landmarker = await startHandWorker(); return; } catch (e) { console.warn('hand worker unavailable, tracking on the main thread', e); handW = null; }
+  landmarker = await makeMarker();
+}
 
 /* ================= camera ================= */
 let stream = null, cams = [];
@@ -6489,16 +6532,22 @@ async function nextLap() {
 }
 function trackLap() {
   if (!LAP.stream || !LAP.video || LAP.video.readyState < 2) return;
-  if (!LAP.marker) { if (landmarker && !LAP.making) { LAP.making = true; makeMarker().then(m => LAP.marker = m).catch(e => console.warn(e)); } return; }
+  if (!LAP.marker) { if (landmarker && !LAP.making) { LAP.making = true; if (handW) LAP.marker = { worker: true }; else makeMarker().then(m => LAP.marker = m).catch(e => console.warn(e)); } return; }
   const now = performance.now();
   if (LAP.video.currentTime === LAP.lastVT || now - LAP.lastT < 60) return;
+  if (handW) { if (handBusy.lap) return; LAP.lastVT = LAP.video.currentTime; LAP.lastT = now; sendHands('lap', LAP.video, now); return; }
   LAP.lastVT = LAP.video.currentTime; LAP.lastT = now;
-  let r; try { r = LAP.marker.detectForVideo(LAP.video, now); } catch (e) { console.warn(e); return; }
+  let r; try { r = LAP.marker.detectForVideo(handFrame(LAP.video, 'lap'), now); } catch (e) { console.warn(e); return; }
+  lapHands(r.landmarks || []);
+}
+function lapHands(landmarks) {
+  if (!LAP.stream || !LAP.video) return;                   // the lap camera was unplugged while the worker was busy
+  const now = performance.now();
   LAP.n++; if (now - LAP.stamp > 1000) { LAP.fps = LAP.n*1000/(now - LAP.stamp); LAP.n = 0; LAP.stamp = now; }
   const v = LAP.video, ax = (v.videoWidth || 4)/(v.videoHeight || 3);
   const d = (a, b) => Math.hypot((a.x - b.x)*ax, a.y - b.y, (a.z - b.z)*ax);
   let best = null;
-  for (const lm of r.landmarks || []) {
+  for (const lm of landmarks) {
     const ratio = d(lm[4], lm[8])/(d(lm[0], lm[9]) || 1e-3);
     if (!best || ratio < best.ratio) best = { ratio, x: (lm[4].x + lm[8].x)/2, y: (lm[4].y + lm[8].y)/2 };
   }
