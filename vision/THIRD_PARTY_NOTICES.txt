@@ -1,5 +1,5 @@
-oVision - Third-Party Notices
-=============================
+oVision UnPro - Third-Party Notices
+===================================
 
 oVision uses the open-source software listed below. Each component stays
 under its own license. Because oVision includes GPL-3.0 code (AlvaAR), the
@@ -48,7 +48,42 @@ oVision source code is published on GitHub.
              https://www.apache.org/licenses/LICENSE-2.0
 
 
-5. Fonts (loaded from Google Fonts)
-   Space Grotesk, JetBrains Mono, Fraunces, Press Start 2P
+5. three.js (3D graphics in Iron Meridian, war.html)
+   Loaded from: cdn.jsdelivr.net (three 0.149.0)
+   Author:   three.js authors
+   Source:   https://github.com/mrdoob/three.js
+   License:  MIT License
+
+
+6. cannon-es (physics in Iron Meridian)
+   File:     cannon-es.js
+   Author:   Stefan Hedman and cannon-es contributors (pmndrs)
+   Source:   https://github.com/pmndrs/cannon-es
+   License:  MIT License
+
+
+7. PeerJS (online multiplayer in Iron Meridian)
+   Loaded from: cdn.jsdelivr.net (peerjs 1.5.4)
+   Author:   Michelle Bu, Eric Zhang and PeerJS contributors
+   Source:   https://github.com/peers/peerjs
+   License:  MIT License
+
+   MIT License text (applies to items 5-7, each with its own copyright holders):
+   Permission is hereby granted, free of charge, to any person obtaining a
+   copy of this software and associated documentation files (the
+   "Software"), to deal in the Software without restriction, including
+   without limitation the rights to use, copy, modify, merge, publish,
+   distribute, sublicense, and/or sell copies of the Software, and to permit
+   persons to whom the Software is furnished to do so, subject to the
+   following conditions: The above copyright notice and this permission
+   notice shall be included in all copies or substantial portions of the
+   Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+   EXPRESS OR IMPLIED.
+
+
+8. Fonts (loaded from Google Fonts)
+   oVision: Space Grotesk, JetBrains Mono, Fraunces, Press Start 2P
+   Iron Meridian: IBM Plex Sans, IBM Plex Mono, Saira Condensed,
+                  Saira Stencil One
    License:  SIL Open Font License 1.1
              https://openfontlicense.org

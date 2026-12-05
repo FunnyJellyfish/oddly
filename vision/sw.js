@@ -1,8 +1,8 @@
-/* oVision offline worker.
+/* oVision UnPro offline worker.
    The app itself: fetched fresh when you're online (so updates arrive), served from storage when you're not.
    Hand tracking, fonts and everything else: kept after the first download and served from storage after that. */
-const VERSION = 'ovision-1.9';
-const SHELL = ['./ovision.html', './track-worker.js', './alva_ar.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
+const VERSION = 'ovision-2.4';
+const SHELL = ['./ovision.html', './war.html', './cannon-es.js', './track-worker.js', './alva_ar.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 const MP = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
 const HEAVY = [
   `${MP}/vision_bundle.mjs`,
@@ -26,7 +26,7 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
-    // only clear oVision's own old copies; the pet's smart-brain download keeps its own storage
+    // only clear oVision UnPro's own old copies; the pet's smart-brain download keeps its own storage
     for (const k of await caches.keys()) if (k.startsWith('ovision-') && k !== VERSION) await caches.delete(k);
     await self.clients.claim();
   })());
@@ -48,7 +48,7 @@ self.addEventListener('fetch', e => {
         if (r.ok) c.put('./ovision.html', r.clone());
         return r;
       } catch {
-        return (await c.match('./ovision.html')) || (await c.match(req)) || new Response('oVision is offline and not saved yet. Open it once with internet first.', { status: 503, headers: { 'Content-Type': 'text/plain' } });
+        return (await c.match('./ovision.html')) || (await c.match(req)) || new Response('oVision UnPro is offline and not saved yet. Open it once with internet first.', { status: 503, headers: { 'Content-Type': 'text/plain' } });
       }
     })());
     return;
