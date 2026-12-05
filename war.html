@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Iron Meridian</title>
+<title>Pending Victory</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&family=Saira+Condensed:wght@500;600;700&family=Saira+Stencil+One&display=swap">
@@ -195,6 +195,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--brass);outline-
 .tabs button{padding:8px 16px}
 .cmdlab{position:absolute;left:0;top:0;pointer-events:none;white-space:nowrap;font:600 11.5px/1 var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:#fff;background:rgba(10,12,11,.72);border:1px solid var(--c);border-radius:3px;padding:3px 6px;will-change:transform}
 .cmdlab b{color:var(--brass);font-weight:400;letter-spacing:0}
+.cmdlab.god{color:#2a1c00;background:linear-gradient(180deg,#fff3c4,#f5c64f 55%,#d99a1e);border-color:#fff6d6;box-shadow:0 0 14px rgba(255,214,110,.85),0 0 2px #fff}
+.cmdlab.god b{color:#7a4b00}
+.godcard{border-color:rgba(245,198,79,.55)!important;background:linear-gradient(135deg,rgba(245,198,79,.16),rgba(245,198,79,.03))!important}
+.godcard h3{color:#f5c64f}
 .ngrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
 .card{border:1px solid var(--line);border-radius:5px;background:rgba(0,0,0,.2);padding:12px 14px;display:flex;flex-direction:column;gap:8px;min-width:0}
 .card h3{margin:0;font-family:var(--f-display);font-weight:700;font-size:21px;letter-spacing:.02em}
@@ -325,7 +329,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--brass);outline-
 
   <div id="hud" class="hidden">
     <div id="top">
-      <div class="panel brand"><b>IRON MERIDIAN</b><span id="worldName">—</span></div>
+      <div class="panel brand"><b>PENDING VICTORY</b><span id="worldName">—</span></div>
       <div class="panel stats">
         <div class="stat"><span class="lbl">Treasury</span><span class="v" id="sMoney">$0<small>+0/s</small></span></div>
         <div class="stat"><span class="lbl">Manpower</span><span class="v" id="sMan">0</span></div>
@@ -388,7 +392,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--brass);outline-
     <div class="mwrap">
       <div>
         <a class="lbl oddly-home" href="https://www.oddly-inc.com/" aria-label="Oddly, Inc. home">&larr; Oddly, Inc.</a>
-        <h1 class="mark">IRON<br><span>MERIDIAN</span></h1>
+        <h1 class="mark">PENDING<br><span>VICTORY</span></h1>
         <p class="tag">Conquer a living planet one region at a time. Buy an army, fight for every city, and negotiate or betray your way across the globe.</p>
       </div>
       <div class="msec">
@@ -499,7 +503,14 @@ const CTRAITS={
   admiral:[['Gunnery Expert','Warships in range deal +20% damage',{dmg:.2}],['Sea Wolf','Warships in range sail 25% faster',{spd:.25}],['Damage Control','Warships in range take 25% less damage',{arm:.25}]],
   airmarshal:[['Ace Pilot','Aircraft in range deal +20% damage',{dmg:.2}],['Long Range','Drones last 50% longer, jets fly 15% faster',{fuel:.5,spd:.15}],['Evasive Doctrine','Aircraft in range take 25% less damage',{arm:.25}]],
 };
-const CROLE={general:{n:'General',ab:'Gen.',dom:'ground'},admiral:{n:'Admiral',ab:'Adm.',dom:'naval'},airmarshal:{n:'Air Marshal',ab:'AM',dom:'air'}};
+CTRAITS.god=[['Divine Mandate','Every ground unit in range is crowned and wrapped in a force field (60% less damage), moves 10× faster, and its tanks fire beams of light that vaporize whatever they hit',{god:1,spd:9,arm:.6}]];
+// entering "god general" as a multiplayer code unlocks God Generals on this device for 24 hours, in every mode
+const GODCODE='godgeneral',GODKEY='tw.godUntil',GOD_MS=864e5;function godCost(){return cmdCost({rank:1});}
+function godLeft(){const t=+store.get(GODKEY,0)||0;return Math.max(0,t-Date.now());}
+function godUnlocked(){return godLeft()>0;}
+function godOn(f){return !!(f&&f.god);}
+function godLeftTxt(){const m=Math.ceil(godLeft()/6e4);return m>=60?Math.floor(m/60)+'h '+(m%60)+'m':m+'m';}
+const CROLE={god:{n:'God General',ab:'God Gen.',dom:'ground'},general:{n:'General',ab:'Gen.',dom:'ground'},admiral:{n:'Admiral',ab:'Adm.',dom:'naval'},airmarshal:{n:'Air Marshal',ab:'AM',dom:'air'}};
 const FIRST=['Anton','Mara','Elias','Vera','Konrad','Ilse','Tomas','Rhea','Dmitri','Selma','Oren','Katya','Lucan','Nadia','Victor','Helena','Emil','Ines','Bastian','Odette','Pavel','Greta','Hugo','Lena','Felix','Mira','Jonas','Astrid','Caius','Yara'];
 const LAST=['Hale','Voss','Marek','Brandt','Castellan','Orlov','Reyes','Lindqvist','Kade','Moreau','Strand','Vey','Duarte','Kessler','Novak','Achterberg','Sato','Blackwood','Ferrante','Halloran','Ibarra','Juarez','Kowal','Laine','Mendel','Nakamura','Oyelaran','Petrov','Quill','Rask'];
 const RANKXP=[0,10,26,50,90,1e9];
@@ -1001,7 +1012,7 @@ function initScene(){
   FX=new PSys(5000,TEX.glow,true);SMOKE=new PSys(4500,TEX.smoke,false);scene.add(FX.points,SMOKE.points);
   tracerGeo=new T.BufferGeometry();tracerPos=new T.BufferAttribute(new Float32Array(TRACER_MAX*6),3).setUsage(T.DynamicDrawUsage);tracerGeo.setAttribute('position',tracerPos);
   tracerLines=new T.LineSegments(tracerGeo,new T.LineBasicMaterial({color:'#ffd78a',transparent:true,opacity:.95,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false}));tracerLines.frustumCulled=false;scene.add(tracerLines);
-  initInstanced();
+  initInstanced();initGod();
 }
 
 /* ---------- instanced systems: soldiers, rings, bars, scorch ---------- */
@@ -1273,7 +1284,7 @@ function makeG(opts,nFac,r){
   const deck=['aggressive','opportunist','diplomatic','defensive','opportunist','diplomatic'].map(k=>[k,r()]).sort((a,b)=>a[1]-b[1]).map(a=>a[0]);
   for(let i=0;i<nFac;i++){
     const pk=deck[(i+5)%deck.length];
-    G.fac.push({id:i,name:i===0?(opts.name||'Your Nation'):names[i-1],color:FCOL[i],isPlayer:i===0,money:i===0?1500:1500*diffMul,persona:i===0?null:pk,alive:true,
+    G.fac.push({id:i,name:i===0?(opts.name||'Your Nation'):names[i-1],color:FCOL[i],isPlayer:i===0,god:i===0&&!opts.mp&&godUnlocked(),money:i===0?1500:1500*diffMul,persona:i===0?null:pk,alive:true,
       ai:{buyT:2+r()*2,armyT:3+r()*2,dipT:12+r()*8,target:null,launched:false,offerT:{}},cityCount:0,
       gov:i===0?(opts.gov||'democracy'):GOVK[(r()*GOVK.length)|0],leader:null,approval:60,mood:0,tax:1,consc:1,manpower:10000,cmd:[],cand:[],nextElection:300,coupT:0,govT:-999,revoltT:20});
     const f=G.fac[i];f.leader=newLeader(f);f.approval=GOVS[f.gov].appr;
@@ -1397,13 +1408,13 @@ function queueUnit(c,type,silent){
 function updGround(u,dt){
   const t=u.t;let tx=0,tz=0,want=false;
   if(u.atk){if(!u.atk.alive||!hostile(u.f,u.atk.f))u.atk=null;else{const dx=u.atk.x-u.x,dz=u.atk.z-u.z,d=Math.hypot(dx,dz);if(d>rangeVs(u,u.atk)*.88||(u.atk.t.air&&!MULT[u.type].jet)){tx=u.atk.x;tz=u.atk.z;want=true;}}}
-  if(!u.atk&&u.move){tx=u.move.x;tz=u.move.z;const d=Math.hypot(tx-u.x,tz-u.z);if(d<(u.t.squad?2.5:3.5)){u.move=null;u.guard={x:u.x,z:u.z};}else want=true;}
+  if(!u.atk&&u.move){tx=u.move.x;tz=u.move.z;const d=Math.hypot(tx-u.x,tz-u.z);if(d<(u.t.squad?2.5:3.5)*(u.bSpd>2?4:1)){u.move=null;u.guard={x:u.x,z:u.z};}else want=true;}
   if(!u.atk&&!u.move&&u.chase){if(!u.chase.alive||Math.hypot(u.chase.x-u.x,u.chase.z-u.z)<rangeVs(u,u.chase)*.85||(u.guard&&Math.hypot(u.x-u.guard.x,u.z-u.guard.z)>110))u.chase=null;else{tx=u.chase.x;tz=u.chase.z;want=true;}}
   if(!u.atk&&!u.move&&!u.chase&&u.guard&&Math.hypot(u.x-u.guard.x,u.z-u.guard.z)>14&&!u.tgt){tx=u.guard.x;tz=u.guard.z;want=true;}
   let sp=0;
   const gh=terrainH(u.x,u.z);
   if(want){
-    const ang=Math.atan2(tx-u.x,tz-u.z),d=angDiff(u.h,ang),tr=u.t.squad?7:(u.t.turn||2.4);
+    const ang=Math.atan2(tx-u.x,tz-u.z),d=angDiff(u.h,ang),tr=(u.t.squad?7:(u.t.turn||2.4))*(u.bSpd>2?5:1);
     u.h+=clamp(d,-tr*dt,tr*dt);
     const ahead=terrainH(u.x+Math.sin(u.h)*6,u.z+Math.cos(u.h)*6);const slope=(ahead-gh)/6;
     let f=clamp(1-Math.max(0,slope)*1.1,.35,1.15);if(gh<WATER-1)f*=W.b.fluid==='lava'?.5:.45;
@@ -1417,7 +1428,8 @@ function updGround(u,dt){
   query(u.x,u.z,R*2+6,n=>{if(n===u||!n.alive||n.t.air||n.t.naval)return;const dx=u.x-n.x,dz=u.z-n.z,d2=dx*dx+dz*dz,rr=R+n.t.radius;if(d2<rr*rr&&d2>.0001){const d=Math.sqrt(d2),p=(rr-d)/rr;sx+=dx/d*p*14;sz+=dz/d*p*14;}else if(d2<=.0001){sx+=rnd()-.5;sz+=rnd()-.5;}});
   u.x+=(u.vx+sx)*dt;u.z+=(u.vz+sz)*dt;
   u.x=clamp(u.x,-HALF+12,HALF-12);u.z=clamp(u.z,-HALF+12,HALF-12);
-  const speed=Math.hypot(u.vx,u.vz);u.moving=speed>.8;u.walk+=speed*dt*.55;
+  const speed=Math.hypot(u.vx,u.vz);u.moving=speed>.8;u.walk+=Math.min(speed,24)*dt*.55;
+  if(u.god&&speed>40&&rnd()<dt*12)FX.emit(u.x-Math.sin(u.h)*3,u.y+1.5,u.z-Math.cos(u.h)*3,0,1,0,.35,2.2,.4,1,.85,.45,.7,0,0,0);
   // y + tilt
   const ty=groundH(u.x,u.z);u.y=lerp(u.y,ty,clamp(dt*10,0,1));
   if(!u.t.squad){const L=4,hf=groundH(u.x+Math.sin(u.h)*L,u.z+Math.cos(u.h)*L),hb=groundH(u.x-Math.sin(u.h)*L,u.z-Math.cos(u.h)*L),hr=groundH(u.x+Math.cos(u.h)*2.6,u.z-Math.sin(u.h)*2.6),hl=groundH(u.x-Math.cos(u.h)*2.6,u.z+Math.sin(u.h)*2.6);
@@ -1516,8 +1528,69 @@ function muzzlePos(u,out){
   return out.set(u.x,u.y+3,u.z);
 }
 const _mp=new T.Vector3();
+/* ---------- god general: crowns, force fields, light beams ---------- */
+const GODMAX=400,BEAMMAX=48;let crownIM,shieldIM,godMat,beams=[];
+function crownGeo(){
+  const g=new T.CylinderGeometry(1,.86,1,20,1,true),a=g.attributes.position;
+  for(let i=0;i<a.count;i++){if(a.getY(i)>0){const ang=Math.atan2(a.getZ(i),a.getX(i));const k=Math.round(ang/(TAU/20));a.setY(i,k%2===0?1.35:.2);}}
+  g.computeVertexNormals();return g;
+}
+function initGod(){
+  if(crownIM){scene.add(crownIM,shieldIM);for(const b of beams)scene.add(b.g);return;}
+  crownIM=new T.InstancedMesh(crownGeo(),new T.MeshStandardMaterial({color:'#ffcf4a',emissive:'#ffb21a',emissiveIntensity:.9,metalness:.85,roughness:.25,side:T.DoubleSide}),GODMAX);crownIM.frustumCulled=false;crownIM.count=0;
+  godMat=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,uniforms:{uT:{value:0}},
+    vertexShader:`varying vec3 vN;varying vec3 vV;varying vec3 vP;void main(){vec4 w=modelMatrix*instanceMatrix*vec4(position,1.);vN=normalize(mat3(modelMatrix*instanceMatrix)*normal);vV=normalize(cameraPosition-w.xyz);vP=position;gl_Position=projectionMatrix*viewMatrix*w;}`,
+    fragmentShader:`uniform float uT;varying vec3 vN;varying vec3 vV;varying vec3 vP;void main(){float f=pow(1.-abs(dot(normalize(vN),vV)),2.2);float band=smoothstep(.85,1.,sin(vP.y*9.-uT*4.))*.35;float hex=smoothstep(.93,1.,abs(sin(vP.x*14.+uT))*abs(sin(vP.z*14.-uT)))*.25;float a=clamp(f*.9+band*f+hex+.04,0.,1.);gl_FragColor=vec4(vec3(1.,.86,.45)*a,a);}`});
+  shieldIM=new T.InstancedMesh(new T.SphereGeometry(1,24,16,0,TAU,0,Math.PI*.62),godMat,GODMAX);shieldIM.frustumCulled=false;shieldIM.count=0;shieldIM.renderOrder=5;
+  const cyl=new T.CylinderGeometry(1,1,1,10,1,true);cyl.translate(0,.5,0);cyl.rotateX(Math.PI/2);
+  for(let i=0;i<BEAMMAX;i++){
+    const core=new T.Mesh(cyl,new T.MeshBasicMaterial({color:'#ffffff',transparent:true,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false}));
+    const glow=new T.Mesh(cyl,new T.MeshBasicMaterial({color:'#ffc94d',transparent:true,opacity:.5,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false}));
+    const g=new T.Group();g.add(core,glow);g.visible=false;g.frustumCulled=false;core.frustumCulled=glow.frustumCulled=false;beams.push({g,core,glow,t:9,len:1});
+  }
+  scene.add(crownIM,shieldIM);for(const b of beams)scene.add(b.g);
+}
+function lightBeam(u,tg){
+  muzzlePos(u,_mp);const tx=tg.x,tz=tg.z,ty=tg.y+(tg.t.air?0:tg.t.squad?1.6:tg.type==='boat'?3:2);
+  const b=beams.reduce((a,c)=>c.t>a.t?c:a,beams[0]);
+  const len=Math.hypot(tx-_mp.x,ty-_mp.y,tz-_mp.z)||1;b.t=0;b.len=len;
+  b.g.position.set(_mp.x,_mp.y,_mp.z);b.g.lookAt(tx,ty,tz);b.g.visible=true;
+  FX.emit(_mp.x,_mp.y,_mp.z,0,0,0,.12,10,16,1,.95,.75,1,0,0,0);
+  for(let i=0;i<10;i++){const k=rnd();FX.emit(lerp(_mp.x,tx,k),lerp(_mp.y,ty,k),lerp(_mp.z,tz,k),(rnd()-.5)*4,2+rnd()*4,(rnd()-.5)*4,.4+rnd()*.4,2.5,.3,1,.9,.55,.9,0,-2,0);}
+  FX.emit(tx,ty,tz,0,0,0,.25,18,26,1,.95,.7,1,0,0,0);
+  sfx('beam',u.x,u.z);shakeAt(tx,tz,.2);
+  if(tg.alive){tg.vapT=G.time;if(!NET.client)kill(tg,u.f,u);}
+}
+function vaporize(u){
+  const y=u.t.air?u.y:u.y+1.5;
+  FX.emit(u.x,y,u.z,0,0,0,.18,26,40,1,.97,.85,1,0,0,0);
+  FX.emit(u.x,y,u.z,0,0,0,.4,12,30,1,.8,.4,1,0,0,0);
+  for(let i=0;i<26;i++){const a=rnd()*TAU,v=4+rnd()*14;FX.emit(u.x,y,u.z,Math.cos(a)*v,6+rnd()*18,Math.sin(a)*v,.5+rnd()*.7,1.6,.2,1,.88,.5,1,.6,-6,0);}
+  for(let i=0;i<10;i++)SMOKE.emit(u.x+(rnd()-.5)*4,y+rnd()*2,u.z+(rnd()-.5)*4,(rnd()-.5)*2,3+rnd()*4,(rnd()-.5)*2,2.5+rnd()*1.5,2,9,.85,.83,.78,.45,.4,-.4,1);
+  if(!u.t.air&&!u.t.naval)addScorch(u.x,u.z,4+rnd()*2);
+  sfx('vapor',u.x,u.z);
+  if(u.mesh){scene.remove(u.mesh);u.mesh=null;}u.crashed=true;
+}
+function syncGod(time){
+  if(!crownIM)return;let n=0;godMat.uniforms.uT.value=time;
+  for(const u of G.units){
+    if(!u.alive||!u.vis||!u.god||n>=GODMAX)continue;
+    const flag=u.god.unit===u,sq=u.t.squad,R=sq?6.5:u.type==='boat'?14:Math.max(5,u.t.radius*1.7);
+    const top=u.y+(sq?4.6:u.t.air?4:u.type==='boat'?12:6.5)+(flag?3:0)+Math.sin(time*2.2+u.id)*.4;
+    const cs=(sq?1.7:2)*(flag?1.7:1);
+    dummy.position.set(u.x,top,u.z);dummy.rotation.set(0,time*(flag?.9:1.6)+u.id,0);dummy.scale.set(cs,cs*.9,cs);dummy.updateMatrix();crownIM.setMatrixAt(n,dummy.matrix);
+    const pulse=1+Math.sin(time*3+u.id)*.03;
+    dummy.position.set(u.x,u.y-R*.18,u.z);dummy.rotation.set(0,time*.3,0);dummy.scale.set(R*pulse,R*1.05*pulse,R*pulse);dummy.updateMatrix();shieldIM.setMatrixAt(n,dummy.matrix);
+    n++;
+  }
+  crownIM.count=shieldIM.count=n;crownIM.instanceMatrix.needsUpdate=shieldIM.instanceMatrix.needsUpdate=true;
+  const dt=Math.min(.05,time-(syncGod.last??time));syncGod.last=time;
+  for(const b of beams){if(!b.g.visible)continue;b.t+=Math.max(dt,0);const k=b.t/.6;if(k>=1){b.g.visible=false;continue;}
+    const w=1-k*k;b.core.scale.set(.8*w+.1,.8*w+.1,b.len);b.glow.scale.set(2.8*w+.4,2.8*w+.4,b.len);b.core.material.opacity=w;b.glow.material.opacity=.7*w;}
+}
 function fire(u,tg,forced){
   const t=u.t;u.cd=t.rof*(.85+rnd()*.3);u.recoil=1;
+  if(u.type==='tank'&&u.god){if(NET.role==='host'&&NET.inGame)NET.fx.push([u.id,tg.id,1]);lightBeam(u,tg);return;}
   const hit=forced!=null?forced:rnd()<ACC[u.type][tg.type];if(NET.role==='host'&&NET.inGame)NET.fx.push([u.id,tg.id,hit?1:0]);
   muzzlePos(u,_mp);
   const ty=tg.y+(tg.t.air?0:tg.t.squad?1.6:tg.type==='boat'?3:2);
@@ -1637,6 +1710,7 @@ function kill(u,from,src){
   if(u.sel){u.sel=false;G.sel=G.sel.filter(x=>x!==u);sideDirty=true;}
   if(u.f===PL)G.stats.losses++;if(from===PL)G.stats.kills++;
   if(u.f>=0&&from>=0&&from!==u.f){G.att[u.f][from]-=u.t.cost/90;G.weary[u.f][from]+=u.t.cost/60;G.mom[from][u.f]+=u.t.cost/120;}
+  if(u.vapT!=null&&G.time-u.vapT<1.5){vaporize(u);return;}
   if(u.t.squad){for(let k=0;k<5;k++)if(rnd()<.8)addCorpse(u,k);}
   else if(u.t.air){u.vy=-4;SMOKE.emit(u.x,u.y,u.z,0,0,0,2,6,16,.15,.14,.13,.8,0,0,1);explode(u.x,u.y,u.z,.9,true);}
   else if(u.t.death==='fall'){dustBurst(u.x,u.y,u.z,6);G.wrecks.push({mesh:u.mesh,t:0,x:u.x,y:u.y,z:u.z,fall:rnd()<.5?1:-1});u.mesh=null;}
@@ -1741,17 +1815,18 @@ function newLeader(f){return {name:pickName(),trait:LTK[(rnd()*LTK.length)|0]};}
 function leaderTitle(f){return GOVS[f.gov].title;}
 function newCommander(f,role,rank){return {id:++cid,f:f.id,name:pickName(),role,rank,xp:RANKXP[rank-1],trait:(rnd()*CTRAITS[role].length)|0,unit:null,loyalty:60+rnd()*25,status:'ready',woundT:0};}
 function cmdCost(c){return 200+c.rank*220;}
+function staffN(f){return f.cmd.filter(c=>c.role!=='god').length;}
 function maxCmd(f){return 2+Math.floor((G.camp?(f.regions||1)*2:f.cityCount)/3);}
 function rollCandidates(f){
   const water=W.b.fluid!=='lava';f.cand=[];
   for(let i=0;i<3;i++){const x=rnd();const role=i===0?'general':x<.45?'general':x<.72&&water?'admiral':ERA.air?'airmarshal':'general';f.cand.push(newCommander(f,role,rnd()<.25?2:1));}
 }
 function stars(n){return '★'.repeat(n);}
-function cmdLabel(cm){return `${CROLE[cm.role].ab} ${cm.name.split(' ')[1]}`;}
+function cmdLabel(cm){return `${cm.role==='god'?'♛ ':''}${CROLE[cm.role].ab} ${cm.name.split(' ')[1]}`;}
 function attachCmd(cm,u){
   if(cm.unit)detachCmd(cm);if(u.cmd)detachCmd(u.cmd);
   cm.unit=u;u.cmd=cm;
-  const el=document.createElement('div');el.className='cmdlab';el.style.setProperty('--c',facColor(cm.f));$('#labels').appendChild(el);cm.el=el;updCmdLabel(cm);
+  const el=document.createElement('div');el.className='cmdlab'+(cm.role==='god'?' god':'');el.style.setProperty('--c',facColor(cm.f));$('#labels').appendChild(el);cm.el=el;updCmdLabel(cm);
 }
 function updCmdLabel(cm){if(cm.el)cm.el.innerHTML=`<b>${stars(cm.rank)}</b> ${escapeHtml(cmdLabel(cm))}`;}
 function detachCmd(cm){if(cm.unit){cm.unit.cmd=null;cm.unit=null;}if(cm.el){cm.el.remove();cm.el=null;}}
@@ -1766,12 +1841,12 @@ function gainXP(cm,x){
   while(cm.rank<5&&cm.xp>=RANKXP[cm.rank]){cm.rank++;updCmdLabel(cm);if(isHuman(cm.f))notify(cm.f,`${CROLE[cm.role].n} ${cm.name} promoted to ${stars(cm.rank)}.`,'#d7a74f');}
 }
 function updAuras(){
-  for(const u of G.units){u.bDmg=u.bArm=u.bSpd=u.bCap=u.bFuel=1;u.bTank=u.bInf=0;u.cmdSrc=null;}
+  for(const u of G.units){u.bDmg=u.bArm=u.bSpd=u.bCap=u.bFuel=1;u.bTank=u.bInf=0;u.cmdSrc=null;u.god=null;}
   for(const f of G.fac)for(const cm of f.cmd){
-    const fl=cm.unit;if(!fl||!fl.alive)continue;const dom=CROLE[cm.role].dom,Rr=85+10*cm.rank,tr=CTRAITS[cm.role][cm.trait][2];
+    const fl=cm.unit;if(!fl||!fl.alive)continue;const dom=CROLE[cm.role].dom,tr=CTRAITS[cm.role][cm.trait]?CTRAITS[cm.role][cm.trait][2]:{},Rr=tr.god?130+12*cm.rank:85+10*cm.rank;
     query(fl.x,fl.z,Rr,n=>{if(!n.alive||n.f!==f.id||DOMAIN[n.type]!==dom||Math.hypot(n.x-fl.x,n.z-fl.z)>Rr)return;
       n.bDmg=Math.max(n.bDmg,1+.04*cm.rank+(tr.dmg||0));n.bArm=Math.min(n.bArm,1-(tr.arm||0)-.02*cm.rank);n.bSpd=Math.max(n.bSpd,1+(tr.spd||0));n.bCap=Math.max(n.bCap,1+(tr.cap||0));
-      if(tr.tankDmg)n.bTank=tr.tankDmg;if(tr.infDmg)n.bInf=tr.infDmg;if(tr.fuel)n.bFuel=1+tr.fuel;n.cmdSrc=cm;});
+      if(tr.tankDmg)n.bTank=tr.tankDmg;if(tr.infDmg)n.bInf=tr.infDmg;if(tr.fuel)n.bFuel=1+tr.fuel;if(tr.god){n.god=cm;n.cmdSrc=cm;}else if(!n.god)n.cmdSrc=cm;});
   }
 }
 function warsOf(f){let n=0;for(const o of G.fac)if(o.id!==f.id&&nationActive(o)&&G.rel[f.id][o.id].status==='war')n++;return n;}
@@ -1820,7 +1895,7 @@ function nationTick(dt){
 }
 function aiCommanders(f,mine){
   for(const cm of f.cmd){if(cm.unit&&!cm.unit.alive)detachCmd(cm);if(cm.unit||cm.status!=='ready')continue;const dom=CROLE[cm.role].dom;let best=null;for(const u of mine)if(!u.cmd&&DOMAIN[u.type]===dom&&(!best||u.t.cost>best.t.cost))best=u;if(best)attachCmd(cm,best);}
-  if(f.cmd.length<1+Math.floor(f.cityCount/4)&&f.money>1300&&rnd()<.15){const nb=mine.filter(u=>u.t.naval).length,na=mine.filter(u=>u.t.air).length;const role=nb>=3&&rnd()<.4?'admiral':na>=3&&rnd()<.4?'airmarshal':'general';f.cmd.push(newCommander(f,role,1+(rnd()<.3?1:0)));f.money-=450;}
+  if(staffN(f)<1+Math.floor(f.cityCount/4)&&f.money>1300&&rnd()<.15){const nb=mine.filter(u=>u.t.naval).length,na=mine.filter(u=>u.t.air).length;const role=nb>=3&&rnd()<.4?'admiral':na>=3&&rnd()<.4?'airmarshal':'general';f.cmd.push(newCommander(f,role,1+(rnd()<.3?1:0)));f.money-=450;}
 }
 function updVision(){
   const fog=G.opts.fog!==0;
@@ -2319,6 +2394,7 @@ function syncVisuals(dt,time){
   for(const c of G.corpses){const rg=c.sq==='rng';if(rg?qi>=MAXR:si>=MAXS)continue;const IM=rg?rangedIM:soldierIM,ix=rg?qi:si;const sink=c.t>20?(c.t-20)*.25:0;dummy.position.set(c.x,c.y-sink+.3,c.z);dummy.rotation.set(c.dir*Math.min(1,c.t*3)*Math.PI/2,c.h,0);dummy.scale.setScalar(1.25);dummy.updateMatrix();IM.setMatrixAt(ix,dummy.matrix);IM.setColorAt(ix,_c1.copy(uniCol(c.f)).multiplyScalar(.7));if(rg)qi++;else si++;}
   // move markers
   for(let i=markers.length-1;i>=0;i--){const m=markers[i];m.t+=dt;if(m.t>.7){markers.splice(i,1);continue;}if(ri<800){const s=6+m.t*22;dummy.position.set(m.x,groundH(m.x,m.z)+.5,m.z);dummy.rotation.set(0,0,0);dummy.scale.set(s,1,s);dummy.updateMatrix();selIM.setMatrixAt(ri++,dummy.matrix);}}
+  syncGod(time);
   soldierIM.count=si;rangedIM.count=qi;legIM.count=li;discIM.count=di;selIM.count=ri;barBgIM.count=bi;barFgIM.count=bi;
   for(const m of[soldierIM,rangedIM,legIM,discIM,selIM,barBgIM,barFgIM]){m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;}
   // rally flags and city flags
@@ -2472,16 +2548,17 @@ function renderNat(){
   }else{
     const mx=maxCmd(f);
     h+=`<div class="card"><span class="lbl">Head of state</span><div class="lead"><div class="ic">${escapeHtml(f.leader.name.split(' ').map(x=>x[0]).join(''))}</div><div><h3>${g.title} ${escapeHtml(f.leader.name)}</h3><p>${LTRAITS[f.leader.trait][0]}: ${LTRAITS[f.leader.trait][1]}. ${f.gov==='democracy'?'Chosen by election.':g.coup?'Rules while the army allows it.':f.gov==='monarchy'?'Rules by succession.':'Chosen by the Party.'}</p></div></div></div>
-    <div><span class="lbl">Commanders ${f.cmd.length} of ${mx}</span><p class="hint">Attach a commander to a unit. Units of the same branch near them fight better, and the commander gains rank from their kills. If their unit is destroyed they may be killed.${g.coup?' Under this government, disloyal commanders desert.':''}</p></div>
+    <div><span class="lbl">Commanders ${staffN(f)} of ${mx}</span><p class="hint">Attach a commander to a unit. Units of the same branch near them fight better, and the commander gains rank from their kills. If their unit is destroyed they may be killed.${g.coup?' Under this government, disloyal commanders desert.':''}</p></div>
     <div>${f.cmd.map(cm=>{const tr=CTRAITS[cm.role][cm.trait];const nx=RANKXP[cm.rank]<1e8?RANKXP[cm.rank]:null;const pr=nx?clamp((cm.xp-RANKXP[cm.rank-1])/(nx-RANKXP[cm.rank-1]),0,1):1;
       const dom=CROLE[cm.role].dom;const canAtt=cm.status==='ready'&&G.sel.some(u=>DOMAIN[u.type]===dom&&u!==cm.unit);
       const where=cm.status==='wounded'?`Wounded, back in ${mmss(cm.woundT-G.time)}`:cm.unit?`Leading a ${UT[cm.unit.type].short.toLowerCase()}${(()=>{const c=nearestCity(G.cities,cm.unit);return c&&Math.hypot(c.x-cm.unit.x,c.z-cm.unit.z)<250?' near '+escapeHtml(c.name):''})()}`:'Unassigned';
-      return `<div class="cmdrow"><div class="ic">${ICON[dom==='naval'?'boat':dom==='air'?'jet':'tank']}</div><div><h5><b>${stars(cm.rank)}</b>${CROLE[cm.role].n} ${escapeHtml(cm.name)}</h5>
+      return `<div class="cmdrow"><div class="ic"${cm.role==='god'?' style="color:#f5c64f;font-size:22px"':''}>${cm.role==='god'?'♛':ICON[dom==='naval'?'boat':dom==='air'?'jet':'tank']}</div><div><h5><b>${stars(cm.rank)}</b>${CROLE[cm.role].n} ${escapeHtml(cm.name)}</h5>
       <div class="meta">${tr[0]}: ${tr[1]} · ${where}</div>
       <div class="minibar"><span>Rank</span><div class="bar"><i style="width:${pr*100}%"></i></div><span>Loyalty</span><div class="bar" style="--c:${cm.loyalty<25?'var(--war)':'var(--ally)'}"><i style="width:${Math.round(cm.loyalty)}%"></i></div></div></div>
       <div class="acts row"><button class="btn" data-catt="${cm.id}" ${canAtt?'':'disabled'} title="Select units first">Attach to selection</button>${cm.unit?`<button class="btn" data-cgo="${cm.id}">Find</button><button class="btn" data-cdet="${cm.id}">Detach</button>`:''}<button class="btn" data-chon="${cm.id}" ${f.money<200?'disabled':''}>Honor · $200</button><button class="btn danger" data-cdis="${cm.id}">Dismiss</button></div></div>`;}).join('')||'<p class="hint">No commanders yet. Appoint one below.</p>'}</div>
     <div class="row" style="justify-content:space-between;align-items:center"><span class="lbl">Candidates</span><button class="btn" id="cRoll" ${f.money<100?'disabled':''}>New candidates · $100</button></div>
-    <div class="cands">${f.cand.map((cm,i)=>{const tr=CTRAITS[cm.role][cm.trait];const cost=cmdCost(cm);const noSea=cm.role==='admiral'&&W.b.fluid==='lava';return `<div class="card"><span class="lbl">${CROLE[cm.role].n}</span><h3 style="font-size:17px"><span style="color:var(--brass)">${stars(cm.rank)}</span> ${escapeHtml(cm.name)}</h3><p>${tr[0]}: ${tr[1]}</p><button class="btn primary" data-hire="${i}" ${f.money<cost||f.cmd.length>=mx||noSea?'disabled':''}>${f.cmd.length>=mx?'Staff full':'Appoint · $'+cost}</button></div>`;}).join('')}</div>`;
+    ${!godOn(f)||f.cmd.some(c=>c.role==='god')?'':`<div class="card godcard" style="margin-bottom:10px"><span class="lbl">One per nation · does not use a staff slot</span><h3 style="font-size:17px">♛ God General</h3><p>${CTRAITS.god[0][1]}.</p><button class="btn primary" data-hgod ${f.money<godCost()?'disabled':''}>Crown · $${godCost()}</button></div>`}
+    <div class="cands">${f.cand.map((cm,i)=>{const tr=CTRAITS[cm.role][cm.trait];const cost=cmdCost(cm);const noSea=cm.role==='admiral'&&W.b.fluid==='lava';return `<div class="card"><span class="lbl">${CROLE[cm.role].n}</span><h3 style="font-size:17px"><span style="color:var(--brass)">${stars(cm.rank)}</span> ${escapeHtml(cm.name)}</h3><p>${tr[0]}: ${tr[1]}</p><button class="btn primary" data-hire="${i}" ${f.money<cost||staffN(f)>=mx||noSea?'disabled':''}>${staffN(f)>=mx?'Staff full':'Appoint · $'+cost}</button></div>`;}).join('')}</div>`;
   }
   B.innerHTML=h;natDirty=false;
   B.querySelectorAll('[data-tax]').forEach(b=>b.onclick=()=>natAct('tax',+b.dataset.tax));
@@ -2494,6 +2571,7 @@ function renderNat(){
   B.querySelectorAll('[data-chon]').forEach(b=>b.onclick=()=>natAct('honor',+b.dataset.chon));
   B.querySelectorAll('[data-cdis]').forEach(b=>b.onclick=()=>natAct('dismiss',+b.dataset.cdis));
   B.querySelectorAll('[data-hire]').forEach(b=>b.onclick=()=>natAct('hire',+b.dataset.hire));
+  B.querySelectorAll('[data-hgod]').forEach(b=>b.onclick=()=>natAct('hireGod'));
   const rl=$('#cRoll');if(rl)rl.onclick=()=>natAct('roll');
 }
 
@@ -2721,6 +2799,9 @@ function sfx(kind,x,z,s=1){
     case 'err':tone(.15,220,160,.15,'square');break;
     case 'capture':[523,659,784].forEach((f,i)=>setTimeout(()=>{if(!A.ctx)return;const o=c.createOscillator(),g=c.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.15,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.4);o.connect(g);g.connect(A.master);o.start();o.stop(c.currentTime+.45);},i*110));break;
     case 'treaty':tone(.5,392,392,.12,'triangle');setTimeout(()=>sfx('ui'),180);break;
+    case 'beam':tone(.35,2400,600,.16,'sawtooth');tone(.5,1200,160,.14,'sine');noise(.4,'highpass',5000,1800,.6,.22);break;
+    case 'vapor':noise(.6,'bandpass',3000,400,.8,.35);tone(.6,880,1760,.08,'triangle');break;
+    case 'crown':[523,659,784,1047].forEach((f,i)=>setTimeout(()=>{if(A.ctx)tone(.6,f,f,.13,'triangle');},i*110));break;
     case 'alarm':tone(.18,660,660,.12,'square');setTimeout(()=>{if(A.ctx)sfx('err');},200);break;
   }
 }
@@ -3247,7 +3328,7 @@ function mpWire(){
     const d=m.data||{};if(NET.players.some(p=>p.peer===m.peer)){if(!NET.started)mpSendLobby();return;}
     if(NET.started||NET.players.length>=6){gm.emit('nojoin',{to:m.peer,why:NET.started?'started':'full'}).catch(mpEmitErr);return;}
     let nm=String(d.name||'Player').replace(/[\u0000-\u001f]/g,'').slice(0,28)||'Player';if(NET.players.some(p=>p.name===nm))nm=NATIONS.find(n=>!NET.players.some(p=>p.name===n))||nm+' II';
-    NET.players.push({peer:m.peer,name:nm,gov:GOVS[d.gov]?d.gov:'democracy',slot:NET.players.length});
+    NET.players.push({peer:m.peer,name:nm,gov:GOVS[d.gov]?d.gov:'democracy',slot:NET.players.length,god:!!d.god});
     NET.mpAI=Math.min(NET.mpAI,6-NET.players.length);mpSendLobby();mpRender();sfx('ui');
   });
   sub('nojoin',m=>{const d=m.data||{};if(NET.role==='host'||NET.started||m.isMe||d.to!==NET.me)return;mpLeave(true).then(()=>mpMsg(d.why==='full'?'That game is full. Six players is the most a game can hold.':'That game has already started. Ask the host to start a new one once everyone has the code.'));});
@@ -3271,22 +3352,25 @@ async function mpHost(){
   for(let a=0;a<3&&!gm;a++){code=Array.from({length:4},()=>CODEC[(Math.random()*CODEC.length)|0]).join('');
     try{gm=await(NET.lobby.hostJoin?NET.lobby.hostJoin('tw-'+code):NET.lobby.join('tw-'+code));}catch(e){err=e;if(!(e&&e.code==='taken'))break;}}
   NET.busy=false;if(!gm){mpMsg(netErr(err,'Could not open a game room. Try again in a moment.'));return;}
-  Object.assign(NET,{game:gm,role:'host',client:false,started:false,inGame:false,code,players:[{peer:null,name:menuState.name,gov:menuState.gov,slot:0}],mpAI:1,hostPeer:null});
-  mpWire();try{const me=gm.peers().find(p=>p.isMe&&p.sameTab);if(me){NET.me=me.peer;NET.players[0].peer=me.peer;}}catch(e){}gm.emit('hello',{name:menuState.name,gov:menuState.gov}).catch(mpEmitErr);
+  Object.assign(NET,{game:gm,role:'host',client:false,started:false,inGame:false,code,players:[{peer:null,name:menuState.name,gov:menuState.gov,slot:0,god:godUnlocked()}],mpAI:1,hostPeer:null});
+  mpWire();try{const me=gm.peers().find(p=>p.isMe&&p.sameTab);if(me){NET.me=me.peer;NET.players[0].peer=me.peer;}}catch(e){}gm.emit('hello',{name:menuState.name,gov:menuState.gov,god:godUnlocked()}).catch(mpEmitErr);
   mpPresence(true);mpRender();sfx('ui');
 }
 function mpPresence(open){if(!NET.lobby)return;NET.lobby.presence({tw:open?{code:NET.code,host:String(menuState.name).slice(0,28),map:BIOMES[menuState.biome].name,n:NET.players.length,open:true}:null}).catch(()=>{});}
 function mpSendLobby(){if(NET.role!=='host'||!NET.game)return;NET.game.emit('lobby',{players:NET.players.map(p=>({peer:p.peer,name:p.name,gov:p.gov,slot:p.slot})),ai:NET.mpAI,map:BIOMES[menuState.biome].name,diff:menuState.diff}).catch(mpEmitErr);mpPresence(true);}
 async function mpJoin(code){
   takeName();
-  code=String(code||'').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,8);if(code.length<3){mpMsg('Enter the four-letter game code.');return;}
+  code=String(code||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+  if(code===GODCODE){const was=godUnlocked();store.set(GODKEY,Date.now()+GOD_MS);const ci=$('#mpCode');if(ci)ci.value='';
+    NET.godMsg=was?'renewed':'new';mpRender();sfx('crown');return;}
+  code=code.slice(0,8);if(code.length<3){mpMsg('Enter the four-letter game code.');return;}
   if(!NET.lobby){mpMsg('Live play is not available in this view.');return;}
   if(NET.game)await mpLeave(true);
   if(NET.busy)return;NET.busy=true;if(NET.kind==='p2p')mpMsg('Connecting to the host…');
   let gm;try{gm=await NET.lobby.join('tw-'+code);}catch(e){NET.busy=false;mpMsg(netErr(e,'Could not join that game.'));return;}NET.busy=false;
   Object.assign(NET,{game:gm,role:'guest',client:false,started:false,inGame:false,code,lobbyState:null,hostPeer:null});
   mpWire();try{const me=gm.peers().find(p=>p.isMe&&p.sameTab);if(me)NET.me=me.peer;}catch(e){}
-  const hello=()=>{if(NET.game===gm&&!NET.started)gm.emit('hello',{name:menuState.name,gov:menuState.gov}).catch(mpEmitErr);};
+  const hello=()=>{if(NET.game===gm&&!NET.started)gm.emit('hello',{name:menuState.name,gov:menuState.gov,god:godUnlocked()}).catch(mpEmitErr);};
   hello();clearInterval(NET.helloT);NET.helloT=setInterval(()=>{if(NET.started||NET.game!==gm){clearInterval(NET.helloT);return;}if(NET.lobbyState&&NET.lobbyState.players.some(p=>p.peer===NET.me))return;hello();},2500);
   mpRender();sfx('ui');
 }
@@ -3300,7 +3384,7 @@ async function mpLeave(quiet){
 function mpStart(){
   if(NET.role!=='host'||NET.started||NET.players.length<2)return;
   const settings={biome:menuState.biome,seed:menuState.seed,nAI:Math.min(NET.mpAI,6-NET.players.length),diff:menuState.diff,fog:menuState.fog,era:menuState.era};
-  const players=NET.players.map(p=>({peer:p.peer,name:p.name,gov:p.gov}));
+  const players=NET.players.map(p=>({peer:p.peer,name:p.name,gov:p.gov,god:p.god?1:0}));
   NET.game.emit('start',{settings,players}).catch(mpEmitErr);mpPresence(false);
   mpBegin(settings,players,0);
 }
@@ -3314,7 +3398,7 @@ function mpBegin(st,players,slot){
     if(!W||W.biomeIdx!==opts.biome||W.seed!==opts.seed||W.nFac!==nFac)buildWorld(opts.biome,opts.seed,nFac);
     clearUnits();const r=mulberry32(opts.seed*3+1);
     G=makeG(opts,nFac,r);G.cities=W.cities;G.bt=0;G.fac.forEach(f=>f.present=true);
-    players.forEach((p,i)=>{const f=G.fac[i];f.isPlayer=true;f.persona=null;f.name=p.name;f.gov=GOVS[p.gov]?p.gov:'democracy';f.approval=GOVS[f.gov].appr;f.money=1500;f.leader=newLeader(f);});
+    players.forEach((p,i)=>{const f=G.fac[i];f.isPlayer=true;f.persona=null;f.name=p.name;f.gov=GOVS[p.gov]?p.gov:'democracy';f.approval=GOVS[f.gov].appr;f.money=1500;f.leader=newLeader(f);f.god=!!p.god;});
     for(let i=players.length;i<nFac;i++)G.fac[i].isPlayer=false;
     setMode('battle');
     W.cities.forEach(c=>{c.owner=-1;c.capital=false;c.control=100;c.queue=[];c.rally=null;c.capBy=-1;c.contested=0;c.pop=c.basePop;});
@@ -3385,8 +3469,8 @@ function applySnap(p){
       const qs=String(a[3]||'');c.queue=[...qs].map((ch,k)=>({type:UORDER[+ch]||'inf',t:k===0?1-(+a[4]||0)/100:1,total:1}));
       if(old!==c.owner){updateCityVisual(c);if(NET.seenFirst){if(c.owner===PL){toast(`${c.name} is yours`,'#8db474');sfx('capture');G.stats.captured++;}else if(old===PL)toast(`${c.name} has fallen`,'#d9583f');}if(G.selCity===c)sideDirty=true;}});
     G.fac.forEach(f=>f.cityCount=G.cities.filter(c=>c.owner===f.id).length);
-    if(Array.isArray(p.k))for(const k of p.k){const u=UMAP.get(k[0]);if(u&&u.alive)kill(u,k[1]|0);}
     if(Array.isArray(p.fx))for(const e of p.fx){const tg=UMAP.get(e[1]);if(!tg||!tg.alive)continue;if(e[0]<0){const c=G.cities[-e[0]-1];if(c)garrisonShot(c,tg,!!e[2]);}else{const u=UMAP.get(e[0]);if(u&&u.alive)fire(u,tg,!!e[2]);}}
+    if(Array.isArray(p.k))for(const k of p.k){const u=UMAP.get(k[0]);if(u&&u.alive)kill(u,k[1]|0);}
     if(Array.isArray(p.l))for(const l of p.l)log(String(l[0]),String(l[1]||'#73776c'));
     if(typeof p.r==='string')applyRel(p.r);
     if(isFinite(p.t))G.time=p.t/10;
@@ -3418,7 +3502,7 @@ function applyFac(d){
   if(f.id===PL){if(Array.isArray(d.pd)){G.pending=d.pd.map(o=>({from:o[0]|0,kind:o[1],amount:o[2],exp:+o[3],t0:+o[4]}));updBadge();}if(Array.isArray(d.ms))for(const m of d.ms)toast(String(m[0]),String(m[1]||'#73776c'));sideDirty=true;}
 }
 function clientTick(dt){
-  G.time+=dt;gridBuild();const k=Math.min(1,dt*7);
+  G.time+=dt;gridBuild();if((G.auraT=(G.auraT||0)-dt)<=0){G.auraT=.5;updAuras();}const k=Math.min(1,dt*7);
   for(const u of G.units){
     if(!u.alive){updDead(u,dt);continue;}if(u.nx==null)continue;
     const ox=u.x,oz=u.z;u.x+=(u.nx-u.x)*k;u.z+=(u.nz-u.z)*k;u.h+=angDiff(u.h,u.nh)*k;
@@ -3446,7 +3530,8 @@ function applyNat(fid,a,v){
   if(a==='tax'&&[0,1,2].includes(v)){f.tax=v;if(fid===PL)sfx('ui');}
   else if(a==='consc'&&[0,1,2].includes(v)){f.consc=v;if(fid===PL)sfx('ui');}
   else if(a==='gov'&&GOVS[v]&&v!==f.gov&&f.money>=800&&!((f.govCool||0)>G.time)){f.money-=800;f.gov=v;f.govT=G.time+45;f.govCool=G.time+240;f.mood-=8;if(v==='democracy')f.nextElection=G.time+300;f.coupT=0;notify(fid,`${f.name} is now a ${GOVS[v].n}. ${GOVS[v].title} ${f.leader.name} leads the transition.`,'#d7a74f');if(fid===PL)sfx('treaty');}
-  else if(a==='hire'){const i=v|0,cm=f.cand[i];if(!cm)return;const cost=cmdCost(cm);if(f.money<cost||f.cmd.length>=maxCmd(f))return;f.money-=cost;f.cmd.push(cm);f.cand.splice(i,1);f.cand.push(newCommander(f,(ERA.air?['general','admiral','airmarshal']:['general','admiral'])[(rnd()*(ERA.air?3:2))|0],rnd()<.25?2:1));if(W&&W.b.fluid==='lava')f.cand.forEach(c=>{if(c.role==='admiral')c.role='general';});notify(fid,`${CROLE[cm.role].n} ${cm.name} joins your command staff.`,'#d7a74f');if(fid===PL)sfx('treaty');}
+  else if(a==='hire'){const i=v|0,cm=f.cand[i];if(!cm)return;const cost=cmdCost(cm);if(f.money<cost||staffN(f)>=maxCmd(f))return;f.money-=cost;f.cmd.push(cm);f.cand.splice(i,1);f.cand.push(newCommander(f,(ERA.air?['general','admiral','airmarshal']:['general','admiral'])[(rnd()*(ERA.air?3:2))|0],rnd()<.25?2:1));if(W&&W.b.fluid==='lava')f.cand.forEach(c=>{if(c.role==='admiral')c.role='general';});notify(fid,`${CROLE[cm.role].n} ${cm.name} joins your command staff.`,'#d7a74f');if(fid===PL)sfx('treaty');}
+  else if(a==='hireGod'){const gc=godCost();if(!godOn(f)||f.cmd.some(c=>c.role==='god')||f.money<gc)return;f.money-=gc;const cm=newCommander(f,'god',1);f.cmd.push(cm);notify(fid,`God General ${cm.name} has been crowned. Attach them to a ground unit.`,'#f5c64f');if(fid===PL)sfx('crown');for(const o of G.fac)if(o.id!==fid&&isHuman(o.id))notify(o.id,`${f.name} has crowned a God General.`,'#d9583f');}
   else if(a==='roll'){if(f.money<100)return;f.money-=100;rollCandidates(f);}
   else if(a==='honor'){const cm=f.cmd.find(c=>c.id===v);if(!cm||f.money<200)return;f.money-=200;cm.loyalty=Math.min(100,cm.loyalty+18);}
   else if(a==='dismiss'){const cm=f.cmd.find(c=>c.id===v);if(cm){removeCmd(cm);notify(fid,`${CROLE[cm.role].n} ${cm.name} was relieved of command.`,'#73776c');}}
@@ -3492,7 +3577,7 @@ function mpRender(){
     const games=(NET.lobbyPeers||[]).filter(p=>!p.isMe&&p.presence&&p.presence.tw&&typeof p.presence.tw.code==='string'&&p.presence.tw.open);
     h+=`${st==='p2p'?P2P_WARN:''}<span class="record">${note}</span>
     ${st==='p2p'?'':`<div class="mplist">${games.length?games.map(p=>{const g=p.presence.tw;return `<div><span>${escapeHtml(String(g.host||'Game'))}</span><em>${escapeHtml(String(g.map||''))} · ${g.n|0} in lobby</em><button class="btn" data-join="${escapeHtml(String(g.code).replace(/[^a-z0-9]/gi,''))}">Join</button></div>`;}).join(''):'<div class="empty">No open games right now. Host one, or join with a code.</div>'}</div>`}
-    <div class="field"><input id="mpCode" maxlength="6" placeholder="Game code" aria-label="Game code" autocomplete="off"><button class="btn" id="mpJoinBtn">Join</button></div>`;
+    <div class="field"><input id="mpCode" maxlength="12" placeholder="Game code" aria-label="Game code" autocomplete="off"><button class="btn" id="mpJoinBtn">Join</button></div>${godUnlocked()?`<span class="record" style="color:#f5c64f">♛ ${NET.godMsg==='renewed'?'Renewed. ':NET.godMsg?'Unlocked! ':''}God Generals are available to you in every mode for ${godLeftTxt()}. Crown one from Nation → Leadership.</span>`:''}`;NET.godMsg='';
   }
   if(NET.msg)h+=`<span class="record" style="color:#f0a191">${escapeHtml(NET.msg)}</span>`;
   el.innerHTML=h;NET.msg='';
@@ -3617,7 +3702,7 @@ function boot(){
   $('#loading').style.display='none';
   requestAnimationFrame(frame);
 }
-window.__TW={income,cityIncome,buyAct,dipAct,natAct,NET,mpHost,mpJoin,mpStart,get PL(){return PL;},UMAP,startCampaign,startBattle,endBattle,campSim,worldTick,aiExpand,selectRegion,launchInvasion,openPeek,closePeek,pickRegion,flyTo,gview,get PLN(){return PLN;},get MODE(){return MODE;},startTut,enterStep,get TUT(){return TUT;},proj:(x,y,z)=>{const o={};toScreen(x,y,z,o);return o;},groundH,spawnUnit,centerOn,syncVisuals,get G(){return G;},sim:dt=>sim(dt),newGame,BIOMES,buildWorld,get W(){return W;},cam,renderer,scene,camera,stepFrames:n=>{for(let i=0;i<n;i++)sim(1/30);},command:(x,z)=>formationMove(G.sel,x,z,false),setSel,queueUnit,openDip,declareWar,fps:()=>fps};
+window.__TW={openNat,applyNat,attachCmd,updAuras,gridBuild,get beams(){return beams;},income,cityIncome,buyAct,dipAct,natAct,NET,mpHost,mpJoin,mpStart,get PL(){return PL;},UMAP,startCampaign,startBattle,endBattle,campSim,worldTick,aiExpand,selectRegion,launchInvasion,openPeek,closePeek,pickRegion,flyTo,gview,get PLN(){return PLN;},get MODE(){return MODE;},startTut,enterStep,get TUT(){return TUT;},proj:(x,y,z)=>{const o={};toScreen(x,y,z,o);return o;},groundH,spawnUnit,centerOn,syncVisuals,get G(){return G;},sim:dt=>sim(dt),newGame,BIOMES,buildWorld,get W(){return W;},cam,renderer,scene,camera,stepFrames:n=>{for(let i=0;i<n;i++)sim(1/30);},command:(x,z)=>formationMove(G.sel,x,z,false),setSel,queueUnit,openDip,declareWar,fps:()=>fps};
 try{boot();}catch(err){$('#loading').textContent='This browser could not start WebGL: '+err.message;console.error(err);}
 })();
 </script>

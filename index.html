@@ -232,6 +232,18 @@ section{padding:84px 0 0}
 .dmock .tb{height:26px;border-top:1px solid rgba(130,130,220,.25);background:rgba(12,12,28,.95);border-radius:0 0 11px 11px;display:flex;align-items:center;gap:8px;padding:0 10px;font-size:15px;line-height:1}
 .dmock .tb span:last-child{margin-left:auto;font-family:var(--mono);font-size:.55rem;color:var(--muted)}
 
+/* oVision: wide card + headset mock */
+@media(min-width:861px){.sw.wide{grid-column:1/-1;grid-template-columns:1fr 1fr;grid-template-rows:auto}.sw.wide .sw-stage{height:auto;min-height:280px;border-bottom:none;border-right:1px solid var(--line)}}
+@media(max-width:860px){.sw.wide{grid-column:1/-1}}
+.hmock{display:flex;gap:10px;padding:18px 20px;border-radius:46px 46px 58px 58px;background:linear-gradient(180deg,#1b1d33,#0c0d1a);border:2px solid #2b2e52;box-shadow:0 26px 50px -18px #000,inset 0 2px 0 rgba(255,255,255,.08);position:relative;transform:rotate(-1.5deg);transition:transform .4s}
+.hmock::after{content:"";position:absolute;left:50%;bottom:-2px;width:46px;height:22px;transform:translateX(-50%);background:#0A0C1B;border-radius:24px 24px 0 0;border:2px solid #2b2e52;border-bottom:none}
+.sw:hover .hmock{transform:rotate(0) translateY(-4px)}
+.hmock .eye{width:118px;height:96px;border-radius:40px;overflow:hidden;position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding:22px 18px;align-content:center;
+  background:radial-gradient(1px 1px at 20% 25%,#fff9,transparent),radial-gradient(1px 1px at 70% 15%,#fff7,transparent),linear-gradient(180deg,#141433 0%,#2a2363 58%,#3b2f7a 60%,#101025 61%,#161634)}
+.hmock .eye i{aspect-ratio:1;border-radius:50%;background:linear-gradient(135deg,#ff9a5a,#ff4f8b);box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.hmock .eye i:nth-child(2){background:linear-gradient(135deg,#ffd25a,#f7a400)}.hmock .eye i:nth-child(3){background:linear-gradient(135deg,#5c5f72,#23242e)}
+.hmock .eye i:nth-child(4){background:linear-gradient(135deg,#ff6b7a,#d41a52)}.hmock .eye i:nth-child(5){background:linear-gradient(135deg,#5ad1ff,#2f6bff)}.hmock .eye i:nth-child(6){background:linear-gradient(135deg,#2EE9A5,#1a9c6e)}
+
 /* Phone mock */
 .pmock{width:118px;height:224px;border-radius:26px;background:#05060d;border:3px solid #232645;box-shadow:0 26px 50px -18px #000,0 0 0 1px #3a3f70 inset;position:relative;overflow:hidden;transform:rotate(2deg);transition:transform .4s}
 .sw:hover .pmock{transform:rotate(0) translateY(-4px)}
@@ -518,9 +530,9 @@ a.pending:hover{transform:none!important;box-shadow:none!important}
     <div class="sec-head rv">
       <div>
         <div class="eyebrow">02 — Software</div>
-        <h2>Two operating systems. Both run in your browser.</h2>
+        <h2>Three operating systems. All of them run in your browser.</h2>
       </div>
-      <p>Launch either one now, or download it and keep it. Firmware includes all advertised features.</p>
+      <p>Launch any of them now. Download the desktop and phone ones to keep, or install oVision UnPro on your phone. Firmware includes all advertised features.</p>
     </div>
     <div class="sw-grid" id="swGrid"></div>
   </div>
@@ -762,6 +774,9 @@ const SOFTWARE = [
   { id:'oos', name:'oOS 2.0', model:'oPhone 1', href:'oos.html', size:390115, accent:'#7B4FFF', on:'#fff', stage:'phone',
     blurb:'The oPhone 1 operating system, now 2.0. The Oddly Brain, a Siri that does things, widgets, companion apps, and a Settings app where every setting works. The 5 AM alarm is unchanged.',
     chips:['Oddly Brain','Siri actions','Widgets','Companion apps','5 AM alarm'] },
+  { id:'ovision', name:'oVision UnPro', model:'Spatial · Phone headset', href:'vision/ovision.html', size:429618, accent:'#2EE9A5', on:'#06281c', stage:'headset', app:true,
+    blurb:'Spatial computing by Oddly, Inc. Put your phone in a headset and the room becomes your screen. Aim with your head, pinch to tap, and pinch and hold on empty space to go Home. Installable, and it works offline.',
+    chips:['Hand tracking','Passthrough camera','Headset or handheld','Environments','Works offline'] },
 ];
 
 const DOWNLOADS = [
@@ -769,7 +784,7 @@ const DOWNLOADS = [
     desc:'The oPhone 1 operating system, version 2.0. Single self-contained file.', fmt:'HTML' },
   { name:'Oddly OS',                  href:'oddlyos.html',         size:182982, launch:'Launch', accent:'#22D3EE', icon:'window',
     desc:'The desktop operating system with the spiral launcher.', fmt:'HTML' },
-  { name:'Iron Meridian',             href:'war.html', file:'Iron-Meridian.html', launchHref:'https://war.oddly-inc.com/', size:335442, launch:'Play', accent:'#D7A74F', icon:'swords',
+  { name:'Pending Victory',           href:'war.html', file:'Pending-Victory.html', launchHref:'https://war.oddly-inc.com/', size:335442, launch:'Play', accent:'#D7A74F', icon:'swords',
     desc:'Oddly Games. Real-time strategy on a living globe: three eras, troop groups, online multiplayer. Diplomacy optional.', fmt:'HTML' },
   { name:'Oddly Cars App',            href:'Oddly-Cars-App-1.0.4.html', size:47387, launch:'Launch', accent:'#5CF2C4', icon:'phone',
     desc:'The companion app for every Oddly vehicle. Rocket Controls, Roadster only. Certification: Pending.', fmt:'HTML' },
@@ -857,13 +872,15 @@ SITES.forEach(s=>{
 /* ─────────── render: software ─────────── */
 const swGrid = document.getElementById('swGrid');
 SOFTWARE.forEach(s=>{
-  const stage = s.stage==='desktop'
+  const stage = s.stage==='headset'
+    ? `<div class="hmock"><div class="eye"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="eye"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>`
+    : s.stage==='desktop'
     ? `<div class="dmock"><div class="bar"><i></i><i></i><i></i></div>
          <div class="scr"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div>
          <div class="tb"><span>🌀</span><span>▤</span><span>▣</span><span>◈</span><span>12:00</span></div></div>`
     : `<div class="pmock"><div class="lk"><small>Monday</small><b>5:00</b><em>Alarm cannot be disabled.<br>This is not a bug.</em></div></div>`;
   const el = document.createElement('article');
-  el.className='sw rv';
+  el.className='sw rv'+(s.app?' wide':'');
   el.style.setProperty('--a', s.accent); el.style.setProperty('--on', s.on);
   el.innerHTML = `
     <div class="sw-stage">${stage}</div>
@@ -874,9 +891,9 @@ SOFTWARE.forEach(s=>{
       <div class="chips">${s.chips.map(c=>`<span class="chip">${c}</span>`).join('')}</div>
       <div class="btnrow">
         <a class="btn btn-accent" href="${s.href}" target="_blank" rel="noopener" data-href="${s.href}">${mini('play2')} Launch in Browser</a>
-        <a class="btn btn-ghost" href="${s.href}" download="${fileName(s.href)}" data-href="${s.href}">${mini('down')} Download</a>
+        ${s.app?'':`<a class="btn btn-ghost" href="${s.href}" download="${fileName(s.href)}" data-href="${s.href}">${mini('down')} Download</a>`}
       </div>
-      <div class="filemeta">${fileName(s.href)} · ${fmtSize(s.size)} · single file · Checksum: Pending</div>
+      <div class="filemeta">${s.app?`oddly-inc.com/vision · installable web app · works offline after the first visit · Checksum: Pending`:`${fileName(s.href)} · ${fmtSize(s.size)} · single file · Checksum: Pending`}</div>
     </div>`;
   swGrid.appendChild(el);
 });
