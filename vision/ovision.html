@@ -16,6 +16,8 @@
 html,body{height:100%;background:#000;color:#fff;font:16px/1.4 var(--body);overflow:hidden;user-select:none;touch-action:none}
 #gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 #vr{position:fixed;inset:0;background:#000}#vr.lens{filter:url(#lensF)}
+/* the headset view stays hidden behind the start page until you press Start (some phone browsers let it show through) */
+body:not(.started) #vr{display:none}
 
 /* ---------- eyes ---------- */
 .eye{position:fixed;overflow:hidden;background:#000;contain:strict}
@@ -7770,7 +7772,7 @@ function loop() {
 async function start(mode) {
   if (started) return; started = true;
   S.mode = mode; save();
-  $('#setup').style.display = 'none';
+  $('#setup').style.display = 'none'; document.body.classList.add('started');
   layout(); syncSettings(); setCamMode('photo'); renderNotes(); bindHTML('mplay', ICON.play); bind('count', '0'); bind('pzoomv', '1.0×');
   try { await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); } catch {}
   try { await screen.orientation.lock('landscape'); } catch {}

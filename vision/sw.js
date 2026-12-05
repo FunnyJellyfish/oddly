@@ -41,14 +41,16 @@ self.addEventListener('fetch', e => {
   if (/(^|\.)huggingface\.co$|(^|\.)hf\.co$|raw\.githubusercontent\.com$/.test(url.hostname)) return;
   const isApp = req.mode === 'navigate' || (url.origin === location.origin && url.pathname.endsWith('.html'));
   if (isApp) {
+    // each page is saved under its own name (war.html used to overwrite the saved ovision.html)
+    const key = './' + (url.pathname.split('/').pop() || 'ovision.html');
     e.respondWith((async () => {
       const c = await caches.open(VERSION);
       try {
         const r = await fetch(req, { cache: 'no-cache' });
-        if (r.ok) c.put('./ovision.html', r.clone());
+        if (r.ok) c.put(key, r.clone());
         return r;
       } catch {
-        return (await c.match('./ovision.html')) || (await c.match(req)) || new Response('oVision UnPro is offline and not saved yet. Open it once with internet first.', { status: 503, headers: { 'Content-Type': 'text/plain' } });
+        return (await c.match(key)) || (req.mode === 'navigate' && await c.match('./ovision.html')) || new Response('oVision UnPro is offline and not saved yet. Open it once with internet first.', { status: 503, headers: { 'Content-Type': 'text/plain' } });
       }
     })());
     return;
