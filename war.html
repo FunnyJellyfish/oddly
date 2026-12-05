@@ -504,7 +504,9 @@ const CTRAITS={
   airmarshal:[['Ace Pilot','Aircraft in range deal +20% damage',{dmg:.2}],['Long Range','Drones last 50% longer, jets fly 15% faster',{fuel:.5,spd:.15}],['Evasive Doctrine','Aircraft in range take 25% less damage',{arm:.25}]],
 };
 CTRAITS.god=[['Divine Mandate','Every ground unit in range is crowned and wrapped in a force field (60% less damage), moves 10× faster, and its tanks fire beams of light that vaporize whatever they hit',{god:1,spd:9,arm:.6}]];
-const GOD_COST=5000;
+const GODCODE='godgeneral';function godCost(){return cmdCost({rank:1});}
+function godOn(){return !!(G&&G.opts&&G.opts.god);}
+function codeLabel(c){return c===GODCODE?'GOD GENERAL':String(c).toUpperCase();}
 const CROLE={god:{n:'God General',ab:'God Gen.',dom:'ground'},general:{n:'General',ab:'Gen.',dom:'ground'},admiral:{n:'Admiral',ab:'Adm.',dom:'naval'},airmarshal:{n:'Air Marshal',ab:'AM',dom:'air'}};
 const FIRST=['Anton','Mara','Elias','Vera','Konrad','Ilse','Tomas','Rhea','Dmitri','Selma','Oren','Katya','Lucan','Nadia','Victor','Helena','Emil','Ines','Bastian','Odette','Pavel','Greta','Hugo','Lena','Felix','Mira','Jonas','Astrid','Caius','Yara'];
 const LAST=['Hale','Voss','Marek','Brandt','Castellan','Orlov','Reyes','Lindqvist','Kade','Moreau','Strand','Vey','Duarte','Kessler','Novak','Achterberg','Sato','Blackwood','Ferrante','Halloran','Ibarra','Juarez','Kowal','Laine','Mendel','Nakamura','Oyelaran','Petrov','Quill','Rask'];
@@ -1889,7 +1891,7 @@ function nationTick(dt){
   }
 }
 function aiCommanders(f,mine){
-  if(G.opts.diff>0&&!f.cmd.some(c=>c.role==='god')&&f.money>GOD_COST*1.4&&G.time>480&&rnd()<.01){f.money-=GOD_COST;f.cmd.push(newCommander(f,'god',1));for(const o of G.fac)if(isHuman(o.id))notify(o.id,`${f.name} has crowned a God General.`,'#d9583f');}
+  if(godOn()&&!f.cmd.some(c=>c.role==='god')&&f.money>1300&&G.time>240&&rnd()<.02){f.money-=godCost();f.cmd.push(newCommander(f,'god',1));for(const o of G.fac)if(isHuman(o.id))notify(o.id,`${f.name} has crowned a God General.`,'#d9583f');}
   for(const cm of f.cmd){if(cm.unit&&!cm.unit.alive)detachCmd(cm);if(cm.unit||cm.status!=='ready')continue;const dom=CROLE[cm.role].dom;let best=null;for(const u of mine)if(!u.cmd&&DOMAIN[u.type]===dom&&(!best||u.t.cost>best.t.cost))best=u;if(best)attachCmd(cm,best);}
   if(staffN(f)<1+Math.floor(f.cityCount/4)&&f.money>1300&&rnd()<.15){const nb=mine.filter(u=>u.t.naval).length,na=mine.filter(u=>u.t.air).length;const role=nb>=3&&rnd()<.4?'admiral':na>=3&&rnd()<.4?'airmarshal':'general';f.cmd.push(newCommander(f,role,1+(rnd()<.3?1:0)));f.money-=450;}
 }
@@ -2553,7 +2555,7 @@ function renderNat(){
       <div class="minibar"><span>Rank</span><div class="bar"><i style="width:${pr*100}%"></i></div><span>Loyalty</span><div class="bar" style="--c:${cm.loyalty<25?'var(--war)':'var(--ally)'}"><i style="width:${Math.round(cm.loyalty)}%"></i></div></div></div>
       <div class="acts row"><button class="btn" data-catt="${cm.id}" ${canAtt?'':'disabled'} title="Select units first">Attach to selection</button>${cm.unit?`<button class="btn" data-cgo="${cm.id}">Find</button><button class="btn" data-cdet="${cm.id}">Detach</button>`:''}<button class="btn" data-chon="${cm.id}" ${f.money<200?'disabled':''}>Honor · $200</button><button class="btn danger" data-cdis="${cm.id}">Dismiss</button></div></div>`;}).join('')||'<p class="hint">No commanders yet. Appoint one below.</p>'}</div>
     <div class="row" style="justify-content:space-between;align-items:center"><span class="lbl">Candidates</span><button class="btn" id="cRoll" ${f.money<100?'disabled':''}>New candidates · $100</button></div>
-    ${f.cmd.some(c=>c.role==='god')?'':`<div class="card godcard" style="margin-bottom:10px"><span class="lbl">One per nation · does not use a staff slot</span><h3 style="font-size:17px">♛ God General</h3><p>${CTRAITS.god[0][1]}.</p><button class="btn primary" data-hgod ${f.money<GOD_COST?'disabled':''}>Crown · $${GOD_COST}</button></div>`}
+    ${!godOn()||f.cmd.some(c=>c.role==='god')?'':`<div class="card godcard" style="margin-bottom:10px"><span class="lbl">One per nation · does not use a staff slot</span><h3 style="font-size:17px">♛ God General</h3><p>${CTRAITS.god[0][1]}.</p><button class="btn primary" data-hgod ${f.money<godCost()?'disabled':''}>Crown · $${godCost()}</button></div>`}
     <div class="cands">${f.cand.map((cm,i)=>{const tr=CTRAITS[cm.role][cm.trait];const cost=cmdCost(cm);const noSea=cm.role==='admiral'&&W.b.fluid==='lava';return `<div class="card"><span class="lbl">${CROLE[cm.role].n}</span><h3 style="font-size:17px"><span style="color:var(--brass)">${stars(cm.rank)}</span> ${escapeHtml(cm.name)}</h3><p>${tr[0]}: ${tr[1]}</p><button class="btn primary" data-hire="${i}" ${f.money<cost||staffN(f)>=mx||noSea?'disabled':''}>${staffN(f)>=mx?'Staff full':'Appoint · $'+cost}</button></div>`;}).join('')}</div>`;
   }
   B.innerHTML=h;natDirty=false;
@@ -3339,15 +3341,15 @@ function mpWire(){
 }
 const CODEC='abcdefghjkmnpqrstuvwxyz23456789';
 function takeName(){const v=$('#nation').value.trim();if(v){menuState.name=v;store.set('tw.name',v);}}
-async function mpHost(){
+async function mpHost(fixed){
   takeName();
   if(!NET.lobby){mpMsg('Live play is not available in this view.');return;}
   if(NET.game)await mpLeave(true);
   if(NET.busy)return;NET.busy=true;if(NET.kind==='p2p')mpMsg('Opening a game…');
   let gm=null,code='',err=null;
-  for(let a=0;a<3&&!gm;a++){code=Array.from({length:4},()=>CODEC[(Math.random()*CODEC.length)|0]).join('');
-    try{gm=await(NET.lobby.hostJoin?NET.lobby.hostJoin('tw-'+code):NET.lobby.join('tw-'+code));}catch(e){err=e;if(!(e&&e.code==='taken'))break;}}
-  NET.busy=false;if(!gm){mpMsg(netErr(err,'Could not open a game room. Try again in a moment.'));return;}
+  for(let a=0;a<3&&!gm;a++){code=fixed||Array.from({length:4},()=>CODEC[(Math.random()*CODEC.length)|0]).join('');
+    try{gm=await(NET.lobby.hostJoin?NET.lobby.hostJoin('tw-'+code):NET.lobby.join('tw-'+code));}catch(e){err=e;if(fixed||!(e&&e.code==='taken'))break;}}
+  NET.busy=false;if(!gm&&fixed&&err&&err.code==='taken')return 'taken';if(!gm){mpMsg(netErr(err,'Could not open a game room. Try again in a moment.'));return;}
   Object.assign(NET,{game:gm,role:'host',client:false,started:false,inGame:false,code,players:[{peer:null,name:menuState.name,gov:menuState.gov,slot:0}],mpAI:1,hostPeer:null});
   mpWire();try{const me=gm.peers().find(p=>p.isMe&&p.sameTab);if(me){NET.me=me.peer;NET.players[0].peer=me.peer;}}catch(e){}gm.emit('hello',{name:menuState.name,gov:menuState.gov}).catch(mpEmitErr);
   mpPresence(true);mpRender();sfx('ui');
@@ -3356,7 +3358,15 @@ function mpPresence(open){if(!NET.lobby)return;NET.lobby.presence({tw:open?{code
 function mpSendLobby(){if(NET.role!=='host'||!NET.game)return;NET.game.emit('lobby',{players:NET.players.map(p=>({peer:p.peer,name:p.name,gov:p.gov,slot:p.slot})),ai:NET.mpAI,map:BIOMES[menuState.biome].name,diff:menuState.diff}).catch(mpEmitErr);mpPresence(true);}
 async function mpJoin(code){
   takeName();
-  code=String(code||'').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,8);if(code.length<3){mpMsg('Enter the four-letter game code.');return;}
+  code=String(code||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+  if(code===GODCODE&&!mpJoin.inner){// the God General room: the first player to enter it hosts, everyone after joins
+    if(!NET.lobby){mpMsg('Live play is not available in this view.');return;}
+    const open=(NET.lobbyPeers||[]).some(p=>!p.isMe&&p.presence&&p.presence.tw&&p.presence.tw.code===GODCODE&&p.presence.tw.open);
+    if(NET.kind!=='p2p'&&!open){await mpHost(GODCODE);return;}
+    if(NET.kind==='p2p'){if(NET.game)await mpLeave(true);mpMsg('Opening the God General room…');const r=await mpHost(GODCODE);if(r!=='taken')return;}
+    mpJoin.inner=true;try{return await mpJoin(GODCODE);}finally{mpJoin.inner=false;}
+  }
+  if(code!==GODCODE)code=code.slice(0,8);if(code.length<3){mpMsg('Enter the four-letter game code.');return;}
   if(!NET.lobby){mpMsg('Live play is not available in this view.');return;}
   if(NET.game)await mpLeave(true);
   if(NET.busy)return;NET.busy=true;if(NET.kind==='p2p')mpMsg('Connecting to the host…');
@@ -3376,7 +3386,7 @@ async function mpLeave(quiet){
 }
 function mpStart(){
   if(NET.role!=='host'||NET.started||NET.players.length<2)return;
-  const settings={biome:menuState.biome,seed:menuState.seed,nAI:Math.min(NET.mpAI,6-NET.players.length),diff:menuState.diff,fog:menuState.fog,era:menuState.era};
+  const settings={biome:menuState.biome,seed:menuState.seed,nAI:Math.min(NET.mpAI,6-NET.players.length),diff:menuState.diff,fog:menuState.fog,era:menuState.era,god:NET.code===GODCODE?1:0};
   const players=NET.players.map(p=>({peer:p.peer,name:p.name,gov:p.gov}));
   NET.game.emit('start',{settings,players}).catch(mpEmitErr);mpPresence(false);
   mpBegin(settings,players,0);
@@ -3387,7 +3397,7 @@ function mpBegin(st,players,slot){
   $('#menu').classList.add('hidden');$('#app').classList.add('mp');
   loadingThen(()=>{
     const nFac=players.length+st.nAI;
-    const opts={biome:st.biome|0,seed:st.seed>>>0,nAI:nFac-1,diff:st.diff|0,name:players[0].name,gov:players[0].gov,fog:st.fog?1:0,era:ERAS[st.era]?st.era:'modern',worldNum:1,mp:true};
+    const opts={biome:st.biome|0,seed:st.seed>>>0,nAI:nFac-1,diff:st.diff|0,name:players[0].name,gov:players[0].gov,fog:st.fog?1:0,era:ERAS[st.era]?st.era:'modern',worldNum:1,mp:true,god:!!st.god};
     if(!W||W.biomeIdx!==opts.biome||W.seed!==opts.seed||W.nFac!==nFac)buildWorld(opts.biome,opts.seed,nFac);
     clearUnits();const r=mulberry32(opts.seed*3+1);
     G=makeG(opts,nFac,r);G.cities=W.cities;G.bt=0;G.fac.forEach(f=>f.present=true);
@@ -3524,7 +3534,7 @@ function applyNat(fid,a,v){
   else if(a==='consc'&&[0,1,2].includes(v)){f.consc=v;if(fid===PL)sfx('ui');}
   else if(a==='gov'&&GOVS[v]&&v!==f.gov&&f.money>=800&&!((f.govCool||0)>G.time)){f.money-=800;f.gov=v;f.govT=G.time+45;f.govCool=G.time+240;f.mood-=8;if(v==='democracy')f.nextElection=G.time+300;f.coupT=0;notify(fid,`${f.name} is now a ${GOVS[v].n}. ${GOVS[v].title} ${f.leader.name} leads the transition.`,'#d7a74f');if(fid===PL)sfx('treaty');}
   else if(a==='hire'){const i=v|0,cm=f.cand[i];if(!cm)return;const cost=cmdCost(cm);if(f.money<cost||staffN(f)>=maxCmd(f))return;f.money-=cost;f.cmd.push(cm);f.cand.splice(i,1);f.cand.push(newCommander(f,(ERA.air?['general','admiral','airmarshal']:['general','admiral'])[(rnd()*(ERA.air?3:2))|0],rnd()<.25?2:1));if(W&&W.b.fluid==='lava')f.cand.forEach(c=>{if(c.role==='admiral')c.role='general';});notify(fid,`${CROLE[cm.role].n} ${cm.name} joins your command staff.`,'#d7a74f');if(fid===PL)sfx('treaty');}
-  else if(a==='hireGod'){if(f.cmd.some(c=>c.role==='god')||f.money<GOD_COST)return;f.money-=GOD_COST;const cm=newCommander(f,'god',1);f.cmd.push(cm);notify(fid,`God General ${cm.name} has been crowned. Attach them to a ground unit.`,'#f5c64f');if(fid===PL)sfx('crown');for(const o of G.fac)if(o.id!==fid&&isHuman(o.id))notify(o.id,`${f.name} has crowned a God General.`,'#d9583f');}
+  else if(a==='hireGod'){const gc=godCost();if(!godOn()||f.cmd.some(c=>c.role==='god')||f.money<gc)return;f.money-=gc;const cm=newCommander(f,'god',1);f.cmd.push(cm);notify(fid,`God General ${cm.name} has been crowned. Attach them to a ground unit.`,'#f5c64f');if(fid===PL)sfx('crown');for(const o of G.fac)if(o.id!==fid&&isHuman(o.id))notify(o.id,`${f.name} has crowned a God General.`,'#d9583f');}
   else if(a==='roll'){if(f.money<100)return;f.money-=100;rollCandidates(f);}
   else if(a==='honor'){const cm=f.cmd.find(c=>c.id===v);if(!cm||f.money<200)return;f.money-=200;cm.loyalty=Math.min(100,cm.loyalty+18);}
   else if(a==='dismiss'){const cm=f.cmd.find(c=>c.id===v);if(cm){removeCmd(cm);notify(fid,`${CROLE[cm.role].n} ${cm.name} was relieved of command.`,'#73776c');}}
@@ -3556,27 +3566,27 @@ function mpRender(){
   const note=st==='p2p'?'Ask the host for their four-letter code.':st==='on'?'Connected. Anyone you have shared this page with can see your game while they have it open.':st==='local'?'The live connection is not available here, so games only reach other tabs of this page in this browser.':st==='noperm'?'You can watch, but your access to this page does not allow sending moves. Ask the owner for edit or contribute access.':st==='connecting'?'Connecting…':'Live play is not available in this view.';
   if(NET.game&&!NET.started){
     if(NET.role==='host'){
-      h+=`${st==='p2p'?'<span class="record" style="color:var(--brass)">Direct connection (experimental). If a friend cannot connect, try again in a minute.</span>':''}<div class="mpcode"><span class="lbl">Game code</span><b>${escapeHtml(NET.code.toUpperCase())}</b><button class="btn" id="mpCopy">Copy</button></div>
+      h+=`${st==='p2p'?'<span class="record" style="color:var(--brass)">Direct connection (experimental). If a friend cannot connect, try again in a minute.</span>':''}<div class="mpcode"><span class="lbl">Game code</span><b>${escapeHtml(codeLabel(NET.code))}</b><button class="btn" id="mpCopy">Copy</button></div>
       ${st==='p2p'?'<span class="record">Keep this page open and on screen until everyone has joined. On a phone, switching to another app can close the game and the code stops working.</span>':''}
-      <div class="mplist">${NET.players.map(p=>`<div><i style="background:${FCOL[p.slot]}"></i><span>${escapeHtml(p.name)}</span><em>${p.slot===0?'Host · you':GOVS[p.gov].n}</em></div>`).join('')}</div>
+      ${NET.code===GODCODE?'<span class="record" style="color:#f5c64f">♛ God Generals are unlocked in this game.</span>':''}<div class="mplist">${NET.players.map(p=>`<div><i style="background:${FCOL[p.slot]}"></i><span>${escapeHtml(p.name)}</span><em>${p.slot===0?'Host · you':GOVS[p.gov].n}</em></div>`).join('')}</div>
       <div class="msec"><span class="lbl">AI rivals</span><div class="seg" id="mpAI">${[0,1,2,3].map(n=>`<button data-v="${n}" class="${NET.mpAI===n?'on':''}" ${NET.players.length+n>6?'disabled':''}>${n}</button>`).join('')}</div></div>
       <div class="row"><button class="btn primary" id="mpGo" ${NET.players.length<2?'disabled':''}>Start battle</button><button class="btn" id="mpCancel">Cancel</button></div>
       <span class="record">${NET.players.length<2?'Share the code. The battle starts once at least one friend has joined.':'Theatre: '+escapeHtml(BIOMES[menuState.biome].name)+`. ${NET.players.length} of 6 players. Start when everyone is in: nobody can join once the battle starts.`}</span>`;
     }else{const L=NET.lobbyState;
-      h+=`<div class="mpcode"><span class="lbl">Joined game</span><b>${escapeHtml(NET.code.toUpperCase())}</b></div>
+      h+=`<div class="mpcode"><span class="lbl">Joined game</span><b>${escapeHtml(codeLabel(NET.code))}</b></div>${NET.code===GODCODE?'<span class="record" style="color:#f5c64f">♛ God Generals are unlocked in this game.</span>':''}
       ${L?`<div class="mplist">${L.players.map(p=>`<div><i style="background:${FCOL[p.slot|0]}"></i><span>${escapeHtml(p.name)}</span><em>${p.slot===0?'Host':p.peer===NET.me?'You':escapeHtml((GOVS[p.gov]||GOVS.democracy).n)}</em></div>`).join('')}</div><span class="record">Theatre: ${escapeHtml(L.map||'')} · ${L.ai|0} AI rival${(L.ai|0)===1?'':'s'}. Waiting for the host to start.</span>`:'<span class="record">Contacting the host…</span>'}
       <div class="row"><button class="btn" id="mpCancel">Leave</button></div>`;}
   }else{
     const games=(NET.lobbyPeers||[]).filter(p=>!p.isMe&&p.presence&&p.presence.tw&&typeof p.presence.tw.code==='string'&&p.presence.tw.open);
     h+=`${st==='p2p'?P2P_WARN:''}<span class="record">${note}</span>
     ${st==='p2p'?'':`<div class="mplist">${games.length?games.map(p=>{const g=p.presence.tw;return `<div><span>${escapeHtml(String(g.host||'Game'))}</span><em>${escapeHtml(String(g.map||''))} · ${g.n|0} in lobby</em><button class="btn" data-join="${escapeHtml(String(g.code).replace(/[^a-z0-9]/gi,''))}">Join</button></div>`;}).join(''):'<div class="empty">No open games right now. Host one, or join with a code.</div>'}</div>`}
-    <div class="field"><input id="mpCode" maxlength="6" placeholder="Game code" aria-label="Game code" autocomplete="off"><button class="btn" id="mpJoinBtn">Join</button></div>`;
+    <div class="field"><input id="mpCode" maxlength="12" placeholder="Game code" aria-label="Game code" autocomplete="off"><button class="btn" id="mpJoinBtn">Join</button></div>`;
   }
   if(NET.msg)h+=`<span class="record" style="color:#f0a191">${escapeHtml(NET.msg)}</span>`;
   el.innerHTML=h;NET.msg='';
   const on=(id,fn)=>{const b=$(id);if(b)b.onclick=fn;};
   on('#mpGo',mpStart);on('#mpCancel',()=>mpLeave());on('#mpJoinBtn',()=>mpJoin($('#mpCode').value));
-  on('#mpCopy',()=>{const t=NET.code.toUpperCase();try{navigator.clipboard.writeText(t).then(()=>mpMsg('Code copied'),()=>mpMsg('Code: '+t));}catch(e){mpMsg('Code: '+t);}});
+  on('#mpCopy',()=>{const t=codeLabel(NET.code);try{navigator.clipboard.writeText(t).then(()=>mpMsg('Code copied'),()=>mpMsg('Code: '+t));}catch(e){mpMsg('Code: '+t);}});
   const ci=$('#mpCode');if(ci)ci.onkeydown=e=>{if(e.key==='Enter')mpJoin(ci.value);};
   el.querySelectorAll('[data-join]').forEach(b=>b.onclick=()=>mpJoin(b.dataset.join));
   el.querySelectorAll('#mpAI [data-v]').forEach(b=>b.onclick=()=>{NET.mpAI=+b.dataset.v;mpSendLobby();mpRender();});
