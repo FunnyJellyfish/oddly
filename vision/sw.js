@@ -1,8 +1,8 @@
-/* oVision offline worker.
+/* oVision UnPro offline worker.
    The app itself: fetched fresh when you're online (so updates arrive), served from storage when you're not.
    Hand tracking, fonts and everything else: kept after the first download and served from storage after that. */
-const VERSION = 'ovision-1.7';
-const SHELL = ['./ovision.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
+const VERSION = 'ovision-2.6';
+const SHELL = ['./ovision.html', './war.html', './cannon-es.js', './cube-worker.js', './track-worker.js', './alva_ar.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 const MP = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
 const HEAVY = [
   `${MP}/vision_bundle.mjs`,
@@ -26,7 +26,7 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
-    // only clear oVision's own old copies; the pet's smart-brain download keeps its own storage
+    // only clear oVision UnPro's own old copies; the pet's smart-brain download keeps its own storage
     for (const k of await caches.keys()) if (k.startsWith('ovision-') && k !== VERSION) await caches.delete(k);
     await self.clients.claim();
   })());
@@ -41,14 +41,16 @@ self.addEventListener('fetch', e => {
   if (/(^|\.)huggingface\.co$|(^|\.)hf\.co$|raw\.githubusercontent\.com$/.test(url.hostname)) return;
   const isApp = req.mode === 'navigate' || (url.origin === location.origin && url.pathname.endsWith('.html'));
   if (isApp) {
+    // each page is saved under its own name (war.html used to overwrite the saved ovision.html)
+    const key = './' + (url.pathname.split('/').pop() || 'ovision.html');
     e.respondWith((async () => {
       const c = await caches.open(VERSION);
       try {
         const r = await fetch(req, { cache: 'no-cache' });
-        if (r.ok) c.put('./ovision.html', r.clone());
+        if (r.ok) c.put(key, r.clone());
         return r;
       } catch {
-        return (await c.match('./ovision.html')) || (await c.match(req)) || new Response('oVision UnPro is offline and not saved yet. Open it once with internet first.', { status: 503, headers: { 'Content-Type': 'text/plain' } });
+        return (await c.match(key)) || (req.mode === 'navigate' && await c.match('./ovision.html')) || new Response('oVision UnPro is offline and not saved yet. Open it once with internet first.', { status: 503, headers: { 'Content-Type': 'text/plain' } });
       }
     })());
     return;
