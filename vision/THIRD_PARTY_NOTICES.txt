@@ -68,7 +68,14 @@ oVision source code is published on GitHub.
    Source:   https://github.com/peers/peerjs
    License:  MIT License
 
-   MIT License text (applies to items 5-7, each with its own copyright holders):
+8. cubejs 1.3.2 (Rubik's cube solver in oCube)
+   File:     cube-worker.js (full license notice kept at the top of the file)
+   Copyright (c) 2013-2017 Petri Lehtinen
+   Copyright (c) 2018 Ludovic Fernandez
+   Source:   https://github.com/ldez/cubejs
+   License:  MIT License
+
+   MIT License text (applies to items 5-8, each with its own copyright holders):
    Permission is hereby granted, free of charge, to any person obtaining a
    copy of this software and associated documentation files (the
    "Software"), to deal in the Software without restriction, including
@@ -81,7 +88,16 @@ oVision source code is published on GitHub.
    EXPRESS OR IMPLIED.
 
 
-8. Fonts (loaded from Google Fonts)
+9. Periodic-Table-JSON (element data in the elements app)
+   Included in: ovision.html
+   Author:   Bowserinator and contributors, with data from Wikipedia
+   Source:   https://github.com/Bowserinator/Periodic-Table-JSON
+   License:  Creative Commons Attribution-ShareAlike 3.0 (CC BY-SA 3.0)
+             https://creativecommons.org/licenses/by-sa/3.0/
+   The element data is shared under the same license.
+
+
+10. Fonts (loaded from Google Fonts)
    oVision: Space Grotesk, JetBrains Mono, Fraunces, Press Start 2P
    Iron Meridian: IBM Plex Sans, IBM Plex Mono, Saira Condensed,
                   Saira Stencil One

@@ -504,6 +504,31 @@ body.mcplay .ghud{display:block}
 #setup{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 20%,#2a2b48,var(--navy) 70%);display:flex;overflow-y:auto;z-index:20;padding:20px max(20px,env(safe-area-inset-right)) 20px max(20px,env(safe-area-inset-left))}
 #setup .card{margin:auto;max-width:620px;width:100%;text-align:center}
 #setup .modes .hwgo{grid-column:1/-1;border:1.5px dashed rgba(125,255,207,.55)}
+
+/* oCube */
+.cubew{width:560px;padding:22px 24px}.cubew h2{margin:0}
+.cbmenu{text-align:center}.cblogo svg{width:84px;height:84px}.cbmenu p{color:var(--dim);margin:4px 0 12px}
+.cbstats{display:flex;gap:10px;justify-content:center;margin:12px 0}.cbstats div{flex:1;background:rgba(255,255,255,.07);border-radius:16px;padding:10px}.cbstats small{display:block;color:var(--dim);font-size:13px}.cbstats b{font:700 24px var(--mono)}
+.cbbtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px}.cbbtns .btnp.pri,.cbchipsel .btnp.on{background:#7b5cff}
+.cbchipsel{display:flex;gap:6px;justify-content:center;margin:6px 0}.cbchipsel .btnp{height:40px;padding:0 16px}
+.cbhead{display:flex;align-items:center;gap:10px}.cbhead .sp{flex:1}.cbtime{font:700 46px/1 var(--mono);letter-spacing:-.02em}
+.cbstatus{color:var(--dim);margin:6px 0 10px;font-size:15px}
+.cbpad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.cbpair{display:flex;gap:6px}.cbpair .btnp{flex:1;height:44px;padding:0;font:700 17px var(--mono)}
+.cbfoot{color:var(--dim);font-size:13px;margin-top:10px;text-align:center}
+.cbtut{background:rgba(123,92,255,.18);box-shadow:inset 0 0 0 1.5px rgba(123,92,255,.6);border-radius:18px;padding:12px 14px;margin-bottom:10px}.cbtut small{color:var(--dim)}.cbtut b{display:block;font-size:17px}.cbtut p{margin:4px 0 8px;font-size:14px}.cbtut .btnp{height:38px;margin-right:6px}
+.cbnote{font-size:13.5px;color:rgba(255,255,255,.8);margin:6px 0 10px;line-height:1.4}
+.cbsolver{display:flex;gap:16px;align-items:flex-start}.cbside{flex:1;min-width:0}
+.cbnet{display:grid;grid-template-areas:". U . ." "L F R B" ". D . .";grid-template-columns:repeat(4,auto);gap:4px;justify-content:start}
+.cbface{display:grid;gap:2px;width:72px}.cbnet.n2 .cbface{width:56px}.cbnet.n4 .cbface{width:76px}.cbface i{aspect-ratio:1;border-radius:4px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.35)}.cbface i.ctr{outline:2px solid rgba(255,255,255,.5);outline-offset:-3px}
+.cbpnet{width:280px;flex:none}.cbpnet polygon{stroke:#141418;stroke-width:2;stroke-linejoin:round}.cbpnet text{font:600 9px var(--body);fill:rgba(0,0,0,.65);text-anchor:middle;pointer-events:none}
+.cbpal{display:grid;grid-template-columns:1fr 1fr;gap:6px}.cbsw{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:14px;background:rgba(255,255,255,.07);font-size:14px}.cbsw i{width:22px;height:22px;border-radius:6px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.3)}.cbsw.on{box-shadow:inset 0 0 0 2px #fff}
+.cbcount{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0 2px}.cbcount span{font:600 12px var(--mono);padding:3px 7px;border-radius:9px;background:rgba(255,255,255,.07);border-left:4px solid var(--c)}.cbcount .ok{color:#7dffcf}.cbcount .over{color:#ff8a8a}
+.cbmsg{font-size:13.5px;margin-top:8px;color:#ffd54a;min-height:18px}
+.cbchips{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}.cbchips span{font:700 15px var(--mono);padding:5px 9px;border-radius:10px;background:rgba(255,255,255,.08)}.cbchips .done{opacity:.4}.cbchips .cur{background:#ffd54a;color:#141418}
+.cbscr{display:flex;gap:12px;align-items:center;background:rgba(0,0,0,.25);border-radius:16px;padding:10px 12px;margin:8px 0}.cbscr pre{flex:1;margin:0;font:600 15px/1.45 var(--mono);white-space:pre-wrap;word-break:break-word}
+.cbprev{flex:none;transform-origin:right center}.cbprev .cbface{width:42px;gap:1px}.cbprev .cbnet.n2 .cbface{width:30px}.cbprev .cbnet.n4 .cbface{width:48px}.cbprev .cbnet{gap:2px}.cbprev .cbface i{border-radius:2px}.cbprev .cbpnet{width:170px}.cbprev .cbpnet text{display:none}
+.cbrow{display:flex;align-items:center;margin:6px 0}.cbtimes span{font-size:13px}
+.cbexplain{font-size:15px;min-height:42px;margin:6px 0;line-height:1.4}
 /* hardware setup (flat, touch) */
 #hw{position:fixed;inset:0;z-index:60;overflow:auto;background:radial-gradient(120% 90% at 50% 0%,#1b2340,#07080d 70%);color:#fff;font-family:var(--body);display:flex;padding:14px}
 #hw[hidden]{display:none}
@@ -896,6 +921,7 @@ const ICON = {
   build: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"><rect x="4" y="14" width="7" height="6" fill="rgba(255,255,255,.3)"/><rect x="13" y="14" width="7" height="6"/><rect x="8" y="8" width="8" height="6" fill="rgba(255,255,255,.3)"/><rect x="10" y="3" width="4" height="5"/></svg>',
   draw: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="M3 17c3-6 6 2 9-4s5-5 9-3"/><circle cx="20" cy="6" r="1.6" fill="#fff"/><path d="M4 21h4"/></svg>',
   upload: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7 9l5-5 5 5"/><path d="M4 15v4h16v-4"/></svg>',
+  cube: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linejoin="round"><path d="M12 2.8 20 7.2v9.6L12 21.2 4 16.8V7.2z"/><path d="M4 7.2 12 11.6 20 7.2M12 11.6v9.6"/><path d="M8 5 16 9.4M16 5 8 9.4M4 12l8 4.4 8-4.4" stroke-width="1.1" opacity=".75"/></svg>',
   focus: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2"/><path d="M9 3h6"/></svg>',
   war: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"><path d="M3 17l5-9 4 6 3-4 6 7z" fill="rgba(255,255,255,.25)"/><path d="M12 3v6M12 3l5 1.5L12 6"/><path d="M2 20h20"/></svg>',
   beat: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="14" r="7"/><circle cx="12" cy="14" r="2.6" fill="#fff"/><path d="M12 2v4M5 4l2 3M19 4l-2 3"/></svg>',
@@ -916,7 +942,7 @@ const APPS = [['camera', 'Camera', 'linear-gradient(135deg,#5c5f72,#23242e)'], [
   ['music', 'oMusic', 'linear-gradient(135deg,#ff6b7a,#d41a52)'], ['envs', 'Environments', 'linear-gradient(135deg,#5ad1ff,#2f6bff)'],
   ['cal', 'Calibrate', 'linear-gradient(135deg,#9b7bff,#5a2fe0)'], ['settings', 'Settings', 'linear-gradient(135deg,#9aa0ab,#5d636e)'],
   ['about', 'About', 'linear-gradient(135deg,#2a2b48,#1b1c2e)'], ['moneycraft', 'Moneycraft', 'linear-gradient(135deg,#6fd34a,#2d8a2a)'],
-  ['defender', 'Desk Defender', 'linear-gradient(135deg,#ff5a6e,#7b1fa2)'], ['states', 'States', 'linear-gradient(135deg,#3fa9ff,#1d4fb8)'], ['theater', 'oTheater', 'linear-gradient(135deg,#ff9f43,#c0392b)'], ['solar', 'Solar System', 'linear-gradient(135deg,#1b2a6b,#6a3fbf)'], ['pet', 'oPet', 'linear-gradient(135deg,#ffb347,#ff5e7e)'], ['escape', 'Escape', 'linear-gradient(135deg,#2c3e50,#8e44ad)'], ['destroyer', 'Room Destroyer', 'linear-gradient(135deg,#ff512f,#3a1c71)'], ['dino', 'Dinosaurs', 'linear-gradient(135deg,#7bc043,#2e6b30)'], ['elements', 'Element Wall', 'linear-gradient(135deg,#26c6da,#3949ab)'], ['beat', 'Beat Pinch', 'linear-gradient(135deg,#ff3cac,#2b86c5)'], ['war', 'Iron Meridian', 'linear-gradient(135deg,#5b6b3a,#1d2416)'], ['build', 'Build Mode', 'linear-gradient(135deg,#f7971e,#c0392b)'], ['draw', 'Air Draw', 'linear-gradient(135deg,#8e2de2,#4a00e0)'], ['focus', 'Focus Room', 'linear-gradient(135deg,#3a7bd5,#1c3a5e)'], ['upload', 'Upload', 'linear-gradient(135deg,#34d1bf,#1b7f9e)']];
+  ['defender', 'Desk Defender', 'linear-gradient(135deg,#ff5a6e,#7b1fa2)'], ['states', 'States', 'linear-gradient(135deg,#3fa9ff,#1d4fb8)'], ['theater', 'oTheater', 'linear-gradient(135deg,#ff9f43,#c0392b)'], ['solar', 'Solar System', 'linear-gradient(135deg,#1b2a6b,#6a3fbf)'], ['pet', 'oPet', 'linear-gradient(135deg,#ffb347,#ff5e7e)'], ['escape', 'Escape', 'linear-gradient(135deg,#2c3e50,#8e44ad)'], ['destroyer', 'Room Destroyer', 'linear-gradient(135deg,#ff512f,#3a1c71)'], ['dino', 'Dinosaurs', 'linear-gradient(135deg,#7bc043,#2e6b30)'], ['elements', 'Element Wall', 'linear-gradient(135deg,#26c6da,#3949ab)'], ['beat', 'Beat Pinch', 'linear-gradient(135deg,#ff3cac,#2b86c5)'], ['war', 'Iron Meridian', 'linear-gradient(135deg,#5b6b3a,#1d2416)'], ['build', 'Build Mode', 'linear-gradient(135deg,#f7971e,#c0392b)'], ['draw', 'Air Draw', 'linear-gradient(135deg,#8e2de2,#4a00e0)'], ['focus', 'Focus Room', 'linear-gradient(135deg,#3a7bd5,#1c3a5e)'], ['upload', 'Upload', 'linear-gradient(135deg,#34d1bf,#1b7f9e)'], ['cube', 'oCube', 'linear-gradient(135deg,#ff7a14,#d8202c 55%,#1f62dc)']];
 const ENVS = [['reality', 'Reality', 'Your room, live', 'linear-gradient(135deg,#30344a,#0d0e16)'],
   ['dusk', 'Dusk', 'Santa Barbara coast', 'linear-gradient(180deg,#3b2a6b,#ff7a59 70%,#1d3f7a 71%)'],
   ['void', 'Midnight', 'Stars and a quiet floor', 'radial-gradient(circle at 50% 80%,#2a2b48,#07070d 70%)']];
@@ -4591,6 +4617,633 @@ const LENS = (() => {
   return { update, drawEye };
 })();
 
+/* ---- puzzle-cube model: 26 little cubes, each carrying its stickers ----
+   x → right, y → up, z → toward you (the F face). A sticker is a direction
+   (normal) on a little cube plus a color letter: U R F D L B for the face it
+   belongs to when solved. Facelet order matches the standard URFDLB string. */
+const CUBECORE = (() => {
+  const FACES = { U: [0, 1, 0], R: [1, 0, 0], F: [0, 0, 1], D: [0, -1, 0], L: [-1, 0, 0], B: [0, 0, -1] };
+  const ORDER = 'URFDLB';
+  // which of the 54 slots a sticker at little-cube p facing n fills
+  // coordinates run from -h to h in steps of 1, where h = (N-1)/2 (2×2: ±0.5, 3×3: -1..1, 4×4: ±0.5, ±1.5)
+  function slot(p, n, N = 3) {
+    const h = (N - 1)/2, F = N*N, [x, y, z] = p;
+    if (n[1] === 1) return 0*F + (z + h)*N + (x + h);
+    if (n[0] === 1) return 1*F + (h - y)*N + (h - z);
+    if (n[2] === 1) return 2*F + (h - y)*N + (x + h);
+    if (n[1] === -1) return 3*F + (h - z)*N + (x + h);
+    if (n[0] === -1) return 4*F + (h - y)*N + (z + h);
+    return 5*F + (h - y)*N + (h - x);
+  }
+  function make(N = 3) {
+    const cs = [], h = (N - 1)/2;
+    for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) for (let l = 0; l < N; l++) {
+      const x = i - h, y = j - h, z = l - h;
+      if (Math.abs(x) < h && Math.abs(y) < h && Math.abs(z) < h) continue;      // hidden inside
+      const st = [];
+      for (const f of ORDER) { const n = FACES[f]; if ((n[0] && n[0]*h === x) || (n[1] && n[1]*h === y) || (n[2] && n[2]*h === z)) st.push({ n: n.slice(), c: f }); }
+      cs.push({ p: [x, y, z], st });
+    }
+    cs.N = N; return cs;
+  }
+  // a quarter turn about +axis (right-hand rule) q times
+  function rotV(v, axis, q) {
+    q = ((q % 4) + 4) % 4; let [x, y, z] = v;
+    for (let i = 0; i < q; i++) {
+      if (axis === 0) [y, z] = [-z, y];
+      else if (axis === 1) [z, x] = [-x, z];
+      else [x, y] = [-y, x];
+    }
+    return [x, y, z];
+  }
+  function turn(cs, axis, layer, q) {
+    const L = Array.isArray(layer) ? layer : [layer];
+    for (const c of cs) if (L.includes(c.p[axis])) { c.p = rotV(c.p, axis, q); for (const s of c.st) s.n = rotV(s.n, axis, q); }
+  }
+  // standard notation → [axis, layer, quarter turns]
+  const BASE = { U: [1, 1, -1], D: [1, -1, 1], R: [0, 1, -1], L: [0, -1, 1], F: [2, 1, -1], B: [2, -1, 1], M: [0, 0, 1], E: [1, 0, 1], S: [2, 0, -1] };
+  // "Rw" (wide) turns the outer two layers; M/E/S only exist on odd cubes
+  function parse(m, N = 3) {
+    const b = BASE[m[0]]; if (!b) return null; const h = (N - 1)/2;
+    if ('MES'.includes(m[0]) && N % 2 === 0) return null;
+    const k = m.includes('2') ? 2 : m.includes("'") ? -1 : 1;
+    const layer = 'MES'.includes(m[0]) ? 0 : m.includes('w') && N > 3 ? [b[1]*h, b[1]*(h - 1)] : b[1]*h;
+    return [b[0], layer, b[2]*k];
+  }
+  function apply(cs, seq) { for (const m of seq.trim().split(/\s+/).filter(Boolean)) { const t = parse(m, cs.N || 3); if (t) turn(cs, ...t); } return cs; }
+  function toString(cs) { const N = cs.N || 3, a = new Array(6*N*N).fill('?'); for (const c of cs) for (const s of c.st) a[slot(c.p, s.n, N)] = s.c; return a.join(''); }
+  function fromString(str, N = 3) { const cs = make(N); for (const c of cs) for (const s of c.st) s.c = str[slot(c.p, s.n, N)] || '?'; return cs; }
+  function solved(cs) {
+    const by = {};
+    for (const c of cs) for (const s of c.st) { const k = s.n.join(); if (by[k] && by[k] !== s.c) return false; by[k] = s.c; }
+    return true;
+  }
+  function scramble(n = 20, N = 3) {
+    const wide = N > 3, fs = 'URFDLB', axisOf = { U: 1, D: 1, R: 0, L: 0, F: 2, B: 2 }, out = []; let last = '', prevAxisFaces = [];
+    while (out.length < n) {
+      const f = fs[Math.floor(Math.random()*6)];
+      if (f === last) continue;
+      if (prevAxisFaces.length === 2 && axisOf[f] === axisOf[last] && prevAxisFaces.includes(f)) continue;
+      prevAxisFaces = last && axisOf[f] === axisOf[last] ? [last, f] : [f];
+      last = f; out.push(f + (wide && Math.random() < .4 ? 'w' : '') + ['', "'", '2'][Math.floor(Math.random()*3)]);
+    }
+    return out.join(' ');
+  }
+  return { make, turn, rotV, parse, apply, toString, fromString, solved, slot, scramble, FACES, ORDER };
+})();
+
+/* ---- Pyraminx model: a tetrahedron, each side cut into 9 triangle stickers ----
+   Corners: U (top), L (front-left), R (front-right), B (back). Sides: F (front: U L R),
+   L (left: U B L), R (right: U R B), D (bottom: L R B). A big turn (U, L, R, B) turns the
+   corner's top two layers; a small one (u, l, r, b) only turns its tip.
+   Each move's sticker shuffle is worked out from the geometry, not typed in by hand. */
+const PYRACORE = (() => {
+  const s3 = Math.sqrt(8)/3;
+  const V = { U: [0, 1, 0], L: [-s3*Math.sin(Math.PI/3), -1/3, s3*Math.cos(Math.PI/3)], R: [s3*Math.sin(Math.PI/3), -1/3, s3*Math.cos(Math.PI/3)], B: [0, -1/3, -s3] };
+  const SIDES = { F: ['U', 'L', 'R'], L: ['U', 'B', 'L'], R: ['U', 'R', 'B'], D: ['L', 'B', 'R'] };
+  const ORDER = 'FLRD', VORDER = 'ULRB';
+  const add = (a, b) => a.map((x, i) => x + b[i]), sub = (a, b) => a.map((x, i) => x - b[i]), mul = (a, k) => a.map(x => x*k);
+  const dot = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2], norm = a => mul(a, 1/Math.hypot(...a));
+  const cross = (a, b) => [a[1]*b[2] - a[2]*b[1], a[2]*b[0] - a[0]*b[2], a[0]*b[1] - a[1]*b[0]];
+  // stickers: 9 per side, in the order of the (i, j) grid from the side's first corner
+  const ST = [];
+  for (const f of ORDER) {
+    const [A, Bv, Cv] = SIDES[f].map(v => V[v]), P = (i, j) => add(A, add(mul(sub(Bv, A), i/3), mul(sub(Cv, A), j/3)));
+    let n = norm(cross(sub(Bv, A), sub(Cv, A))); if (dot(n, A) < 0) n = mul(n, -1);
+    const tris = [];
+    for (let i = 0; i < 3; i++) for (let j = 0; i + j < 3; j++) { tris.push([[i, j], [i + 1, j], [i, j + 1]]); if (i + j < 2) tris.push([[i + 1, j], [i + 1, j + 1], [i, j + 1]]); }
+    for (const t of tris) { const pts = t.map(([i, j]) => P(i, j)); ST.push({ face: f, ij: t, pts, c: pts.reduce((s, p) => add(s, mul(p, 1/3)), [0, 0, 0]), n }); }
+  }
+  // what kind of piece each sticker is on, and which corner it belongs to
+  for (const s of ST) {
+    const near = [...VORDER].map(v => [v, Math.hypot(...sub(s.c, V[v]))]).sort((a, b) => a[1] - b[1]);
+    s.kind = near[0][1] < .45 ? 'tip' : near[0][1] < .72 ? 'center' : 'edge'; s.vert = near[0][0];   // tip .31, center .63, edge .83 from a corner
+  }
+  // a move: rotate every sticker close enough to the corner by 120° about the corner's axis
+  function rot(p, axis, ang) { const c = Math.cos(ang), s = Math.sin(ang), k = axis; return add(add(mul(p, c), mul(cross(k, p), s)), mul(k, dot(k, p)*(1 - c))); }
+  const PERM = {};
+  for (const v of VORDER) for (const tip of [false, true]) {
+    const ax = norm(V[v]), lim = tip ? .45 : 1.0;             // tips are the stickers nearest the corner; a big turn reaches the edges too
+    const moving = ST.map(s => Math.hypot(...sub(s.c, V[v])) < lim);
+    const perm = ST.map((_, i) => i);                          // perm[target] = source
+    ST.forEach((s, i) => { if (!moving[i]) return; const q = rot(s.c, ax, -2*Math.PI/3); let best = -1, bd = 1e9; ST.forEach((t, j) => { const d = Math.hypot(...sub(t.c, q)); if (d < bd) { bd = d; best = j; } }); perm[best] = i; });
+    PERM[tip ? v.toLowerCase() : v] = perm;
+  }
+  const solvedState = () => ST.map(s => s.face);
+  function move(state, m) { const b = m[0], p = PERM[b]; if (!p) return state; let st = state; const n = m.includes("'") ? 2 : 1; for (let k = 0; k < n; k++) st = p.map(src => st[src]); return st; }
+  const apply = (state, seq) => seq.trim().split(/\s+/).filter(Boolean).reduce((s, m) => move(s, m), state);
+  const solved = st => ORDER.split('').every(f => { const xs = st.filter((_, i) => ST[i].face === f); return xs.every(x => x === xs[0]); });
+  function scramble(n = 11) { const out = []; let last = ''; while (out.length < n) { const v = VORDER[Math.floor(Math.random()*4)]; if (v === last) continue; last = v; out.push(v + (Math.random() < .5 ? "'" : '')); }
+    for (const t of 'ulrb') { const r = Math.floor(Math.random()*3); if (r) out.push(t + (r === 2 ? "'" : '')); } return out.join(' '); }
+
+  /* ---- solver: meet in the middle. Every position is at most 11 big turns from solved:
+     a table of everything within 6 turns of solved, then a search of up to 5 turns from yours. */
+  const BIG = ['U', "U'", 'L', "L'", 'R', "R'", 'B', "B'"], inv = m => m.includes("'") ? m[0] : m + "'";
+  const core = ST.map((s, i) => s.kind === 'tip' ? -1 : i).filter(i => i >= 0);      // tips are solved separately at the end
+  const key = st => core.map(i => st[i]).join('');
+  let table = null;
+  function build() {
+    if (table) return; table = new Map(); const goal = solvedState(); table.set(key(goal), ''); let front = [goal];
+    for (let d = 0; d < 6; d++) { const next = []; for (const st of front) for (const m of BIG) { const n = move(st, m), k = key(n); if (!table.has(k)) { table.set(k, m); next.push(n); } } front = next; }
+  }
+  // which color belongs on which side: a center piece shows the three sides around its corner, so the color it's missing belongs on the opposite side
+  function sideColors(st) {
+    const out = {}, opp = { U: 'D', L: 'R', R: 'L', B: 'F' };
+    for (const v of VORDER) {
+      const cols = new Set(ST.map((s, i) => s.kind === 'center' && s.vert === v ? st[i] : null).filter(Boolean));
+      if (cols.size !== 3) return null;
+      const all = new Set(st.filter(x => x !== '?')); const miss = [...all].filter(c => !cols.has(c));
+      if (miss.length !== 1) return null; out[miss[0]] = opp[v];
+    }
+    return Object.keys(out).length === 4 ? out : null;
+  }
+  // colors are named by the side they belong on when solved (F L R D); returns { moves } or { error }
+  function solve(raw) {
+    if (raw.some(x => x === '?')) return { error: 'Every triangle needs a color.' };
+    const cnt = {}; raw.forEach(x => cnt[x] = (cnt[x] || 0) + 1);
+    if (Object.keys(cnt).length !== 4 || Object.values(cnt).some(n => n !== 9)) return { error: 'Each color must appear exactly 9 times.' };
+    const map = sideColors(raw); if (!map) return { error: 'The three-colored middle pieces don’t match. Check the triangles next to each tip.' };
+    let st = raw.map(x => map[x]);
+    build();
+    // search up to 5 turns from your position for something in the table
+    let found = null;
+    const dfs = (s, depth, path, last) => {
+      const t = table.get(key(s));
+      if (t !== undefined) { found = { s, path }; return true; }
+      if (depth === 0) return false;
+      for (const m of BIG) { if (m[0] === last) continue; if (dfs(move(s, m), depth - 1, path.concat(m), m[0])) return true; }
+      return false;
+    };
+    for (let d = 0; d <= 5 && !found; d++) dfs(st, d, [], '');
+    if (!found) return { error: 'That position can’t happen on a real Pyraminx. Check the colors again.' };
+    const moves = found.path.slice(); let s = found.s;
+    for (let k = key(s); table.get(k); k = key(s)) { const m = inv(table.get(k)); moves.push(m); s = move(s, m); }
+    // tips: twist each one until it matches
+    for (const t of 'ulrb') { for (const m of ['', t, t + "'"]) { const n = m ? move(s, m) : s; const ok = ST.every((x, i) => x.kind !== 'tip' || x.vert !== t.toUpperCase() || n[i] === x.face); if (ok) { if (m) moves.push(m); s = n; break; } } }
+    if (!solved(s)) return { error: 'The tips don’t match. Check the three colors on each tip.' };
+    return { moves: moves.join(' '), map };
+  }
+  return { V, SIDES, ST, ORDER, VORDER, PERM, solvedState, move, apply, solved, scramble, solve, build, rot, norm };
+})();
+
+/* =====================================================================
+   oCUBE — a puzzle cube floating in front of you.
+   Pinch a sticker and drag to turn that layer; pinch beside the cube and
+   drag to spin it. Speed mode: scramble, 15 seconds to look, and the timer
+   starts with your first turn. Solver: paint in the colors of your real
+   cube and it shows the moves, one at a time, on the 3D cube.
+   The solving search is cubejs (MIT), run in a background worker.
+   ===================================================================== */
+const CUBE = (() => {
+  const C = CUBECORE;
+  const COL = { U: '#f5f5f2', R: '#d8202c', F: '#14a84b', D: '#ffd51e', L: '#ff7a14', B: '#1f62dc', '?': '#5c5f6b' };
+  const NAME = { U: 'White', R: 'Red', F: 'Green', D: 'Yellow', L: 'Orange', B: 'Blue' };
+  const FACE_NAME = { U: 'top (Up)', D: 'bottom (Down)', R: 'Right', L: 'Left', F: 'Front', B: 'Back', M: 'middle slice', E: 'equator slice', S: 'standing slice' };
+  const PY = PYRACORE, PCOL = { F: '#14a84b', L: '#d8202c', R: '#1f62dc', D: '#ffd51e', '?': '#5c5f6b' }, PNAME = { F: 'Green', L: 'Red', R: 'Blue', D: 'Yellow' };
+  const WIDTH = .16, INSPECT = 15, PUZ = { 2: '2×2', 3: '3×3', 4: '4×4', pyra: 'Pyraminx' };
+  const G = { active: false, phase: 'menu', N: 3, sp: '3', cs: C.make(3), ps: null, q: [], anim: null, pos: null, Qv: [0, 0, 0, 1], drag: null, picks: [], t0: 0, time: 0, inspectT: 0,
+    bests: {}, timesBy: {}, tut: -1, nets: {}, brush: 'U', msg: '', sol: [], si: 0, solving: false, history: [], confetti: [], lastSolvedT: 0, played: null };
+  try { const s = JSON.parse(localStorage.getItem('ocube') || '{}'); G.bests = typeof s.best === 'number' ? { 3: s.best } : s.bests || {}; G.timesBy = Array.isArray(s.times) ? { 3: s.times } : s.timesBy || {}; if (s.N) G.N = s.N; } catch {}
+  const store = () => { try { const tb = {}; for (const k in G.timesBy) tb[k] = G.timesBy[k].slice(-50); localStorage.setItem('ocube', JSON.stringify({ bests: G.bests, timesBy: tb, N: G.N })); } catch {} };
+  const times = () => G.timesBy[G.N] || (G.timesBy[G.N] = []);
+  Object.defineProperty(G, 'best', { get: () => G.bests[G.N] || 0, set: v => G.bests[G.N] = v });
+  Object.defineProperty(G, 'times', { get: times });
+  Object.defineProperty(G, 'net', { get: () => G.nets[G.sp] || (G.nets[G.sp] = blankNet(G.sp)), set: v => G.nets[G.sp] = v });
+  function blankNet(sp) {
+    if (sp === 'pyra') return new Array(36).fill('?');
+    const N = +sp, a = new Array(6*N*N).fill('?'); if (N % 2) 'URFDLB'.split('').forEach((f, i) => a[i*N*N + (N*N - 1)/2] = f); return a;
+  }
+  const isCtr = (sp, i) => sp === '3' && i % 9 === 4;
+  const SIZE = () => WIDTH/(G.cs.N || 3);
+  const fmt = s => { if (!s && s !== 0) return '–'; const m = Math.floor(s/60), r = s - m*60; return (m ? m + ':' + (r < 10 ? '0' : '') : '') + r.toFixed(2); };
+  const ao5 = () => { if (G.times.length < 5) return 0; const l = G.times.slice(-5).slice().sort((a, b) => a - b).slice(1, 4); return l.reduce((a, b) => a + b, 0)/3; };
+
+  /* ---------- solver worker ---------- */
+  let worker = null, wid = 0; const waits = {};
+  function W() {
+    if (worker) return worker;
+    try { worker = new Worker('cube-worker.js'); worker.onmessage = ev => { const m = ev.data, f = waits[m.id]; if (f) { delete waits[m.id]; f(m); } }; worker.onerror = () => { G.msg = 'The solver could not start.'; render(); }; } catch { worker = null; }
+    if (worker) ask('init');
+    return worker;
+  }
+  const ask = (cmd, extra = {}) => new Promise(res => { const id = ++wid; waits[id] = res; worker.postMessage({ cmd, id, ...extra }); });
+
+  /* ---------- placing and opening ---------- */
+  function placeCube() {
+    const f = dirOf(head.yaw, -14*D2R); G.pos = head.pos.map((x, i) => x + f[i]*.5);
+    // a cube is shown tipped toward you (top, front and right visible); a Pyraminx stands upright, corner up, like you'd hold it
+    G.Qv = G.ps ? qMul(qAxis(0, 1, 0, head.yaw), qMul(qAxis(1, 0, 0, -6*D2R), qAxis(0, 1, 0, -18*D2R)))
+                : qMul(qAxis(0, 1, 0, head.yaw), qMul(qAxis(1, 0, 0, 26*D2R), qAxis(0, 1, 0, -32*D2R)));
+  }
+  function opened() {
+    G.active = true; const w = WIN.cube; w.yaw = head.yaw + 42*D2R; w.pitch = -6*D2R; w.o = head.pos.slice();
+    placeCube(); if (G.phase !== 'menu' && G.phase !== 'free') G.phase = 'menu'; render(); W();
+  }
+  function closed() { G.active = false; G.drag = null; if (R.state !== 'stopped') R.state = 'idle'; if (G.phase === 'timing' || G.phase === 'inspect' || G.phase === 'scrambling') { G.q = []; G.phase = 'menu'; } }
+
+  /* ---------- turning ---------- */
+  function queue(m, dur = .16, cb) {
+    if (G.ps) { G.q.push({ pyra: m, dur, cb, q: 1 }); return; }
+    const t = typeof m === 'string' ? C.parse(m, G.cs.N || 3) : m; if (t) G.q.push({ axis: t[0], layer: t[1], q: t[2], dur, cb, name: typeof m === 'string' ? m : '' }); }
+  const busy = () => !!G.anim || G.q.length > 0;
+  function userTurn(t) {                           // a turn you made (not a scramble or a solution step)
+    if (G.phase === 'scrambling' || G.phase === 'solution' || G.phase === 'solver' || G.phase === 'menu') return false;
+    queue(t, .14, () => afterTurn()); G.history.push(t);
+    if (G.phase === 'inspect') { G.phase = 'timing'; G.t0 = performance.now(); render(); }
+    if (G.tut === 0) tutNext();
+    return true;
+  }
+  function afterTurn() {
+    if (G.phase === 'timing' && C.solved(G.cs)) {
+      G.time = (performance.now() - G.t0)/1000; G.times.push(+G.time.toFixed(2));
+      const pb = !G.best || G.time < G.best; if (pb) G.best = +G.time.toFixed(2); store();
+      G.phase = 'done'; G.pb = pb; chime(); burst(); render();
+    } else if (G.phase === 'free' && C.solved(G.cs) && G.history.length > 3 && performance.now() - G.lastSolvedT > 3000) { G.lastSolvedT = performance.now(); chime(); burst(); G.history = []; toast('Solved!'); }
+  }
+  function step(dt) {
+    if (!G.anim && G.q.length) { G.anim = { ...G.q.shift(), t: 0 }; if (ac && G.active) blip(260 + Math.random()*40, ac.currentTime, .05, .03, 'square'); }
+    const a = G.anim; if (!a) return;
+    a.t += dt/(a.dur*Math.abs(a.q > 1 || a.q < -1 ? 1.5 : 1));
+    if (a.t >= 1) { if (a.pyra) G.ps = PY.move(G.ps, a.pyra); else C.turn(G.cs, a.axis, a.layer, a.q); G.anim = null; a.cb && a.cb(); if (!G.anim && G.q.length) step(0); }
+  }
+
+  /* ---------- pinching: a sticker turns its layer, anywhere else spins the cube ---------- */
+  const ptOf = src => src.id === 'touch' || src.id.startsWith('hand') ? [src.x, src.y] : center();
+  function inPoly(pt, P) { let inside = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { if ((P[i][1] > pt[1]) !== (P[j][1] > pt[1]) && pt[0] < (P[j][0] - P[i][0])*(pt[1] - P[i][1])/(P[j][1] - P[i][1]) + P[i][0]) inside = !inside; } return inside; }
+  function down(src) {
+    if (!G.active || G.phase === 'menu') return false;
+    if (G.phase === 'real') { if (!src.id.startsWith('hand')) rgo('button'); return true; }   // a button, key or tap moves the timer along
+    const pt = ptOf(src); let hit = null;
+    for (let i = G.picks.length - 1; i >= 0; i--) if (inPoly(pt, G.picks[i].poly)) { hit = G.picks[i]; break; }
+    act0.mode = 'cube';
+    G.drag = { src, pt0: pt, hit: hit && hit.st ? hit : null, Q0: G.Qv.slice(), done: false, gain: src.id.startsWith('hand') ? 1.6 : 1 };
+    return true;
+  }
+  function up() { G.drag = null; }
+  function dragFrame() {
+    const d = G.drag; if (!d) return;
+    const pt = ptOf(d.src), dx = (pt[0] - d.pt0[0])*d.gain, dy = (pt[1] - d.pt0[1])*d.gain;
+    if (d.hit) {
+      if (d.done || Math.hypot(dx, dy) < 26 || busy() && G.q.length > 2) return;
+      const { cubie, st } = d.hit, P = cubie.p.map((x, i) => x + st.n[i]*.5), Pw = toWorld(P), p0 = proj(E0, qConj(head.q), Pw); if (!p0) return;
+      let best = null;
+      for (let axis = 0; axis < 3; axis++) {
+        if (st.n[axis]) continue;
+        const A = [0, 0, 0]; A[axis] = 1; const v = [A[1]*P[2] - A[2]*P[1], A[2]*P[0] - A[0]*P[2], A[0]*P[1] - A[1]*P[0]];
+        const p1 = proj(E0, qConj(head.q), toWorld(P.map((x, i) => x + v[i]*.15))); if (!p1) continue;
+        const sx = p1[0] - p0[0], sy = p1[1] - p0[1], l = Math.hypot(sx, sy); if (l < .5) continue;
+        const score = (sx*dx + sy*dy)/(l*Math.hypot(dx, dy));
+        if (!best || Math.abs(score) > Math.abs(best.score)) best = { axis, score };
+      }
+      if (best && Math.abs(best.score) > .45) { d.done = true; userTurn([best.axis, cubie.p[best.axis], best.score > 0 ? 1 : -1]); }
+    } else {
+      const right = [Math.cos(head.yaw), 0, -Math.sin(head.yaw)];
+      G.Qv = qMul(qAxis(...right, dy/150), qMul(qAxis(0, 1, 0, dx/150), d.Q0));
+      if (G.tut === 1 && Math.hypot(dx, dy) > 80) tutNext();
+    }
+  }
+
+  /* ---------- drawing ---------- */
+  const toWorld = (m, qa, sc = SIZE()) => { const v = qa ? qRot(qa, m) : m, w = qRot(G.Qv, v); return [G.pos[0] + w[0]*sc, G.pos[1] + w[1]*sc, G.pos[2] + w[2]*sc]; };
+  function view(e, qi, p) { const v = qRot(qi, [p[0] - head.pos[0], p[1] - head.pos[1], p[2] - head.pos[2]]); return [v[0] - e.off/1000, v[1], -v[2]]; }
+  function proj(e, qi, p) { const v = view(e, qi, p); if (v[2] < .05) return null; return [e.w/2 + e.persp*v[0]/v[2], e.h/2 - e.persp*v[1]/v[2], v[2]]; }
+  const DIRS = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
+  const LIGHT = (() => { const l = [.35, .85, .45], n = Math.hypot(...l); return l.map(x => x/n); })();
+  const shade = (hex, k) => { const n = parseInt(hex.slice(1), 16); return `rgb(${Math.round((n >> 16 & 255)*k)},${Math.round((n >> 8 & 255)*k)},${Math.round((n & 255)*k)})`; };
+  function drawEye(e, qi) {
+    if (!G.active || !G.pos) return;
+    if (G.phase === 'real') return realHUD(e);
+    if (G.ps) return drawPyra(e, qi);
+    const h = ((G.cs.N || 3) - 1)/2, sz = SIZE();
+    const c = e.actx, a = G.anim, ang = a ? (a.q*Math.PI/2)*easeT(a.t) : 0, AX = a ? [a.axis === 0 ? 1 : 0, a.axis === 1 ? 1 : 0, a.axis === 2 ? 1 : 0] : null, qa = a ? qAxis(...AX, ang) : null;
+    const eye = head.pos.map((x, i) => x + qRot(head.q, [e.off/1000, 0, 0])[i]);
+    const occ = new Set(G.cs.map(cb => cb.p.join())), moving = cb => a && (Array.isArray(a.layer) ? a.layer.includes(cb.p[a.axis]) : cb.p[a.axis] === a.layer);
+    const faces = [];
+    for (const cb of G.cs) {
+      const mv = moving(cb), q = mv ? qa : null;
+      for (const d of DIRS) {
+        const nb = [cb.p[0] + d[0], cb.p[1] + d[1], cb.p[2] + d[2]], inner = Math.max(...nb.map(Math.abs)) <= h;
+        if (inner) { if (!a) continue; const other = G.cs.find(o => o.p.join() === nb.join()), om = other ? moving(other) : (Array.isArray(a.layer) ? a.layer.includes(nb[a.axis]) : nb[a.axis] === a.layer); if (om === mv) continue; }   // hidden unless a layer is turning
+        const nw = qRot(G.Qv, q ? qRot(q, d) : d), cm = cb.p.map((x, i) => x + d[i]*.5), cw = toWorld(cm, q);
+        if (nw[0]*(eye[0] - cw[0]) + nw[1]*(eye[1] - cw[1]) + nw[2]*(eye[2] - cw[2]) <= 0) continue;
+        const u = d[0] ? [0, 1, 0] : [1, 0, 0], v = [d[1]*u[2] - d[2]*u[1], d[2]*u[0] - d[0]*u[2], d[0]*u[1] - d[1]*u[0]];
+        const quad = s => [[1, 1], [1, -1], [-1, -1], [-1, 1]].map(([i, j]) => proj(e, qi, toWorld(cm.map((x, k) => x + (u[k]*i + v[k]*j)*s + d[k]*.004), q)));
+        const body = quad(.5); if (body.some(p => !p)) continue;
+        const st = cb.st.find(s => s.n[0] === d[0] && s.n[1] === d[1] && s.n[2] === d[2]);
+        const lit = .58 + .42*Math.max(0, nw[0]*LIGHT[0] + nw[1]*LIGHT[1] + nw[2]*LIGHT[2]);
+        faces.push({ z: body.reduce((s, p) => s + p[2], 0)/4, body, sq: st ? quad(.42) : null, col: st ? shade(COL[st.c] || COL['?'], lit) : null, lit, cb, st });
+      }
+    }
+    faces.sort((p, q) => q.z - p.z);
+    const picks = [];
+    c.save(); c.lineJoin = 'round';
+    for (const f of faces) {
+      c.fillStyle = shade('#1a1b20', f.lit); c.beginPath(); f.body.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath(); c.fill();
+      if (f.sq) { c.fillStyle = f.col; c.strokeStyle = f.col; c.lineWidth = Math.max(1, e.persp*sz*.08/f.z); c.beginPath(); f.sq.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath(); c.fill(); c.stroke(); }
+      if (e === E0) picks.push({ poly: f.body, cubie: f.cb, st: f.st });
+    }
+    // a soft hint ring for whatever your aim is over
+    const top = proj(e, qi, [G.pos[0], G.pos[1] + WIDTH*.87, G.pos[2]]);
+    if (top) {
+      let label = '', sub = '', col = '#fff';
+      if (G.phase === 'inspect') { label = Math.max(0, Math.ceil(G.inspectT)) + ''; sub = 'Look, then turn to start'; col = G.inspectT < 4 ? '#ffb84a' : '#fff'; }
+      else if (G.phase === 'timing') label = fmt((performance.now() - G.t0)/1000);
+      else if (G.phase === 'done') { label = fmt(G.time); sub = G.pb ? 'New best!' : 'Solved!'; col = '#7dffcf'; }
+      else if (G.phase === 'scrambling') label = 'Scrambling…';
+      else if (G.phase === 'solution' && G.sol.length) { label = G.si < G.sol.length ? G.sol[G.si] : '✓'; sub = G.si < G.sol.length ? `Move ${G.si + 1} of ${G.sol.length}` : 'Solved!'; col = '#ffd54a'; }
+      if (label) { const s = e.persp*.032/top[2]; c.textAlign = 'center'; c.fillStyle = col; c.font = `700 ${s}px ui-monospace,monospace`; c.shadowColor = 'rgba(0,0,0,.7)'; c.shadowBlur = 6; c.fillText(label, top[0], top[1]);
+        if (sub) { c.font = `600 ${s*.42}px system-ui,sans-serif`; c.fillStyle = '#fff'; c.fillText(sub, top[0], top[1] + s*.62); } c.shadowBlur = 0; }
+    }
+    for (const p of G.confetti) { const s = proj(e, qi, p.x); if (!s) continue; const r = e.persp*.006/s[2]; c.fillStyle = p.c; c.fillRect(s[0] - r, s[1] - r, r*2, r*2); }
+    c.restore();
+    if (e === E0) G.picks = picks;
+  }
+  // Pyraminx: 36 triangle stickers on a dark tetrahedron; a turning corner rotates about its axis
+  function drawPyra(e, qi) {
+    const c = e.actx, a = G.anim, sc = WIDTH*.62, eye = head.pos.map((x, i) => x + qRot(head.q, [e.off/1000, 0, 0])[i]);
+    let mv = null, ax = null, ang = 0;
+    let mset = null;
+    if (a && a.pyra) { const v = a.pyra[0].toUpperCase(); ax = PY.norm(PY.V[v]); mv = PY.PERM[a.pyra[0]]; mset = new Set(mv.map((src, t) => src !== t ? src : -1)); ang = -(a.pyra.includes("'") ? -1 : 1)*2*Math.PI/3*easeT(a.t); }
+    const W3 = (p, moving) => toWorld(moving ? PY.rot(p, ax, ang) : p, null, sc);
+    const tris = [];
+    PY.ST.forEach((st, i) => {
+      const moving = !!(mset && mset.has(i));
+      const nm = moving ? PY.rot(st.n, ax, ang) : st.n, nw = qRot(G.Qv, nm), cw = W3(st.c, moving);
+      if (nw[0]*(eye[0] - cw[0]) + nw[1]*(eye[1] - cw[1]) + nw[2]*(eye[2] - cw[2]) <= 0) return;
+      const P = st.pts.map(p => proj(e, qi, W3(p, moving))); if (P.some(p => !p)) return;
+      const lit = .6 + .4*Math.max(0, nw[0]*LIGHT[0] + nw[1]*LIGHT[1] + nw[2]*LIGHT[2]);
+      tris.push({ z: (P[0][2] + P[1][2] + P[2][2])/3, P, col: shade(PCOL[G.ps[i]] || PCOL['?'], lit) });
+    });
+    tris.sort((p, q) => q.z - p.z);
+    c.save(); c.lineJoin = 'round'; c.strokeStyle = '#141418';
+    for (const t of tris) { c.fillStyle = t.col; c.lineWidth = Math.max(1.5, e.persp*.006/t.z); c.beginPath(); t.P.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath(); c.fill(); c.stroke(); }
+    const top = proj(e, qi, [G.pos[0], G.pos[1] + WIDTH*.87, G.pos[2]]);
+    if (top && G.phase === 'solution' && G.sol.length) { const s2 = e.persp*.032/top[2]; c.textAlign = 'center'; c.fillStyle = '#ffd54a'; c.font = `700 ${s2}px ui-monospace,monospace`; c.shadowColor = 'rgba(0,0,0,.7)'; c.shadowBlur = 6;
+      c.fillText(G.si < G.sol.length ? G.sol[G.si] : '✓', top[0], top[1]); c.font = `600 ${s2*.42}px system-ui,sans-serif`; c.fillStyle = '#fff'; c.fillText(G.si < G.sol.length ? `Move ${G.si + 1} of ${G.sol.length}` : 'Solved!', top[0], top[1] + s2*.62); }
+    for (const p of G.confetti) { const s2 = proj(e, qi, p.x); if (!s2) continue; const r = e.persp*.006/s2[2]; c.fillStyle = p.c; c.fillRect(s2[0] - r, s2[1] - r, r*2, r*2); }
+    c.restore(); if (e === E0) G.picks = [];
+  }
+  const easeT = t => t < .5 ? 2*t*t : 1 - (-2*t + 2)**2/2;
+  function burst() { const cols = Object.values(COL).slice(0, 6); for (let i = 0; i < 60; i++) { const d = [Math.random() - .5, Math.random()*.9 + .2, Math.random() - .5]; G.confetti.push({ x: G.pos.slice(), v: d.map(x => x*1.1), c: cols[i % 6], t: 1.6 }); } }
+
+  /* ---------- every frame ---------- */
+  function frame(dt) {
+    if (!G.active) return;
+    if (G.phase === 'real') { realFrame(); return; }
+    step(dt); dragFrame();
+    if (G.phase === 'scrambling' && !busy()) { G.phase = 'inspect'; G.inspectT = INSPECT; render(); }
+    if (G.phase === 'inspect') { G.inspectT -= dt; if (G.inspectT <= 0) { G.phase = 'timing'; G.t0 = performance.now(); render(); } }
+    if (G.phase === 'timing') bind('cbtime', fmt((performance.now() - G.t0)/1000));
+    else if (G.phase === 'inspect') bind('cbtime', `${Math.max(0, Math.ceil(G.inspectT))}`);
+    for (const p of G.confetti) { p.v[1] -= 1.6*dt; p.x = p.x.map((x, i) => x + p.v[i]*dt); p.t -= dt; }
+    G.confetti = G.confetti.filter(p => p.t > 0);
+  }
+
+  /* ---------- the panel ---------- */
+  const B = (act, label, cls = '') => `<div class="btnp hit ${cls}" ${k('cb:' + act, `data-act="cube:${act}"`)}>${label}</div>`;
+  const TUT = [['Turn a layer', 'Pinch a sticker on the cube and drag sideways or up and down. That row turns the way you drag.'],
+    ['Spin the cube', 'Pinch anywhere beside the cube and drag to spin it around and see the other sides.'],
+    ['Exact moves', 'The letter buttons turn one face: R is the right face, U the top, F the front and so on. A plain letter turns it clockwise (as if you were looking straight at that face); with ’ it turns the other way. Pinch any one.'],
+    ['Race the clock', 'Start mixes up the cube. You get 15 seconds to look at it, and the timer starts with your first turn. It stops when every side is one color.']];
+  function render() {
+    if (!G.active) return;
+    let h = '';
+    const chips = (cur, list, act) => `<div class="cbchipsel">${list.map(([v, l]) => `<div class="btnp hit ${String(cur) === String(v) ? 'on' : ''}" ${k('cb:' + act + v, `data-act="cube:${act}:${v}"`)}>${l}</div>`).join('')}</div>`;
+    if (G.phase === 'menu') {
+      h = `<div class="cbmenu"><div class="cblogo">${miniCube()}</div><h2>oCube</h2><p>Solve it as fast as you can, or let the solver show you how.</p>
+        ${chips(G.N, [[2, '2×2'], [3, '3×3'], [4, '4×4']], 'size')}
+        <div class="cbstats"><div><small>Best ${PUZ[G.N]}</small><b>${G.best ? fmt(G.best) : '–'}</b></div><div><small>Average of 5</small><b>${ao5() ? fmt(ao5()) : '–'}</b></div><div><small>Solves</small><b>${G.times.length}</b></div></div>
+        <div class="cbbtns">${B('start', '▶ Start', 'pri')}${B('tut', 'Tutorial')}${B('free', 'Free play')}${B('solver', '🧩 Solver')}</div>
+        <div class="cbbtns">${B('real', '⏱ Time my real puzzle')}</div></div>`;
+    } else if (G.phase === 'real') { h = realView();
+    } else if (G.phase === 'solver') {
+      const sp = G.sp, net = G.net, pyra = sp === 'pyra', N = +sp, cols = pyra ? PCOL : COL, names = pyra ? PNAME : NAME, letters = pyra ? 'FLRD' : 'URFDLB', need = pyra ? 9 : N*N;
+      if (!letters.includes(G.brush)) G.brush = letters[0];
+      let grid;
+      if (pyra) grid = pyraNet(net);
+      else {
+        const cell = i => { const v = net[i], ctr = isCtr(sp, i); return `<i class="${ctr ? 'ctr' : 'hit'}" ${ctr ? '' : k('cbn:' + i, `data-act="cube:paint:${i}"`)} style="background:${COL[v]}"></i>`; };
+        const face = f => `<div class="cbface" style="grid-area:${f};grid-template-columns:repeat(${N},1fr)">${Array.from({ length: N*N }, (_, j) => cell('URFDLB'.indexOf(f)*N*N + j)).join('')}</div>`;
+        grid = `<div class="cbnet n${N}">${'URFDLB'.split('').map(face).join('')}</div>`;
+      }
+      const tip = pyra ? 'Hold it with one corner pointing up and one side facing you. Each side in the picture is labeled with its corners: <b>top</b>, <b>left</b>, <b>right</b> and <b>back</b>. Pick a color, then pinch triangles to paint them.'
+        : sp === '2' ? 'Hold your cube any way you like and keep it that way. Pick a color, then pinch squares to paint them. For the top, tip the cube toward you; for the bottom, tip it away.'
+        : 'Hold your cube with the <b>white</b> center on top and the <b>green</b> center facing you. Pick a color, then pinch squares to paint them. For the top, tip the cube toward you; for the bottom, tip it away.';
+      h = `<div class="cbhead"><h2>Solver</h2><span class="sp"></span>${B('menu', '‹ Menu')}</div>
+        ${chips(sp, [['2', '2×2'], ['3', '3×3'], ['pyra', 'Pyraminx']], 'sp')}
+        <p class="cbnote">${tip}</p>
+        <div class="cbsolver">${grid}
+          <div class="cbside"><div class="cbpal">${letters.split('').map(f => `<div class="hit cbsw ${G.brush === f ? 'on' : ''}" ${k('cbb:' + f, `data-act="cube:brush:${f}"`)}><i style="background:${cols[f]}"></i>${names[f]}</div>`).join('')}</div>
+          <div class="cbcount">${letters.split('').map(f => { const n = net.filter(x => x === f).length; return `<span class="${n > need ? 'over' : n === need ? 'ok' : ''}" style="--c:${cols[f]}">${n}/${need}</span>`; }).join('')}</div>
+          <div class="cbbtns">${!pyra && G.played && G.played.N === N ? B('copy', 'Copy 3D cube') : ''}${B('clear', 'Clear')}${B('solve', G.solving ? 'Solving…' : '✨ Solve', 'pri')}</div>
+          <div class="cbmsg">${G.msg}</div></div></div>`;
+    } else if (G.phase === 'solution') {
+      const m = G.sol[G.si], hold = G.sp === 'pyra' ? 'Hold it the same way you did when you entered the colors' : G.sp === '2' ? 'Hold your cube the same way you did when you entered the colors' : 'Hold your real cube with <b>white</b> on top and <b>green</b> facing you';
+      h = `<div class="cbhead"><h2>${G.sol.length ? `${G.sol.length} moves` : 'Already solved!'}</h2><span class="sp"></span>${B('solver', '‹ Colors')}</div>
+        <p class="cbnote">${hold}, and copy each move. The 3D ${G.sp === 'pyra' ? 'Pyraminx' : 'cube'} shows it too.</p>
+        <div class="cbchips">${G.sol.map((s, i) => `<span class="${i < G.si ? 'done' : i === G.si ? 'cur' : ''}">${s}</span>`).join('')}</div>
+        <div class="cbexplain">${m ? explain(m) : G.sol.length ? '🎉 That’s it, it’s solved!' : ''}</div>
+        <div class="cbbtns">${B('back', '‹ Back')}${B('next', 'Next move ›', 'pri')}${B('auto', 'Play all')}${B('restart', '↺ From start')}</div>`;
+    } else {
+      const tut = G.tut >= 0 ? `<div class="cbtut"><small>Tutorial · ${G.tut + 1} of ${TUT.length}</small><b>${TUT[G.tut][0]}</b><p>${TUT[G.tut][1]}</p>${G.tut === 3 ? B('tutdone', 'Got it', 'pri') : ''}${B('tutskip', 'Skip')}</div>` : '';
+      const status = { free: `Free play · ${PUZ[G.N]}`, scrambling: 'Scrambling…', inspect: 'Look at the cube. The timer starts when you turn.', timing: 'Go!', done: G.pb ? '🏆 New best time!' : 'Solved!' }[G.phase] || '';
+      const pad = ['U', 'D', 'L', 'R', 'F', 'B'].map(f => `<div class="cbpair">${B('mv:' + f, f)}${B('mv:' + f + "'", f + '’')}</div>`).join('');
+      h = `<div class="cbhead"><div class="cbtime" data-b="cbtime">${G.phase === 'done' ? fmt(G.time) : G.phase === 'free' ? '–' : '0.00'}</div><span class="sp"></span>${B('menu', '‹ Menu')}</div>
+        <div class="cbstatus">${status}</div>${tut}
+        <div class="cbpad">${pad}</div>
+        <div class="cbbtns">${G.phase === 'free' ? B('scramble', 'Scramble') + B('undo', 'Undo') + B('reset', 'Reset') : B('start', G.phase === 'done' ? '▶ Again' : '↺ New scramble', G.phase === 'done' ? 'pri' : '')}${B('view', 'Reset view')}</div>
+        <div class="cbfoot">${PUZ[G.N]} · Best ${G.best ? fmt(G.best) : '–'} · Average of 5 ${ao5() ? fmt(ao5()) : '–'}</div>`;
+    }
+    bindHTML('cbbody', h);
+  }
+  // the Pyraminx unfolded: the front side in the middle, the left, right and bottom sides folded out around it
+  const PNET = (() => {
+    const r3 = Math.sqrt(3), U = [0, 0], L = [-1, r3], R = [1, r3];
+    const refl = (p, a, b) => { const d = [b[0] - a[0], b[1] - a[1]], t = ((p[0] - a[0])*d[0] + (p[1] - a[1])*d[1])/(d[0]*d[0] + d[1]*d[1]), f = [a[0] + d[0]*t, a[1] + d[1]*t]; return [2*f[0] - p[0], 2*f[1] - p[1]]; };
+    const place = { F: { U, L, R }, L: { U, L, B: refl(R, U, L) }, R: { U, R, B: refl(L, U, R) }, D: { L, R, B: refl(U, L, R) } };
+    const NAMES = { U: 'top', L: 'left', R: 'right', B: 'back' };
+    return PY.ST.map((st, i) => { const f = st.face, [A, B2, C2] = PY.SIDES[f].map(v => place[f][v]);
+      const pts = st.ij.map(([a, b]) => [A[0] + (B2[0] - A[0])*a/3 + (C2[0] - A[0])*b/3, A[1] + (B2[1] - A[1])*a/3 + (C2[1] - A[1])*b/3]);
+      return { i, pts, tip: st.kind === 'tip' ? NAMES[st.vert] : '' }; });
+  })();
+  function pyraNet(net, hit = true) {
+    const S = 62, X = x => (x + 2.05)*S, Y = y => (y + .05)*S;
+    return `<svg class="cbpnet" viewBox="0 0 ${4.1*S} ${(Math.sqrt(3)*2 + .1)*S}">${PNET.map(t => `<polygon class="${hit ? 'hit' : ''}" points="${t.pts.map(p => X(p[0]) + ',' + Y(p[1])).join(' ')}" fill="${PCOL[net[t.i]]}" ${hit ? k('cbn:' + t.i, `data-act="cube:paint:${t.i}"`) : ''}/>`).join('')}
+      ${PNET.filter(t => t.tip).map(t => { const cx = (t.pts[0][0] + t.pts[1][0] + t.pts[2][0])/3, cy = (t.pts[0][1] + t.pts[1][1] + t.pts[2][1])/3; return `<text x="${X(cx)}" y="${Y(cy) + 3}">${t.tip}</text>`; }).join('')}</svg>`;
+  }
+  function explain(m) {
+    if (G.sp === 'pyra') {
+      const v = m[0].toUpperCase(), tip = m[0] !== v, name = { U: 'top', L: 'left', R: 'right', B: 'back' }[v];
+      return `<b>${m}</b>: ${tip ? `twist just the <b>${name} tip</b>` : `turn the <b>${name} corner</b> (its top two layers)`} <b>${m.includes("'") ? 'counterclockwise' : 'clockwise'}</b>, as if you were looking straight down at that corner.`;
+    }
+    const f = m[0], two = m.includes('2'), prime = m.includes("'");
+    return `<b>${m}</b>: turn the <b>${FACE_NAME[f]}</b> face ${two ? '<b>twice</b> (half a turn)' : prime ? '<b>counterclockwise</b>' : '<b>clockwise</b>'}${two ? '' : ', as if you were looking straight at that face'}.`;
+  }
+  function miniCube() { return `<svg viewBox="0 0 60 60"><path d="M30 6 54 18 30 30 6 18Z" fill="${COL.U}"/><path d="M6 18 30 30 30 56 6 44Z" fill="${COL.F}"/><path d="M54 18 30 30 30 56 54 44Z" fill="${COL.R}"/><g stroke="#16171c" stroke-width="2" fill="none"><path d="M30 6 54 18 30 30 6 18Z M6 18 30 30 30 56 6 44Z M54 18 30 30 30 56 54 44Z"/><path d="M14 14 38 26M22 10 46 22M14 22 38 10M22 26 46 14M6 26.7 30 38.7M6 35.3 30 47.3M14 22 14 48M22 26 22 52M38 26 38 52M46 22 46 48M30 38.7 54 26.7M30 47.3 54 35.3"/></g></svg>`; }
+  function tutNext() { G.tut++; if (G.tut >= TUT.length) G.tut = -1; render(); }
+
+  /* ---------- timer for your REAL puzzle (you see it through the camera) ----------
+     Works like a competition timer mat, but with your hands: show both open hands to
+     start inspection; put the puzzle down and show open hands to get ready; the clock
+     starts the moment you grab it, and stops when you set it down and open both hands.
+     A controller button, Space or a screen tap also works at every step. */
+  const RPUZ = [['2', '2×2'], ['3', '3×3'], ['4', '4×4'], ['pyra', 'Pyraminx'], ['mega', 'Megaminx']];
+  const R = { puz: '3', scr: '', state: 'idle', t0: 0, insp0: 0, pen: 0, openT: 0, closeT: 0, needRelease: false, noInsp: false, beeps: {}, last: null, scrBusy: false };
+  let RT = {}; try { RT = JSON.parse(localStorage.getItem('ocube-real') || '{}'); R.noInsp = !!RT.noInsp; if (RT.puz) R.puz = RT.puz; } catch {}
+  const rstore = () => { try { localStorage.setItem('ocube-real', JSON.stringify({ ...RT, noInsp: R.noInsp, puz: R.puz })); } catch {} };
+  const rlist = () => RT[R.puz] || (RT[R.puz] = []);
+  const val = s => s.pen === 'dnf' ? Infinity : s.t + (s.pen || 0);
+  const rfmt = s => !s ? '–' : s.pen === 'dnf' ? 'DNF' : fmt(s.t + (s.pen || 0)) + (s.pen ? '+' : '');
+  function avgN(n) { const l = rlist().slice(-n); if (l.length < n) return null; const v = l.map(val).sort((a, b) => a - b), cut = Math.ceil(n*.05) || 1, mid = v.slice(cut, n - cut); if (mid.some(x => x === Infinity)) return 'DNF'; return mid.reduce((a, b) => a + b, 0)/mid.length; }
+  const afmt = a => a === null ? '–' : a === 'DNF' ? 'DNF' : fmt(a);
+  const rbest = () => { const v = rlist().map(val).filter(isFinite); return v.length ? Math.min(...v) : 0; };
+  function megaScramble() {
+    const lines = []; for (let l = 0; l < 7; l++) { const m = []; for (let i = 0; i < 10; i++) m.push((i % 2 ? 'D' : 'R') + (Math.random() < .5 ? '++' : '--')); m.push(Math.random() < .5 ? 'U' : "U'"); lines.push(m.join(' ')); } return lines.join('\n');
+  }
+  async function newScramble() {
+    R.scrBusy = true;
+    if (R.puz === 'mega') R.scr = megaScramble();
+    else if (R.puz === 'pyra') R.scr = PY.scramble();
+    else if (R.puz === '3' && W()) { const r = await Promise.race([ask('scr3'), new Promise(res => setTimeout(() => res({}), 8000))]); R.scr = r.moves || C.scramble(20, 3); }   // random-state, like competitions
+    else R.scr = C.scramble(R.puz === '2' ? 11 : 40, +R.puz).replace(/([URFDLB])w/g, '$1w');
+    R.scrBusy = false; render();
+  }
+  function previewHTML() {
+    if (R.puz === 'mega' || !R.scr) return '';
+    if (R.puz === 'pyra') return `<div class="cbprev">${pyraNet(PY.apply(PY.solvedState(), R.scr), false)}</div>`;
+    const N = +R.puz, st = C.toString(C.apply(C.make(N), R.scr));
+    const face = f => `<div class="cbface" style="grid-area:${f};grid-template-columns:repeat(${N},1fr)">${Array.from({ length: N*N }, (_, j) => `<i style="background:${COL[st['URFDLB'.indexOf(f)*N*N + j]]}"></i>`).join('')}</div>`;
+    return `<div class="cbprev"><div class="cbnet n${N}">${'URFDLB'.split('').map(face).join('')}</div></div>`;
+  }
+  function openCount() { return (GES.state || []).filter(s => s && s.cur === 'open').length; }
+  function rgo(how) {                          // one step forward (button, key, tap or hands)
+    const now = performance.now();
+    if (R.state === 'idle' || R.state === 'stopped') { if (R.scrBusy) return; if (R.noInsp) { R.state = 'armed'; } else { R.state = 'inspect'; R.insp0 = now; R.beeps = {}; } blipT(660); }
+    else if (R.state === 'inspect') { if (how === 'hands') { R.state = 'armed'; blipT(880); } else startRun(now); }
+    else if (R.state === 'armed') startRun(now);
+    else if (R.state === 'run') stopRun(now);
+    render();
+  }
+  const blipT = f => { if (audio()) blip(f, ac.currentTime, .12, .06, 'sine'); };
+  function startRun(now) {
+    const used = R.noInsp ? 0 : (now - R.insp0)/1000;
+    R.pen = used > 17 ? 'dnf' : used > 15 ? 2 : 0; R.state = 'run'; R.t0 = now; blipT(990);
+  }
+  function stopRun(at) {
+    const t = Math.max(0, (at - R.t0)/1000), s = { t: +t.toFixed(2), pen: R.pen, scr: R.scr, d: Date.now() };
+    const pb = s.pen !== 'dnf' && (!rbest() || val(s) < rbest());
+    rlist().push(s); RT[R.puz] = rlist().slice(-200); rstore(); R.last = s; R.pb = pb;
+    R.state = 'stopped'; R.needRelease = true; chime(); if (pb && rlist().length > 1) toast('🏆 New best!');
+    newScramble(); render();
+  }
+  function realFrame() {
+    const now = performance.now(), both = openCount() >= 2;
+    if (!both) { R.openT = 0; R.needRelease = false; } else if (!R.openT) R.openT = now;
+    if (both) R.closeT = 0; else if (!R.closeT) R.closeT = now;
+    const held = R.openT ? (now - R.openT)/1000 : 0;
+    if (R.state === 'run') { if (held > .25 && now - R.t0 > 800) stopRun(R.openT); else bind('cbrtime', fmt((now - R.t0)/1000)); }
+    else if (R.state === 'armed') { if (!both && R.closeT && now - R.closeT > 60) { startRun(R.closeT); render(); } }
+    else if (R.state === 'inspect') {
+      const e = (now - R.insp0)/1000;
+      for (const b of [8, 12]) if (e > b && !R.beeps[b]) { R.beeps[b] = 1; blipT(b === 8 ? 520 : 760); if (b === 12) setTimeout(() => blipT(760), 160); }
+      bind('cbrtime', e < 15 ? String(Math.ceil(15 - e)) : e < 17 ? '+2' : 'DNF');
+      if (held > .35 && !R.needRelease) { R.state = 'armed'; blipT(880); render(); }
+    }
+    else if ((R.state === 'idle' || R.state === 'stopped') && held > .5 && !R.needRelease) { R.needRelease = true; rgo('hands'); }
+  }
+  function realHUD(e) {
+    const c = e.actx, now = performance.now(); let big = '', small = '', col = '#fff';
+    if (R.state === 'inspect') { const el = (now - R.insp0)/1000; big = el < 15 ? String(Math.ceil(15 - el)) : el < 17 ? '+2' : 'DNF'; small = 'Inspect · then put it down and show open hands'; col = el > 12 ? '#ff6b6b' : el > 8 ? '#ffb84a' : '#fff'; }
+    else if (R.state === 'armed') { big = '0.00'; small = 'Ready! Grab the puzzle to start'; col = '#7dffcf'; }
+    else if (R.state === 'run') big = fmt((now - R.t0)/1000);
+    else if (R.state === 'stopped' && R.last) { big = rfmt(R.last); small = R.pb && rlist().length > 1 ? '🏆 New best!' : 'Open both hands again for the next solve'; col = '#7dffcf'; }
+    else { small = 'Scramble, then show both open hands 🖐 🖐'; }
+    const n = openCount(), y = e.h*.17, fs = Math.min(e.w*.13, 64);
+    c.save(); c.textAlign = 'center'; c.shadowColor = 'rgba(0,0,0,.8)'; c.shadowBlur = 8;
+    if (big) { c.font = `700 ${fs}px ui-monospace,monospace`; c.fillStyle = col; c.fillText(big, e.w/2, y); }
+    if (small) { c.font = `600 ${fs*.26}px system-ui,sans-serif`; c.fillStyle = '#fff'; c.fillText(small, e.w/2, y + fs*.45); }
+    if (R.state !== 'run') for (let i = 0; i < 2; i++) { c.beginPath(); c.arc(e.w/2 + (i ? 14 : -14), y + fs*.75, 5, 0, 7); c.fillStyle = i < n ? '#7dffcf' : 'rgba(255,255,255,.25)'; c.fill(); }
+    c.restore();
+  }
+  function realView() {
+    const chips2 = `<div class="cbchipsel">${RPUZ.map(([v, l]) => `<div class="btnp hit ${R.puz === v ? 'on' : ''}" ${k('cb:rp' + v, `data-act="cube:rpuz:${v}"`)}>${l}</div>`).join('')}</div>`;
+    const recent = rlist().slice(-12).reverse().map(s => `<span class="${s === R.last ? 'cur' : ''}">${rfmt(s)}</span>`).join('');
+    const st = { idle: 'Scramble your puzzle like the picture, then show both open hands.', inspect: 'Inspecting. Put it down and show open hands when ready.', armed: 'Ready. The clock starts when you grab it.', run: 'Solving… set it down and open both hands to stop.', stopped: R.pb && rlist().length > 1 ? '🏆 New best time!' : 'Done! Here’s the next scramble.' }[R.state];
+    return `<div class="cbhead"><h2>Real puzzle timer</h2><span class="sp"></span>${B('menu', '‹ Menu')}</div>${chips2}
+      <div class="cbscr"><pre>${R.scrBusy ? 'Making a scramble…' : esc2(R.scr)}</pre>${previewHTML()}</div>
+      <div class="cbrow"><div class="cbtime" data-b="cbrtime">${R.state === 'stopped' && R.last ? rfmt(R.last) : '0.00'}</div><div class="cbstatus" style="flex:1;margin:0 0 0 12px">${st}</div></div>
+      <div class="cbbtns">${B('rgo', R.state === 'run' ? '■ Stop' : R.state === 'inspect' || R.state === 'armed' ? '▶ Start now' : R.noInsp ? '▶ Start' : '▶ Inspect', 'pri')}${B('rnew', '↻ New scramble')}
+        ${R.last ? B('rplus', R.last.pen === 2 ? '−2' : '+2') + B('rdnf', R.last.pen === 'dnf' ? 'Undo DNF' : 'DNF') + B('rdel', 'Delete') : ''}${B('rinsp', R.noInsp ? 'Inspection: off' : 'Inspection: 15 s')}</div>
+      <div class="cbstats"><div><small>Best</small><b>${rbest() ? fmt(rbest()) : '–'}</b></div><div><small>Ao5</small><b>${afmt(avgN(5))}</b></div><div><small>Ao12</small><b>${afmt(avgN(12))}</b></div><div><small>Solves</small><b>${rlist().length}</b></div></div>
+      <div class="cbchips cbtimes">${recent}</div>`;
+  }
+  const esc2 = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  function realAct(a, b) {
+    if (a === 'real') { G.phase = 'real'; R.state = 'idle'; R.needRelease = true; W(); if (!R.scr) newScramble(); render(); return true; }
+    if (a === 'rpuz') { R.puz = b; R.last = null; R.state = 'idle'; rstore(); newScramble(); render(); return true; }
+    if (a === 'rgo') { rgo('button'); return true; }
+    if (a === 'rnew') { if (R.state === 'run') return true; R.state = 'idle'; newScramble(); return true; }
+    if (a === 'rinsp') { R.noInsp = !R.noInsp; rstore(); render(); return true; }
+    if (a === 'rplus' && R.last) { R.last.pen = R.last.pen === 2 ? 0 : 2; rstore(); render(); return true; }
+    if (a === 'rdnf' && R.last) { R.last.pen = R.last.pen === 'dnf' ? 0 : 'dnf'; rstore(); render(); return true; }
+    if (a === 'rdel' && R.last) { const l = rlist(), i = l.indexOf(R.last); if (i >= 0) l.splice(i, 1); R.last = null; rstore(); render(); return true; }
+    return false;
+  }
+
+  /* ---------- buttons ---------- */
+  const SCR = { 2: 11, 3: 22, 4: 40 };
+  function showNet() { G.q = []; G.anim = null; if (G.sp === 'pyra') G.ps = G.net.slice(); else { G.ps = null; G.cs = C.fromString(G.net.join(''), +G.sp); } }
+  async function act(v) {
+    const [a, b] = [v.split(':')[0], v.split(':').slice(1).join(':')];
+    if (realAct(a, b)) return;
+    const fresh = () => { G.q = []; G.anim = null; G.ps = null; G.cs = C.make(G.N); G.history = []; };
+    if (a === 'size') { G.N = +b; fresh(); store(); render(); }
+    else if (a === 'start') { fresh(); G.tut = -1; placeCubeKeepView(); C.scramble(SCR[G.N], G.N).split(' ').forEach(m => queue(m, G.N === 4 ? .05 : .07)); G.phase = 'scrambling'; render(); }
+    else if (a === 'free') { if (G.ps || G.phase === 'menu' && G.cs.N !== G.N) fresh(); G.phase = 'free'; G.history = []; render(); }
+    else if (a === 'tut') { fresh(); G.phase = 'free'; G.tut = 0; render(); }
+    else if (a === 'tutdone' || a === 'tutskip') { G.tut = -1; try { localStorage.setItem('ocube-tut', '1'); } catch {} render(); }
+    else if (a === 'menu') { if (G.phase === 'solution' || G.phase === 'solver') fresh(); G.q = []; G.phase = 'menu'; G.tut = -1; render(); }
+    else if (a === 'mv') { if (G.phase === 'menu') return; if (userTurn(b) && G.tut === 2) tutNext(); }
+    else if (a === 'scramble') { C.scramble(SCR[G.N], G.N).split(' ').forEach(m => queue(m, .07)); G.history = []; }
+    else if (a === 'reset') fresh();
+    else if (a === 'undo') { const t = G.history.pop(); if (t) queue(Array.isArray(t) ? [t[0], t[1], -t[2]] : invert(t), .14); }
+    else if (a === 'view') placeCubeKeepView(true);
+    else if (a === 'solver') { if (G.phase !== 'solution' && G.phase !== 'solver') G.played = G.cs; G.phase = 'solver'; G.msg = ''; showNet(); resetView(); W(); render(); }
+    else if (a === 'sp') { G.sp = b; G.msg = ''; showNet(); resetView(); render(); }
+    else if (a === 'brush') { G.brush = b; render(); }
+    else if (a === 'paint') { const i = +b; if (isCtr(G.sp, i)) return; const n = G.net; n[i] = n[i] === G.brush ? '?' : G.brush; showNet(); G.msg = ''; render(); }
+    else if (a === 'clear') { G.net = blankNet(G.sp); showNet(); G.msg = ''; render(); }
+    else if (a === 'copy') { if (!G.played) return; G.net = C.toString(G.played).split(''); showNet(); G.msg = 'Copied from the 3D cube.'; render(); }
+    else if (a === 'solve') solve();
+    else if (a === 'next') { if (busy() || G.si >= G.sol.length) return; queue(G.sol[G.si], .38); G.si++; if (G.si >= G.sol.length) { chime(); burst(); } render(); }
+    else if (a === 'back') { if (busy() || G.si <= 0) return; G.si--; queue(invert(G.sol[G.si]), .38); render(); }
+    else if (a === 'auto') { if (busy()) return; for (let i = G.si; i < G.sol.length; i++) queue(G.sol[i], .42, () => { G.si++; if (G.si >= G.sol.length) { chime(); burst(); } render(); }); }
+    else if (a === 'restart') { G.q = []; G.anim = null; G.si = 0; setStart(); resetView(); render(); }
+  }
+  const invert = m => m.includes('2') ? m : m.includes("'") ? m.replace("'", '') : m + "'";
+  function resetView() { placeCube(); }
+  function placeCubeKeepView(full) { if (full || !G.pos) placeCube(); else G.Qv = qMul(qAxis(0, 1, 0, head.yaw), qMul(qAxis(1, 0, 0, 26*D2R), qAxis(0, 1, 0, -32*D2R))); }
+  function setStart() { if (G.sp === 'pyra') { G.ps = G.startP.slice(); } else { G.ps = null; G.cs = C.fromString(G.start, +G.sp); } }
+  async function solve() {
+    if (G.solving) return;
+    if (!W()) { G.msg = 'The solver couldn’t start on this phone.'; render(); return; }
+    const sp = G.sp, net = G.net; let msg;
+    if (sp === '3') { const ctr = {}; 'URFDLB'.split('').forEach((f, i) => ctr[net[i*9 + 4]] = f); msg = { cmd: 'solve', cube: net.map(x => ctr[x] || '?').join('') }; }
+    else if (sp === '2') msg = { cmd: 'solve2', cube: net.join('') };
+    else msg = { cmd: 'solvep', cube: net.slice() };
+    G.solving = true; G.msg = 'Thinking…'; render();
+    const r = await Promise.race([ask(msg.cmd, { cube: msg.cube }), new Promise(res => setTimeout(() => res({ error: 'The solver took too long. Check the colors and try again.' }), 20000))]);
+    G.solving = false;
+    if (r.error) { G.msg = '⚠️ ' + r.error; render(); return; }
+    G.msg = ''; G.sol = r.moves ? r.moves.trim().split(/\s+/) : []; G.si = 0;
+    if (sp === 'pyra') G.startP = net.slice(); else G.start = net.join('');
+    setStart(); resetView(); G.phase = 'solution'; render();
+  }
+  function html() { return `<div class="win cubew"><div data-b="cbbody"></div></div>${WCTL('cube')}`; }
+  return { html, act, opened, closed, frame, drawEye, down, up, G, R, get active() { return G.active; }, get dragging() { return !!G.drag; },
+    get realOn() { return G.active && G.phase === 'real'; }, get realBusy() { return G.active && G.phase === 'real' && R.state !== 'idle' && R.state !== 'stopped'; } };
+})();
+
 /* field-of-view "swim" check: a marker pinned to a real object; turn your head and see whether they stay together */
 const ALIGN = (() => {
   let m = null;
@@ -4811,7 +5464,7 @@ const WIN = {
     ${toggle('stats', 'Show stats')}${actRow('rerunsetup', 'Run setup again', 'Start')}${actRow('recenter2', 'Recenter', 'Now')}${actRow('reset', 'Reset display settings', 'Reset')}
     <div style="height:20px"></div></div></div></div>${WCTL('settings')}` },
   about: { html: () => `<div class="win about"><div class="top"><svg viewBox="0 0 1024 1024">${LOGO_STATIC}</svg>
-    <div><h2>oVision UnPro 2.4</h2><div class="sub">Spatial interface for phone headsets, by Oddly, Inc.</div></div></div>
+    <div><h2>oVision UnPro 2.6</h2><div class="sub">Spatial interface for phone headsets, by Oddly, Inc.</div></div></div>
     <div class="spec"><div><span>Camera</span><span data-b="ab:cam">–</span></div><div><span>Video</span><span data-b="ab:res">–</span></div><div><span>Lap camera</span><span data-b="ab:lap">–</span></div><div><span>Room tracking</span><span data-b="ab:trk">–</span></div>
     <div><span>Hand tracking</span><span data-b="ab:hands">–</span></div><div><span>Glass renderer</span><span data-b="ab:gl">–</span></div>
     <div><span>Library</span><span data-b="ab:lib">–</span></div><div><span>Storage used</span><span data-b="ab:store">–</span></div>
@@ -4820,6 +5473,8 @@ const WIN = {
     Room tracking: AlvaAR by Alan Ross, GPL-3.0 (github.com/alanross/AlvaAR)<br>
     Hand tracking: MediaPipe by Google, Apache-2.0<br>
     Smart brain: WebLLM by MLC AI, Apache-2.0, running Qwen2.5-0.5B by Alibaba Cloud, Apache-2.0<br>
+    oCube solver: cubejs by Petri Lehtinen and Ludovic Fernandez, MIT<br>
+    Element data: Periodic-Table-JSON by Bowserinator, CC BY-SA 3.0, from Wikipedia<br>
     Iron Meridian: three.js, cannon-es and PeerJS, MIT<br>
     Fonts: Space Grotesk, JetBrains Mono, Fraunces, Press Start 2P, IBM Plex, Saira, SIL Open Font License<br>
     oVision includes GPL-3.0 code, and its full source is available on GitHub. Full notices: THIRD_PARTY_NOTICES.txt</div></div>${WCTL('about')}` },
@@ -4863,6 +5518,7 @@ Object.assign(WIN, {
   wardip: { html: WAR.winHTML('dip') }, warnat: { html: WAR.winHTML('nat') }, waroffer: { html: WAR.winHTML('offer') }, warend: { html: WAR.winHTML('end') }, warload: { html: WAR.winHTML('load') },
   focus: { html: () => FOCUS.html() },
   draw: { html: () => DRAW.html() },
+  cube: { html: () => CUBE.html() },
   bmmenu: { html: () => `<div class="win gsw"><div data-b="bmmenu"></div></div>` },
   bmbar: { html: () => BUILD.barHTML() },
   bpmenu: { html: () => `<div class="win gsw"><div data-b="bpmenu"></div></div>` },
@@ -4948,11 +5604,12 @@ function openWin(id) {
   if (id === 'dino') DINO.opened();
   if (id === 'focus') FOCUS.opened();
   if (id === 'draw') DRAW.opened();
+  if (id === 'cube') CUBE.opened();
   if (id === 'elements') EL.opened();
   if (id === 'pet') PET.opened();
 }
 function showHome() { if (locked() || SU.active) return; const h = WIN.home; placeInFront(h, -4*D2R); h.open = true; front = null; }
-function closeWin(id) { WIN[id].open = false; unfocus(WIN[id]); if (id === 'photos') closeViewer(); if (id === 'notes') stopDictation(); if (id === 'states') ST.closed(); if (id === 'theater') TH.closed(); if (id === 'solar') SS.closed(); if (id === 'dino') DINO.closed(); if (id === 'focus') FOCUS.closed(); if (id === 'draw') DRAW.closed(); if (id === 'elements' || id === 'elinfo') EL.closed(id); if (id === 'thimm' || id === 'thbar') TH.exitImm(); }
+function closeWin(id) { WIN[id].open = false; unfocus(WIN[id]); if (id === 'photos') closeViewer(); if (id === 'notes') stopDictation(); if (id === 'states') ST.closed(); if (id === 'theater') TH.closed(); if (id === 'solar') SS.closed(); if (id === 'dino') DINO.closed(); if (id === 'focus') FOCUS.closed(); if (id === 'draw') DRAW.closed(); if (id === 'cube') CUBE.closed(); if (id === 'elements' || id === 'elinfo') EL.closed(id); if (id === 'thimm' || id === 'thbar') TH.exitImm(); }
 
 /* ================= screen lock (pattern) ================= */
 const LK = { cfg: null, mode: 'off', first: null, path: [], fails: 0, until: 0, fromSettings: false };
@@ -5271,6 +5928,7 @@ function act(a, el) {
     case 'war': return WAR.act(v);
     case 'focus': return FOCUS.act(v);
     case 'draw': return DRAW.act(v);
+    case 'cube': return CUBE.act(v);
     case 'build': return BUILD.act(v);
     case 'rerunsetup': return SU.begin();
     case 'close': return closeWin(v);
@@ -5450,6 +6108,7 @@ function computeAim(hands = true) {
 function setHover(key) { if (hovKey === key) return; if (hovKey) cls(hovKey, 'hov', false); hovKey = key; if (key) cls(key, 'hov', true); }
 function pinchStart(src) {
   if (act0.src) return;
+  if (CUBE.realBusy && src.id.startsWith('hand')) return;      // your fingers are busy solving a real puzzle
   let a;
   if (src.id === 'touch') { const t = targetAt(src.x, src.y); a = t ? { pt: [src.x, src.y], by: 'point', el: t } : computeAim(false); }
   else if (src.id === 'button' || src.id === 'lap') a = computeAim(false);
@@ -5463,6 +6122,7 @@ function pinchStart(src) {
   if (!el && WAR.active && WAR.down(src)) return;
   if (!el && BUILD.active && BUILD.down(src)) return;
   if (!el && DRAW.active && DRAW.down(src)) return;
+  if (!el && CUBE.active && CUBE.down(src)) return;
   if (!el && DINO.active && DINO.pick(src.id === 'touch' || src.id.startsWith('hand') ? [src.x, src.y] : center())) { act0.mode = 'picked'; return; }
   if (!el && SS.active && SS.pick(src.id === 'touch' || src.id.startsWith('hand') ? [src.x, src.y] : center())) { act0.mode = 'picked'; return; }
   if (!el && PET.out && !MC.active && !DD.active && !TH.imm) { const pt = src.id === 'touch' || src.id.startsWith('hand') ? [src.x, src.y] : center(); const m = PET.pinch(src, pt); if (m) { act0.mode = m; act0.petPt = pt; return; } }
@@ -5514,6 +6174,7 @@ function pinchEnd(src) {
   if (mode === 'war') WAR.up();
   if (mode === 'build') BUILD.up();
   if (mode === 'draw') DRAW.up();
+  if (mode === 'cube') CUBE.up();
   if (mode === 'pet' || mode === 'petgo' || mode === 'petball') { const held = performance.now() - act0.t;
     if (mode === 'petgo' && held > 700 && act0.moved < 50 && !act0.onWin) showHome(); else PET.release(mode, src, act0.petPt, held); }
   if (mode === 'game') { if (!act0.walking) MC.action(act0.gamePt); MC.setWalk(0); act0.walking = false; }
@@ -5525,7 +6186,7 @@ function pinchEnd(src) {
   }
   if (mode === 'drag') act0.w.els.forEach(x => x.classList.remove('dragging'));
   if (mode === 'slider') save();
-  if (mode === 'none' && !act0.onWin && !TH.imm && !ESC.active && !RD.active && !BP.active && !WAR.active && !BUILD.active && !DRAW.active && performance.now() - act0.t > 700 && act0.moved < 50) showHome();
+  if (mode === 'none' && !act0.onWin && !TH.imm && !ESC.active && !RD.active && !BP.active && !WAR.active && !BUILD.active && !DRAW.active && !CUBE.active && performance.now() - act0.t > 700 && act0.moved < 50) showHome();
   act0.src = null; act0.mode = null; holdStart = 0;
 }
 
@@ -5533,7 +6194,7 @@ function pinchEnd(src) {
 function twoHands() {
   const p = handSrcs.filter(s => s.pinching);
   if (p.length < 2) { resize = null; return; }
-  if (locked() || MC.active || DD.active || RD.active || BP.active || WAR.active || BUILD.active || DRAW.active) return;
+  if (locked() || MC.active || DD.active || RD.active || BP.active || WAR.active || BUILD.active || DRAW.active || CUBE.dragging) return;
   const d = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y);
   if (!resize) {
     const w = winAt(...center()) || winAt(p[0].x, p[0].y) || winAt(p[1].x, p[1].y);
@@ -5693,7 +6354,8 @@ const GES = (() => {
 // open hand held still = Home, unless an app is using your hands for something else
 GES.on(ev => {
   if (ev.name !== 'open') return;
-  if (locked() || MC.active || DD.active || ESC.active || RD.active || BP.active || WAR.active || BUILD.active || DRAW.drawing || BUILD.holding || TH.imm || (typeof PET !== 'undefined' && PET.active) || (typeof SS !== 'undefined' && SS.active && SS.handsBusy)) return;
+  if (CUBE.realOn) return;                                 // open hands drive the puzzle timer
+  if (locked() || MC.active || DD.active || ESC.active || RD.active || BP.active || WAR.active || BUILD.active || DRAW.drawing || BUILD.holding || CUBE.dragging || TH.imm || (typeof PET !== 'undefined' && PET.active) || (typeof SS !== 'undefined' && SS.active && SS.handsBusy)) return;
   if (!WIN.home.open) { showHome(); toast('Home'); }
 });
 
@@ -7066,7 +7728,7 @@ function loop() {
   const nowT = performance.now(), dt = Math.min(.05, (nowT - lastT)/1000); lastT = nowT;
   updateHead(); pollPad(); track(); trackLap(); bootTick(); TRK.frame(dt);
   if (act0.mode === 'game' && !act0.walking && nowT - act0.gameT > 260) { act0.walking = true; MC.setWalk(1); }
-  MC.frame(dt); DD.frame(dt); TH.frame(dt); SS.frame(dt); PET.frame(dt); ESC.frame(dt); RD.frame(dt); DINO.frame(dt); EL.frame(dt); BP.frame(dt); WAR.frame(dt); FOCUS.frame(dt); DRAW.frame(dt); BUILD.frame(dt);
+  MC.frame(dt); DD.frame(dt); TH.frame(dt); SS.frame(dt); PET.frame(dt); ESC.frame(dt); RD.frame(dt); DINO.frame(dt); EL.frame(dt); BP.frame(dt); WAR.frame(dt); FOCUS.frame(dt); DRAW.frame(dt); BUILD.frame(dt); CUBE.frame(dt);
   if (!act0.src) aim = computeAim();
   twoHands();
   render();
@@ -7076,7 +7738,7 @@ function loop() {
   for (const e of eyes) if (e.on) {
     e.ret.classList.toggle('pinch', pinching && act0.by !== 'point'); e.ret.classList.toggle('hov', !!hovKey && !pinching && aim.by === 'head');
     e.ret.classList.toggle('dim', aim.by === 'point'); e.ret.classList.toggle('hold', !!holding);
-    drawEnv(e, qi); DD.drawEye(e, qi); WAR.drawEye(e, qi); ESC.drawEye(e); RD.drawEye(e, qi); SS.drawEye(e, qi); FOCUS.drawEye(e, qi); SU.drawEye(e, qi); ALIGN.drawEye(e, qi); LENS.drawEye(e); DINO.drawEye(e, qi); BUILD.drawEye(e, qi); PET.drawEye(e, qi); EL.drawEye(e, qi); DRAW.drawEye(e, qi); BP.drawEye(e, qi); TH.overlay(e);
+    drawEnv(e, qi); DD.drawEye(e, qi); WAR.drawEye(e, qi); ESC.drawEye(e); RD.drawEye(e, qi); SS.drawEye(e, qi); FOCUS.drawEye(e, qi); SU.drawEye(e, qi); ALIGN.drawEye(e, qi); LENS.drawEye(e); DINO.drawEye(e, qi); BUILD.drawEye(e, qi); PET.drawEye(e, qi); EL.drawEye(e, qi); DRAW.drawEye(e, qi); CUBE.drawEye(e, qi); BP.drawEye(e, qi); TH.overlay(e);
   }
   if (GL.ok) GL.frame(qi, glassWins);
   else for (const e of eyes) if (e.on && S.env !== 'reality') { /* 2D fallback shows env canvas */ e.env.style.display = 'block'; } else e.env.style.display = 'none';
@@ -7272,7 +7934,7 @@ layout(); syncSettings();
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { stopDictation(); if (CAM.rec) stopRecording(); } });
 
 /* test hooks */
-window.__ov = { LENS, UP, MUS, HW, SU, FOCUS, DRAW, BUILD, get handSrcs() { return handSrcs; }, qRot, WAR, DINO, EL, BP, TRK, ESC, RD, PET, SS, GES, DD, ST, TH, get LAP() { return LAP; }, get lapSrc() { return lapSrc; }, get stream() { return stream; }, MC, zlist, head, WIN, S, eyes, act0, pz, LK, CAM, V, NT, GL, setOrient: (a, b, g) => onOrient({ alpha: a, beta: b, gamma: g }), hands: processHands, recenter, act, showHome, showLock,
+window.__ov = { GES, CUBE, CUBECORE, PYRACORE, LENS, UP, MUS, HW, SU, FOCUS, DRAW, BUILD, get handSrcs() { return handSrcs; }, qRot, WAR, DINO, EL, BP, TRK, ESC, RD, PET, SS, GES, DD, ST, TH, get LAP() { return LAP; }, get lapSrc() { return lapSrc; }, get stream() { return stream; }, MC, zlist, head, WIN, S, eyes, act0, pz, LK, CAM, V, NT, GL, setOrient: (a, b, g) => onOrient({ alpha: a, beta: b, gamma: g }), hands: processHands, recenter, act, showHome, showLock,
   get media() { return media; }, get notes() { return notes; }, get noteSel() { return noteSel; },
   get hover() { return hovKey; }, get aim() { return { by: aim.by, key: aim.el && aim.el.dataset.k }; }, state: () => ({ count, playing, zoom: S.zoom, env: S.env, locked: locked(), lockMode: LK.mode }) };
 }
