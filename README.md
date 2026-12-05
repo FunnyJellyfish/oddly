@@ -48,7 +48,7 @@ The site is plain static HTML. Each page is a single self-contained file with it
 |---|---|
 | `oos.html` | oOS 2.0, the oPhone 1 operating system, with the oStore, Oddly Brain, widgets and companion apps |
 | `oddlyos.html` | Oddly OS, the desktop operating system |
-| `vision/ovision.html` | oVision, spatial computing for a phone headset: hand tracking, passthrough, installable and offline (at oddly-inc.com/vision) |
+| `vision/ovision.html` | oVision UnPro, spatial computing for a phone headset: hand tracking, passthrough, installable and offline (at oddly-inc.com/vision) |
 | `war.html` | Pending Victory (formerly Iron Meridian), a real-time strategy game (also at war.oddly-inc.com) |
 
 ### Companion apps

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#1b1c2e">
-<title>oVision</title>
+<title>oVision UnPro</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -471,7 +471,7 @@ body.mcplay .ghud{display:block}
 
 <div id="setup"><div class="card">
   <svg class="logo" viewBox="0 0 1024 1024" data-logo></svg>
-  <h1>oVision</h1>
+  <h1>oVision UnPro</h1>
   <div class="tag">Spatial computing by Oddly, Inc.</div>
   <p>Put your phone in a headset, plug in a camera, and the room becomes your screen.</p>
   <div class="modes">
@@ -479,7 +479,7 @@ body.mcplay .ghud{display:block}
     <button id="goHand"><b>Handheld</b><span>One full-screen view, for testing without a headset.</span></button>
   </div>
   <div class="err" id="setupErr"></div>
-  <button class="install" id="installBtn" hidden><b>Install oVision</b><span>Adds it to your home screen. It opens fullscreen and works offline.</span></button>
+  <button class="install" id="installBtn" hidden><b>Install oVision UnPro</b><span>Adds it to your home screen. It opens fullscreen and works offline.</span></button>
   <ul>
     <li><b>Aim</b> with your head or point with your hand. The circle by your fingers selects too.</li>
     <li><b>Pinch</b> thumb and index finger to tap. Pinch the bar under a window to move it.</li>
@@ -564,7 +564,7 @@ const EYE_HTML = `<video class="cam" playsinline muted autoplay></video><canvas 
 <div class="estats" data-b="stats"></div><div class="etoast" data-b="toast"></div>
 <div class="gdmg" data-on="gdmg"></div><div class="ghud"><div class="gt" data-b="mct" data-on="mclow">4:00</div><div class="go"><svg class="arr" viewBox="0 0 20 20" data-arrow><path d="M10 2l7 14-7-4-7 4z" fill="#ffd54a"/></svg><span data-b="mco"></span></div></div>
 <div class="boot"><div class="in"><svg viewBox="0 0 1024 1024">${LOGO_G}</svg>
-<div class="wm">oVision</div><div class="by">by Oddly, Inc.</div><div class="prog"><i data-fill="bootbar"></i></div><div class="line" data-b="bootline"></div></div></div>`;
+<div class="wm">oVision UnPro</div><div class="by">by Oddly, Inc.</div><div class="prog"><i data-fill="bootbar"></i></div><div class="line" data-b="bootline"></div></div></div>`;
 const eyes = [0, 1].map(i => {
   const box = $('#eye' + i); box.innerHTML = EYE_HTML;
   const e = { i, box, video: $('video', box), env: $('.env2d', box), vp: $('.vp', box), roots: [],
@@ -1003,7 +1003,7 @@ const TH = (() => {
       const t = pos[v.id] && pos[v.id] > 5 && v.dur && pos[v.id] < v.dur - 10 ? `<i class="thres" style="width:${Math.round(pos[v.id]/v.dur*100)}%"></i>` : '';
       return `<div class="thitem hit" ${k('thv:' + v.id, `data-act="th:play:${v.id}"`)}>
         <div class="ththumb" style="${v.thumb ? `background-image:url('${v.thumb}')` : ''}"><span>${v.dur ? fmtDur(v.dur) : ''}</span>${t}</div>
-        <div class="thmeta"><b>${esc(v.name)}</b><small>${v.rec ? 'Recorded in oVision' : v.drive ? 'On your drive · tap to pick' : 'Imported'} · ${sizeTxt(v.size || 0)}</small></div>
+        <div class="thmeta"><b>${esc(v.name)}</b><small>${v.rec ? 'Recorded in oVision UnPro' : v.drive ? 'On your drive · tap to pick' : 'Imported'} · ${sizeTxt(v.size || 0)}</small></div>
         ${v.rec ? '' : v.drive ? `<div class="btnp hit thdel" ${k('thd:' + v.id, `data-act="th:del:${v.id}"`)}>✕</div>` : `<div class="btnp hit thdel ${G.delArm === v.id ? 'danger' : ''}" ${k('thd:' + v.id, `data-act="th:del:${v.id}"`)}>${G.delArm === v.id ? 'Delete?' : ICON.trash}</div>`}</div>`;
     }).join(''));
   }
@@ -1569,7 +1569,7 @@ const PET = (() => {
   }
   function prompt() {
     const n = D.needs, sp = S();
-    return `You are ${D.name}, a small ${sp.label.toLowerCase()} who lives as a virtual pet in ${D.user || 'your human'}'s room, seen through their oVision headset. ` +
+    return `You are ${D.name}, a small ${sp.label.toLowerCase()} who lives as a virtual pet in ${D.user || 'your human'}'s room, seen through their oVision UnPro headset. ` +
       `You are playful, curious, loyal and a little silly. Speak in 1 or 2 short, simple sentences (under 25 words), like a cute pet who can talk, and sometimes add "${sp.say}". ` +
       `Keep everything kind and family-friendly. Never say you are an AI or a language model. ` +
       `How you feel right now (0 bad to 10 great): food ${Math.round(n.hunger/10)}, energy ${Math.round(n.energy/10)}, fun ${Math.round(n.fun/10)}, love ${Math.round(n.love/10)}. ` +
@@ -2094,7 +2094,7 @@ const ESC = (() => {
           <b>${r.name}</b><span class="d ${r.diff.toLowerCase()}">${r.diff} · ${r.mins} min</span><small>${r.blurb}</small>
           <em>${G.best[r.id] ? 'Best: escaped in ' + fmt(G.best[r.id]) : 'Not escaped yet'}</em></div>`).join('')}</div>`,
         best: (() => { const n = rooms.filter(r => G.best[r.id]).length; return n ? `High scores: ${n} of ${rooms.length} rooms escaped` : 'No rooms escaped yet'; })(),
-        buttons: [{ key: 'escm:start', act: 'esc:intro', label: 'Start', pri: true }, { key: 'escm:tut', act: 'esc:tutorial', label: 'Tutorial' }, { key: 'escm:quit', act: 'esc:quit', label: 'Back to oVision' }] });
+        buttons: [{ key: 'escm:start', act: 'esc:intro', label: 'Start', pri: true }, { key: 'escm:tut', act: 'esc:tutorial', label: 'Tutorial' }, { key: 'escm:quit', act: 'esc:quit', label: 'Back to oVision UnPro' }] });
     } else if (kind === 'intro') {
       const r = R();
       html = `${LOGO}<h3 class="esch">${r.name}</h3><div class="gs-tag">${r.diff} · ${r.mins} minutes · 3 hints</div><p class="gs-about">${r.intro}</p>
@@ -2106,7 +2106,7 @@ const ESC = (() => {
       const r = R(), b = G.best[r.id];
       html = `${LOGO}<h3 class="esch win">ESCAPED!</h3><div class="gs-tag">${r.name}</div>
         <div class="escstats"><span>Time</span><b>${fmt(G.used)}</b><span>Hints used</span><b>${G.hints}</b><span>Best</span><b>${r.practice ? '—' : b ? fmt(b) + (G.newBest ? ' · new best!' : '') : '—'}</b></div>
-        <div class="gs-btns"><div class="btnp hit pri" ${k('escm:next', 'data-act="esc:menu"')}>${r.practice ? 'Choose a room' : 'Play another room'}</div><div class="btnp hit" ${k('escm:quit2', 'data-act="esc:quit"')}>Back to oVision</div></div>`;
+        <div class="gs-btns"><div class="btnp hit pri" ${k('escm:next', 'data-act="esc:menu"')}>${r.practice ? 'Choose a room' : 'Play another room'}</div><div class="btnp hit" ${k('escm:quit2', 'data-act="esc:quit"')}>Back to oVision UnPro</div></div>`;
     } else {
       html = `${LOGO}<h3 class="esch lose">TIME’S UP</h3><div class="gs-tag">${R().name}</div><p class="gs-about">${R().tint === 'temple' ? 'The water reached the ceiling.' : R().tint === 'space' ? 'The air ran out.' : 'The curtain rose without you.'} So close. Try again?</p>
         <div class="gs-btns"><div class="btnp hit pri" ${k('escm:retry2', 'data-act="esc:retry"')}>Try again</div><div class="btnp hit" ${k('escm:back3', 'data-act="esc:menu"')}>Choose another room</div></div>`;
@@ -2423,7 +2423,7 @@ const RD = (() => {
       about: 'Pick a weapon on your bar, look at a wall or a floating valuable, and pinch. Hold the pinch with the blaster for rapid fire. Every hit adds to the repair bill.',
       best: G.best ? `High score: <b>$${G.best.toLocaleString()}</b> repair bill in 60 seconds` : 'No high score yet',
       buttons: [{ key: 'rdm:spree', act: 'rd:start:spree', label: 'Start · Wrecking Spree', pri: G.tutDone }, { key: 'rdm:tut', act: 'rd:start:tut', label: 'Tutorial', pri: !G.tutDone },
-        { key: 'rdm:sandbox', act: 'rd:start:sandbox', label: 'Sandbox' }, { key: 'rdm:quit', act: 'rd:quit', label: 'Back to oVision' }] });
+        { key: 'rdm:sandbox', act: 'rd:start:sandbox', label: 'Sandbox' }, { key: 'rdm:quit', act: 'rd:quit', label: 'Back to oVision UnPro' }] });
     else if (kind === 'pause') html = `${LOGO}<div class="gs-tag">Paused</div><div class="gs-btns"><div class="btnp hit pri" ${k('rdm:resume', 'data-act="rd:resume"')}>Resume</div>
       <div class="btnp hit" ${k('rdm:restart', `data-act="rd:start:${G.mode}"`)}>Restart</div><div class="btnp hit" ${k('rdm:menu', 'data-act="rd:menu"')}>Main menu</div></div>`;
     else if (kind === 'tutdone') html = `${LOGO}<div class="gs-tag">Tutorial complete!</div><p class="gs-about">You know every weapon. In a Wrecking Spree you get 60 seconds and one nuke. Make that repair bill huge.</p>
@@ -2620,13 +2620,13 @@ const WIN = {
     ${toggle('stats', 'Show stats')}${actRow('recenter2', 'Recenter', 'Now')}${actRow('reset', 'Reset display settings', 'Reset')}
     <div style="height:20px"></div></div></div></div>${WCTL('settings')}` },
   about: { html: () => `<div class="win about"><div class="top"><svg viewBox="0 0 1024 1024">${LOGO_STATIC}</svg>
-    <div><h2>oVision 1.1</h2><div class="sub">Spatial interface for phone headsets, by Oddly, Inc.</div></div></div>
+    <div><h2>oVision UnPro 1.1</h2><div class="sub">Spatial interface for phone headsets, by Oddly, Inc.</div></div></div>
     <div class="spec"><div><span>Camera</span><span data-b="ab:cam">–</span></div><div><span>Video</span><span data-b="ab:res">–</span></div><div><span>Lap camera</span><span data-b="ab:lap">–</span></div>
     <div><span>Hand tracking</span><span data-b="ab:hands">–</span></div><div><span>Glass renderer</span><span data-b="ab:gl">–</span></div>
     <div><span>Library</span><span data-b="ab:lib">–</span></div><div><span>Storage used</span><span data-b="ab:store">–</span></div>
     <div><span>Screen lock</span><span data-b="ab:lock">–</span></div></div></div>${WCTL('about')}` },
   lock: { html: () => `<div class="win lockw"><svg class="lg" viewBox="0 0 1024 1024">${LOGO_STATIC}</svg>
-    <h2 data-b="locktitle">oVision</h2><div class="msg" data-b="lockmsg"></div>
+    <h2 data-b="locktitle">oVision UnPro</h2><div class="msg" data-b="lockmsg"></div>
     <div class="pgrid3" ${k('lockgrid')} data-lockgrid><svg class="lines" viewBox="0 0 300 300" data-b="locklines"></svg>${PDOTS}</div>
     <div class="lockbtns" data-b="lockbtns"></div></div>` },
 };
@@ -2759,7 +2759,7 @@ function showLock(mode) {
   const L = WIN.lock; placeInFront(L); L.open = true; focusWin(L);
   if (mode === 'setup1') lockUI('Set a screen lock', 'Connect at least 4 dots', '', [LK.fromSettings ? ['cancel2', 'Cancel'] : ['skip', 'Not now']]);
   if (mode === 'setup2') lockUI('Confirm your pattern', 'Draw the same pattern again', '', [['restart', 'Start over']]);
-  if (mode === 'locked') lockUI('oVision is locked', 'Draw your pattern to unlock', '', [['forgot', 'Forgot pattern?']]);
+  if (mode === 'locked') lockUI('oVision UnPro is locked', 'Draw your pattern to unlock', '', [['forgot', 'Forgot pattern?']]);
   stopDictation();
 }
 function unlock(msg) {
@@ -2792,7 +2792,7 @@ async function submitPattern() {
     if (p.join() === (LK.first || []).join()) {
       const salt = [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, '0')).join('');
       LK.cfg = { salt, hash: await hashPattern(p, salt) }; localStorage.setItem('ovision-lock', JSON.stringify(LK.cfg));
-      lockUI('Pattern saved', 'oVision will ask for it every time it starts', 'ok'); drawPath(); setTimeout(() => unlock('Screen lock is on'), 900);
+      lockUI('Pattern saved', 'oVision UnPro will ask for it every time it starts', 'ok'); drawPath(); setTimeout(() => unlock('Screen lock is on'), 900);
     } else { LK.first = null; showLock('setup1'); lockUI('Set a screen lock', "Patterns didn't match. Try again", 'err', [LK.fromSettings ? ['cancel2', 'Cancel'] : ['skip', 'Not now']]); }
     return;
   }
@@ -2801,13 +2801,13 @@ async function submitPattern() {
     if ((await hashPattern(p, LK.cfg.salt)) === LK.cfg.hash) { lockUI('Unlocked', '', 'ok'); drawPath(); setTimeout(() => unlock(), 350); return; }
     LK.fails++; drawPath(true); clearPath(900);
     if (LK.fails >= 5) { LK.until = Date.now() + 30000; LK.fails = 0; }
-    lockUI('oVision is locked', LK.until > Date.now() ? 'Too many tries. Wait 30 seconds' : `Wrong pattern (${5 - LK.fails} tries left before a pause)`, 'err', [['forgot', 'Forgot pattern?']]);
+    lockUI('oVision UnPro is locked', LK.until > Date.now() ? 'Too many tries. Wait 30 seconds' : `Wrong pattern (${5 - LK.fails} tries left before a pause)`, 'err', [['forgot', 'Forgot pattern?']]);
   }
 }
 function lockAction(v) {
   if (v === 'skip') { LK.cfg = { off: true }; localStorage.setItem('ovision-lock', JSON.stringify(LK.cfg)); unlock('You can set a lock later in Settings'); }
   if (v === 'restart') { LK.first = null; showLock('setup1'); }
-  if (v === 'forgot') lockUI('Forgot your pattern?', 'Resetting erases oVision photos, videos and notes on this phone, then lets you set a new pattern.', 'err', [['cancel', 'Cancel'], ['erase', 'Erase and reset', 'warn']]);
+  if (v === 'forgot') lockUI('Forgot your pattern?', 'Resetting erases oVision UnPro photos, videos and notes on this phone, then lets you set a new pattern.', 'err', [['cancel', 'Cancel'], ['erase', 'Erase and reset', 'warn']]);
   if (v === 'cancel') showLock('locked');
   if (v === 'cancel2') { LK.fromSettings = false; unlock(); }
   if (v === 'erase') eraseAll();
@@ -2815,7 +2815,7 @@ function lockAction(v) {
 async function eraseAll() {
   try { await DB.clear(); } catch {}
   media = []; notes = SEED.slice(); saveNotes(); noteSel = notes[0].id; renderNotes(); renderPhotos();
-  LK.cfg = null; localStorage.removeItem('ovision-lock'); LK.fromSettings = false; showLock('setup1'); toast('oVision data erased');
+  LK.cfg = null; localStorage.removeItem('ovision-lock'); LK.fromSettings = false; showLock('setup1'); toast('oVision UnPro data erased');
 }
 
 /* ================= camera app ================= */
@@ -2914,7 +2914,7 @@ async function deleteViewed() {
 async function saveViewed() {
   if (!V.id) return; const item = await DB.get(V.id); if (!item) return;
   const a = document.createElement('a'), ext = item.type === 'photo' ? 'jpg' : (item.blob.type.includes('mp4') ? 'mp4' : 'webm');
-  a.href = V.url; a.download = `oVision-${new Date(item.created).toISOString().replace(/[:.]/g, '-').slice(0, 19)}.${ext}`; document.body.appendChild(a); a.click(); a.remove();
+  a.href = V.url; a.download = `oVision-UnPro-${new Date(item.created).toISOString().replace(/[:.]/g, '-').slice(0, 19)}.${ext}`; document.body.appendChild(a); a.click(); a.remove();
   toast('Saved to your Downloads');
 }
 function applyPZ() { pz.s = clamp(pz.s, 1, 6); const m = 260 * (pz.s - 1); pz.x = clamp(pz.x, -m, m); pz.y = clamp(pz.y, -m, m);
@@ -3592,7 +3592,7 @@ function drawLapPreview() {
 }
 
 /* =====================================================================
-   MONEYCRAFT — a fan-made tribute game inside oVision.
+   MONEYCRAFT — a fan-made tribute game inside oVision UnPro.
    A small blocky island: a village, a ruby cave, and a volcano guarded by
    a rock monster. Four minutes to claim the crown. Coins can be printed
    at the Mint, but every print pushes prices up. Rubies are scarce and
@@ -4210,12 +4210,12 @@ const MC = (() => {
     const logo = `<div class="mclogo">MONEY<span>CRAFT</span></div>`;
     if (kind === 'splash' || kind === 'title') vantage();
     if (kind === 'splash') html = `<div class="tag" style="margin:2px 0 12px">A fan-made tribute game</div>
-      <div class="btns">${btn('menu', 'Start', 'pri')}${btn('quit', 'Back to oVision')}</div>
+      <div class="btns">${btn('menu', 'Start', 'pri')}${btn('quit', 'Back to oVision UnPro')}</div>
       <div class="mcprice" style="margin-top:12px">Pinch anywhere to begin</div>`;
     if (kind === 'title') html = `<div class="tag">A fan-made tribute game</div>
       <p>Claim the crown on top of the volcano before time runs out. Mine rubies, trade with villagers, and get past the Rock Monster.</p>
       <p style="color:var(--dim);font-size:14px"><b>Look</b> to aim. <b>Pinch</b> to mine, talk or attack. <b>Pinch on far ground</b> to walk there, or <b>pinch and hold</b> to walk where you're looking. A controller stick or W A S D also walks. Look down for your inventory.</p>
-      <div class="btns">${tutDone ? '' : btn('tutorial', 'Tutorial', 'pri')}${btn('start:4', 'Play · 4:00', tutDone ? 'pri' : '')}${btn('start:8', 'Relaxed · 8:00')}${tutDone ? btn('tutorial', 'Tutorial') : ''}${btn('quit', 'Back to oVision')}</div>
+      <div class="btns">${tutDone ? '' : btn('tutorial', 'Tutorial', 'pri')}${btn('start:4', 'Play · 4:00', tutDone ? 'pri' : '')}${btn('start:8', 'Relaxed · 8:00')}${tutDone ? btn('tutorial', 'Tutorial') : ''}${btn('quit', 'Back to oVision UnPro')}</div>
       ${tutDone ? '' : '<div class="mcprice" style="margin-top:10px;color:var(--mint)">New here? The tutorial takes about two minutes and has no timer.</div>'}
       <div class="mcprice" style="margin-top:12px">${G.best[4] ? `High score: <b>${fmtT(G.best[4])}</b> left on the clock` : 'No high score yet'}</div>`;
     if (kind === 'pause') html = T.on ? `${logo}<div class="big2">TUTORIAL PAUSED</div>
@@ -4226,7 +4226,7 @@ const MC = (() => {
       <p>You know the basics. In the real game you have four minutes to:</p>
       <p style="margin-top:6px">1. Mine rubies in the cave to the north-west.<br>2. Buy an iron pickaxe from Flint.<br>3. Beat the Rock Monster near the volcano.<br>4. Buy a water bucket from Brook and cool the lava moat.<br>5. Climb the volcano and take the crown.</p>
       <p style="color:var(--dim);font-size:14px">Coins from the Mint are tempting, but every print makes coin prices climb. Rubies keep their value.</p>
-      <div class="btns">${btn('start:4', 'Play · 4:00', 'pri')}${btn('start:8', 'Relaxed · 8:00')}${btn('quit', 'Back to oVision')}</div>`;
+      <div class="btns">${btn('start:4', 'Play · 4:00', 'pri')}${btn('start:8', 'Relaxed · 8:00')}${btn('quit', 'Back to oVision UnPro')}</div>`;
     if (kind === 'cheats') html = `<div class="big2">ENTER CODE</div><div class="mccode" data-b="mccode">${code.join(' ') || '–'}</div>
       <div class="mcpad">${btn('c:x0', '·', 'no')}${btn('c:U', '↑')}${btn('c:x1', '·', 'no')}${btn('c:L', '←')}${btn('c:D', '↓')}${btn('c:R', '→')}${btn('c:B', 'B')}${btn('c:x2', '·', 'no')}${btn('c:A', 'A')}</div>
       <div class="btns">${btn('pause', 'Back')}</div>`;
@@ -4236,7 +4236,7 @@ const MC = (() => {
         <div class="stats"><span>Time left</span><span>${fmtT(G.t)}</span><span>Rubies collected</span><span>${G.rubyMined || 0} of ${rubyCount + 4}</span>
         <span>Coins printed</span><span>${G.hacked ? '999,999 (cheat)' : G.prints*25}</span><span>Coin prices rose</span><span>×${G.hacked ? '1,000,000' : G.infl.toFixed(1)}</span><span>Ruby prices rose</span><span>×1.0</span></div>
         <p style="text-align:center">${G.prints || G.hacked ? 'Every time the Mint printed coins, prices went up. Rubies were scarce and hard to dig up, so their prices never moved.' : 'You never touched the Mint. Rubies are scarce and hard to dig up, which is why they kept their value the whole game.'}</p>
-        <div class="btns">${btn('restart', 'Play again', 'pri')}${btn('quit', 'Back to oVision')}</div>`;
+        <div class="btns">${btn('restart', 'Play again', 'pri')}${btn('quit', 'Back to oVision UnPro')}</div>`;
     }
     bindHTML('mcmenu', html); WIN.mcmenu.box = null; WIN.mcmenu.wsize = null; WIN.mcmenu.layers = [];
     const w = WIN.mcmenu; placeInFront(w); w.open = true; w.s = 1; focusWin(w);
@@ -4612,7 +4612,7 @@ const DD = (() => {
     if (kind === 'title') html = startHTML({ logo: LOGO, tag: 'Mixed-reality arcade · Oddly Arcade',
       about: 'Drones attack from every side of your room. Look or point at one and pinch to zap it. Red arrows point to drones you can’t see.',
       best: G.best ? `High score: <b>${G.best.toLocaleString()}</b>` : 'No high score yet · stand or sit where you can turn all the way around',
-      buttons: [{ key: 'ddm:start', act: 'dd:start', label: 'Start', pri: G.tutDone }, { key: 'ddm:tut', act: 'dd:tutorial', label: 'Tutorial', pri: !G.tutDone }, { key: 'ddm:quit', act: 'dd:quit', label: 'Back to oVision' }] });
+      buttons: [{ key: 'ddm:start', act: 'dd:start', label: 'Start', pri: G.tutDone }, { key: 'ddm:tut', act: 'dd:tutorial', label: 'Tutorial', pri: !G.tutDone }, { key: 'ddm:quit', act: 'dd:quit', label: 'Back to oVision UnPro' }] });
     else if (kind === 'tutdone') html = `${LOGO}<div class="gs-tag">Tutorial complete!</div><p class="gs-about">That’s everything: zap, hold to rapid-fire, and follow the red arrows. Real waves get faster, and every third wave gives a shield back.</p>
       <div class="gs-btns">${btn('start', 'Start', 'pri')}${btn('menu', 'Main menu')}</div>`;
     else if (kind === 'pause') html = `${LOGO}<div class="ddsub">Paused · Wave ${G.wave}</div>
@@ -4622,7 +4622,7 @@ const DD = (() => {
       html = `${LOGO}<div class="ddover">YOUR DESK HAS FALLEN</div>
         <div class="ddstats"><span>Score</span><b>${G.score.toLocaleString()}${G.newBest ? ' · new best!' : ''}</b><span>Wave reached</span><b>${G.wave}</b>
         <span>Accuracy</span><b>${acc}%</b><span>Best score</span><b>${G.best.toLocaleString()}</b></div>
-        <div class="btns">${btn('start', 'Play again', 'pri')}${btn('quit', 'Back to oVision')}</div>`;
+        <div class="btns">${btn('start', 'Play again', 'pri')}${btn('quit', 'Back to oVision UnPro')}</div>`;
     }
     bindHTML('ddmenu', html); const w = WIN.ddmenu; w.box = null; w.wsize = null; w.layers = [];
     placeInFront(w); w.open = true; w.s = 1; focusWin(w);
@@ -4869,7 +4869,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(e => console.warn('offline mode unavailable', e)));
 let installEvt = null;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; $('#installBtn').hidden = false; });
-addEventListener('appinstalled', () => { $('#installBtn').hidden = true; toast('oVision installed. Open it from your home screen.'); });
+addEventListener('appinstalled', () => { $('#installBtn').hidden = true; toast('oVision UnPro installed. Open it from your home screen.'); });
 $('#installBtn').onclick = async () => { if (!installEvt) return; installEvt.prompt(); try { await installEvt.userChoice; } catch {} installEvt = null; $('#installBtn').hidden = true; };
 $('#goHand').onclick = () => start('mono');
 if (!window.isSecureContext) $('#setupErr').textContent = 'This page needs https:// (or localhost) for the camera to work.';

@@ -1,6 +1,6 @@
 {
-  "name": "oVision",
-  "short_name": "oVision",
+  "name": "oVision UnPro",
+  "short_name": "oVision UnPro",
   "description": "Spatial computing by Oddly, Inc. Passthrough, hand tracking, apps and games for your phone headset.",
   "id": "./ovision.html",
   "start_url": "./ovision.html",

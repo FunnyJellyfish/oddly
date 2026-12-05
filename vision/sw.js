@@ -1,7 +1,7 @@
 /* oVision offline worker.
    The app itself: fetched fresh when you're online (so updates arrive), served from storage when you're not.
    Hand tracking, fonts and everything else: kept after the first download and served from storage after that. */
-const VERSION = 'ovision-1.6';
+const VERSION = 'ovision-1.7';
 const SHELL = ['./ovision.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 const MP = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
 const HEAVY = [
@@ -48,7 +48,7 @@ self.addEventListener('fetch', e => {
         if (r.ok) c.put('./ovision.html', r.clone());
         return r;
       } catch {
-        return (await c.match('./ovision.html')) || (await c.match(req)) || new Response('oVision is offline and not saved yet. Open it once with internet first.', { status: 503, headers: { 'Content-Type': 'text/plain' } });
+        return (await c.match('./ovision.html')) || (await c.match(req)) || new Response('oVision UnPro is offline and not saved yet. Open it once with internet first.', { status: 503, headers: { 'Content-Type': 'text/plain' } });
       }
     })());
     return;
