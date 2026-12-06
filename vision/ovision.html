@@ -2962,7 +2962,19 @@ const TRK = (() => {
   function anchor(m, g, keepScale) {
     T.A = qMul(g.q, qConj(m.q)); T.p0 = m.p.slice(); T.q0 = g.q; T.prevY = null; T.off = T.target.slice(); T.rel = [0, 0, 0]; T.plane = null;
     T.est.reset(); if (!keepScale) T.scale = 0;
-    T.anchored = true;
+    T.anchored = true; T.pf = null; T.errF = null;
+  }
+  // On plain walls the tracker's position wobbles by a centimetre or two from frame to frame, which made
+  // windows jiggle while you held still. This "One Euro" filter (like the hand cursor's) holds the position
+  // steady while the change is tiny and follows quickly once it's fast enough to be real movement.
+  const STEADY = { rest: .15, beta: 16, noise: .1 };          // Hz while still; extra Hz per m/s; speeds below this (m/s) count as wobble
+  function steadyPos(p, t) {
+    const F = T.pf || (T.pf = { x: p.slice(), dx: [0, 0, 0], t });
+    const dt = Math.max(.01, (t - F.t)/1000); F.t = t;
+    const a = fc => { const r = 2*Math.PI*fc*dt; return r/(r + 1); };
+    F.dx = F.dx.map((d, i) => d + ((p[i] - F.x[i])/dt - d)*a(1));
+    const k = a(STEADY.rest + STEADY.beta*Math.max(0, Math.hypot(...F.dx) - STEADY.noise));
+    F.x = F.x.map((x, i) => x + (p[i] - x)*k); return F.x.slice();
   }
   function onMsg({ data: m }) {
     if (m.type === 'ready') { T.ready = true; T.state = 'starting'; return; }
@@ -2986,14 +2998,19 @@ const TRK = (() => {
     const qS = qMul(T.A, m.q), yS = yawOf(qS), err = wrap(yS - g.yaw);
     if (T.prevY) { const dS = wrap(yS - T.prevY[0]), dG = wrap(g.yaw - T.prevY[1]); if (Math.abs(dS - dG) > 1.5*D2R) T.badUntil = now + 1500; }
     T.prevY = [yS, g.yaw];
-    if (g.rate < 1.2 && Math.abs(err) < 25*D2R && now > (T.badUntil || 0)) head.corr -= err*.06;
+    // the camera's heading wobbles on plain walls, but drift builds up over minutes: average the error over about
+    // a second and turn at most 1.5°/s, so the correction can't shake the view
+    if (g.rate < 1.2 && Math.abs(err) < 25*D2R && now > (T.badUntil || 0)) {
+      T.errF = T.errF == null ? err : T.errF + (err - T.errF)*.1;
+      if (Math.abs(T.errF) > .1*D2R) head.corr -= clamp(T.errF*.05, -.1*D2R, .1*D2R);
+    }
     // 2. position
     T.rel = qRot(T.A, sub(m.p, T.p0));
     T.est.addPose(m.t, T.rel);
     if (T.est.ok) { const s = T.est.s; T.scale = T.scale ? T.scale + (s - T.scale)*.04 : s; if (!T.told.scale) { T.told.scale = 1; toast('Room scale found. Things now stay put when you move.'); } }
     // the camera sits about 10 cm in front of your eyes, so turning your head swings it around in an arc;
     // take that swing out, or windows slide sideways every time you turn
-    if (T.scale) { const L = [0, 0, -(S.camLever ?? .1)], swing = sub(qRot(g.q, L), qRot(T.q0 || g.q, L)); T.target = sub(add(T.off, mul(T.rel, T.scale)), swing); }
+    if (T.scale) { const L = [0, 0, -(S.camLever ?? .1)], swing = sub(qRot(g.q, L), qRot(T.q0 || g.q, L)); T.target = sub(steadyPos(add(T.off, mul(T.rel, T.scale)), m.t), swing); }
     // 3. the surface you're looking at
     if (m.plane) { let n = qRot(qMul(T.A, m.plane.q), [0, 0, 1]); const c = qRot(T.A, sub(m.plane.p, T.p0));
       if (dot(n, sub(T.rel, c)) < 0) n = mul(n, -1);                // normal faces you
