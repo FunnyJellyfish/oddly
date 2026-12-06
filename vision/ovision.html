@@ -163,7 +163,7 @@ body.gl .win{background:transparent;box-shadow:0 28px 60px rgba(0,0,0,.28)}
 .envs{width:620px;padding:24px}
 .ecards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
 .ecard{border-radius:22px;padding:10px;display:flex;flex-direction:column;gap:8px}
-.ecard .sw{height:110px;border-radius:16px;box-shadow:inset 0 0 0 1px var(--line)}
+.ecard .sw{width:auto;padding:0;height:110px;border-radius:16px;box-shadow:inset 0 0 0 1px var(--line)}
 .ecard b{font-weight:600;font-size:15px;padding:0 4px}
 .ecard small{color:var(--dim);font-size:13px;padding:0 4px;margin-top:-6px}
 .ecard.sel{background:rgba(46,233,165,.2);box-shadow:inset 0 0 0 2px rgba(46,233,165,.75)}
@@ -1027,6 +1027,15 @@ const APPS = [['camera', 'Camera', 'linear-gradient(135deg,#5c5f72,#23242e)'], [
 const ENVS = [['reality', 'Reality', 'Your room, live', 'linear-gradient(135deg,#30344a,#0d0e16)'],
   ['dusk', 'Dusk', 'Santa Barbara coast', 'linear-gradient(180deg,#3b2a6b,#ff7a59 70%,#1d3f7a 71%)'],
   ['void', 'Midnight', 'Stars and a quiet floor', 'radial-gradient(circle at 50% 80%,#2a2b48,#07070d 70%)']];
+
+// Built-in environments plus any Egg Hop wallpapers you've bought (those become 360° worlds too)
+function envCards() {
+  return [...ENVS, ...EGG.envs()].map(([id, name, sub, bg]) => `<div class="ecard hit" ${k('env:' + id, `data-act="env:${id}"`)} data-envc="${id}"><div class="sw" style="background:${bg}"></div><b>${name}</b><small>${sub}</small></div>`).join('');
+}
+function refreshEnvs() {
+  const h = envCards(), w = WIN.envs;
+  if (w.els[0] && $('[data-b="ecards"]', w.els[0]).innerHTML !== h) { bindHTML('ecards', h); w.box = null; w.wsize = null; w.layers = []; }   // more cards: measure the window again
+  $$('[data-envc]').forEach(c => c.classList.toggle('sel', c.dataset.envc === S.env)); }
 
 const k = (key, extra = '') => `data-k="${key}" ${extra}`;
 const WCTL = id => `<div class="wctl"><div class="dot hit" ${k(id + ':close', 'data-act="close:' + id + '"')}><svg viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg></div><div class="grab" ${k(id + ':grab', 'data-grab="' + id + '"')}></div></div>`;
@@ -5413,6 +5422,30 @@ const EGG = (() => {
   }
   const thumbs = {}, thumb = id => thumbs[id] || (thumbs[id] = (() => { try { return tile(id).toDataURL(); } catch { return ''; } })());
 
+  /* ---------- bought wallpapers as 360° environments ---------- */
+  const LOOKS = {   // sky from horizon up, floor, floor lines, and how much the sprites may tilt
+    raw:    { sub: 'Floating raw eggs', sky: [[0, '#fff1dc'], [.5, '#fbdcb4'], [1, '#e9ad74']], floor: [[0, '#e0a877'], [.05, '#b9784a'], [1, '#6e4225']], line: 'rgba(80,40,15,.28)', tilt: .55 },
+    boiled: { sub: 'Hard-boiled sky',   sky: [[0, '#effcf4'], [.5, '#c6ecd6'], [1, '#7cc4a0']], floor: [[0, '#b9dcc6'], [.05, '#82b496'], [1, '#3f6b55']], line: 'rgba(255,255,255,.35)', tilt: .25 },
+    pans:   { sub: 'Pans everywhere',   sky: [[0, '#fff0e0'], [.5, '#ffc9a0'], [1, '#e8794a']], floor: [[0, '#8a6a5c'], [.05, '#4e3b34'], [1, '#221915']], line: 'rgba(255,190,140,.22)', tilt: .2 },
+    sunny:  { sub: 'Sunny side up',     sky: [[0, '#f2faff'], [.5, '#bfe3ff'], [1, '#4fa6e6']], floor: [[0, '#cfe9ff'], [.05, '#86bfe6'], [1, '#3d79a8']], line: 'rgba(255,255,255,.5)', tilt: .3 },
+  };
+  const sprites = {};
+  function envSprites(id) {                              // small pre-drawn pictures, so drawing ~100 of them per eye is cheap
+    if (sprites[id]) return sprites[id];
+    const mk = (w, h, f) => { const t = document.createElement('canvas'); t.width = w*4; t.height = h*4; const c = t.getContext('2d'); c.scale(4, 4); f(c); return { cv: t, a: w/h }; };
+    const L = {
+      raw: () => ['#fff4e2', '#f2c79a', '#fff4e2'].map(s => mk(36, 44, c => drawEgg(c, 18, 22, 0, 15, 19, s))),
+      boiled: () => [mk(32, 42, c => boiledEgg(c, 16, 21, 1.05))],
+      pans: () => [mk(96, 40, c => pan(c, 36, 38, 56, true)), mk(64, 44, c => friedEgg(c, 32, 22, 1))],
+      sunny: () => [mk(64, 44, c => friedEgg(c, 32, 22, 1)), mk(64, 44, c => friedEgg(c, 32, 22, .8))],
+    }[id];
+    return sprites[id] = L ? L() : [];
+  }
+  const envId = id => id.startsWith('egg-') && LOOKS[id.slice(4)] && G.owned.includes(id.slice(4)) ? id.slice(4) : null;
+  const envs = () => WALLS.filter(w => w.price && G.owned.includes(w.id))
+    .map(w => ['egg-' + w.id, w.name, LOOKS[w.id].sub + ' · Egg Hop', `url(${thumb(w.id)}) center/120px`]);
+  const look = id => { const w = envId(id); return w ? { ...LOOKS[w], sprites: envSprites(w) } : null; };
+
   /* ---------- the run ---------- */
   function newRun() {
     R = { dist: 0, v: 230, y: GROUND - RY, vy: 0, a: 0, grounded: true, spun: 0, heldT: 0, things: [], nextX: EX + 700, coins: 0, flips: 0, t: 0, dead: null, deadT: 0, pops: [] };
@@ -5546,7 +5579,7 @@ const EGG = (() => {
     if (a === 'shop') { G.phase = 'shop'; panel(); return; }
     if (a === 'wall') { const w = WALLS.find(x => x.id === b); if (!w) return;
       if (!G.owned.includes(w.id)) { if (G.coins < w.price) { toast(`${w.name} costs 🪙 ${w.price}. You need ${w.price - G.coins} more.`); return; }
-        G.coins -= w.price; G.owned.push(w.id); toast(`${w.name} unlocked!`); if (ac) { const t = ac.currentTime; [660, 880, 1320].forEach((f, i) => blip(f, t + i*.09, .16, .05, 'sine')); } }
+        G.coins -= w.price; G.owned.push(w.id); store(); refreshEnvs(); toast(`${w.name} unlocked! It's in Environments too.`, 2600); if (ac) { const t = ac.currentTime; [660, 880, 1320].forEach((f, i) => blip(f, t + i*.09, .16, .05, 'sine')); } }
       G.wall = w.id; store(); panel(); }
   }
   function down() { holding = true; if (R) { R.heldT = 0; jump(); } }
@@ -5560,7 +5593,7 @@ const EGG = (() => {
   function closed() { G.active = false; holding = false; if (G.phase === 'play' || G.phase === 'over') { G.phase = 'menu'; R = null; } }
   function html() { return `<div class="win eggw"><div class="eggstage"><canvas data-egg ${k('egg:pad')} width="${VW*DPR}" height="${VH*DPR}"></canvas>
     <div class="eggpanel" data-b="eggpanel"></div></div></div>${WCTL('egg')}`; }
-  return { html, act, opened, closed, frame, down, up, G, get R() { return R; }, get active() { return G.active; }, get playing() { return G.active && G.phase === 'play' && !!R && !R.dead; } };
+  return { html, act, opened, closed, frame, down, up, envs, look, G, get R() { return R; }, get active() { return G.active; }, get playing() { return G.active && G.phase === 'play' && !!R && !R.dead; } };
 })();
 
 const ALIGN = (() => {
@@ -5753,7 +5786,7 @@ const WIN = {
       <div class="btnp hit" ${k('mus:add', 'data-act="mus:add"')}>⬆ Add songs</div></div>
       <div class="scroller" ${k('mus:list', 'data-scroll')}><div class="inner" data-b="mlist"></div></div></div></div>${WCTL('music')}` },
   envs: { html: () => `<div class="win envs"><h2>Environments</h2><div class="sub">Swap your room for somewhere calmer. Reality is the default.</div>
-    <div class="ecards">${ENVS.map(([id, name, sub, bg]) => `<div class="ecard hit" ${k('env:' + id, `data-act="env:${id}"`)} data-envc="${id}"><div class="sw" style="background:${bg}"></div><b>${name}</b><small>${sub}</small></div>`).join('')}</div></div>${WCTL('envs')}` },
+    <div class="ecards" data-b="ecards">${envCards()}</div></div>${WCTL('envs')}` },
   cal: { html: () => `<div class="win cal"><h2>Calibrate</h2><div class="sub">Pinch the circle. The meter shows how closed your pinch is; the white line is where it counts.</div>
     <div class="target hit" ${k('count', 'data-act="count"')} data-b="count">0</div>
     <div class="meter"><i data-fill="pinch"></i><b data-mark></b></div><div class="sub" data-b="pinchtxt">Show a hand to the camera</div>
@@ -5928,6 +5961,7 @@ function openWin(id) {
   if (id === 'draw') DRAW.opened();
   if (id === 'cube') CUBE.opened();
   if (id === 'egg') EGG.opened();
+  if (id === 'envs') refreshEnvs();
   if (id === 'elements') EL.opened();
   if (id === 'pet') PET.opened();
 }
@@ -6375,6 +6409,8 @@ const STARS = Array.from({ length: 420 }, (_, i) => { const r = rng(i + 77); con
   return [c*Math.cos(a), y, c*Math.sin(a), r()*1.4 + .4, r()*.7 + .3]; });
 function clipHalf(poly, f) { const out = []; for (let i = 0; i < poly.length; i++) { const a = poly[i], b = poly[(i + 1) % poly.length], fa = f(a), fb = f(b);
   if (fa >= 0) out.push(a); if ((fa >= 0) !== (fb >= 0)) { const t = fa / (fa - fb); out.push([a[0] + (b[0] - a[0])*t, a[1] + (b[1] - a[1])*t]); } } return out; }
+const EGGSKY = Array.from({ length: 110 }, (_, i) => { const r = rng(i + 311), y = .05 + (i + .5)/110*.83, a = i*2.39996, c = Math.sqrt(1 - y*y);   // evenly spread over the sky
+  return { d: [c*Math.cos(a), y, c*Math.sin(a)], s: .085 + r()*.05, k: i, tilt: r()*2 - 1, ph: r()*6.28 }; });
 function drawEnv(e, qi) {
   if (S.env === 'reality') return;
   const c = e.ectx, w = e.env.width, h = e.env.height, cx = w/2, cy = h/2, P = e.persp;
@@ -6382,19 +6418,25 @@ function drawEnv(e, qi) {
   const side = p => u[0]*(p[0] - cx) - u[1]*(p[1] - cy) - u[2]*P;
   const nx = u[0], ny = -u[1], nl = Math.hypot(nx, ny) || 1, t = u[2]*P / (nl*nl), hx = cx + nx*t, hy = cy + ny*t;
   const grad = (a, d) => { const g = c.createLinearGradient(hx, hy, hx + nx/nl*d, hy + ny/nl*d); a.forEach(([o, col]) => g.addColorStop(o, col)); return g; };
-  const dusk = S.env === 'dusk';
-  c.fillStyle = dusk ? grad([[0, '#ffb070'], [.25, '#ff7a59'], [.6, '#8a3d7a'], [1, '#2a1f55']], P*1.3) : grad([[0, '#1a1838'], [.4, '#0c0c1e'], [1, '#05050b']], P*1.4);
+  const dusk = S.env === 'dusk', L = S.env.startsWith('egg-') ? EGG.look(S.env) : null;   // L: an Egg Hop wallpaper world
+  c.fillStyle = L ? grad(L.sky, P*1.3) : dusk ? grad([[0, '#ffb070'], [.25, '#ff7a59'], [.6, '#8a3d7a'], [1, '#2a1f55']], P*1.3) : grad([[0, '#1a1838'], [.4, '#0c0c1e'], [1, '#05050b']], P*1.4);
   c.fillRect(0, 0, w, h);
   const proj = d => { const v = qRot(qi, d); return v[2] < -1e-3 ? [cx + P*v[0]/-v[2], cy - P*v[1]/-v[2]] : null; };
-  if (!dusk) { c.fillStyle = '#fff'; for (const s of STARS) { if (s[1] < -0.02) continue; const p = proj(s); if (p && p[0] > -2 && p[0] < w + 2 && p[1] > -2 && p[1] < h + 2) { c.globalAlpha = s[4]; c.fillRect(p[0], p[1], s[3], s[3]); } } c.globalAlpha = 1; }
+  if (L) { const t = performance.now()/1000;
+    for (const s of EGGSKY) { const p = proj(s.d), sz = P*s.s; if (!p || p[0] < -sz || p[0] > w + sz || p[1] < -sz || p[1] > h + sz) continue;
+      const q = proj([s.d[0], s.d[1] + .02, s.d[2]]); if (!q) continue;
+      const sp = L.sprites[s.k % L.sprites.length], sh = sz/Math.sqrt(sp.a), sw = sh*sp.a;
+      c.save(); c.translate(p[0], p[1]); c.rotate(Math.atan2(q[0] - p[0], p[1] - q[1]) + s.tilt*L.tilt + Math.sin(t*.6 + s.ph)*.07);
+      c.drawImage(sp.cv, -sw/2, -sh/2, sw, sh); c.restore(); } }
+  if (!dusk && !L) { c.fillStyle = '#fff'; for (const s of STARS) { if (s[1] < -0.02) continue; const p = proj(s); if (p && p[0] > -2 && p[0] < w + 2 && p[1] > -2 && p[1] < h + 2) { c.globalAlpha = s[4]; c.fillRect(p[0], p[1], s[3], s[3]); } } c.globalAlpha = 1; }
   if (dusk) { const sp = proj(dirOf(25*D2R, 4*D2R)); if (sp) { const g = c.createRadialGradient(sp[0], sp[1], 0, sp[0], sp[1], P*.5);
     g.addColorStop(0, 'rgba(255,240,200,1)'); g.addColorStop(.06, 'rgba(255,220,150,.95)'); g.addColorStop(.25, 'rgba(255,150,90,.35)'); g.addColorStop(1, 'rgba(255,120,80,0)'); c.fillStyle = g; c.fillRect(0, 0, w, h); } }
   const ground = clipHalf([[0, 0], [w, 0], [w, h], [0, h]], p => -side(p));
   if (ground.length > 2) {
     c.beginPath(); ground.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath();
-    c.fillStyle = dusk ? grad([[0, '#ff9a6a'], [.04, '#3d4f9a'], [.4, '#1b2a5e'], [1, '#0d1430']], -P*1.2) : grad([[0, '#3b2f7a'], [.03, '#14142a'], [1, '#07070d']], -P*1.2);
+    c.fillStyle = L ? grad(L.floor, -P*1.2) : dusk ? grad([[0, '#ff9a6a'], [.04, '#3d4f9a'], [.4, '#1b2a5e'], [1, '#0d1430']], -P*1.2) : grad([[0, '#3b2f7a'], [.03, '#14142a'], [1, '#07070d']], -P*1.2);
     c.fill();
-    if (!dusk) { c.save(); c.clip(); c.strokeStyle = 'rgba(123,79,255,.25)'; c.lineWidth = 1; c.beginPath();
+    if (!dusk) { c.save(); c.clip(); c.strokeStyle = L ? L.line : 'rgba(123,79,255,.25)'; c.lineWidth = 1; c.beginPath();
       for (let gx = -6; gx <= 6; gx++) for (const [ax, az, bx, bz] of [[gx, 1, gx, 12], [-6, gx + 7, 6, gx + 7]]) {
         const hp = head.pos, A = qRot(qi, [ax - hp[0], -1.5 - hp[1], -az - hp[2]]), B = qRot(qi, [bx - hp[0], -1.5 - hp[1], -bz - hp[2]]); if (A[2] < -.1 && B[2] < -.1) { c.moveTo(cx + P*A[0]/-A[2], cy - P*A[1]/-A[2]); c.lineTo(cx + P*B[0]/-B[2], cy - P*B[1]/-B[2]); } }
       c.stroke(); c.restore(); }
