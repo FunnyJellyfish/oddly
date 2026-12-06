@@ -508,6 +508,20 @@ body.mcplay .ghud{display:block}
 #setup .modes .hwgo{grid-column:1/-1;border:1.5px dashed rgba(125,255,207,.55)}
 
 /* oCube */
+.eggw{width:640px;padding:14px}
+.eggstage{position:relative;width:612px;height:306px;border-radius:18px;overflow:hidden;background:#f4e6cf}
+.eggstage canvas{display:block;width:100%;height:100%}
+.eggpanel{position:absolute;inset:0;display:none;place-items:center;background:rgba(30,18,6,.28)}.eggpanel.on{display:grid}
+.eggcard{width:80%;padding:16px 20px 18px;border-radius:22px;background:rgba(22,16,12,.88);text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.3)}
+.egglogo{font:700 36px/1.1 var(--disp);color:#ffc14d;letter-spacing:-.01em}.egglogo.fried{color:#ff7a45}
+.eggcard p{margin:6px 0 10px;font-size:14.5px;color:rgba(255,255,255,.8)}
+.eggstats{display:flex;justify-content:center;gap:18px;font-size:14px;color:rgba(255,255,255,.75)}.eggstats b{color:#fff}
+.eggbtns{display:flex;gap:8px;justify-content:center;margin-top:12px}.eggbtns .btnp.pri{background:#ff9f1c;color:#1d1207}
+.eggshophead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:16px}
+.eggwalls{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.eggwall{padding:6px 6px 8px;border-radius:14px;background:rgba(255,255,255,.08)}.eggwall.on{box-shadow:inset 0 0 0 2.5px #ff9f1c}
+.eggwall i{display:block;height:58px;border-radius:9px;background-size:80px 80px}
+.eggwall b{display:block;margin-top:5px;font-size:12.5px;font-weight:600}.eggwall small{font-size:12px;color:rgba(255,255,255,.65)}
 .cubew{width:560px;padding:22px 24px}.cubew h2{margin:0}
 .cbmenu{text-align:center}.cblogo svg{width:84px;height:84px}.cbmenu p{color:var(--dim);margin:4px 0 12px}
 .cbstats{display:flex;gap:10px;justify-content:center;margin:12px 0}.cbstats div{flex:1;background:rgba(255,255,255,.07);border-radius:16px;padding:10px}.cbstats small{display:block;color:var(--dim);font-size:13px}.cbstats b{font:700 24px var(--mono)}
@@ -987,6 +1001,7 @@ const ICON = {
   build: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"><rect x="4" y="14" width="7" height="6" fill="rgba(255,255,255,.3)"/><rect x="13" y="14" width="7" height="6"/><rect x="8" y="8" width="8" height="6" fill="rgba(255,255,255,.3)"/><rect x="10" y="3" width="4" height="5"/></svg>',
   draw: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="M3 17c3-6 6 2 9-4s5-5 9-3"/><circle cx="20" cy="6" r="1.6" fill="#fff"/><path d="M4 21h4"/></svg>',
   upload: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7 9l5-5 5 5"/><path d="M4 15v4h16v-4"/></svg>',
+  egg: '<svg viewBox="0 0 24 24"><path d="M12 2.5c3.6 0 6.5 5.2 6.5 9.6a6.5 6.5 0 0 1-13 0C5.5 7.7 8.4 2.5 12 2.5z" fill="#fff"/><path d="M8.2 13.2l1.6 1.4 1.5-1.6 1.6 1.6 1.5-1.4 1.4 1.2" fill="none" stroke="#ff8a00" stroke-width="1.4" stroke-linejoin="round"/></svg>',
   cube: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linejoin="round"><path d="M12 2.8 20 7.2v9.6L12 21.2 4 16.8V7.2z"/><path d="M4 7.2 12 11.6 20 7.2M12 11.6v9.6"/><path d="M8 5 16 9.4M16 5 8 9.4M4 12l8 4.4 8-4.4" stroke-width="1.1" opacity=".75"/></svg>',
   focus: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2"/><path d="M9 3h6"/></svg>',
   war: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"><path d="M3 17l5-9 4 6 3-4 6 7z" fill="rgba(255,255,255,.25)"/><path d="M12 3v6M12 3l5 1.5L12 6"/><path d="M2 20h20"/></svg>',
@@ -1008,7 +1023,7 @@ const APPS = [['camera', 'Camera', 'linear-gradient(135deg,#5c5f72,#23242e)'], [
   ['music', 'oMusic', 'linear-gradient(135deg,#ff6b7a,#d41a52)'], ['envs', 'Environments', 'linear-gradient(135deg,#5ad1ff,#2f6bff)'],
   ['cal', 'Calibrate', 'linear-gradient(135deg,#9b7bff,#5a2fe0)'], ['settings', 'Settings', 'linear-gradient(135deg,#9aa0ab,#5d636e)'],
   ['about', 'About', 'linear-gradient(135deg,#2a2b48,#1b1c2e)'], ['moneycraft', 'Moneycraft', 'linear-gradient(135deg,#6fd34a,#2d8a2a)'],
-  ['defender', 'Desk Defender', 'linear-gradient(135deg,#ff5a6e,#7b1fa2)'], ['states', 'States', 'linear-gradient(135deg,#3fa9ff,#1d4fb8)'], ['theater', 'oTheater', 'linear-gradient(135deg,#ff9f43,#c0392b)'], ['solar', 'Solar System', 'linear-gradient(135deg,#1b2a6b,#6a3fbf)'], ['pet', 'oPet', 'linear-gradient(135deg,#ffb347,#ff5e7e)'], ['escape', 'Escape', 'linear-gradient(135deg,#2c3e50,#8e44ad)'], ['destroyer', 'Room Destroyer', 'linear-gradient(135deg,#ff512f,#3a1c71)'], ['dino', 'Dinosaurs', 'linear-gradient(135deg,#7bc043,#2e6b30)'], ['elements', 'Element Wall', 'linear-gradient(135deg,#26c6da,#3949ab)'], ['beat', 'Beat Pinch', 'linear-gradient(135deg,#ff3cac,#2b86c5)'], ['war', 'Iron Meridian', 'linear-gradient(135deg,#5b6b3a,#1d2416)'], ['build', 'Build Mode', 'linear-gradient(135deg,#f7971e,#c0392b)'], ['draw', 'Air Draw', 'linear-gradient(135deg,#8e2de2,#4a00e0)'], ['focus', 'Focus Room', 'linear-gradient(135deg,#3a7bd5,#1c3a5e)'], ['upload', 'Upload', 'linear-gradient(135deg,#34d1bf,#1b7f9e)'], ['cube', 'oCube', 'linear-gradient(135deg,#ff7a14,#d8202c 55%,#1f62dc)']];
+  ['defender', 'Desk Defender', 'linear-gradient(135deg,#ff5a6e,#7b1fa2)'], ['states', 'States', 'linear-gradient(135deg,#3fa9ff,#1d4fb8)'], ['theater', 'oTheater', 'linear-gradient(135deg,#ff9f43,#c0392b)'], ['solar', 'Solar System', 'linear-gradient(135deg,#1b2a6b,#6a3fbf)'], ['pet', 'oPet', 'linear-gradient(135deg,#ffb347,#ff5e7e)'], ['escape', 'Escape', 'linear-gradient(135deg,#2c3e50,#8e44ad)'], ['destroyer', 'Room Destroyer', 'linear-gradient(135deg,#ff512f,#3a1c71)'], ['dino', 'Dinosaurs', 'linear-gradient(135deg,#7bc043,#2e6b30)'], ['elements', 'Element Wall', 'linear-gradient(135deg,#26c6da,#3949ab)'], ['beat', 'Beat Pinch', 'linear-gradient(135deg,#ff3cac,#2b86c5)'], ['war', 'Iron Meridian', 'linear-gradient(135deg,#5b6b3a,#1d2416)'], ['build', 'Build Mode', 'linear-gradient(135deg,#f7971e,#c0392b)'], ['draw', 'Air Draw', 'linear-gradient(135deg,#8e2de2,#4a00e0)'], ['focus', 'Focus Room', 'linear-gradient(135deg,#3a7bd5,#1c3a5e)'], ['upload', 'Upload', 'linear-gradient(135deg,#34d1bf,#1b7f9e)'], ['cube', 'oCube', 'linear-gradient(135deg,#ff7a14,#d8202c 55%,#1f62dc)'], ['egg', 'Egg Hop', 'linear-gradient(135deg,#ffd54a,#ff8a00)']];
 const ENVS = [['reality', 'Reality', 'Your room, live', 'linear-gradient(135deg,#30344a,#0d0e16)'],
   ['dusk', 'Dusk', 'Santa Barbara coast', 'linear-gradient(180deg,#3b2a6b,#ff7a59 70%,#1d3f7a 71%)'],
   ['void', 'Midnight', 'Stars and a quiet floor', 'radial-gradient(circle at 50% 80%,#2a2b48,#07070d 70%)']];
@@ -5330,6 +5345,224 @@ const CUBE = (() => {
 })();
 
 /* field-of-view "swim" check: a marker pinned to a real object; turn your head and see whether they stay together */
+/* =====================================================================
+   EGG HOP — an endless kitchen runner. Hold to jump; keep holding in the air to spin.
+   Land on your top or bottom: fine. Land on your side: cracked. Touch a frying pan: fried.
+   Coins (and a bonus for every flip) buy wallpapers for the game's background.
+   ===================================================================== */
+const EGG = (() => {
+  const VW = 640, VH = 320, DPR = 1.5, GROUND = 258, EX = 150;            // view size, counter top, where the egg runs
+  const RX = 19, RY = 25, GRAV = 2000, JUMP = 720, SPIN = 400*D2R, SPIN_DELAY = .12, SAFE = 40*D2R;
+  const WALLS = [
+    { id: 'kitchen', name: 'Kitchen', price: 0 },
+    { id: 'raw', name: 'Raw Eggs', price: 20 },
+    { id: 'boiled', name: 'Hard-Boiled', price: 50 },
+    { id: 'pans', name: 'Pan Party', price: 100 },
+    { id: 'sunny', name: 'Sunny Side', price: 150 },
+  ];
+  const G = { active: false, phase: 'menu', coins: 0, best: 0, owned: ['kitchen'], wall: 'kitchen', runCoins: 0, flips: 0, why: '', newBest: false };
+  try { const s = JSON.parse(localStorage.getItem('egghop') || '{}'); Object.assign(G, { coins: s.coins | 0, best: s.best | 0, owned: s.owned || ['kitchen'], wall: s.wall || 'kitchen' }); } catch {}
+  const store = () => { try { localStorage.setItem('egghop', JSON.stringify({ coins: G.coins, best: G.best, owned: G.owned, wall: G.wall })); } catch {} };
+  let R = null, holding = false, acc = 0, cvs = [], off = null, ox = null, tiles = {}, panelKey = '';
+
+  /* ---------- drawing helpers ---------- */
+  function eggPath(c, rx, ry) {                         // narrow end up: top half taller than the bottom half
+    c.beginPath(); c.ellipse(0, .15*ry, rx, ry*1.15, 0, Math.PI, 2*Math.PI); c.ellipse(0, .15*ry, rx, ry*.85, 0, 0, Math.PI); c.closePath();
+  }
+  function drawEgg(c, x, y, a, rx, ry, shell = '#fff4e2', line = 'rgba(120,80,40,.35)') {
+    c.save(); c.translate(x, y); c.rotate(a); eggPath(c, rx, ry);
+    const g = c.createRadialGradient(-rx*.35, -ry*.45, 1, 0, 0, ry*1.3); g.addColorStop(0, '#ffffff'); g.addColorStop(.45, shell); g.addColorStop(1, '#d9b98f');
+    c.fillStyle = g; c.fill(); c.lineWidth = 1.5; c.strokeStyle = line; c.stroke(); c.restore();
+  }
+  function friedEgg(c, x, y, s) {                       // a cooked egg: wobbly white, yolk on top
+    c.save(); c.translate(x, y); c.scale(s, s); c.fillStyle = '#fffdf6'; c.beginPath();
+    for (let i = 0; i <= 12; i++) { const a = i/12*2*Math.PI, r = 20 + 4*Math.sin(i*2.7); c.lineTo(Math.cos(a)*r*1.15, Math.sin(a)*r*.8); }
+    c.fill(); c.strokeStyle = 'rgba(200,150,80,.5)'; c.lineWidth = 1.5; c.stroke();
+    const y1 = c.createRadialGradient(-2, -3, 1, 0, 0, 9); y1.addColorStop(0, '#ffe27a'); y1.addColorStop(1, '#ffa412');
+    c.fillStyle = y1; c.beginPath(); c.arc(2, -1, 8, 0, 2*Math.PI); c.fill(); c.restore();
+  }
+  function boiledEgg(c, x, y, s) {                      // a hard-boiled egg cut in half
+    c.save(); c.translate(x, y); c.scale(s, s); c.fillStyle = '#fffaf0'; c.beginPath(); c.ellipse(0, 0, 13, 18, 0, 0, 2*Math.PI); c.fill();
+    c.strokeStyle = 'rgba(160,120,70,.4)'; c.lineWidth = 1.2; c.stroke(); c.fillStyle = '#ffcf3d'; c.beginPath(); c.arc(0, 2, 7.5, 0, 2*Math.PI); c.fill(); c.restore();
+  }
+  function pan(c, x, y, w, withEgg, hot, t = 0) {     // a frying pan seen from the side, handle to the left; (x, y) = left of the pan body, on the counter
+    c.save();
+    if (hot) { const g = c.createRadialGradient(x + w/2, y, 2, x + w/2, y, w*.75); g.addColorStop(0, 'rgba(255,90,30,.55)'); g.addColorStop(1, 'rgba(255,90,30,0)');
+      c.fillStyle = g; c.fillRect(x - w*.3, y - w*.6, w*1.6, w*.7); }
+    c.fillStyle = '#2b2b31'; c.beginPath(); c.roundRect(x - 34, y - 16, 38, 7, 3.5); c.fill();
+    c.fillStyle = '#3a3a42'; c.beginPath(); c.moveTo(x, y - 19); c.lineTo(x + w, y - 19); c.lineTo(x + w - 7, y); c.lineTo(x + 7, y); c.closePath(); c.fill();
+    c.fillStyle = '#5b5b66'; c.fillRect(x, y - 19, w, 3.5);
+    if (hot) { c.fillStyle = '#ff6a2a'; c.fillRect(x + 7, y - 3, w - 14, 3);
+      c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 2; c.lineCap = 'round';
+      for (let i = 0; i < Math.max(2, Math.round(w/30)); i++) { const sx = x + 14 + i*28, ph = t*3 + i*1.7; c.beginPath();
+        for (let j = 0; j <= 6; j++) { const yy = y - 24 - j*4, xx = sx + Math.sin(ph + j*.9)*3; j ? c.lineTo(xx, yy) : c.moveTo(xx, yy); } c.globalAlpha = .7; c.stroke(); c.globalAlpha = 1; } }
+    if (withEgg) friedEgg(c, x + w/2, y - 22, .55);
+    c.restore();
+  }
+  function tile(id) {                                   // one 160 px square of wallpaper, repeated across the back wall
+    if (tiles[id]) return tiles[id];
+    const t = document.createElement('canvas'); t.width = t.height = 160*DPR; const c = t.getContext('2d'); c.scale(DPR, DPR);
+    const bg = { kitchen: '#f4e6cf', raw: '#fbe9d0', boiled: '#d9f0e3', pans: '#ffe0c2', sunny: '#bfe3ff' }[id];
+    c.fillStyle = bg; c.fillRect(0, 0, 160, 160);
+    if (id === 'kitchen') { c.strokeStyle = 'rgba(160,120,80,.18)'; c.lineWidth = 2; for (let i = 0; i <= 160; i += 40) { c.beginPath(); c.moveTo(i, 0); c.lineTo(i, 160); c.moveTo(0, i); c.lineTo(160, i); c.stroke(); } }
+    if (id === 'raw') [[40, 40, 0], [120, 50, .5], [80, 120, -.4], [10, 120, .3], [150, 130, 0]].forEach(([x, y, a], i) => drawEgg(c, x, y, a, 13, 17, i % 2 ? '#f2c79a' : '#fff4e2'));
+    if (id === 'boiled') [[40, 40], [120, 40], [80, 115], [0, 115], [160, 115]].forEach(([x, y]) => boiledEgg(c, x, y, 1.1));
+    if (id === 'pans') [[20, 55], [100, 135], [100, 55], [20, 135]].forEach(([x, y], i) => { if (i < 2) pan(c, x + 18, y, 56, true); else friedEgg(c, x + 40, y - 20, .5); });
+    if (id === 'sunny') [[40, 40], [120, 60], [70, 125], [150, 140], [-10, 140]].forEach(([x, y], i) => friedEgg(c, x, y, .95 - (i % 2)*.2));
+    return tiles[id] = t;
+  }
+  const thumbs = {}, thumb = id => thumbs[id] || (thumbs[id] = (() => { try { return tile(id).toDataURL(); } catch { return ''; } })());
+
+  /* ---------- the run ---------- */
+  function newRun() {
+    R = { dist: 0, v: 230, y: GROUND - RY, vy: 0, a: 0, grounded: true, spun: 0, heldT: 0, things: [], nextX: EX + 700, coins: 0, flips: 0, t: 0, dead: null, deadT: 0, pops: [] };
+    G.runCoins = 0; G.flips = 0;
+  }
+  const rnd = (a, b) => a + Math.random()*(b - a);
+  function spawn() {                                    // keeps the counter filled with pans, boards and coins ahead of the egg
+    while (R.nextX < R.dist + VW + 300) {
+      const x = R.nextX, lvl = Math.min(1, R.dist/6000), roll = Math.random(), gap = rnd(300, 430)*(R.v/230);
+      const coin = (cx, cy) => R.things.push({ k: 'coin', x: cx, y: cy, got: false });
+      if (roll < .45 - lvl*.15) { R.things.push({ k: 'pan', x, w: 56, egg: Math.random() < .3 }); coin(x + 28, GROUND - 120); R.nextX = x + 56 + gap; }
+      else if (roll < .65) { R.things.push({ k: 'pan', x, w: 92, egg: false }); coin(x + 30, GROUND - 125); coin(x + 62, GROUND - 125); R.nextX = x + 92 + gap; }
+      else if (roll < .85) { const w = rnd(120, 180), h = rnd(38, 60); R.things.push({ k: 'board', x, w, h }); coin(x + w/2, GROUND - h - 40);
+        if (lvl > .2 && Math.random() < .6) { R.things.push({ k: 'pan', x: x + w + 70, w: 56, egg: false }); R.nextX = x + w + 126 + gap; } else R.nextX = x + w + gap; }
+      else { const w = 110; R.things.push({ k: 'board', x, w, h: 40 }, { k: 'board', x: x + w + 50, w, h: 78 }); coin(x + w + 105, GROUND - 120); R.nextX = x + 2*w + 50 + gap; }
+    }
+    R.things = R.things.filter(o => (o.x + (o.w || 20)) > R.dist - 60);
+  }
+  const halfH = a => Math.hypot(RY*Math.cos(a), RX*Math.sin(a));
+  const halfW = a => Math.hypot(RX*Math.cos(a), RY*Math.sin(a));
+  const safe = a => { const m = ((a % Math.PI) + Math.PI) % Math.PI; return m < SAFE || m > Math.PI - SAFE; };
+  function crack(why) {
+    if (R.dead) return; R.dead = why; R.deadT = 0; holding = false;
+    if (ac) { const t = ac.currentTime; blip(160, t, .25, .07, 'sawtooth'); blip(90, t + .05, .35, .06, 'square'); }
+    const m = Math.floor(R.dist/40); G.newBest = m > G.best; if (G.newBest) G.best = m;
+    G.coins += R.coins; G.runCoins = R.coins; G.flips = R.flips; G.why = why; store();
+  }
+  function step(dt) {
+    if (R.dead) { R.deadT += dt; if (R.deadT > .9 && G.phase === 'play') { G.phase = 'over'; panel(); } return; }
+    R.t += dt; R.v = 230 + Math.min(110, R.dist*.012); R.dist += R.v*dt; spawn();
+    const wx = R.dist + EX;
+    // spin while you hold in the air (after a moment, so a quick tap is a small, safe hop)
+    if (holding) R.heldT += dt;
+    if (!R.grounded && holding && R.heldT > SPIN_DELAY) { R.a += SPIN*dt; R.spun += SPIN*dt; }
+    R.vy += GRAV*dt; const prevBottom = R.y + halfH(R.a); R.y += R.vy*dt;
+    const hh = halfH(R.a), hw = halfW(R.a), bottom = R.y + hh, top = R.y - hh;
+    // the surface under the egg: the counter, or a board it was above
+    let floor = GROUND;
+    for (const o of R.things) if (o.k === 'board' && wx + hw*.6 > o.x && wx - hw*.6 < o.x + o.w && prevBottom <= GROUND - o.h + 4) floor = Math.min(floor, GROUND - o.h);
+    for (const o of R.things) {
+      if (o.k === 'board') {                            // running into a board's side cracks the egg
+        const ty = GROUND - o.h; if (wx < o.x + 4 && wx + hw > o.x + 2 && prevBottom > ty + 3 && top < GROUND) crack('bonk');   // running into its front face; landing on top or dropping off the far end is fine
+      } else if (o.k === 'pan') {
+        if (wx + hw*.8 > o.x + 4 && wx - hw*.8 < o.x + o.w - 4 && bottom > GROUND - 17) crack('fried');
+      } else if (o.k === 'coin' && !o.got && Math.hypot(o.x - wx, o.y - R.y) < 26) {
+        o.got = true; R.coins++; R.pops.push({ x: o.x - R.dist, y: o.y, t: 0, txt: '+1' }); if (ac) blip(1320, ac.currentTime, .09, .05, 'sine');
+      }
+    }
+    if (R.dead) return;
+    if (R.vy >= 0 && bottom >= floor) {
+      if (!safe(R.a)) { R.y = floor - hh; crack('side'); return; }
+      const flips = Math.floor((R.spun + SAFE)/Math.PI);  // a half turn or more counts as a flip
+      if (flips > 0) { R.coins += flips; R.flips += flips; R.pops.push({ x: EX, y: R.y - 40, t: 0, txt: flips > 1 ? `Flip ×${flips}! +${flips}` : 'Flip! +1' }); if (ac) { const t = ac.currentTime; blip(880, t, .1, .05, 'sine'); blip(1175, t + .08, .14, .05, 'sine'); } }
+      R.a = Math.round(R.a/Math.PI)*Math.PI; R.spun = 0; R.y = floor - RY; R.vy = 0;
+      if (!R.grounded && ac) blip(220, ac.currentTime, .05, .03, 'sine');
+      R.grounded = true;
+      if (holding) jump();                              // keep holding to keep hopping
+    } else if (bottom < floor - 1) R.grounded = false; // ran off the edge of a board
+  }
+  function jump() { if (!R.grounded || R.dead) return; R.vy = -JUMP; R.grounded = false; R.spun = 0; if (ac) blip(520, ac.currentTime, .08, .04, 'triangle'); }
+
+  /* ---------- picture ---------- */
+  function draw() {
+    if (!off) { off = document.createElement('canvas'); off.width = VW*DPR; off.height = VH*DPR; ox = off.getContext('2d'); }
+    const c = ox; c.setTransform(DPR, 0, 0, DPR, 0, 0);
+    const scroll = R ? R.dist : performance.now()*.03;
+    // back wall: the chosen wallpaper, sliding slowly
+    const t = tile(G.wall), sx = -((scroll*.25) % 160);
+    for (let x = sx; x < VW; x += 160) for (let y = 0; y < GROUND; y += 160) c.drawImage(t, x, y, 160, 160);
+    c.fillStyle = 'rgba(255,248,236,.42)'; c.fillRect(0, 0, VW, GROUND);   // wash: keeps the wallpaper behind the game pieces
+    c.fillStyle = 'rgba(0,0,0,.06)'; c.fillRect(0, GROUND - 26, VW, 26);
+    // the counter
+    const g = c.createLinearGradient(0, GROUND, 0, VH); g.addColorStop(0, '#c98d55'); g.addColorStop(1, '#8a5a32'); c.fillStyle = g; c.fillRect(0, GROUND, VW, VH - GROUND);
+    c.fillStyle = '#e8b37a'; c.fillRect(0, GROUND, VW, 4); c.strokeStyle = 'rgba(90,50,20,.25)'; c.lineWidth = 2;
+    for (let x = -((scroll) % 90); x < VW; x += 90) { c.beginPath(); c.moveTo(x, GROUND + 4); c.lineTo(x - 30, VH); c.stroke(); }
+    if (!R) { drawEgg(c, EX, GROUND - RY, 0, RX, RY); return; }
+    for (const o of R.things) {
+      const x = o.x - R.dist; if (x > VW + 50 || x + (o.w || 0) < -60) continue;
+      if (o.k === 'pan') pan(c, x, GROUND, o.w, o.egg, true, R.t);
+      else if (o.k === 'board') { const y = GROUND - o.h; c.fillStyle = '#d9a066'; c.beginPath(); c.roundRect(x, y, o.w, o.h, 6); c.fill();
+        c.fillStyle = 'rgba(255,255,255,.25)'; c.fillRect(x + 4, y + 3, o.w - 8, 3); c.strokeStyle = 'rgba(110,60,20,.35)'; c.lineWidth = 2; c.stroke();
+        c.fillStyle = 'rgba(110,60,20,.35)'; c.beginPath(); c.arc(x + o.w - 14, y + 12, 4, 0, 2*Math.PI); c.fill(); }
+      else if (o.k === 'coin' && !o.got) { const s = Math.abs(Math.cos(R.t*4 + o.x*.01)); c.fillStyle = '#ffc928'; c.beginPath(); c.ellipse(x, o.y, 9*s + 1, 9, 0, 0, 2*Math.PI); c.fill();
+        c.strokeStyle = '#d18a00'; c.lineWidth = 2; c.stroke(); }
+    }
+    // the egg (green glow in the air when it's safe to land)
+    const ey = R.y;
+    if (R.dead) {
+      if (R.dead === 'fried') { const o = R.things.find(o => o.k === 'pan' && o.x - R.dist < EX + 30 && o.x + o.w - R.dist > EX - 30); friedEgg(c, EX, GROUND - 22, .9); }
+      else { drawEgg(c, EX - 8, GROUND - 10, R.a - .6, RX*.9, RY*.55); friedEgg(c, EX + 12, GROUND - 4, .55);
+        c.strokeStyle = '#6b4a2a'; c.lineWidth = 2; c.beginPath(); c.moveTo(EX - 18, GROUND - 16); c.lineTo(EX - 10, GROUND - 8); c.lineTo(EX - 4, GROUND - 15); c.lineTo(EX + 3, GROUND - 7); c.stroke(); }
+    } else {
+      if (!R.grounded) { c.save(); c.shadowColor = safe(R.a) ? 'rgba(60,230,140,.95)' : 'rgba(255,80,80,.9)'; c.shadowBlur = 16; drawEgg(c, EX, ey, R.a, RX, RY); c.restore(); }
+      else drawEgg(c, EX, ey, R.a, RX, RY);
+      c.fillStyle = 'rgba(0,0,0,.15)'; c.beginPath(); c.ellipse(EX, GROUND + 3, 14, 3, 0, 0, 2*Math.PI); c.fill();
+    }
+    for (const p of R.pops) { p.t += 1/60; c.globalAlpha = Math.max(0, 1 - p.t); c.fillStyle = '#ff9f1c'; c.font = '700 16px "Space Grotesk",system-ui,sans-serif'; c.textAlign = 'center'; c.fillText(p.txt, p.x, p.y - p.t*30); }
+    c.globalAlpha = 1; R.pops = R.pops.filter(p => p.t < 1);
+    // score
+    c.font = '700 20px "Space Grotesk",system-ui,sans-serif'; c.textAlign = 'left'; c.fillStyle = 'rgba(40,25,10,.8)';
+    c.fillText(`${Math.floor(R.dist/40)} m`, 14, 30); c.textAlign = 'right'; c.fillText(`🪙 ${G.coins + (R.dead ? 0 : R.coins)}`, VW - 14, 30);
+    if (R.t < 4 && !R.dead) { c.globalAlpha = Math.min(1, (4 - R.t)/1); c.textAlign = 'center'; c.font = '600 16px "Space Grotesk",system-ui,sans-serif'; c.fillStyle = 'rgba(40,25,10,.85)';
+      c.fillText('Hold to jump. Keep holding to spin.', VW/2, 64); c.fillText('Land on your top or bottom, never your side!', VW/2, 86); c.globalAlpha = 1; }
+  }
+  function blit() {
+    if (!cvs.length || !cvs[0].isConnected) cvs = $$('[data-egg]');
+    for (const cv of cvs) { const g = cv.getContext('2d'); g.drawImage(off, 0, 0); }
+  }
+
+  /* ---------- menus (HTML over the picture) ---------- */
+  const btn = (key, label, pri) => `<div class="btnp hit${pri ? ' pri' : ''}" ${k('egg:' + key, `data-act="egg:${key}"`)}>${label}</div>`;
+  function panel() {
+    let h = '';
+    if (G.phase === 'menu') h = `<div class="eggcard"><div class="egglogo">Egg Hop</div><p>Hold to jump. Keep holding to spin. Land on your top or bottom, never your side, and stay out of the frying pans!</p>
+      <div class="eggstats"><span>Best <b>${G.best} m</b></span><span>Coins <b>🪙 ${G.coins}</b></span></div><div class="eggbtns">${btn('play', '▶ Play', 1)}${btn('shop', '🖼 Wallpapers')}</div></div>`;
+    else if (G.phase === 'over') h = `<div class="eggcard"><div class="egglogo ${G.why === 'fried' ? 'fried' : ''}">${G.why === 'fried' ? 'FRIED!' : 'CRACKED!'}</div>
+      <p>${G.why === 'fried' ? 'You hopped into a frying pan.' : G.why === 'bonk' ? 'You bumped into a cutting board.' : 'You landed on your side.'}</p>
+      <div class="eggstats"><span>Distance <b>${Math.floor(R.dist/40)} m${G.newBest ? ' · New best!' : ''}</b></span><span>Coins <b>+${G.runCoins}</b>${G.flips ? ` (${G.flips} flip${G.flips > 1 ? 's' : ''})` : ''}</span></div>
+      <div class="eggbtns">${btn('play', '↻ Again', 1)}${btn('shop', '🖼 Wallpapers')}${btn('menu', 'Menu')}</div></div>`;
+    else if (G.phase === 'shop') h = `<div class="eggcard shop"><div class="eggshophead"><b>Wallpapers</b><span>🪙 ${G.coins}</span></div><div class="eggwalls">${WALLS.map(w => {
+        const own = G.owned.includes(w.id), on = G.wall === w.id;
+        return `<div class="eggwall hit ${on ? 'on' : ''}" ${k('egg:w:' + w.id, `data-act="egg:wall:${w.id}"`)}><i style="background-image:url(${thumb(w.id)})"></i><b>${w.name}</b><small>${on ? 'Using' : own ? 'Use' : `🪙 ${w.price}`}</small></div>`; }).join('')}</div>
+      <div class="eggbtns">${btn(R ? 'play' : 'menu', R ? '▶ Play' : 'Back', 1)}${R ? btn('menu', 'Menu') : ''}</div></div>`;
+    if (h === panelKey) return; panelKey = h;
+    bindHTML('eggpanel', h); $$('[data-b="eggpanel"]').forEach(x => x.classList.toggle('on', !!h));
+  }
+  function act(v) {
+    const [a, b] = [v.split(':')[0], v.split(':').slice(1).join(':')];
+    if (a === 'play') { audio(); newRun(); G.phase = 'play'; holding = false; acc = 0; panel(); return; }
+    if (a === 'menu') { G.phase = 'menu'; R = null; panel(); return; }
+    if (a === 'shop') { G.phase = 'shop'; panel(); return; }
+    if (a === 'wall') { const w = WALLS.find(x => x.id === b); if (!w) return;
+      if (!G.owned.includes(w.id)) { if (G.coins < w.price) { toast(`${w.name} costs 🪙 ${w.price}. You need ${w.price - G.coins} more.`); return; }
+        G.coins -= w.price; G.owned.push(w.id); toast(`${w.name} unlocked!`); if (ac) { const t = ac.currentTime; [660, 880, 1320].forEach((f, i) => blip(f, t + i*.09, .16, .05, 'sine')); } }
+      G.wall = w.id; store(); panel(); }
+  }
+  function down() { holding = true; if (R) { R.heldT = 0; jump(); } }
+  function up() { holding = false; }
+  function frame(dt) {
+    if (!G.active) return;
+    if (G.phase === 'play' && R) { acc += Math.min(dt, .05); while (acc >= 1/120) { step(1/120); acc -= 1/120; } }
+    draw(); blit();
+  }
+  function opened() { G.active = true; cvs = []; if (G.phase === 'play') G.phase = 'menu', R = null; panelKey = null; panel(); }
+  function closed() { G.active = false; holding = false; if (G.phase === 'play' || G.phase === 'over') { G.phase = 'menu'; R = null; } }
+  function html() { return `<div class="win eggw"><div class="eggstage"><canvas data-egg ${k('egg:pad')} width="${VW*DPR}" height="${VH*DPR}"></canvas>
+    <div class="eggpanel" data-b="eggpanel"></div></div></div>${WCTL('egg')}`; }
+  return { html, act, opened, closed, frame, down, up, G, get R() { return R; }, get active() { return G.active; }, get playing() { return G.active && G.phase === 'play' && !!R && !R.dead; } };
+})();
+
 const ALIGN = (() => {
   let m = null;
   return { get pinned() { return !!m; }, pin() { m = { d: (head.fwd || qRot(head.q, [0, 0, -1])).slice(), o: head.pos.slice() }; toast('Marker pinned. Turn your head left and right.'); }, clear() { m = null; },
@@ -5607,6 +5840,7 @@ Object.assign(WIN, {
   focus: { html: () => FOCUS.html() },
   draw: { html: () => DRAW.html() },
   cube: { html: () => CUBE.html() },
+  egg: { html: () => EGG.html() },
   bmmenu: { html: () => `<div class="win gsw"><div data-b="bmmenu"></div></div>` },
   bmbar: { html: () => BUILD.barHTML() },
   bpmenu: { html: () => `<div class="win gsw"><div data-b="bpmenu"></div></div>` },
@@ -5693,11 +5927,12 @@ function openWin(id) {
   if (id === 'focus') FOCUS.opened();
   if (id === 'draw') DRAW.opened();
   if (id === 'cube') CUBE.opened();
+  if (id === 'egg') EGG.opened();
   if (id === 'elements') EL.opened();
   if (id === 'pet') PET.opened();
 }
 function showHome() { if (locked() || SU.active) return; const h = WIN.home; placeInFront(h, -4*D2R); h.open = true; front = null; }
-function closeWin(id) { WIN[id].open = false; unfocus(WIN[id]); if (id === 'photos') closeViewer(); if (id === 'notes') stopDictation(); if (id === 'states') ST.closed(); if (id === 'theater') TH.closed(); if (id === 'solar') SS.closed(); if (id === 'dino') DINO.closed(); if (id === 'focus') FOCUS.closed(); if (id === 'draw') DRAW.closed(); if (id === 'cube') CUBE.closed(); if (id === 'elements' || id === 'elinfo') EL.closed(id); if (id === 'thimm' || id === 'thbar') TH.exitImm(); }
+function closeWin(id) { WIN[id].open = false; unfocus(WIN[id]); if (id === 'egg') EGG.closed(); if (id === 'photos') closeViewer(); if (id === 'notes') stopDictation(); if (id === 'states') ST.closed(); if (id === 'theater') TH.closed(); if (id === 'solar') SS.closed(); if (id === 'dino') DINO.closed(); if (id === 'focus') FOCUS.closed(); if (id === 'draw') DRAW.closed(); if (id === 'cube') CUBE.closed(); if (id === 'elements' || id === 'elinfo') EL.closed(id); if (id === 'thimm' || id === 'thbar') TH.exitImm(); }
 
 /* ================= screen lock (pattern) ================= */
 const LK = { cfg: null, mode: 'off', first: null, path: [], fails: 0, until: 0, fromSettings: false };
@@ -6019,6 +6254,7 @@ function act(a, el) {
     case 'focus': return FOCUS.act(v);
     case 'draw': return DRAW.act(v);
     case 'cube': return CUBE.act(v);
+    case 'egg': return EGG.act(v);
     case 'build': return BUILD.act(v);
     case 'rerunsetup': return SU.begin();
     case 'close': return closeWin(v);
@@ -6213,6 +6449,7 @@ function pinchStart(src) {
   if (!el && WAR.active && WAR.down(src)) return;
   if (!el && BUILD.active && BUILD.down(src)) return;
   if (!el && DRAW.active && DRAW.down(src)) return;
+  if (EGG.playing && (!el || el.dataset.egg != null)) { act0.mode = 'egg'; EGG.down(); return; }   // hold anywhere (or on the game) to jump and spin
   if (!el && CUBE.active && CUBE.down(src)) return;
   if (!el && DINO.active && DINO.pick(src.id === 'touch' || src.id.startsWith('hand') ? [src.x, src.y] : center())) { act0.mode = 'picked'; return; }
   if (!el && SS.active && SS.pick(src.id === 'touch' || src.id.startsWith('hand') ? [src.x, src.y] : center())) { act0.mode = 'picked'; return; }
@@ -6266,6 +6503,7 @@ function pinchEnd(src) {
   if (mode === 'build') BUILD.up();
   if (mode === 'draw') DRAW.up();
   if (mode === 'cube') CUBE.up();
+  if (mode === 'egg') EGG.up();
   if (mode === 'pet' || mode === 'petgo' || mode === 'petball') { const held = performance.now() - act0.t;
     if (mode === 'petgo' && held > 700 && act0.moved < 50 && !act0.onWin) showHome(); else PET.release(mode, src, act0.petPt, held); }
   if (mode === 'game') { if (!act0.walking) MC.action(act0.gamePt); MC.setWalk(0); act0.walking = false; }
@@ -6285,7 +6523,7 @@ function pinchEnd(src) {
 function twoHands() {
   const p = handSrcs.filter(s => s.pinching);
   if (p.length < 2) { resize = null; return; }
-  if (locked() || MC.active || DD.active || RD.active || BP.active || WAR.active || BUILD.active || DRAW.active || CUBE.dragging) return;
+  if (locked() || MC.active || DD.active || RD.active || BP.active || WAR.active || BUILD.active || DRAW.active || CUBE.dragging || EGG.playing) return;
   const d = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y);
   if (!resize) {
     const w = winAt(...center()) || winAt(p[0].x, p[0].y) || winAt(p[1].x, p[1].y);
@@ -6460,7 +6698,7 @@ const GES = (() => {
 GES.on(ev => {
   if (ev.name !== 'open') return;
   if (CUBE.realOn) return;                                 // open hands drive the puzzle timer
-  if (locked() || MC.active || DD.active || ESC.active || RD.active || BP.active || WAR.active || BUILD.active || DRAW.drawing || BUILD.holding || CUBE.dragging || TH.imm || (typeof PET !== 'undefined' && PET.active) || (typeof SS !== 'undefined' && SS.active && SS.handsBusy)) return;
+  if (locked() || MC.active || DD.active || ESC.active || RD.active || BP.active || WAR.active || BUILD.active || DRAW.drawing || BUILD.holding || CUBE.dragging || EGG.playing || TH.imm || (typeof PET !== 'undefined' && PET.active) || (typeof SS !== 'undefined' && SS.active && SS.handsBusy)) return;
   if (!WIN.home.open) { showHome(); toast('Home'); }
 });
 
@@ -7890,7 +8128,7 @@ function loop() {
   const nowT = performance.now(), dt = Math.min(.05, (nowT - lastT)/1000); lastT = nowT;
   updateHead(); pollPad(); track(); trackLap(); bootTick(); TRK.frame(dt);
   if (act0.mode === 'game' && !act0.walking && nowT - act0.gameT > 260) { act0.walking = true; MC.setWalk(1); }
-  MC.frame(dt); DD.frame(dt); TH.frame(dt); SS.frame(dt); PET.frame(dt); ESC.frame(dt); RD.frame(dt); DINO.frame(dt); EL.frame(dt); BP.frame(dt); WAR.frame(dt); FOCUS.frame(dt); DRAW.frame(dt); BUILD.frame(dt); CUBE.frame(dt);
+  MC.frame(dt); DD.frame(dt); TH.frame(dt); SS.frame(dt); PET.frame(dt); ESC.frame(dt); RD.frame(dt); DINO.frame(dt); EL.frame(dt); BP.frame(dt); WAR.frame(dt); FOCUS.frame(dt); DRAW.frame(dt); BUILD.frame(dt); CUBE.frame(dt); EGG.frame(dt);
   if (!act0.src) aim = computeAim();
   twoHands();
   render();
@@ -8096,7 +8334,7 @@ layout(); syncSettings();
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { stopDictation(); if (CAM.rec) stopRecording(); } });
 
 /* test hooks */
-window.__ov = { GES, CUBE, CUBECORE, PYRACORE, LENS, UP, MUS, HW, SU, FOCUS, DRAW, BUILD, get handSrcs() { return handSrcs; }, qRot, WAR, DINO, EL, BP, TRK, ESC, RD, PET, SS, GES, DD, ST, TH, get LAP() { return LAP; }, get lapSrc() { return lapSrc; }, get stream() { return stream; }, MC, zlist, head, WIN, S, eyes, act0, pz, LK, CAM, V, NT, GL, setOrient: (a, b, g) => onOrient({ alpha: a, beta: b, gamma: g }), hands: processHands, recenter, act, showHome, showLock,
+window.__ov = { GES, CUBE, EGG, CUBECORE, PYRACORE, LENS, UP, MUS, HW, SU, FOCUS, DRAW, BUILD, get handSrcs() { return handSrcs; }, qRot, WAR, DINO, EL, BP, TRK, ESC, RD, PET, SS, GES, DD, ST, TH, get LAP() { return LAP; }, get lapSrc() { return lapSrc; }, get stream() { return stream; }, MC, zlist, head, WIN, S, eyes, act0, pz, LK, CAM, V, NT, GL, setOrient: (a, b, g) => onOrient({ alpha: a, beta: b, gamma: g }), hands: processHands, recenter, act, showHome, showLock,
   get media() { return media; }, get notes() { return notes; }, get noteSel() { return noteSel; },
   get hover() { return hovKey; }, get aim() { return { by: aim.by, key: aim.el && aim.el.dataset.k }; }, state: () => ({ count, playing, zoom: S.zoom, env: S.env, locked: locked(), lockMode: LK.mode }) };
 }
