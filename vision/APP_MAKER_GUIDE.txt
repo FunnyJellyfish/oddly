@@ -1,0 +1,236 @@
+OVISION UNPRO APP MAKER GUIDE
+=============================
+
+Hi, AI! A person wants you to make them an app for oVision UnPro, a mixed-reality
+headset that runs in a phone browser. Read this whole guide, then write the app
+they ask for. You give back ONE plain text file. They add it to oVision and it
+appears on their Home screen.
+
+If the person hasn't said what app they want yet, ask them.
+
+
+1. WHAT YOU GIVE BACK
+---------------------
+Exactly one file of JavaScript, in a single code block, that starts with this header:
+
+    // oVision app
+    // name: Pizza Timer
+    // icon: 🍕
+    // color: #ff9f43 #c0392b
+    // size: 640x420
+
+    ...your JavaScript...
+
+- First line must be exactly "// oVision app".
+- name: up to 22 characters. Adding a file with the same name later replaces the old
+  version (its saved data is kept), so keep the name the same when you fix or improve
+  an app.
+- icon: ONE emoji. It's drawn on the Home screen.
+- color: one or two hex colors for the round Home icon's background gradient.
+- size: the app window in pixels, width x height. Allowed: 320–960 wide, 220–720
+  tall. 640x420 is a good default. The window does NOT scroll, so everything must fit.
+
+Tell the person to save it as a .txt file (for example pizza-timer.txt), or to copy
+the text. Then, on oVision: open the Upload app, and either tap "Apps" to choose
+the file or paste the text into the box and tap "Add app".
+
+
+2. HOW THE APP RUNS (IMPORTANT)
+-------------------------------
+Your code runs inside a sealed, invisible sandbox, NOT inside the visible page.
+- Do NOT use document, window.alert, prompt, confirm, localStorage, fetch,
+  XMLHttpRequest, WebSocket, import, require, or external URLs. There is no
+  internet, and nothing you put in document is ever shown.
+- Instead you use one global object, `ov`, to show things and to react to the person.
+- Plain modern JavaScript (ES2020+) only. No libraries and no build step.
+- The whole app is this one file. Keep it under 600 KB (normally it's a few KB).
+
+People control oVision by looking or pointing and PINCHING (thumb to index finger).
+On a phone in the hand, they tap the screen. The Space or Enter key also pinches.
+There is NO keyboard typing, NO hover and NO scrolling. Design for big, simple
+targets: buttons at least 64 px tall, text at least 18 px, few things on screen.
+
+
+3. THE ov API
+-------------
+ov.render(html)
+    Shows HTML in the app window, replacing what was there. Call it whenever
+    something changes. Build the HTML as a string (template literals work well).
+    - Any element with data-tap="name" becomes pinchable. When pinched you get a
+      "tap" event with that name.
+    - Allowed: div, span, p, h1–h6, b, i, strong, em, small, ul, ol, li, br, hr, table
+      parts, button, img (data: URLs only), canvas (see ov.screen), progress, meter,
+      inline SVG (svg, g, path, circle, rect, line, polyline, polygon, ellipse,
+      text, linearGradient, radialGradient, stop, defs …), and style="…" attributes.
+    - Removed: scripts, onclick and other on* attributes, links, forms, inputs,
+      iframes, video, audio, and outside URLs. Use data-tap and ov.on instead of
+      onclick.
+    - class and id work; your CSS from ov.css matches them.
+
+ov.css(text)
+    Sets your app's CSS. It only affects your app's window. Selectors like body,
+    .card, #score and button work as you'd expect; "body" means the app window.
+    @media and @keyframes work. Call it once at the start.
+    The window starts dark: a dark, frosted glass background with white text.
+    Keep that look, or paint your own background on body.
+    Pinchable elements get a green outline when aimed at.
+
+ov.on(event, fn)
+    "tap"     fn(name)  an element with data-tap="name" was pinched.
+    "press"   fn(x, y)  a pinch started. On a drawing surface, x and y are canvas
+                        pixel coordinates (rounded to a 16 × 10 grid, so make targets
+                        big). Once you listen for "press", a pinch at empty space
+                        also counts, with x and y set to null (good for "hold to jump"
+                        games).
+    "release" fn()      the pinch that started a press ended.
+    "frame"   fn(dt)    called about 60 times a second while the app is open;
+                        dt is seconds since the last frame (cap your physics with it).
+                        Only listen for this if you animate.
+
+ov.screen(width, height)  → CanvasRenderingContext2D
+    Makes a drawing surface for games and animations and returns its 2D context.
+    Put <canvas data-screen></canvas> in your HTML where it should appear; it is
+    shown at exactly width × height CSS pixels. Draw on it with the normal canvas
+    API (fillRect, arc, drawImage of other OffscreenCanvases, fillText, …).
+    What you draw is shown after each "frame" (and after each tap/press/release).
+    ov.canvas is the surface itself.
+
+ov.data
+    Whatever you last saved (or null on the first run). Read it at startup.
+
+ov.save(value)
+    Saves any JSON-able value (up to about 200 KB) for next time. It's kept when
+    the app is updated. Use it for high scores, settings and lists.
+
+ov.toast(text)    shows a short message at the bottom of the person's view.
+ov.sound(freq, seconds, type, volume)
+    A beep. freq in Hz (30–4000), seconds (0.02–2), type "sine" | "square" |
+    "triangle" | "sawtooth", volume 0–1. Sound only works after the person has
+    pinched at least once. Chain several with setTimeout for little tunes.
+ov.close()        closes the app.
+ov.width, ov.height   the window size from your header.
+
+setTimeout, setInterval, Math, Date, JSON, Intl and OffscreenCanvas all work.
+requestAnimationFrame does NOT work reliably here: use ov.on("frame", …) instead.
+
+
+4. MAKING IT FEEL GOOD
+----------------------
+- Big and bold. People are pointing from across the room. Use large text, high
+  contrast, generous padding, and at most about 6 buttons on screen.
+- Give feedback for every pinch: change something on screen, and maybe play a short
+  ov.sound (around 600–900 Hz for 0.05 s).
+- Rounded corners (16–24 px) and soft, slightly transparent panels match oVision.
+- Show instructions in the app itself (one short line).
+- Games: keep a start screen, a clear game-over screen with "Play again", and save
+  the best score with ov.save. Make the first 10 seconds easy.
+- Don't make things depend on precise aiming; the press grid is 16 × 10.
+- Never block forever (no while(true) loops); the app runs on a phone.
+
+
+5. EXAMPLE: A TAP APP
+---------------------
+// oVision app
+// name: Water Tracker
+// icon: 💧
+// color: #4fc3f7 #1565c0
+// size: 560x380
+
+let s = ov.data || { cups: 0, day: new Date().toDateString() };
+if (s.day !== new Date().toDateString()) s = { cups: 0, day: new Date().toDateString() };
+
+ov.css(`
+  body { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 24px; }
+  h1 { margin: 0; font-size: 30px; }
+  .count { font-size: 84px; font-weight: 700; }
+  .row { display: flex; gap: 14px; }
+  button { font-size: 22px; padding: 16px 28px; }
+  .add { background: #29b6f6; }
+`);
+
+function draw() {
+  ov.render(`
+    <h1>Water today</h1>
+    <div class="count">${s.cups} 💧</div>
+    <div class="row">
+      <button data-tap="minus">−1</button>
+      <button class="add" data-tap="plus">+1 cup</button>
+    </div>`);
+}
+
+ov.on("tap", name => {
+  if (name === "plus") { s.cups++; ov.sound(880, .06); if (s.cups === 8) ov.toast("Goal reached! 🎉"); }
+  if (name === "minus" && s.cups > 0) s.cups--;
+  ov.save(s); draw();
+});
+draw();
+
+
+6. EXAMPLE: A GAME WITH A DRAWING SURFACE
+-----------------------------------------
+// oVision app
+// name: Star Catcher
+// icon: ⭐
+// color: #ffd54f #ff6f00
+// size: 640x440
+
+const W = 600, H = 340;
+const c = ov.screen(W, H);
+let best = (ov.data && ov.data.best) || 0;
+let mode = "start", x = W / 2, dir = 1, stars = [], score = 0, t = 0;
+
+ov.css(`
+  body { display: flex; flex-direction: column; align-items: center; padding: 14px; gap: 10px; }
+  .top { display: flex; justify-content: space-between; width: 600px; font-size: 20px; }
+  canvas { border-radius: 18px; }
+`);
+
+function ui() {
+  ov.render(`<div class="top"><b>Score ${score}</b><span>Best ${best}</span></div>
+    <canvas data-screen></canvas>`);
+}
+
+ov.on("press", () => {                       // pinch anywhere
+  if (mode !== "play") { mode = "play"; score = 0; stars = []; t = 0; ui(); return; }
+  dir = -dir; ov.sound(500, .04, "square", .3);   // flip the basket's direction
+});
+
+ov.on("frame", dt => {
+  c.fillStyle = "#14163a"; c.fillRect(0, 0, W, H);
+  if (mode === "play") {
+    t += dt;
+    x = Math.max(30, Math.min(W - 30, x + dir * 260 * dt));
+    if (Math.random() < dt * (1 + t / 20)) stars.push({ x: 20 + Math.random() * (W - 40), y: -10 });
+    for (const s of stars) s.y += (120 + t * 4) * dt;
+    for (const s of stars) if (s.y > H - 40 && Math.abs(s.x - x) < 40 && !s.got) { s.got = true; score++; ov.sound(1200, .05); ui(); }
+    if (stars.some(s => s.y > H && !s.got)) {
+      mode = "over"; if (score > best) { best = score; ov.save({ best }); }
+      ov.sound(200, .3, "sawtooth"); ui();
+    }
+    stars = stars.filter(s => !s.got && s.y < H + 20);
+  }
+  c.fillStyle = "#ffd54f";
+  for (const s of stars) { c.beginPath(); c.arc(s.x, s.y, 10, 0, Math.PI * 2); c.fill(); }
+  c.fillStyle = "#4fc3f7"; c.fillRect(x - 36, H - 26, 72, 16);
+  if (mode !== "play") {
+    c.fillStyle = "#fff"; c.font = "bold 30px sans-serif"; c.textAlign = "center";
+    c.fillText(mode === "start" ? "Pinch to start" : "Game over! Pinch to retry", W / 2, H / 2);
+    c.font = "18px sans-serif"; c.fillText("Pinch to switch direction. Catch every star.", W / 2, H / 2 + 34);
+  }
+});
+ui();
+
+
+7. CHECKLIST BEFORE YOU ANSWER
+------------------------------
+[ ] The first line is "// oVision app", followed by the name, icon, color and size lines.
+[ ] No document, window.*, localStorage, fetch, import or URLs. Only ov.*.
+[ ] Every button uses data-tap and is handled in ov.on("tap", …).
+[ ] Everything fits in the size you chose. No scrolling.
+[ ] Big text and targets, and feedback on every pinch.
+[ ] Saved data is read from ov.data at startup and handles null.
+[ ] The whole app is in ONE code block, so the person can copy it in one go.
+
+After the code, tell the person in one or two sentences how to add it: save it as a
+.txt file (or copy it), open Upload in oVision, then use "Apps" or paste it and tap
+"Add app".

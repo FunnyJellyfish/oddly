@@ -162,6 +162,13 @@ body.gl .win{background:transparent;box-shadow:0 28px 60px rgba(0,0,0,.28)}
 .clock .row2{display:flex;justify-content:space-between;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:15px}
 .envs{width:620px;padding:24px}
 .ecards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+.uemo{font-size:46px;line-height:1;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
+.uappw{padding:0}.uapp{position:absolute;inset:0;overflow:hidden;color:#fff;font:16px/1.35 var(--body)}
+.uapp button{font:600 17px var(--body);color:#fff;background:rgba(255,255,255,.14);border:0;border-radius:16px;padding:12px 20px}
+.uapp .hit.hov{outline:3px solid rgba(46,233,165,.85);outline-offset:2px}
+.uscr{position:relative;display:inline-block;line-height:0}.uscr canvas{display:block}.ugrid{position:absolute;left:0;top:0;display:grid;grid-template-columns:repeat(16,1fr);grid-template-rows:repeat(10,1fr)}
+.uerr:empty{display:none}.uerr{position:absolute;inset:0;display:grid;place-items:center;background:rgba(10,10,18,.82);padding:24px}
+.uerrbox{max-width:90%;display:flex;flex-direction:column;gap:10px;text-align:center}.uerrbox b{font:650 22px var(--disp)}.uerrbox code{font:14px var(--mono);color:#ffb4b4;white-space:pre-wrap;word-break:break-word}.uerrbox small{color:var(--dim)}
 .ecard{border-radius:22px;padding:10px;display:flex;flex-direction:column;gap:8px}
 .ecard .sw{width:auto;padding:0;height:110px;border-radius:16px;box-shadow:inset 0 0 0 1px var(--line)}
 .ecard b{font-weight:600;font-size:15px;padding:0 4px}
@@ -550,7 +557,11 @@ body.mcplay .ghud{display:block}
 #hw[hidden]{display:none}
 #up{position:fixed;inset:0;z-index:61;overflow:auto;background:radial-gradient(120% 90% at 50% 0%,#14303a,#07080d 70%);color:#fff;font-family:var(--body);display:flex;padding:16px}#up[hidden]{display:none}
 #up .upcard{margin:auto;width:100%;max-width:900px}.uphead{display:flex;align-items:center;gap:14px}.uphead>div{flex:1}#up h2{font:650 28px/1.1 var(--disp);margin:0 0 4px}#up p{color:rgba(255,255,255,.8);margin:4px 0}
-.upcats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}
+.upapps{margin:6px 0 14px;padding:16px;border-radius:20px;background:rgba(255,255,255,.05)}.upapps h3{margin:0 0 4px;font:650 19px var(--disp)}.upapps a{color:#7dffcf}
+.upapps textarea{width:100%;box-sizing:border-box;height:110px;margin:10px 0;border-radius:14px;border:0;padding:12px;background:rgba(0,0,0,.35);color:#fff;font:13px var(--mono);resize:vertical}
+.upinst{display:flex;flex-direction:column;gap:8px;margin-top:14px}.upinst>div{display:flex;align-items:center;gap:10px}.upinst i{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:20px}.upinst b{flex:1}
+.upinst button{border:0;border-radius:12px;padding:8px 14px;background:rgba(255,255,255,.1);color:#fff;font:inherit}
+.upcats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:16px 0}
 .upcat{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:16px;border-radius:20px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 2px rgba(255,255,255,.08);cursor:pointer}
 .upcat.on{box-shadow:inset 0 0 0 2.5px #7dffcf}.upcat input{position:absolute;width:1px;height:1px;opacity:0}
 .upcat i{font-style:normal;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-size:26px;margin-bottom:6px}.upcat b{font-size:18px}.upcat span{font-size:13px;color:rgba(255,255,255,.65)}
@@ -4625,7 +4636,8 @@ const UP = (() => {
   const G = { on: false, log: [], busy: 0, focus: '' };
   const CATS = [['photos', 'oPhotos', 'Pictures and short clips', 'image/*,video/*', '🖼️', 'linear-gradient(135deg,#ff9a5a,#ff4f8b)'],
     ['music', 'oMusic', 'Songs and audio', 'audio/*', '🎵', 'linear-gradient(135deg,#ff6b7a,#d41a52)'],
-    ['theater', 'oTheater', 'Movies and long videos', 'video/*', '🎬', 'linear-gradient(135deg,#ff9f43,#c0392b)']];
+    ['theater', 'oTheater', 'Movies and long videos', 'video/*', '🎬', 'linear-gradient(135deg,#ff9f43,#c0392b)'],
+    ['apps', 'Apps', 'An app file an AI made for you', '.txt,.js,text/plain,text/javascript', '🧩', 'linear-gradient(135deg,#7b6cff,#2f6bff)']];
   const box = () => document.getElementById('up');
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const sizeTxt = b => b > 1e9 ? (b/1e9).toFixed(1) + ' GB' : Math.max(1, Math.round(b/1e6)) + ' MB';
@@ -4641,6 +4653,10 @@ const UP = (() => {
       <div class="uphead"><div><h2>Upload</h2><p>Take the phone out of the headset, then tap where your files should go.</p></div><button class="hwpri" data-up="back">⬆ Back to headset</button></div>
       <div class="upcats">${CATS.map(([id, name, sub, accept, emo, bg]) => `<label class="upcat ${G.focus === id ? 'on' : ''}"><input type="file" multiple accept="${accept}" data-cat="${id}">
         <i style="background:${bg}">${emo}</i><b>${name}</b><span>${sub}</span><em>Choose files</em></label>`).join('')}</div>
+      <div class="upapps"><h3>Make your own apps</h3>
+        <p>Give an AI chatbot (Claude, ChatGPT, Gemini…) the <a href="APP_MAKER_GUIDE.txt" target="_blank" download>App Maker Guide</a> and describe the app you want. Add the file it gives back with <b>Apps</b> above, or paste its text here:</p>
+        <textarea data-up-paste placeholder="// oVision app&#10;// name: …" spellcheck="false"></textarea><button class="hwpri" data-up="paste">Add app</button>
+        ${UAPP.list.length ? `<div class="upinst">${UAPP.list.map(a => `<div><i style="background:linear-gradient(135deg,${a.c1},${a.c2})">${esc(a.icon)}</i><b>${esc(a.name)}</b><button data-up="rm:${a.id}">Remove</button></div>`).join('')}</div>` : ''}</div>
       <div class="uplog">${G.busy ? `<div class="upbusy">Adding ${G.busy} file${G.busy > 1 ? 's' : ''}… keep this screen open.</div>` : ''}${G.log.map(l => `<div class="${l.ok ? '' : 'bad'}">${l.ok ? '✓' : '✕'} ${esc(l.t)}</div>`).join('')}</div>
       <p class="hwnote">${free}${free ? ' · ' : ''}Everything stays on this phone and works offline.</p></div>`;
   }
@@ -4657,13 +4673,14 @@ const UP = (() => {
     const name = CATS.find(c => c[0] === cat)[1];
     G.busy += files.length; render();
     for (const f of files) {
-      let ok = true;
+      let ok = true, msg = '';
       try {
         if (cat === 'photos') { if (!/^(image|video)\//.test(f.type)) throw 0; await toPhotos(f); }
         else if (cat === 'music') { if (f.type && !f.type.startsWith('audio/') && !f.type.startsWith('video/')) throw 0; await MUS.add(f); }
+        else if (cat === 'apps') { const r = UAPP.install(await f.text()); msg = `${r.app.name} ${r.updated ? 'updated' : 'added to Home'}`; }
         else { if (f.type && !f.type.startsWith('video/')) throw 0; await TH.importFile(f); }
-      } catch (e) { console.warn(e); ok = false; }
-      G.busy--; G.log.unshift({ ok, t: ok ? `${f.name} → ${name}` : `Couldn’t add ${f.name} to ${name}` }); render();
+      } catch (e) { console.warn(e); ok = false; if (cat === 'apps' && e && e.message) msg = `${f.name}: ${e.message}`; }
+      G.busy--; G.log.unshift({ ok, t: msg || (ok ? `${f.name} → ${name}` : `Couldn’t add ${f.name} to ${name}`) }); render();
     }
   }
   async function back() {
@@ -4674,7 +4691,15 @@ const UP = (() => {
     await loadMedia(); TH.refresh(); MUS.load();
     if (G.focus && WIN[G.focus]) openWin(G.focus);
   }
-  function onClick(ev) { const b = ev.target.closest('[data-up]'); if (b && b.dataset.up === 'back') back(); }
+  function onClick(ev) {
+    const b = ev.target.closest('[data-up]'); if (!b) return; const u = b.dataset.up;
+    if (u === 'back') back();
+    if (u === 'paste') { const ta = box().querySelector('[data-up-paste]'), txt = ta ? ta.value : '';
+      if (!txt.trim()) { G.log.unshift({ ok: false, t: 'Paste the app’s text into the box first.' }); return render(); }
+      try { const r = UAPP.install(txt); G.log.unshift({ ok: true, t: `${r.app.name} ${r.updated ? 'updated' : 'added to Home'}` }); } catch (e) { G.log.unshift({ ok: false, t: e.message || 'Couldn’t add that app.' }); }
+      render(); }
+    if (u.startsWith('rm:')) { const a = UAPP.remove(u.slice(3)); if (a) G.log.unshift({ ok: true, t: `${a.name} removed` }); render(); }
+  }
   return { open, back, onClick, onChange, G, get on() { return G.on; } };
 })();
 
@@ -5737,9 +5762,218 @@ const SU = (() => {
   return { drawEye, get active() { return G.active; }, get step() { return G.step; }, get nav() { return G.nav; }, G, get lockStep() { return G.lockStep; }, needed, begin, act, frame, lockDone, render };
 })();
 
+/* =====================================================================
+   MY APPS — apps anyone can make. Give any AI chatbot APP_MAKER_GUIDE.txt
+   plus your idea; it writes one text file. Add that file (or paste it) in
+   Upload and it shows up on Home like any other app.
+   Each app runs sealed in a sandbox frame with no internet: it can't see
+   oVision, your camera, photos, settings or other apps. It only sends what
+   to show (HTML, CSS, a drawing surface) and gets taps, presses and ticks.
+   ===================================================================== */
+const UAPP = (() => {
+  const KEY = 'ovision-apps', MAX = 600e3, GX = 16, GY = 10, SVGNS = 'http://www.w3.org/2000/svg';
+  let apps = []; try { apps = JSON.parse(localStorage.getItem(KEY) || '[]'); if (!Array.isArray(apps)) apps = []; } catch {}
+  const store = () => { try { localStorage.setItem(KEY, JSON.stringify(apps)); return true; } catch { return false; } };
+  const first = s => { try { const g = new Intl.Segmenter().segment(s)[Symbol.iterator]().next().value; return g ? g.segment : ''; } catch { return [...s][0] || ''; } };
+
+  /* ---------- the app file ---------- */
+  function parse(text) {
+    let t = String(text || '').replace(/^﻿/, '').replace(/\r\n?/g, '\n').trim();
+    t = t.replace(/^```[^\n]*\n/, '').replace(/\n```\s*$/, '').trim();          // pasted straight out of a chat, fences and all
+    if (t.length > MAX) throw new Error('That app is too big (over 600 KB).');
+    const lines = t.split('\n');
+    if (!/^\/\/\s*oVision app\b/i.test(lines[0])) throw new Error("That isn't an oVision app file. Its first line should be: // oVision app");
+    const m = {};
+    for (let i = 1; i < lines.length && /^\s*\/\//.test(lines[i]); i++) { const x = lines[i].match(/^\s*\/\/\s*([a-z]+)\s*:\s*(.*?)\s*$/i); if (x && !(x[1].toLowerCase() in m)) m[x[1].toLowerCase()] = x[2]; }
+    const name = (m.name || '').replace(/\s+/g, ' ').trim().slice(0, 22);
+    if (!name) throw new Error('The app needs a name line, like: // name: Pizza Timer');
+    const cols = (m.color || '').split(/[\s,]+/).filter(c => /^#[0-9a-f]{3,8}$/i.test(c));
+    const sz = (m.size || '').match(/(\d+)\s*[x×*]\s*(\d+)/), w = sz ? +sz[1] : 640, h = sz ? +sz[2] : 420;
+    return { name, icon: first((m.icon || '').trim()) || '✨', c1: cols[0] || '#7b6cff', c2: cols[1] || cols[0] || '#2f6bff',
+      w: Math.max(320, Math.min(960, w)), h: Math.max(220, Math.min(720, h)), code: t };
+  }
+  function install(text) {
+    const a = parse(text), old = apps.find(x => x.name.toLowerCase() === a.name.toLowerCase());   // same name = an update
+    a.id = old ? old.id : 'a' + Date.now().toString(36) + Math.floor(Math.random()*1e3); a.added = Date.now();
+    if (old && cur && cur.id === old.id) closeWin('uapp');
+    apps = apps.filter(x => x !== old).concat(a);
+    if (!store()) { apps = apps.filter(x => x !== a).concat(old ? [old] : []); throw new Error('Not enough room on this phone to save the app.'); }
+    refreshHome(); return { app: a, updated: !!old };
+  }
+  function remove(id) {
+    const a = apps.find(x => x.id === id); if (!a) return;
+    if (cur && cur.id === id) closeWin('uapp');
+    apps = apps.filter(x => x !== a); store(); try { localStorage.removeItem('ovapp:' + id); } catch {}
+    refreshHome(); return a;
+  }
+  const homeApps = () => apps.map(a => ['u:' + a.id, a.name, `linear-gradient(135deg,${a.c1},${a.c2})`, `<div class="uemo">${esc(a.icon)}</div>`]);
+
+  /* ---------- keeping what the app shows safe ---------- */
+  const TAGS = new Set('div span p b i u s strong em small big mark sub sup h1 h2 h3 h4 h5 h6 ul ol li br hr img canvas button table thead tbody tfoot tr td th caption section header footer main article aside nav figure figcaption blockquote pre code kbd label progress meter details summary center'.split(' '));
+  const SVGT = new Set('svg g path circle ellipse rect line polyline polygon text tspan defs lineargradient radialgradient stop use clippath mask pattern title symbol'.split(' '));
+  const DROP = new Set('script style iframe frame frameset object embed link meta base form input textarea select option video audio source track foreignobject template noscript portal applet'.split(' '));
+  const HATTR = new Set(['style', 'class', 'id', 'title', 'alt', 'colspan', 'rowspan', 'value', 'max', 'min', 'open', 'width', 'height', 'data-tap', 'data-screen', 'dir', 'lang', 'align']);
+  const badUrl = v => /url\s*\(\s*(?!['"]?\s*(data:|#))/i.test(v) || /expression\s*\(|javascript:|@import/i.test(v);
+  const pre = c => 'u-' + c;
+  let screenHTML = '';
+  function clean(html) {
+    const tpl = document.createElement('template'); tpl.innerHTML = String(html);
+    for (const el of [...tpl.content.querySelectorAll('*')].reverse()) {          // deepest first, so unwrapping a parent keeps its cleaned children
+      const tag = el.localName.toLowerCase(), svg = el.namespaceURI === SVGNS;
+      if (DROP.has(tag)) { el.remove(); continue; }
+      if (!(svg ? SVGT : TAGS).has(tag)) { el.replaceWith(...el.childNodes); continue; }
+      let idv = null;
+      for (const { name, value } of [...el.attributes]) {
+        const n = name.toLowerCase(); let keep = HATTR.has(n) || (svg && !n.startsWith('on') && n !== 'href' && n !== 'xlink:href');
+        if (n.startsWith('on')) keep = false;
+        if (n === 'src') keep = tag === 'img' && /^\s*data:image\//i.test(value);
+        if ((n === 'href' || n === 'xlink:href') && tag === 'use') keep = /^\s*#/.test(value);
+        if (keep && badUrl(value)) keep = false;
+        if (!keep) { el.removeAttribute(name); continue; }
+        if (n === 'class') el.setAttribute('class', value.split(/\s+/).filter(Boolean).map(pre).join(' '));
+        if (n === 'id') { el.removeAttribute(name); idv = value; }
+        if (svg && /url\(\s*#/.test(value)) el.setAttribute(name, value.replace(/url\(\s*#/g, 'url(#u-'));
+        if ((n === 'href' || n === 'xlink:href') && tag === 'use') el.setAttribute(name, '#u-' + value.trim().slice(1));
+      }
+      if (idv) { if (svg) el.setAttribute('id', 'u-' + idv); else el.classList.add('u-id-' + idv); }
+      if (el.hasAttribute('data-tap')) { const t = el.getAttribute('data-tap').slice(0, 80); el.classList.add('hit'); el.setAttribute('data-k', 'ua:' + t); el.setAttribute('data-act', 'ua:' + t); el.removeAttribute('data-tap'); }
+      if (tag === 'canvas' && el.hasAttribute('data-screen')) { const d = document.createElement('div'); d.className = 'uscr'; d.innerHTML = screenHTML; el.replaceWith(d); }
+    }
+    return tpl.innerHTML;
+  }
+  function scopeCss(text) {                                // every rule only reaches inside the app's window
+    const sh = new CSSStyleSheet(); try { sh.replaceSync(String(text).replace(/@import[^;]*;?/gi, '')); } catch { return ''; }
+    const names = new Set(), findKf = r => { for (const x of r.cssRules || []) x.type === 7 ? names.add(x.name) : findKf(x); }; findKf(sh);
+    const sel = s => s.split(',').map(p => {
+      p = p.trim().replace(/#(-?[_a-zA-Z][\w-]*)/g, '.u-id-$1').replace(/\.(-?[_a-zA-Z][\w-]*)/g, (m, c) => c.startsWith('u-id-') ? m : '.u-' + c);
+      p = p.replace(/^(html|:root)(\s+body)?\b|^body\b/, '.uapp');
+      return p.startsWith('.uapp') ? p : '.uapp ' + p; }).join(', ');
+    const out = r => { let s = '';
+      for (const x of r.cssRules || []) {
+        if (x.type === 1) { x.selectorText = sel(x.selectorText); if (x.style.animationName) x.style.animationName = x.style.animationName.split(',').map(n => names.has(n.trim()) ? 'u-' + n.trim() : n.trim()).join(', '); s += x.cssText + '\n'; }
+        else if (x.type === 4) s += `@media ${x.media.mediaText}{${out(x)}}\n`;
+        else if (x.type === 7) s += x.cssText.replace(/^@keyframes\s+["']?([^\s{"']+)["']?/, '@keyframes u-$1') + '\n';
+      } return s; };
+    return out(sh).replace(/url\s*\(\s*(?!['"]?\s*data:)[^)]*\)/gi, 'none').slice(0, 200e3);
+  }
+
+  /* ---------- running an app ---------- */
+  // This function runs inside the sealed frame, not here. It becomes the app's `ov` object.
+  function runtime(DATA, W, H) {
+    const post = (m, tr) => parent.postMessage(m, '*', tr || []);
+    const ev = { tap: [], press: [], release: [], frame: [] }, want = { press: false, frame: false };
+    let cvs = null;
+    const report = e => { const at = String((e && e.stack) || '').match(/srcdoc:(\d+):\d+/); post({ t: 'error', msg: String((e && e.message) || e), line: at ? +at[1] : e && e.lineNumber }); };
+    self.onerror = (msg, src, line) => { post({ t: 'error', msg: String(msg), line }); return true; };
+    self.onunhandledrejection = e => report(e.reason);
+    const call = (k, ...a) => { for (const f of ev[k]) try { f(...a); } catch (e) { report(e); } };
+    const ov = self.ov = {
+      width: W, height: H, data: DATA, canvas: null,
+      render(html) { post({ t: 'render', html: String(html) }); },
+      css(text) { post({ t: 'css', css: String(text) }); },
+      screen(w, h) { w = Math.max(16, Math.min(960, w | 0 || 320)); h = Math.max(16, Math.min(720, h | 0 || 200));
+        cvs = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(w, h) : Object.assign(document.createElement('canvas'), { width: w, height: h });
+        ov.canvas = cvs; post({ t: 'screen', w, h }); return cvs.getContext('2d'); },
+      on(k, f) { if (!ev[k]) throw new Error('ov.on: there is no "' + k + '" event. Use tap, press, release or frame.'); if (typeof f !== 'function') throw new Error('ov.on needs a function');
+        ev[k].push(f); if (k in want) { want[k] = true; post({ t: 'want', ...want }); } },
+      save(obj) { const s = JSON.stringify(obj === undefined ? null : obj); ov.data = JSON.parse(s); post({ t: 'save', s }); },
+      toast(text) { post({ t: 'toast', text: String(text) }); },
+      sound(freq = 440, secs = .15, type = 'triangle', vol = .5) { post({ t: 'sound', freq: +freq, secs: +secs, type: String(type), vol: +vol }); },
+      close() { post({ t: 'close' }); },
+    };
+    // copy the drawing into a spare surface and hand that over: synchronous, so it never waits for this hidden frame to paint
+    let spare = null;
+    const grab = () => { if (!cvs) return null;
+      try { if (typeof OffscreenCanvas !== 'undefined') { if (!spare || spare.width !== cvs.width || spare.height !== cvs.height) spare = new OffscreenCanvas(cvs.width, cvs.height);
+          const x = spare.getContext('2d'); x.clearRect(0, 0, spare.width, spare.height); x.drawImage(cvs, 0, 0); return spare.transferToImageBitmap(); } } catch {}
+      return null; };
+    const flush = async () => { let b = grab(); if (!b && cvs) try { b = await createImageBitmap(cvs); } catch {} if (b) post({ t: 'bmp', b }, [b]); };
+    addEventListener('message', async e => {
+      if (e.source !== parent) return; const m = e.data || {};
+      if (m.t === 'frame') { call('frame', m.dt); let b = grab(); if (!b && cvs) try { b = await createImageBitmap(cvs); } catch {} post({ t: 'done', b }, b ? [b] : []); return; }
+      if (m.t === 'tap') call('tap', m.name); else if (m.t === 'press') call('press', m.x, m.y); else if (m.t === 'release') call('release'); else return;
+      if (!want.frame) flush();
+    });
+  }
+  let cur = null, frame = null, offset = 0, want = { press: false, frame: false }, waiting = 0, sinceT = 0, lastBmp = null, scr = null, lastHtml = '', pressing = false, errMsg = '';
+  const cssEl = () => document.getElementById('uappcss') || document.head.appendChild(Object.assign(document.createElement('style'), { id: 'uappcss' }));
+  function kill() {
+    if (frame) frame.remove(); frame = null; want = { press: false, frame: false }; waiting = 0; pressing = false;
+    if (lastBmp) { lastBmp.close && lastBmp.close(); lastBmp = null; } scr = null; lastHtml = ''; errMsg = ''; screenHTML = ''; cssEl().textContent = '';
+    bindHTML('uapp', ''); bindHTML('uerr', '');
+  }
+  function open(id) {
+    const a = apps.find(x => x.id === id); if (!a) return toast('That app was removed.');
+    if (!cur || cur.id !== id || !WIN.uapp.open) {
+      kill(); cur = a;
+      const w = WIN.uapp; $$('.uappw').forEach(x => { x.style.width = a.w + 'px'; x.style.height = a.h + 'px'; }); w.box = null; w.wsize = null; w.layers = [];
+      let data = null; try { data = JSON.parse(localStorage.getItem('ovapp:' + id) || 'null'); } catch {}
+      const json = JSON.stringify(data).replace(/</g, '\\u003c').replace(/[\u2028\u2029]/g, '');
+      const head = `<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; img-src data: blob:">`
+        + `<script>(${runtime.toString()})(${json}, ${a.w}, ${a.h});<\/script>\n<script>\n`;
+      offset = head.split('\n').length - 1;
+      frame = document.createElement('iframe'); frame.setAttribute('sandbox', 'allow-scripts'); frame.setAttribute('aria-hidden', 'true'); frame.tabIndex = -1;
+      frame.style.cssText = 'position:fixed;left:-40px;top:-40px;width:8px;height:8px;border:0;opacity:0;pointer-events:none';
+      frame.srcdoc = head + a.code.replace(/<\/(script)/gi, '<\\/$1') + '\n<\/script>';
+      document.body.appendChild(frame);
+    }
+    openWin('uapp');
+  }
+  const send = m => { try { frame && frame.contentWindow.postMessage(m, '*'); } catch {} };
+  function show(html) { lastHtml = html; bindHTML('uapp', clean(html)); paint(); }
+  function paint() { if (!lastBmp) return; for (const c of $$('[data-ucv]')) { const x = c.getContext('2d'); x.clearRect(0, 0, c.width, c.height); x.drawImage(lastBmp, 0, 0); } }
+  function gotBmp(b) { if (!b) return; if (lastBmp && lastBmp.close) lastBmp.close(); lastBmp = b; paint(); }
+  function fail(msg, line) {
+    errMsg = String(msg).slice(0, 300); const ln = line > offset ? ` (line ${line - offset})` : '';
+    bindHTML('uerr', `<div class="uerrbox"><b>${esc(cur ? cur.name : 'This app')} hit a problem</b><code>${esc(errMsg + ln)}</code><small>Copy this message to the AI that made the app and ask it to fix it.</small></div>`);
+  }
+  addEventListener('message', e => {
+    if (!frame || e.source !== frame.contentWindow) return;
+    const m = e.data || {};
+    switch (m.t) {
+      case 'render': show(m.html); break;
+      case 'css': cssEl().textContent = scopeCss(m.css); break;
+      case 'screen': scr = { w: m.w, h: m.h };
+        screenHTML = `<canvas data-ucv width="${m.w}" height="${m.h}" style="width:${m.w}px;height:${m.h}px"></canvas><div class="ugrid" style="width:${m.w}px;height:${m.h}px">`
+          + Array.from({ length: GX*GY }, (_, i) => `<i data-k="uscr" data-ux="${i % GX}" data-uy="${Math.floor(i/GX)}"></i>`).join('') + '</div>';
+        if (lastHtml) show(lastHtml); break;
+      case 'want': want = { press: !!m.press, frame: !!m.frame }; break;
+      case 'done': waiting = Math.max(0, waiting - 1); gotBmp(m.b); break;
+      case 'bmp': gotBmp(m.b); break;
+      case 'save': if (cur && typeof m.s === 'string') { if (m.s.length > 200e3) { toast('That app tried to save too much.'); break; } try { localStorage.setItem('ovapp:' + cur.id, m.s); } catch { toast('No room to save.'); } } break;
+      case 'toast': toast(String(m.text).slice(0, 140)); break;
+      case 'sound': { const a = audio(); if (!a) break; const ty = ['sine', 'square', 'triangle', 'sawtooth'].includes(m.type) ? m.type : 'triangle';
+        blip(clamp(+m.freq || 440, 30, 4000), a.currentTime + .01, clamp(+m.secs || .15, .02, 2), clamp(+m.vol || 0, 0, 1)*.12, ty); break; }
+      case 'close': closeWin('uapp'); break;
+      case 'error': fail(m.msg, m.line); break;
+    }
+  });
+  function tick(dt) {
+    if (!cur || !frame || !WIN.uapp.open || !want.frame) return;
+    sinceT += dt; if (waiting >= 2) return;                // at most two frames in flight, so a slow app can't pile up work
+    waiting++; send({ t: 'frame', dt: Math.min(sinceT, .1) }); sinceT = 0;
+  }
+  function tap(name) { send({ t: 'tap', name }); }
+  function down(el) {                                       // a pinch: on the app's drawing surface, or anywhere if the app asked for presses
+    if (!cur || !WIN.uapp.open) return false;
+    if (el && el.dataset.ux != null && scr) { pressing = true; send({ t: 'press', x: Math.round((+el.dataset.ux + .5)/GX*scr.w), y: Math.round((+el.dataset.uy + .5)/GY*scr.h) }); return true; }
+    if (!el && want.press && front === WIN.uapp) { pressing = true; send({ t: 'press', x: null, y: null }); return true; }
+    return false;
+  }
+  function up() { if (pressing) { pressing = false; send({ t: 'release' }); } }
+  function closed() { kill(); cur = null; }
+  return { parse, install, remove, homeApps, open, closed, tick, tap, down, up, clean, scopeCss,
+    get list() { return apps.slice(); }, get current() { return cur; }, get pressing() { return pressing; }, get error() { return errMsg; } };
+})();
+// Home's app grid: the built-in apps, then any you've added
+function homeGrid() {
+  return [...APPS, ...UAPP.homeApps()].map(([id, name, bg, ico]) =>
+    `<div class="app hit" ${k('app:' + id, `data-act="open:${id}"`)}><div class="ico" style="background:${bg}">${ico || ICON[id]}</div><span>${esc(name)}</span></div>`).join('');
+}
+function refreshHome() { const w = WIN.home; if (!w.els[0]) return; bindHTML('homegrid', homeGrid()); w.box = null; w.wsize = null; w.layers = []; }
+
 const WIN = {
-  home: { html: () => `<div class="win"><div class="grid">${APPS.map(([id, name, bg]) =>
-    `<div class="app hit" ${k('app:' + id, `data-act="open:${id}"`)}><div class="ico" style="background:${bg}">${ICON[id]}</div><span>${name}</span></div>`).join('')}</div>
+  home: { html: () => `<div class="win"><div class="grid" data-b="homegrid">${homeGrid()}</div>
     <div class="strip">
       <div class="pill hit" ${k('recenter', 'data-act="recenter"')}><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/></svg>Recenter</div>
       <div class="pill hit" ${k('zout', 'data-act="zoom:-"')}><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M6 12h12"/></svg></div>
@@ -5874,6 +6108,7 @@ Object.assign(WIN, {
   draw: { html: () => DRAW.html() },
   cube: { html: () => CUBE.html() },
   egg: { html: () => EGG.html() },
+  uapp: { html: () => `<div class="win uappw"><div class="uapp" data-b="uapp"></div><div class="uerr" data-b="uerr"></div></div>${WCTL('uapp')}` },
   bmmenu: { html: () => `<div class="win gsw"><div data-b="bmmenu"></div></div>` },
   bmbar: { html: () => BUILD.barHTML() },
   bpmenu: { html: () => `<div class="win gsw"><div data-b="bpmenu"></div></div>` },
@@ -5939,6 +6174,7 @@ function unfocus(w) { const i = zlist.indexOf(w); if (i >= 0) zlist.splice(i, 1)
 function angleTo(w) { const d = dirOf(w.yaw, w.pitch), f = head.fwd; return Math.acos(clamp(d[0]*f[0] + d[1]*f[1] + d[2]*f[2], -1, 1)); }
 function placeInFront(w, dPitch = 0) { w.o = head.pos.slice(); w.yaw = head.yaw; w.pitch = clamp(head.pitch + dPitch, -25*D2R, 25*D2R); }
 function openWin(id) {
+  if (id.startsWith('u:')) { if (!locked()) UAPP.open(id.slice(2)); return; }   // an app you added
   if (id === 'moneycraft') { if (!locked()) MC.launch(); return; }
   if (id === 'defender') { if (!locked()) DD.launch(); return; }
   if (id === 'escape') { if (!locked()) ESC.launch(); return; }
@@ -5966,7 +6202,7 @@ function openWin(id) {
   if (id === 'pet') PET.opened();
 }
 function showHome() { if (locked() || SU.active) return; const h = WIN.home; placeInFront(h, -4*D2R); h.open = true; front = null; }
-function closeWin(id) { WIN[id].open = false; unfocus(WIN[id]); if (id === 'egg') EGG.closed(); if (id === 'photos') closeViewer(); if (id === 'notes') stopDictation(); if (id === 'states') ST.closed(); if (id === 'theater') TH.closed(); if (id === 'solar') SS.closed(); if (id === 'dino') DINO.closed(); if (id === 'focus') FOCUS.closed(); if (id === 'draw') DRAW.closed(); if (id === 'cube') CUBE.closed(); if (id === 'elements' || id === 'elinfo') EL.closed(id); if (id === 'thimm' || id === 'thbar') TH.exitImm(); }
+function closeWin(id) { WIN[id].open = false; unfocus(WIN[id]); if (id === 'egg') EGG.closed(); if (id === 'uapp') UAPP.closed(); if (id === 'photos') closeViewer(); if (id === 'notes') stopDictation(); if (id === 'states') ST.closed(); if (id === 'theater') TH.closed(); if (id === 'solar') SS.closed(); if (id === 'dino') DINO.closed(); if (id === 'focus') FOCUS.closed(); if (id === 'draw') DRAW.closed(); if (id === 'cube') CUBE.closed(); if (id === 'elements' || id === 'elinfo') EL.closed(id); if (id === 'thimm' || id === 'thbar') TH.exitImm(); }
 
 /* ================= screen lock (pattern) ================= */
 const LK = { cfg: null, mode: 'off', first: null, path: [], fails: 0, until: 0, fromSettings: false };
@@ -6270,6 +6506,7 @@ function act(a, el) {
   const i = a.indexOf(':'), kk = i < 0 ? a : a.slice(0, i), v = i < 0 ? '' : a.slice(i + 1);
   switch (kk) {
     case 'open': return openWin(v);
+    case 'ua': return UAPP.tap(v);
     case 'mc': return MC.act(v);
     case 'dd': return DD.act(v);
     case 'st': return ST.act(v);
@@ -6491,7 +6728,8 @@ function pinchStart(src) {
   if (!el && WAR.active && WAR.down(src)) return;
   if (!el && BUILD.active && BUILD.down(src)) return;
   if (!el && DRAW.active && DRAW.down(src)) return;
-  if (EGG.playing && (!el || el.dataset.egg != null)) { act0.mode = 'egg'; EGG.down(); return; }   // hold anywhere (or on the game) to jump and spin
+  if (EGG.playing && (!el || el.dataset.egg != null)) { act0.mode = 'egg'; EGG.down(); return; }
+  if (UAPP.down(el)) { act0.mode = 'uapp'; return; }        // an added app's drawing surface (or anywhere, if it asked for presses)   // hold anywhere (or on the game) to jump and spin
   if (!el && CUBE.active && CUBE.down(src)) return;
   if (!el && DINO.active && DINO.pick(src.id === 'touch' || src.id.startsWith('hand') ? [src.x, src.y] : center())) { act0.mode = 'picked'; return; }
   if (!el && SS.active && SS.pick(src.id === 'touch' || src.id.startsWith('hand') ? [src.x, src.y] : center())) { act0.mode = 'picked'; return; }
@@ -6546,6 +6784,7 @@ function pinchEnd(src) {
   if (mode === 'draw') DRAW.up();
   if (mode === 'cube') CUBE.up();
   if (mode === 'egg') EGG.up();
+  if (mode === 'uapp') UAPP.up();
   if (mode === 'pet' || mode === 'petgo' || mode === 'petball') { const held = performance.now() - act0.t;
     if (mode === 'petgo' && held > 700 && act0.moved < 50 && !act0.onWin) showHome(); else PET.release(mode, src, act0.petPt, held); }
   if (mode === 'game') { if (!act0.walking) MC.action(act0.gamePt); MC.setWalk(0); act0.walking = false; }
@@ -6565,7 +6804,7 @@ function pinchEnd(src) {
 function twoHands() {
   const p = handSrcs.filter(s => s.pinching);
   if (p.length < 2) { resize = null; return; }
-  if (locked() || MC.active || DD.active || RD.active || BP.active || WAR.active || BUILD.active || DRAW.active || CUBE.dragging || EGG.playing) return;
+  if (locked() || MC.active || DD.active || RD.active || BP.active || WAR.active || BUILD.active || DRAW.active || CUBE.dragging || EGG.playing || UAPP.pressing) return;
   const d = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y);
   if (!resize) {
     const w = winAt(...center()) || winAt(p[0].x, p[0].y) || winAt(p[1].x, p[1].y);
@@ -8170,7 +8409,7 @@ function loop() {
   const nowT = performance.now(), dt = Math.min(.05, (nowT - lastT)/1000); lastT = nowT;
   updateHead(); pollPad(); track(); trackLap(); bootTick(); TRK.frame(dt);
   if (act0.mode === 'game' && !act0.walking && nowT - act0.gameT > 260) { act0.walking = true; MC.setWalk(1); }
-  MC.frame(dt); DD.frame(dt); TH.frame(dt); SS.frame(dt); PET.frame(dt); ESC.frame(dt); RD.frame(dt); DINO.frame(dt); EL.frame(dt); BP.frame(dt); WAR.frame(dt); FOCUS.frame(dt); DRAW.frame(dt); BUILD.frame(dt); CUBE.frame(dt); EGG.frame(dt);
+  MC.frame(dt); DD.frame(dt); TH.frame(dt); SS.frame(dt); PET.frame(dt); ESC.frame(dt); RD.frame(dt); DINO.frame(dt); EL.frame(dt); BP.frame(dt); WAR.frame(dt); FOCUS.frame(dt); DRAW.frame(dt); BUILD.frame(dt); CUBE.frame(dt); EGG.frame(dt); UAPP.tick(dt);
   if (!act0.src) aim = computeAim();
   twoHands();
   render();
@@ -8376,7 +8615,7 @@ layout(); syncSettings();
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { stopDictation(); if (CAM.rec) stopRecording(); } });
 
 /* test hooks */
-window.__ov = { GES, CUBE, EGG, CUBECORE, PYRACORE, LENS, UP, MUS, HW, SU, FOCUS, DRAW, BUILD, get handSrcs() { return handSrcs; }, qRot, WAR, DINO, EL, BP, TRK, ESC, RD, PET, SS, GES, DD, ST, TH, get LAP() { return LAP; }, get lapSrc() { return lapSrc; }, get stream() { return stream; }, MC, zlist, head, WIN, S, eyes, act0, pz, LK, CAM, V, NT, GL, setOrient: (a, b, g) => onOrient({ alpha: a, beta: b, gamma: g }), hands: processHands, recenter, act, showHome, showLock,
+window.__ov = { GES, CUBE, EGG, UAPP, CUBECORE, PYRACORE, LENS, UP, MUS, HW, SU, FOCUS, DRAW, BUILD, get handSrcs() { return handSrcs; }, qRot, WAR, DINO, EL, BP, TRK, ESC, RD, PET, SS, GES, DD, ST, TH, get LAP() { return LAP; }, get lapSrc() { return lapSrc; }, get stream() { return stream; }, MC, zlist, head, WIN, S, eyes, act0, pz, LK, CAM, V, NT, GL, setOrient: (a, b, g) => onOrient({ alpha: a, beta: b, gamma: g }), hands: processHands, recenter, act, showHome, showLock,
   get media() { return media; }, get notes() { return notes; }, get noteSel() { return noteSel; },
   get hover() { return hovKey; }, get aim() { return { by: aim.by, key: aim.el && aim.el.dataset.k }; }, state: () => ({ count, playing, zoom: S.zoom, env: S.env, locked: locked(), lockMode: LK.mode }) };
 }
