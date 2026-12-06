@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="robots" content="noindex">
-<title>Page Decommissioned — Oddly, Inc.</title>
+<title>Page Not Landed — Oddly, Inc.</title>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -82,6 +82,9 @@ h1{font-family:var(--display);font-weight:700;font-size:clamp(1.7rem,3.4vw,2.4re
 }
 .quote::after{content:"";position:absolute;right:-70px;top:-70px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(123,79,255,.3),transparent 70%);pointer-events:none}
 .mark{display:block;height:46px;font-family:var(--display);font-size:5.4rem;line-height:.95;color:var(--purple);font-weight:900}
+.pilotimg{position:relative;margin:-34px -34px 26px;aspect-ratio:380/320;overflow:hidden;border-bottom:1px solid var(--line2)}
+.pilotimg img{width:100%;height:100%;object-fit:cover;object-position:50% 20%;display:block}
+.pilotimg span{position:absolute;left:14px;top:14px;font-family:var(--mono);font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;background:rgba(8,10,20,.75);border:1px solid var(--line2);padding:5px 10px;border-radius:999px}
 .quote p{font-family:var(--display);font-size:clamp(1.35rem,2.4vw,1.75rem);line-height:1.3;letter-spacing:-.01em;position:relative}
 .who{display:flex;align-items:center;gap:14px;margin-top:28px;position:relative}
 .av{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-weight:700;color:#080A14;background:var(--purple);flex:none}
@@ -103,6 +106,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
   .logo small{display:none}
   .pill{font-size:.6rem;padding:5px 9px}
   .quote{padding:26px 24px 24px}
+  .pilotimg{margin:-26px -24px 22px}
   .cta .btn{flex:1 1 auto;justify-content:center}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -125,9 +129,9 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
     <div>
       <div class="eyebrow">Error 404 — Page not found</div>
       <div class="code" aria-hidden="true">404</div>
-      <div class="stamp">Decommissioned</div>
-      <h1>This page is no longer available.</h1>
-      <p class="lede">The page at <code id="path">this address</code> has been removed from service by Oddly, Inc. Legal. It is not missing. It was retired.</p>
+      <div class="stamp">Still in the air</div>
+      <h1>This page has not landed yet.</h1>
+      <p class="lede">The page at <code id="path">this address</code> is still in a holding pattern somewhere above the clouds. It is not missing. It is circling. Oddly, Inc. Air Traffic Control has no estimated arrival time.</p>
       <div class="cta">
         <a class="btn btn-primary" href="/">
           <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 8H3M7 4 3 8l4 4"/></svg>
@@ -138,17 +142,18 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
     </div>
 
     <figure class="quote">
+      <div class="pilotimg"><img src="/media/stubborn-pilot.gif" alt="Stephen Stubborn flying an Oddly jet above the clouds" width="380" height="508"><span>Flight ODL-404 · FL 410</span></div>
       <span class="mark" aria-hidden="true">“</span>
-      <blockquote><p>This page has been decommissioned for liability reasons.</p></blockquote>
+      <blockquote><p>This page has not landed yet. I am flying it in personally.</p></blockquote>
       <figcaption class="who">
-        <div class="av" style="overflow:hidden;padding:0"><img src="media/stephen-stubborn-face.jpg" alt="Stephen Stubborn" width="96" height="96" style="width:100%;height:100%;border-radius:50%;object-fit:cover;display:block"></div>
+        <div class="av" style="overflow:hidden;padding:0"><img src="/media/stephen-stubborn-face.jpg" alt="Stephen Stubborn" width="96" height="96" style="width:100%;height:100%;border-radius:50%;object-fit:cover;display:block"></div>
         <div><b>Stephen Stubborn</b><small>Pronounced Stefen Stu-Born<br>Chief Executive Officer, Oddly, Inc.</small></div>
       </figcaption>
       <div class="ticket">
-        <div><span>Status</span><span>Decommissioned</span></div>
-        <div><span>Reason</span><span>Liability</span></div>
+        <div><span>Status</span><span>Holding pattern</span></div>
+        <div><span>Altitude</span><span>41,000 ft</span></div>
         <div><span>Case no.</span><span id="case">ODL-404-0000</span></div>
-        <div><span>Appeal</span><span>Certification: Pending</span></div>
+        <div><span>Arrival</span><span>Certification: Pending</span></div>
       </div>
     </figure>
   </div>
