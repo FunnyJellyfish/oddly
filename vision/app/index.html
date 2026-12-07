@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>oVision App Maker</title>
+<meta name="description" content="Copy the oVision App Maker Guide, give it to any AI chatbot, and get your own oVision UnPro app.">
+<meta name="theme-color" content="#07080d">
+<link rel="icon" href="/vision/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,650&family=Space+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07080d;--card:rgba(255,255,255,.06);--line:rgba(255,255,255,.1);--txt:#fff;--dim:rgba(255,255,255,.68);--mint:#7dffcf;--violet:#7b6cff;
+  --disp:'Fraunces',Georgia,serif;--body:'Space Grotesk',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace}
+*{box-sizing:border-box}
+html,body{margin:0;background:radial-gradient(120% 80% at 50% 0%,#17203f,#07080d 65%) fixed,var(--bg);color:var(--txt);font:17px/1.5 var(--body);-webkit-font-smoothing:antialiased}
+main{max-width:760px;margin:0 auto;padding:40px 16px 64px}
+.badge{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--dim);padding:6px 12px;border-radius:99px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
+h1{font:650 clamp(34px,7vw,52px)/1.05 var(--disp);letter-spacing:-.02em;margin:18px 0 10px}
+.lede{color:var(--dim);font-size:19px;margin:0 0 28px;max-width:600px}
+.step{background:var(--card);box-shadow:inset 0 0 0 1px var(--line);border-radius:24px;padding:22px;margin:14px 0;display:grid;grid-template-columns:44px 1fr;gap:4px 16px}
+.n{grid-row:span 3;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:600;background:linear-gradient(135deg,var(--violet),#2f6bff)}
+.step h2{font:600 21px/1.25 var(--body);margin:8px 0 2px}
+.step p{margin:4px 0;color:var(--dim)}
+textarea{width:100%;min-height:84px;margin:12px 0 0;resize:vertical;border:0;border-radius:16px;padding:14px;background:rgba(0,0,0,.35);color:#fff;font:16px/1.4 var(--body);box-shadow:inset 0 0 0 1px var(--line)}
+textarea:focus{outline:2px solid var(--mint);outline-offset:1px}
+.copy{margin-top:14px;display:inline-flex;align-items:center;gap:10px;border:0;border-radius:18px;padding:16px 26px;font:600 19px var(--body);color:#06281d;background:var(--mint);cursor:pointer;transition:transform .12s,background .2s;box-shadow:0 10px 30px rgba(125,255,207,.22)}
+.copy:active{transform:scale(.97)}.copy.ok{background:#fff}.copy[disabled]{opacity:.5;cursor:default}
+.copy svg{width:22px;height:22px}
+.hint{font-size:14px;color:var(--dim);margin-top:10px;min-height:1.4em}
+.bots{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.bots a{color:#fff;text-decoration:none;padding:10px 16px;border-radius:14px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px var(--line);font-weight:500}
+.bots a:hover{background:rgba(255,255,255,.14)}
+code{font:14px var(--mono);background:rgba(0,0,0,.35);padding:2px 6px;border-radius:6px}
+details{margin-top:26px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);border-radius:20px;padding:16px 20px}
+summary{cursor:pointer;font-weight:600}
+pre{white-space:pre-wrap;word-break:break-word;font:13px/1.55 var(--mono);color:rgba(255,255,255,.85);max-height:60vh;overflow:auto;margin:14px 0 0}
+.foot{margin-top:30px;color:var(--dim);font-size:14px}.foot a{color:var(--mint)}
+@media (max-width:520px){.step{grid-template-columns:1fr}.n{grid-row:auto}.copy{width:100%;justify-content:center}}
+</style>
+</head>
+<body>
+<main>
+  <span class="badge">🧩 oVision UnPro</span>
+  <h1>Make your own app</h1>
+  <p class="lede">Any AI chatbot can build an oVision app for you. Copy the guide, paste it into the chat, and add the app it writes back.</p>
+
+  <section class="step">
+    <div class="n">1</div>
+    <h2>Say what you want (optional)</h2>
+    <p>For example: “a drum pad with 6 sounds” or “a quiz about planets”. You can also tell the AI later.</p>
+    <textarea id="idea" placeholder="My app idea…" maxlength="2000"></textarea>
+  </section>
+
+  <section class="step">
+    <div class="n">2</div>
+    <h2>Copy the guide</h2>
+    <p>It tells the AI exactly how oVision apps work.</p>
+    <div>
+      <button class="copy" id="copy" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+        <span id="copyTxt">Loading guide…</span>
+      </button>
+      <div class="hint" id="hint"></div>
+    </div>
+  </section>
+
+  <section class="step">
+    <div class="n">3</div>
+    <h2>Paste it into an AI chat</h2>
+    <p>Paste everything you copied and send it. If you skipped step 1, tell it your idea when it asks.</p>
+    <div class="bots">
+      <a href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a>
+      <a href="https://claude.ai/new" target="_blank" rel="noopener">Claude</a>
+      <a href="https://gemini.google.com/" target="_blank" rel="noopener">Gemini</a>
+    </div>
+  </section>
+
+  <section class="step">
+    <div class="n">4</div>
+    <h2>Add the app to oVision</h2>
+    <p>Copy the code the AI gives back (it starts with <code>// oVision app</code>). In oVision, open <b>Upload</b>, paste it in the box, and tap <b>Add app</b>. It appears on your Home screen.</p>
+    <p>If something breaks, the app shows the error. Copy it back to the AI and ask it to fix it. Add the new version with the same name to update it.</p>
+  </section>
+
+  <details>
+    <summary>Read the guide</summary>
+    <pre id="guide">Loading…</pre>
+  </details>
+
+  <p class="foot"><a href="/vision/ovision.html">Open oVision UnPro</a> · <a href="/vision/APP_MAKER_GUIDE.txt" download>Download the guide as a .txt file</a></p>
+</main>
+<script>
+(() => {
+  const btn = document.getElementById('copy'), label = document.getElementById('copyTxt'), hint = document.getElementById('hint'),
+        idea = document.getElementById('idea'), pre = document.getElementById('guide');
+  let guide = '', resetT = 0;
+  const setLabel = () => { label.textContent = idea.value.trim() ? 'Copy guide + my idea' : 'Copy guide'; };
+
+  fetch('/vision/APP_MAKER_GUIDE.txt', { cache: 'no-cache' })
+    .then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
+    .then(t => { guide = t; pre.textContent = t; btn.disabled = false; setLabel(); })
+    .catch(() => { label.textContent = 'Couldn’t load the guide'; hint.textContent = 'Check your connection and reload this page.'; pre.textContent = ''; });
+
+  try { idea.value = localStorage.getItem('ovision-app-idea') || ''; } catch {}
+  idea.addEventListener('input', () => { setLabel(); try { localStorage.setItem('ovision-app-idea', idea.value); } catch {} });
+
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length);
+    let ok = false; try { ok = document.execCommand('copy'); } catch {} ta.remove(); return ok;
+  }
+  btn.addEventListener('click', async () => {
+    if (!guide) return;
+    const want = idea.value.trim(), text = want ? `${guide}\n\n---\nPlease make me this oVision app: ${want}\n` : guide;
+    let ok = false;
+    try { await navigator.clipboard.writeText(text); ok = true; } catch { ok = fallbackCopy(text); }
+    clearTimeout(resetT);
+    if (ok) { btn.classList.add('ok'); label.textContent = 'Copied!'; hint.textContent = want ? 'Guide and your idea copied. Paste them into an AI chat.' : 'Now paste it into an AI chat.'; }
+    else { label.textContent = 'Couldn’t copy'; hint.textContent = 'Open “Read the guide” below and copy it by hand.'; }
+    resetT = setTimeout(() => { btn.classList.remove('ok'); setLabel(); }, 2200);
+  });
+})();
+</script>
+</body>
+</html>

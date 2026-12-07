@@ -1,8 +1,8 @@
 /* oVision UnPro offline worker.
    The app itself: fetched fresh when you're online (so updates arrive), served from storage when you're not.
    Hand tracking, fonts and everything else: kept after the first download and served from storage after that. */
-const VERSION = 'ovision-2.8';
-const SHELL = ['./ovision.html', './war.html', './APP_MAKER_GUIDE.txt', './cannon-es.js', './cube-worker.js', './hand-worker.js', './track-worker.js', './alva_ar.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
+const VERSION = 'ovision-2.8b';
+const SHELL = ['./ovision.html', './war.html', './APP_MAKER_GUIDE.txt', './app/', './cannon-es.js', './cube-worker.js', './hand-worker.js', './track-worker.js', './alva_ar.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 const MP = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
 const HEAVY = [
   `${MP}/vision_bundle.mjs`,
@@ -42,7 +42,9 @@ self.addEventListener('fetch', e => {
   const isApp = req.mode === 'navigate' || (url.origin === location.origin && url.pathname.endsWith('.html'));
   if (isApp) {
     // each page is saved under its own name (war.html used to overwrite the saved ovision.html)
-    const key = './' + (url.pathname.split('/').pop() || 'ovision.html');
+    // a folder page like /vision/app/ is saved as './app/', never as the main app
+    const scope = new URL(self.registration.scope).pathname, rel = url.pathname.startsWith(scope) ? url.pathname.slice(scope.length) : url.pathname.split('/').pop();
+    const key = './' + (rel || 'ovision.html');
     e.respondWith((async () => {
       const c = await caches.open(VERSION);
       try {
