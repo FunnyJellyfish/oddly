@@ -716,21 +716,25 @@ const deviceQuat = (a, b, g, o) => qMul(qMul(qEulerYXZ(b*D2R, a*D2R, -g*D2R), q1
    so windows are drawn for the moment that picture was taken. Then they stay locked to the room
    instead of running ahead of it when you turn. */
 const ORI = (() => {
-  const buf = []; let sensor = null, kind = 'none';
+  const buf = []; let sensor = null, kind = 'none', rebase = false;
   const CAM = { cap: 0, lag: 0, n: 0, auto: false };     // measured camera delay
   function push(q, t) {
     const last = buf[buf.length - 1]; if (last && t <= last.t) t = last.t + .1;
     if (last && last.q[0]*q[0] + last.q[1]*q[1] + last.q[2]*q[2] + last.q[3]*q[3] < 0) q = q.map(x => -x);   // keep neighbours on the same side
     buf.push({ q, t }); if (buf.length > 160) buf.shift();
     if (!head.gyro) { head.gyro = true; head.dev = [0, 0, 0]; recenter(false); }
+    else if (rebase) {                                    // switched sensors: they disagree on "forward", so keep facing exactly where you were
+      rebase = false; const f = qRot(qMul(q, qAxis(0, 0, 1, -screenAngle()*D2R)), [0, 0, -1]);
+      head.yawOffset = Math.atan2(-f[0], -f[2]) - head.corr - head.yaw; updateHead();
+    }
   }
   function startSensor() {
     try {
       if (S.headSensor === 'classic' || !('RelativeOrientationSensor' in window)) return false;
       sensor = new RelativeOrientationSensor({ frequency: 60, referenceFrame: 'device' });
       // the two sensors don't agree on which way is "forward", so once this one works the old one is ignored for good
-      sensor.addEventListener('reading', () => { const q = sensor.quaternion; if (!q) return; if (kind !== 'sensor') { kind = 'sensor'; buf.length = 0; } push(qMul(q1, [q[0], q[1], q[2], q[3]]), sensor.timestamp || performance.now()); });
-      sensor.addEventListener('error', e => { console.warn('orientation sensor', e.error && e.error.name); if (kind === 'sensor') buf.length = 0; kind = 'event'; try { sensor.stop(); } catch {} sensor = null; });
+      sensor.addEventListener('reading', () => { const q = sensor.quaternion; if (!q) return; if (kind !== 'sensor') { kind = 'sensor'; buf.length = 0; rebase = true; } push(qMul(q1, [q[0], q[1], q[2], q[3]]), sensor.timestamp || performance.now()); });
+      sensor.addEventListener('error', e => { console.warn('orientation sensor', e.error && e.error.name); if (kind === 'sensor') { buf.length = 0; rebase = true; } kind = 'event'; try { sensor.stop(); } catch {} sensor = null; });
       sensor.start(); return true;
     } catch (e) { console.warn('orientation sensor unavailable', e); return false; }
   }
@@ -787,6 +791,7 @@ function recenter(show = true) {
   if (qb) { const f = qRot(qb, [0, 0, -1]); head.yawOffset = Math.atan2(-f[0], -f[2]); }
   else { head.lookYaw = 0; head.lookPitch = 0; }
   if (typeof TRK !== 'undefined') TRK.recentered();
+  updateHead();                                            // so anything placed right after uses the new heading, not last frame's
   if (show) toast('Recentered');
 }
 
