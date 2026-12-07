@@ -716,8 +716,8 @@ const deviceQuat = (a, b, g, o) => qMul(qMul(qEulerYXZ(b*D2R, a*D2R, -g*D2R), q1
    so windows are drawn for the moment that picture was taken. Then they stay locked to the room
    instead of running ahead of it when you turn. */
 const ORI = (() => {
-  const buf = []; let sensor = null, kind = 'none', rebase = false;
-  const CAM = { cap: 0, lag: 0, n: 0, auto: false };     // measured camera delay
+  const buf = []; let sensor = null, kind = 'none', rebase = false, lastSensorT = 0, lastEventT = 0, sensorLiveSince = 0;
+  const CAM = { cap: 0, lag: 0, n: 0, auto: false, shown: 0, shownAt: 0 };     // measured camera delay; when the frame on screen was taken
   function push(q, t) {
     const last = buf[buf.length - 1]; if (last && t <= last.t) t = last.t + .1;
     if (last && last.q[0]*q[0] + last.q[1]*q[1] + last.q[2]*q[2] + last.q[3]*q[3] < 0) q = q.map(x => -x);   // keep neighbours on the same side
@@ -733,13 +733,24 @@ const ORI = (() => {
       if (S.headSensor === 'classic' || !('RelativeOrientationSensor' in window)) return false;
       sensor = new RelativeOrientationSensor({ frequency: 60, referenceFrame: 'device' });
       // the two sensors don't agree on which way is "forward", so once this one works the old one is ignored for good
-      sensor.addEventListener('reading', () => { const q = sensor.quaternion; if (!q) return; if (kind !== 'sensor') { kind = 'sensor'; buf.length = 0; rebase = true; } push(qMul(q1, [q[0], q[1], q[2], q[3]]), sensor.timestamp || performance.now()); });
+      sensor.addEventListener('reading', () => { const q = sensor.quaternion; if (!q) return;
+        const now = performance.now(); if (now - lastSensorT > 250) sensorLiveSince = now; lastSensorT = now;
+        if (kind !== 'sensor') {
+          // take over from the old event, but after a stall only once the sensor has been steady again for 2 s
+          if (kind === 'event' && now - lastEventT < 250 && now - sensorLiveSince < 2000 && stalled) return;
+          kind = 'sensor'; stalled = false; buf.length = 0; rebase = true; } push(qMul(q1, [q[0], q[1], q[2], q[3]]), sensor.timestamp || performance.now()); });
       sensor.addEventListener('error', e => { console.warn('orientation sensor', e.error && e.error.name); if (kind === 'sensor') { buf.length = 0; rebase = true; } kind = 'event'; try { sensor.stop(); } catch {} sensor = null; });
       sensor.start(); return true;
     } catch (e) { console.warn('orientation sensor unavailable', e); return false; }
   }
+  let stalled = false;
   function onEvent(e) {
-    if (kind === 'sensor') return;                       // never mix the two
+    lastEventT = performance.now();
+    if (kind === 'sensor') {                              // never mix the two…
+      if (!(sensor && lastSensorT && lastEventT - lastSensorT > 250)) return;
+      kind = 'event'; stalled = true; buf.length = 0; rebase = true;   // …unless the sensor has gone quiet: then carry on with this one
+      console.warn('orientation sensor stalled; using deviceorientation');
+    }
     if (e.alpha == null && e.beta == null) return; if (kind !== 'sensor') kind = 'event';
     head.dev = [e.alpha || 0, e.beta || 0, e.gamma || 0];
     push(deviceQuat(e.alpha || 0, e.beta || 0, e.gamma || 0, 0), e.timeStamp || performance.now());
@@ -764,6 +775,8 @@ const ORI = (() => {
     const cb = (now, md) => {
       const cap = md.captureTime || 0;
       if (cap && cap < now && now - cap < 400) { const lag = now - cap; CAM.lag = CAM.n ? CAM.lag*.93 + lag*.07 : lag; CAM.n++; CAM.auto = CAM.n > 10; }
+      // the moment the picture about to be shown was taken, so windows move in step with each camera frame
+      CAM.shown = cap && cap < now && now - cap < 400 ? cap : now - camDelay(); CAM.shownAt = now;
       v.requestVideoFrameCallback(cb);
     };
     v.requestVideoFrameCallback(cb);
@@ -774,12 +787,18 @@ const ORI = (() => {
   function steady() { const now = performance.now(), d = camDelay(); if (held === null) held = d; const dt = Math.min(.1, (now - heldT)/1000); heldT = now; held += (d - held)*Math.min(1, dt*.5); return Math.round(held); }
   // which moment to draw the view for: the camera's moment in passthrough, a touch ahead otherwise
   const lag = () => S.syncCam !== false && S.env === 'reality' && typeof stream !== 'undefined' && stream ? steady() : 0;
-  return { push, startSensor, onEvent, at, watchCamera, camDelay, lag, CAM, get kind() { return kind; }, get ready() { return buf.length > 0; } };
+  // which moment to draw the head for. In passthrough, exactly when the camera frame on screen was taken: windows then
+  // step with the picture (30 fps cameras used to make them jiggle against it, drawn 60 times a second for an average delay)
+  function drawTime() {
+    const now = performance.now(), l = lag(); if (!l) return now;
+    return CAM.shownAt && now - CAM.shownAt < 150 ? CAM.shown : now - l;
+  }
+  return { push, startSensor, onEvent, at, watchCamera, camDelay, lag, drawTime, CAM, get kind() { return kind; }, get ready() { return buf.length > 0; } };
 })();
 const onOrient = e => ORI.onEvent(e);
 const baseQ = t => { const q = ORI.at(t); return q ? qMul(q, qAxis(0, 0, 1, -screenAngle()*D2R)) : null; };
 function updateHead() {
-  head.qT = performance.now() - (head.gyro ? ORI.lag() : 0);
+  head.qT = head.gyro ? ORI.drawTime() : performance.now();
   const qb = head.gyro ? baseQ(head.qT) : null;
   const q = qb ? qMul(qAxis(0, 1, 0, -(head.yawOffset + head.corr)), qb)
                : qMul(qAxis(0, 1, 0, head.lookYaw), qAxis(1, 0, 0, head.lookPitch));
@@ -787,7 +806,7 @@ function updateHead() {
   head.pitch = Math.asin(clamp(f[1], -1, 1)); head.yaw = Math.atan2(-f[0], -f[2]);
 }
 function recenter(show = true) {
-  const qb = head.gyro ? baseQ(performance.now() - ORI.lag()) : null;
+  const qb = head.gyro ? baseQ(ORI.drawTime()) : null;
   if (qb) { const f = qRot(qb, [0, 0, -1]); head.yawOffset = Math.atan2(-f[0], -f[2]); }
   else { head.lookYaw = 0; head.lookPitch = 0; }
   if (typeof TRK !== 'undefined') TRK.recentered();
