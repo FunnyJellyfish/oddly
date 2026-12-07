@@ -664,10 +664,13 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 
 /* ================= settings ================= */
 const DEF = { mode: 'stereo', ipd: 400, eyeSize: 1, eyeY: 0, depth: 60, camFov: 100, zoom: 1, camId: '', mirror: null,
-  pinchOn: 0.32, smooth: 0.5, skeleton: true, handCursor: true, frosted: false, stats: false, env: 'reality', timer: 0, lapId: '', lapFlip: false, track: true, camRoll: 0, camDX: 0, camDY: 0, lens: 0, lensGrid: false, camDelay: -1, camLever: .1, handPredict: true, syncCam: true, headSensor: 'new' };
+  pinchOn: 0.32, smooth: 0.5, skeleton: true, handCursor: true, frosted: false, stats: false, env: 'reality', timer: 0, lapId: '', lapFlip: false, track: false, camRoll: 0, camDX: 0, camDY: 0, lens: 0, lensGrid: false, camDelay: -1, camLever: .1, handPredict: true, syncCam: true, headSensor: 'new' };
 const S = { ...DEF };
 try { Object.assign(S, JSON.parse(localStorage.getItem('ovision') || '{}')); } catch {}
 const save = () => { try { localStorage.setItem('ovision', JSON.stringify(S)); } catch {} };
+// Room tracking (AlvaAR) drifts in plain rooms and dragged Home off to the side, so it's now off unless you turn it on.
+// Turn it off once for everyone who had the old default; after that, Settings decides.
+if (S.trackV !== 2) { S.track = false; S.trackV = 2; save(); }
 
 /* ================= math (three.js conventions) ================= */
 // view matrix for an eye: head rotation, head position (metres → mm), then the eye's sideways offset
@@ -3077,7 +3080,7 @@ const TRK = (() => {
   }
   function recentered() { head.corr = 0; if (T.anchored) T.anchored = false; T.target = head.pos.slice(); }
   function status() {
-    if (S.track === false) return 'Off';
+    if (S.track === false) return 'Off. Turning your head works as normal; walking around won’t move things.';
     if (T.state === 'unsupported') return 'Not supported on this browser';
     if (T.state === 'error') return 'Could not start';
     if (!stream) return 'Needs a camera';
@@ -6043,7 +6046,7 @@ const WIN = {
     ${slider('ipd', 260, 560, 'Lens spacing')}${slider('lens', 0, .6, 'Lens correction')}${slider('eyeSize', 0.6, 1, 'View size')}${slider('eyeY', -80, 80, 'Vertical offset')}${slider('depth', 0, 120, '3D depth')}
     ${toggle('frosted', 'Frosted glass')}
     <div class="sect lbl">CAMERA</div>
-    ${actRow('cam', 'Camera', '…')}${toggle('track', 'Room tracking')}<div class="sub trks" data-b="trkstat"></div>${slider('camFov', 40, 130, 'Field of view')}${slider('zoom', 1, 4, 'Zoom')}${toggle('mirror', 'Mirror camera')}
+    ${actRow('cam', 'Camera', '…')}${toggle('track', 'Room tracking (experimental)')}<div class="sub trks" data-b="trkstat"></div>${slider('camFov', 40, 130, 'Field of view')}${slider('zoom', 1, 4, 'Zoom')}${toggle('mirror', 'Mirror camera')}
     <div class="sect lbl">HANDS</div>
     ${actRow('lapcam', 'Lap camera', 'Off')}${toggle('lapFlip', 'Flip lap camera')}${toggle('handCursor', 'Hand circle selects')}${slider('pinchOn', 0.15, 0.6, 'Pinch sensitivity')}${slider('smooth', 0, 0.9, 'Smoothing')}${toggle('skeleton', 'Show hand skeleton')}
     <div class="sect lbl">SECURITY</div>
