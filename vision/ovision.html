@@ -721,7 +721,7 @@ const ORI = (() => {
   function push(q, t) {
     const last = buf[buf.length - 1]; if (last && t <= last.t) t = last.t + .1;
     if (last && last.q[0]*q[0] + last.q[1]*q[1] + last.q[2]*q[2] + last.q[3]*q[3] < 0) q = q.map(x => -x);   // keep neighbours on the same side
-    buf.push({ q, t }); if (buf.length > 2000) buf.shift();       // about 7 s: enough to line up camera motion with head motion
+    buf.push({ q, t }); if (buf.length > 2000) buf.shift();       // about 30 s: enough to line up camera motion with head motion
     if (!head.gyro) { head.gyro = true; head.dev = [0, 0, 0]; recenter(false); }
     else if (rebase) {                                    // switched sensors: they disagree on "forward", so keep facing exactly where you were
       rebase = false; const f = qRot(qMul(q, qAxis(0, 0, 1, -screenAngle()*D2R)), [0, 0, -1]);
@@ -773,11 +773,11 @@ const ORI = (() => {
      Some phones stamp camera frames late, so their "capture time" makes the picture look fresher than it is, and
      windows run ahead of it (jiggle) whenever your head moves a little. Instead: watch how the picture shifts from
      frame to frame, and find how long ago the gyroscope turned the same way. That gap is the real delay. */
-  const MO = { c: null, x: null, px: null, py: null, t: 0, samp: [], lastEst: 0 };
+  const MO = { c: null, x: null, px: null, py: null, t: 0, samp: [], lastEst: 0, busy: false, raw: [], since: 0, rest: 0 };
   const diff = a => { const o = new Float32Array(a.length - 1); for (let i = 1; i < a.length; i++) o[i - 1] = a[i] - a[i - 1]; return o; };
   function profiles(v) {                                  // the picture squashed to brightness per column and per row (edges only)
     if (!MO.c) { MO.c = document.createElement('canvas'); MO.c.width = 64; MO.c.height = 48; MO.x = MO.c.getContext('2d', { willReadFrequently: true }); }
-    MO.x.drawImage(v, 0, 0, 64, 48); const d = MO.x.getImageData(0, 0, 64, 48).data, px = new Float32Array(64), py = new Float32Array(48);
+    MO.x.drawImage(v, 0, 0); const d = MO.x.getImageData(0, 0, 64, 48).data, px = new Float32Array(64), py = new Float32Array(48);
     for (let y = 0; y < 48; y++) for (let x = 0; x < 64; x++) { const i = (y*64 + x)*4, l = d[i]*.3 + d[i + 1]*.59 + d[i + 2]*.11; px[x] += l; py[y] += l; }
     return [diff(px), diff(py)];
   }
@@ -789,7 +789,7 @@ const ORI = (() => {
   }
   const baseAt = t => buf.length && t >= buf[0].t ? qMul(at(t), qAxis(0, 0, 1, -screenAngle()*D2R)) : null;
   function estimate(now) {
-    const P = MO.samp.filter(s => s.t > now - 20000); CAM.samples = P.length; if (P.length < 30) return;
+    const P = MO.samp.filter(s => s.t > now - 20000).slice(-400); CAM.samples = P.length; if (P.length < 30) return;
     let bestL = -1, bestC = 0, cs = [];
     for (let L = 0; L <= 240; L += 4) {
       let hx = 0, hxx = 0, hyy = 0, vx = 0, vxx = 0, vyy = 0, n = 0;
@@ -800,35 +800,47 @@ const ORI = (() => {
       // sideways and up-down each line up on their own (a mirrored camera flips one), so add their strengths
       const c = (Math.abs(hx) + Math.abs(vx))/Math.sqrt((hxx + vxx)*(hyy + vyy) + 1e-12); cs.push(c); if (Math.abs(c) > Math.abs(bestC)) { bestC = c; bestL = L; }
     }
-    if (bestL < 0 || Math.abs(bestC) < .6) return;
+    if (bestL <= 0 || bestL >= 236 || Math.abs(bestC) < .6) return;                              // no clear peak (or stuck at an end): don't trust it
     const i = bestL/4; let L = bestL;                                                              // refine between the steps
     if (i > 0 && i < cs.length - 1) { const a = Math.abs(cs[i - 1]), b = Math.abs(cs[i]), c = Math.abs(cs[i + 1]), den = a - 2*b + c; if (den < 0) L += 4*.5*(a - c)/den; }
-    CAM.est = CAM.estN ? CAM.est*.7 + L*.3 : L; CAM.estN++; CAM.estC = bestC; CAM.lastGood = now;
+    // only believe it once three measurements in a row agree, then use the middle one
+    MO.raw.push(L); if (MO.raw.length > 3) MO.raw.shift(); CAM.estC = bestC;
+    if (MO.raw.length < 3 || Math.max(...MO.raw) - Math.min(...MO.raw) > 40) return;
+    const mid = MO.raw.slice().sort((a, b) => a - b)[1];
+    CAM.est = CAM.estN ? CAM.est*.5 + mid*.5 : mid; CAM.estN++; CAM.lastGood = now; MO.raw.length = 0;
   }
   function measure(v, now) {
-    // only while it's needed: until a few good measurements agree, then a fresh look every 20 s
-    if (S.camDelay >= 0 || S.env !== 'reality' || (CAM.estN >= 6 && now - CAM.lastGood < 20000 && now - MO.lastEst < 20000)) { MO.px = null; return; }
-    let p; try { p = profiles(v); } catch { return; }
-    if (MO.px && now - MO.t < 300) MO.samp.push({ t: now, t0: MO.t, dx: shift(MO.px, p[0]), dy: shift(MO.py, p[1]) });
-    MO.px = p[0]; MO.py = p[1]; MO.t = now;
-    while (MO.samp.length && MO.samp[0].t < now - 20500) MO.samp.shift();
-    if (now - MO.lastEst > 1000) { MO.lastEst = now; estimate(now); }
+    // only while it's needed (until it has settled, then a fresh look every 30 s), about 15 times a second, and never
+    // blocking: the camera picture lives on the graphics chip, so it's shrunk there in the background before it's read
+    const off = S.camDelay >= 0 || S.env !== 'reality' || now < MO.rest || (CAM.estN >= 2 && now - CAM.lastGood < 30000);
+    if (off) { MO.px = null; MO.since = 0; return; }
+    if (MO.busy || now - MO.t < 60 || !window.createImageBitmap) return;
+    if (!MO.since) MO.since = now;
+    if (!CAM.estN && now - MO.since > 45000) { MO.rest = now + 60000; MO.since = 0; MO.samp.length = 0; return; }   // can't tell (too still, or a plain wall): try again later
+    MO.busy = true;
+    createImageBitmap(v, { resizeWidth: 64, resizeHeight: 48, resizeQuality: 'low' }).then(bmp => {
+      MO.busy = false; let p; try { p = profiles(bmp); } catch { return; } finally { bmp.close && bmp.close(); }
+      if (MO.px && now - MO.t < 300) MO.samp.push({ t: now, t0: MO.t, dx: shift(MO.px, p[0]), dy: shift(MO.py, p[1]) });
+      MO.px = p[0]; MO.py = p[1]; MO.t = now;
+      while (MO.samp.length && MO.samp[0].t < now - 20500) MO.samp.shift();
+      const t = performance.now(); if (t - MO.lastEst > 1500) { MO.lastEst = t; estimate(now); }
+    }).catch(() => { MO.busy = false; MO.rest = performance.now() + 60000; });
   }
   // the camera: Chrome tells us when each frame was captured (if the camera reports it)
   function watchCamera(v) {
     if (!v || !v.requestVideoFrameCallback || v._oriWatch) return; v._oriWatch = true;
     const cb = (now, md) => {
+      v.requestVideoFrameCallback(cb);                    // first, so nothing below can ever stop the camera watch
       const cap = md.captureTime || 0;
       if (cap && cap < now && now - cap < 400) { const lag = now - cap; CAM.lag = CAM.n ? CAM.lag*.93 + lag*.07 : lag; CAM.n++; CAM.auto = CAM.n > 10; }
-      measure(v, now);
+      try { measure(v, now); } catch (e) { console.warn('camera delay', e); }
       // the moment the picture about to be shown was taken, so windows move in step with each camera frame
       CAM.shown = CAM.estN || !(cap && cap < now && now - cap < 400) ? now - camDelay() : cap; CAM.shownAt = now;
-      v.requestVideoFrameCallback(cb);
     };
     v.requestVideoFrameCallback(cb);
   }
   // how old the camera picture is, in ms: your setting, else measured from motion, else the camera's own stamp, else a guess
-  const camDelay = () => S.camDelay >= 0 ? S.camDelay : CAM.estN ? clamp(CAM.est, 10, 250) : CAM.auto ? clamp(CAM.lag + 8, 20, 250) : 90;
+  const camDelay = () => S.camDelay >= 0 ? S.camDelay : CAM.estN ? clamp(CAM.est, 20, 220) : CAM.auto ? clamp(CAM.lag + 8, 20, 250) : 90;
   let held = null, heldT = 0;
   function steady() { const now = performance.now(), d = camDelay(); if (held === null) held = d; const dt = Math.min(.1, (now - heldT)/1000); heldT = now; held += (d - held)*Math.min(1, dt*.5); return Math.round(held); }
   // which moment to draw the view for: the camera's moment in passthrough, a touch ahead otherwise
@@ -8519,7 +8531,7 @@ function loop() {
     if (WIN.about.open && !(fN % 2)) updateAbout();
     if (WIN.settings.open) bind('trkstat', TRK.status());
     if (LK.until > Date.now() && LK.mode === 'locked') bind('lockmsg', `Too many tries. Wait ${Math.ceil((LK.until - Date.now())/1000)} seconds`);
-    if (S.stats) bind('stats', `${fps.toFixed(0)} fps · hands ${landmarker ? trackFps.toFixed(0) + ' fps ' + trackMs.toFixed(0) + ' ms ' + handDelegate + (handW ? ' worker' : '') : handsFailed ? 'off' : 'loading'} · head ${ORI.kind} · cam delay ${Math.round(ORI.camDelay())} ms${ORI.CAM.auto ? '' : S.camDelay >= 0 ? ' (set)' : ' (guess)'}\n` +
+    if (S.stats) bind('stats', `${fps.toFixed(0)} fps · hands ${landmarker ? trackFps.toFixed(0) + ' fps ' + trackMs.toFixed(0) + ' ms ' + handDelegate + (handW ? ' worker' : '') : handsFailed ? 'off' : 'loading'} · head ${ORI.kind} · cam delay ${Math.round(ORI.camDelay())} ms${S.camDelay >= 0 ? ' (set)' : ORI.CAM.estN ? ' (measured)' : ORI.CAM.auto ? ' (camera)' : ' (guess)'}\n` +
       `${head.gyro ? 'gyro' : 'drag'} yaw ${(head.yaw/D2R).toFixed(0)}° pitch ${(head.pitch/D2R).toFixed(0)}° · ${S.zoom.toFixed(1)}× · ${GL.ok ? 'glass' : 'basic'}\n` +
       (hands.map((h, i) => `hand ${i + 1} ${h.pinching ? 'PINCH' : 'open'} ${h.ratio.toFixed(2)}`).join(' · ') || 'no hands') +
       (LAP.stream ? `\nlap ${LAP.fps.toFixed(0)} fps · ${LAP.ratio == null ? 'no hand' : (lapSrc.pinching ? 'PINCH ' : 'open ') + LAP.ratio.toFixed(2)}` : ''));
