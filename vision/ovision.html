@@ -689,6 +689,9 @@ const camCSS = e => `matrix3d(${[e[0],-e[1],e[2],e[3],e[4],-e[5],e[6],e[7],e[8],
 const objCSS = e => `translate(-50%,-50%) matrix3d(${[e[0],e[1],e[2],e[3],-e[4],-e[5],-e[6],-e[7],e[8],e[9],e[10],e[11],e[12],e[13],e[14],e[15]].map(n)})`;
 const dirOf = (yaw, pitch) => [-Math.cos(pitch)*Math.sin(yaw), Math.sin(pitch), -Math.cos(pitch)*Math.cos(yaw)];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+// Wait for a browser promise, but never for long: on some Android phones, locking the screen to landscape
+// in fullscreen never answers until you leave fullscreen, which used to freeze startup on the logo.
+const briefly = (f, ms = 1200) => { let p; try { p = Promise.resolve(f()).catch(() => {}); } catch { p = Promise.resolve(); } return Promise.race([p, new Promise(r => setTimeout(r, ms))]); };
 
 /* ================= Oddly logo ================= */
 const LOGO_G = `<g fill="none" stroke-linecap="round" stroke-width="54">
@@ -4688,8 +4691,8 @@ const UP = (() => {
   }
   async function back() {
     G.on = false; box().hidden = true;
-    try { if (!document.fullscreenElement) await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); } catch {}
-    try { await screen.orientation.lock('landscape'); } catch {}
+    if (!document.fullscreenElement) await briefly(() => document.documentElement.requestFullscreen({ navigationUI: 'hide' }));
+    await briefly(() => screen.orientation.lock('landscape'));
     audio();
     await loadMedia(); TH.refresh(); MUS.load();
     if (G.focus && WIN[G.focus]) openWin(G.focus);
@@ -8390,11 +8393,15 @@ const DD = (() => {
 let fps = 0, fN = 0, fT = performance.now(), started = false;
 let lastT = performance.now();
 /* the boot card hangs in space in front of where you were looking when it started; look around and it stays put */
-let bootAnchor = null, bootGyro = false;
+let bootAnchor = null, bootGyro = false, bootOff = 0;
 function bootTick() {
   const e0 = eyes[0]; if (e0.boot.classList.contains('gone')) return;
   if (!bootAnchor || (head.gyro && !bootGyro)) { bootAnchor = qRot(head.q, [0, 0, -1]); bootGyro = head.gyro; }
-  const qi = qConj(head.q), v = qRot(qi, bootAnchor), up = qRot(qi, [0, 1, 0]), roll = Math.atan2(up[0], up[1]);
+  const qi = qConj(head.q); let v = qRot(qi, bootAnchor);
+  // if the card has been off screen for half a second (the screen turned, or the sensor jumped), bring it back in front
+  const off = v[2] > -.15 || Math.abs(e0.persp*v[0]/-v[2]) > e0.w*.4 || Math.abs(e0.persp*v[1]/-v[2]) > e0.h*.4;
+  if (!off) bootOff = 0; else if (!bootOff) bootOff = performance.now(); else if (performance.now() - bootOff > 500) { bootAnchor = qRot(head.q, [0, 0, -1]); bootOff = 0; v = qRot(qi, bootAnchor); }
+  const up = qRot(qi, [0, 1, 0]), roll = Math.atan2(up[0], up[1]);
   for (const e of eyes) if (e.on) {
     const inn = e.boot.firstElementChild, z = -v[2];
     if (z < .15) { inn.style.visibility = 'hidden'; } else {
@@ -8456,8 +8463,9 @@ async function start(mode) {
   S.mode = mode; save();
   $('#setup').style.display = 'none'; document.body.classList.add('started');
   layout(); syncSettings(); setCamMode('photo'); renderNotes(); bindHTML('mplay', ICON.play); bind('count', '0'); bind('pzoomv', '1.0×');
-  try { await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); } catch {}
-  try { await screen.orientation.lock('landscape'); } catch {}
+  await briefly(() => document.documentElement.requestFullscreen({ navigationUI: 'hide' }));
+  await briefly(() => screen.orientation.lock('landscape'));
+  setTimeout(layout, 300);                                   // the screen may still be turning
   try { if (navigator.wakeLock) { const lock = () => navigator.wakeLock.request('screen').catch(() => {}); lock(); document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && lock()); } } catch {}
   try { if (typeof DeviceOrientationEvent !== 'undefined' && DeviceOrientationEvent.requestPermission) await DeviceOrientationEvent.requestPermission(); } catch {}
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch {}
