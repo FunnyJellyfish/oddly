@@ -4654,7 +4654,7 @@ const UP = (() => {
       <div class="upcats">${CATS.map(([id, name, sub, accept, emo, bg]) => `<label class="upcat ${G.focus === id ? 'on' : ''}"><input type="file" multiple accept="${accept}" data-cat="${id}">
         <i style="background:${bg}">${emo}</i><b>${name}</b><span>${sub}</span><em>Choose files</em></label>`).join('')}</div>
       <div class="upapps"><h3>Make your own apps</h3>
-        <p>Give an AI chatbot (Claude, ChatGPT, Gemini…) the <a href="APP_MAKER_GUIDE.txt" target="_blank" download>App Maker Guide</a> and describe the app you want. Add the file it gives back with <b>Apps</b> above, or paste its text here:</p>
+        <p>Give an AI chatbot (Claude, ChatGPT, Gemini…) the App Maker Guide (copy it on the <a href="app/" target="_blank">App Maker page</a>) and describe the app you want. Add the file it gives back with <b>Apps</b> above, or paste its text here:</p>
         <textarea data-up-paste placeholder="// oVision app&#10;// name: …" spellcheck="false"></textarea><button class="hwpri" data-up="paste">Add app</button>
         ${UAPP.list.length ? `<div class="upinst">${UAPP.list.map(a => `<div><i style="background:linear-gradient(135deg,${a.c1},${a.c2})">${esc(a.icon)}</i><b>${esc(a.name)}</b><button data-up="rm:${a.id}">Remove</button></div>`).join('')}</div>` : ''}</div>
       <div class="uplog">${G.busy ? `<div class="upbusy">Adding ${G.busy} file${G.busy > 1 ? 's' : ''}… keep this screen open.</div>` : ''}${G.log.map(l => `<div class="${l.ok ? '' : 'bad'}">${l.ok ? '✓' : '✕'} ${esc(l.t)}</div>`).join('')}</div>
