@@ -28,7 +28,9 @@ Exactly one file of JavaScript, in a single code block, that starts with this he
 - icon: ONE emoji. It's drawn on the Home screen.
 - color: one or two hex colors for the round Home icon's background gradient.
 - size: the app window in pixels, width x height. Allowed: 320–960 wide, 220–720
-  tall. 640x420 is a good default. The window does NOT scroll, so everything must fit.
+  tall. 640x420 is a good default. The window does NOT scroll, so everything must fit,
+  on every screen of the app. Leave about 40 px spare at the bottom, because fonts
+  differ a little between phones.
 
 Tell the person to save it as a .txt file (for example pizza-timer.txt), or to copy
 the text. Then, on oVision: open the Upload app, and either tap "Apps" to choose
@@ -226,7 +228,11 @@ ui();
 [ ] The first line is "// oVision app", followed by the name, icon, color and size lines.
 [ ] No document, window.*, localStorage, fetch, import or URLs. Only ov.*.
 [ ] Every button uses data-tap and is handled in ov.on("tap", …).
-[ ] Everything fits in the size you chose. No scrolling.
+[ ] Everything fits in the size you chose. No scrolling. Add up the heights of
+    your TALLEST screen (often the results or game-over screen, or a question
+    with its answer shown): text, buttons, gaps, padding and any <br>. Anything
+    taller than the window gets cut off at the top and bottom. If it's close,
+    make the size taller or remove spacing.
 [ ] Big text and targets, and feedback on every pinch.
 [ ] Saved data is read from ov.data at startup and handles null.
 [ ] The whole app is in ONE code block, so the person can copy it in one go.
