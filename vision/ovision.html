@@ -717,11 +717,11 @@ const deviceQuat = (a, b, g, o) => qMul(qMul(qEulerYXZ(b*D2R, a*D2R, -g*D2R), q1
    instead of running ahead of it when you turn. */
 const ORI = (() => {
   const buf = []; let sensor = null, kind = 'none', rebase = false, lastSensorT = 0, lastEventT = 0, sensorLiveSince = 0;
-  const CAM = { cap: 0, lag: 0, n: 0, auto: false, shown: 0, shownAt: 0 };     // measured camera delay; when the frame on screen was taken
+  const CAM = { cap: 0, lag: 0, n: 0, auto: false, shown: 0, shownAt: 0, est: 0, estN: 0, estC: 0, lastGood: 0 };     // measured camera delay; when the frame on screen was taken
   function push(q, t) {
     const last = buf[buf.length - 1]; if (last && t <= last.t) t = last.t + .1;
     if (last && last.q[0]*q[0] + last.q[1]*q[1] + last.q[2]*q[2] + last.q[3]*q[3] < 0) q = q.map(x => -x);   // keep neighbours on the same side
-    buf.push({ q, t }); if (buf.length > 160) buf.shift();
+    buf.push({ q, t }); if (buf.length > 2000) buf.shift();       // about 7 s: enough to line up camera motion with head motion
     if (!head.gyro) { head.gyro = true; head.dev = [0, 0, 0]; recenter(false); }
     else if (rebase) {                                    // switched sensors: they disagree on "forward", so keep facing exactly where you were
       rebase = false; const f = qRot(qMul(q, qAxis(0, 0, 1, -screenAngle()*D2R)), [0, 0, -1]);
@@ -766,8 +766,53 @@ const ORI = (() => {
     const n = buf.length; if (!n) return null;
     if (t >= buf[n - 1].t) return buf[n - 1].q;         // newer than the newest reading: just use the newest (guessing ahead magnifies sensor noise)
     if (t <= buf[0].t) return buf[0].q;
-    let i = n - 2; while (i > 0 && buf[i].t > t) i--;
-    const a = buf[i], b = buf[i + 1]; return slerp(a.q, b.q, (t - a.t)/((b.t - a.t) || 1));
+    let lo = 0, hi = n - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (buf[m].t <= t) lo = m; else hi = m; }
+    const a = buf[lo], b = buf[hi]; return slerp(a.q, b.q, (t - a.t)/((b.t - a.t) || 1));
+  }
+  /* ---- measuring the camera delay from motion ----
+     Some phones stamp camera frames late, so their "capture time" makes the picture look fresher than it is, and
+     windows run ahead of it (jiggle) whenever your head moves a little. Instead: watch how the picture shifts from
+     frame to frame, and find how long ago the gyroscope turned the same way. That gap is the real delay. */
+  const MO = { c: null, x: null, px: null, py: null, t: 0, samp: [], lastEst: 0 };
+  const diff = a => { const o = new Float32Array(a.length - 1); for (let i = 1; i < a.length; i++) o[i - 1] = a[i] - a[i - 1]; return o; };
+  function profiles(v) {                                  // the picture squashed to brightness per column and per row (edges only)
+    if (!MO.c) { MO.c = document.createElement('canvas'); MO.c.width = 64; MO.c.height = 48; MO.x = MO.c.getContext('2d', { willReadFrequently: true }); }
+    MO.x.drawImage(v, 0, 0, 64, 48); const d = MO.x.getImageData(0, 0, 64, 48).data, px = new Float32Array(64), py = new Float32Array(48);
+    for (let y = 0; y < 48; y++) for (let x = 0; x < 64; x++) { const i = (y*64 + x)*4, l = d[i]*.3 + d[i + 1]*.59 + d[i + 2]*.11; px[x] += l; py[y] += l; }
+    return [diff(px), diff(py)];
+  }
+  function shift(a, b, M = 6) {                           // how many pixels b has slid relative to a (sub-pixel)
+    const n = a.length, e = []; let best = 0, bv = Infinity;
+    for (let s = -M; s <= M; s++) { let sum = 0; for (let i = M; i < n - M; i++) { const d = a[i] - b[i + s]; sum += d*d; } e.push(sum); if (sum < bv) { bv = sum; best = s; } }
+    const i = best + M; if (i > 0 && i < e.length - 1) { const den = e[i - 1] - 2*e[i] + e[i + 1]; if (den > 0) return best + .5*(e[i - 1] - e[i + 1])/den; }
+    return best;
+  }
+  const baseAt = t => buf.length && t >= buf[0].t ? qMul(at(t), qAxis(0, 0, 1, -screenAngle()*D2R)) : null;
+  function estimate(now) {
+    const P = MO.samp.filter(s => s.t > now - 20000); CAM.samples = P.length; if (P.length < 30) return;
+    let bestL = -1, bestC = 0, cs = [];
+    for (let L = 0; L <= 240; L += 4) {
+      let hx = 0, hxx = 0, hyy = 0, vx = 0, vxx = 0, vyy = 0, n = 0;
+      for (const s of P) { const a = baseAt(s.t0 - L), b = baseAt(s.t - L); if (!a || !b) continue;
+        const r = qMul(qConj(a), b), k = r[3] < 0 ? -2 : 2, yaw = r[1]*k, pit = r[0]*k;          // how the head turned between the two frames
+        hx += s.dx*yaw; hxx += s.dx*s.dx; hyy += yaw*yaw; vx += s.dy*pit; vxx += s.dy*s.dy; vyy += pit*pit; n++; }
+      if (n < 25 || (hyy + vyy)/n < 2e-5) { cs.push(0); continue; }                               // you held too still to tell
+      // sideways and up-down each line up on their own (a mirrored camera flips one), so add their strengths
+      const c = (Math.abs(hx) + Math.abs(vx))/Math.sqrt((hxx + vxx)*(hyy + vyy) + 1e-12); cs.push(c); if (Math.abs(c) > Math.abs(bestC)) { bestC = c; bestL = L; }
+    }
+    if (bestL < 0 || Math.abs(bestC) < .6) return;
+    const i = bestL/4; let L = bestL;                                                              // refine between the steps
+    if (i > 0 && i < cs.length - 1) { const a = Math.abs(cs[i - 1]), b = Math.abs(cs[i]), c = Math.abs(cs[i + 1]), den = a - 2*b + c; if (den < 0) L += 4*.5*(a - c)/den; }
+    CAM.est = CAM.estN ? CAM.est*.7 + L*.3 : L; CAM.estN++; CAM.estC = bestC; CAM.lastGood = now;
+  }
+  function measure(v, now) {
+    // only while it's needed: until a few good measurements agree, then a fresh look every 20 s
+    if (S.camDelay >= 0 || S.env !== 'reality' || (CAM.estN >= 6 && now - CAM.lastGood < 20000 && now - MO.lastEst < 20000)) { MO.px = null; return; }
+    let p; try { p = profiles(v); } catch { return; }
+    if (MO.px && now - MO.t < 300) MO.samp.push({ t: now, t0: MO.t, dx: shift(MO.px, p[0]), dy: shift(MO.py, p[1]) });
+    MO.px = p[0]; MO.py = p[1]; MO.t = now;
+    while (MO.samp.length && MO.samp[0].t < now - 20500) MO.samp.shift();
+    if (now - MO.lastEst > 1000) { MO.lastEst = now; estimate(now); }
   }
   // the camera: Chrome tells us when each frame was captured (if the camera reports it)
   function watchCamera(v) {
@@ -775,14 +820,15 @@ const ORI = (() => {
     const cb = (now, md) => {
       const cap = md.captureTime || 0;
       if (cap && cap < now && now - cap < 400) { const lag = now - cap; CAM.lag = CAM.n ? CAM.lag*.93 + lag*.07 : lag; CAM.n++; CAM.auto = CAM.n > 10; }
+      measure(v, now);
       // the moment the picture about to be shown was taken, so windows move in step with each camera frame
-      CAM.shown = cap && cap < now && now - cap < 400 ? cap : now - camDelay(); CAM.shownAt = now;
+      CAM.shown = CAM.estN || !(cap && cap < now && now - cap < 400) ? now - camDelay() : cap; CAM.shownAt = now;
       v.requestVideoFrameCallback(cb);
     };
     v.requestVideoFrameCallback(cb);
   }
-  // how old the camera picture is, in ms
-  const camDelay = () => S.camDelay >= 0 ? S.camDelay : CAM.auto ? clamp(CAM.lag + 8, 20, 250) : 90;
+  // how old the camera picture is, in ms: your setting, else measured from motion, else the camera's own stamp, else a guess
+  const camDelay = () => S.camDelay >= 0 ? S.camDelay : CAM.estN ? clamp(CAM.est, 10, 250) : CAM.auto ? clamp(CAM.lag + 8, 20, 250) : 90;
   let held = null, heldT = 0;
   function steady() { const now = performance.now(), d = camDelay(); if (held === null) held = d; const dt = Math.min(.1, (now - heldT)/1000); heldT = now; held += (d - held)*Math.min(1, dt*.5); return Math.round(held); }
   // which moment to draw the view for: the camera's moment in passthrough, a touch ahead otherwise
