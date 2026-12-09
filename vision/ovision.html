@@ -256,6 +256,28 @@ body.gl .win{background:transparent;box-shadow:0 28px 60px rgba(0,0,0,.28)}
 .throw .pill{min-width:46px;height:42px}.throw .pill.thpbig{min-width:56px}.throw .zv{white-space:nowrap;flex:none}.throw .btnp{height:42px;font-size:14px}
 .thimmw{width:960px;height:540px;padding:0;border-radius:18px;overflow:hidden;background:#000;box-shadow:0 0 60px rgba(120,140,255,.18)}
 .thimmw video{width:100%;height:100%;object-fit:contain;display:block}
+.thimmw{position:relative}.thimmw video{position:absolute;inset:0}
+.thyt{position:absolute;inset:0;z-index:1;background:#000;display:none}.thyt:not(:empty){display:block}.thyt iframe{width:100%;height:100%;border:0;display:block;pointer-events:none}
+.thshield{position:absolute;inset:0;z-index:1;display:none}.thshield.on{display:block}
+.thwait{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:none;align-items:center;gap:12px;font:600 17px var(--body);color:#fff;background:rgba(0,0,0,.6);padding:12px 20px;border-radius:999px}.thwait.on{display:flex}
+.thwait i{width:18px;height:18px;border-radius:50%;border:3px solid rgba(255,255,255,.25);border-top-color:#ff3b3b;animation:ytspin .8s linear infinite}
+@keyframes ytspin{to{transform:rotate(360deg)}}
+.ytlogo{display:inline-grid;place-items:center;width:26px;height:18px;border-radius:5px;background:#ff1f1f;color:#fff;font-size:10px;margin-right:6px}
+.thytp{position:absolute;inset:0;z-index:2;display:none;background:rgba(14,15,24,.93);flex-direction:column}.thytp.on{display:flex}
+.ytbar{display:flex;gap:8px;align-items:center;padding:12px 14px 8px}.ytbar .pill{min-width:44px;height:42px;font-size:18px}.ytbar .btnp{height:42px;font-size:14px}
+.ytfield{flex:1;height:42px;display:flex;align-items:center;gap:8px;padding:0 14px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);font-size:16px;overflow:hidden;white-space:nowrap}
+.ytfield.hov{background:rgba(255,255,255,.17)}.ytq{overflow:hidden;text-overflow:ellipsis}.ytq .dim{color:var(--dim)}
+.ytcaret{display:inline-block;width:2px;height:18px;background:#ff3b3b;vertical-align:-3px;margin-left:1px;animation:ytblink 1s steps(1) infinite}@keyframes ytblink{50%{opacity:0}}
+.ytmicb.on{background:#ff3b3b;color:#fff;animation:ytpulse 1s ease-in-out infinite}@keyframes ytpulse{50%{box-shadow:0 0 0 8px rgba(255,59,59,.25)}}
+.ytchips{display:flex;gap:6px;padding:0 14px 8px;overflow:hidden;flex-wrap:nowrap}.ytchips .pill{height:34px;font-size:13px;padding:0 11px;white-space:nowrap;flex:none}
+.thytp .ytscroll{flex:1;min-height:0;height:auto}.thytp .inner{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:4px 14px 14px}
+.ytsec{grid-column:1/-1;color:var(--dim);font-size:13px;margin-top:4px}.ytrec{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}.ytrec .pill{height:34px;font-size:13px;padding:0 12px}
+.thmeta.yt{padding-right:0}.thmeta.yt b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:13px;line-height:1.25}
+.ththumb span.live{background:#e01b1b;color:#fff}.thitem.ytno{opacity:.4}.ytsel{background:rgba(80,140,255,.45);border-radius:4px}
+.ytspin{animation:ytspin 1.4s linear infinite;display:inline-block;color:#ff3b3b}
+.ytkb{position:absolute;left:0;right:0;bottom:0;z-index:3;display:none;padding:10px 12px 12px;background:rgba(24,25,36,.97);border-top:1px solid rgba(255,255,255,.12)}.ytkb.on{display:block}
+.ytkr{display:flex;gap:5px;justify-content:center;margin-top:5px}.ytk{flex:1;max-width:66px;height:44px;display:grid;place-items:center;border-radius:10px;background:rgba(255,255,255,.12);font:500 19px var(--body)}
+.ytk.hov{background:rgba(255,255,255,.3)}.ytk.press{background:rgba(255,255,255,.45)}.ytk.wide{max-width:110px;font-size:14px}.ytk.space{max-width:300px;flex:3;font-size:14px;color:var(--dim)}.ytk.go{background:#ff3b3b;color:#fff}
 .thbarw{width:900px;padding:14px 16px;background:rgba(18,19,28,.9);border-radius:26px;font-family:var(--body)}
 
 .ssw{width:480px;padding:18px 20px 16px;font-family:var(--body)}
@@ -560,6 +582,8 @@ body.mcplay .ghud{display:block}
 #up{position:fixed;inset:0;z-index:61;overflow:auto;background:radial-gradient(120% 90% at 50% 0%,#14303a,#07080d 70%);color:#fff;font-family:var(--body);display:flex;padding:16px}#up[hidden]{display:none}
 #up .upcard{margin:auto;width:100%;max-width:900px}.uphead{display:flex;align-items:center;gap:14px}.uphead>div{flex:1}#up h2{font:650 28px/1.1 var(--disp);margin:0 0 4px}#up p{color:rgba(255,255,255,.8);margin:4px 0}
 .upapps{margin:6px 0 14px;padding:16px;border-radius:20px;background:rgba(255,255,255,.05)}.upapps h3{margin:0 0 4px;font:650 19px var(--disp)}.upapps a{color:#7dffcf}
+.uprow{display:flex;gap:8px;align-items:center;margin:10px 0;flex-wrap:wrap}.uprow input{flex:1;min-width:180px;height:44px;box-sizing:border-box;border-radius:14px;border:0;padding:0 12px;background:rgba(0,0,0,.35);color:#fff;font:14px var(--mono)}
+.uprow button{height:44px}.upyt h3{display:flex;align-items:center}
 .upapps textarea{width:100%;box-sizing:border-box;height:110px;margin:10px 0;border-radius:14px;border:0;padding:12px;background:rgba(0,0,0,.35);color:#fff;font:13px var(--mono);resize:vertical}
 .upinst{display:flex;flex-direction:column;gap:8px;margin-top:14px}.upinst>div{display:flex;align-items:center;gap:10px}.upinst i{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:20px}.upinst b{flex:1}
 .upinst button{border:0;border-radius:12px;padding:8px 14px;background:rgba(255,255,255,.1);color:#fff;font:inherit}
@@ -1426,9 +1450,199 @@ const TH = (() => {
     catch (e) { console.warn(e); toast('Not enough space to add that video'); }
   }
 
+  /* ---------- YouTube: search and stream on the big screen ----------
+     Search goes through Piped/Invidious (open YouTube front-ends that allow web apps to ask them),
+     or through your own YouTube Data API key if you saved one on the Upload screen.
+     Videos play in YouTube's own embedded player: one per eye, the second one muted and kept in step. */
+  const YT = { q: '', results: [], status: '', busy: false, kb: false, players: [], imm: false, go: true, t: 0, vid: null, lead: .15, syncT: 0, seekT: 0, startT: 0, ok: false, mic: null, tab: 'home' };
+  const PIPED = ['https://api.piped.private.coffee', 'https://pipedapi.ducks.party', 'https://pipedapi.kavin.rocks', 'https://pipedapi.adminforge.de', 'https://api.piped.yt', 'https://pipedapi.reallyaweso.me', 'https://pipedapi.leptons.xyz'];
+  const INV = ['https://inv.nadeko.net', 'https://invidious.nerdvpn.de', 'https://yewtu.be'];
+  const TOPICS = [['🔥', 'Trending', ''], ['🎵', 'Music', 'music video'], ['🎮', 'Gaming', 'gaming'], ['🌿', 'Nature 4K', 'nature 4k relaxing'], ['🚀', 'Space', 'space documentary'], ['😂', 'Comedy', 'funny videos'], ['🔬', 'Science', 'science explained'], ['⚽', 'Sports', 'sports highlights']];
+  const ls = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch { return d; } };
+  const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+  let ytRecent = ls('otheater-yt', []), ytSearches = ls('otheater-ytq', []), ytBlocked = [];   // videos whose owner turned off embedding (remembered until oVision restarts)
+  const ytKey = () => ls('otheater-ytkey', '');
+  const ytId = s => { s = String(s || '').trim(); if (/^[\w-]{11}$/.test(s)) return s;
+    const m = s.match(/(?:youtu\.be\/|[?&]v=|\/(?:embed|shorts|live|v)\/)([\w-]{11})/); return m ? m[1] : null; };
+  const ytThumb = id => `https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
+  const views = n => n >= 1e9 ? (n/1e9).toFixed(1) + 'B views' : n >= 1e6 ? (n/1e6).toFixed(1) + 'M views' : n >= 1e3 ? Math.round(n/1e3) + 'K views' : n > 0 ? n + ' views' : '';
+  async function getJSON(url, ms = 6000) {
+    const ac = new AbortController(), t = setTimeout(() => ac.abort(), ms);
+    try { const r = await fetch(url, { signal: ac.signal, credentials: 'omit' }); if (!r.ok) throw new Error('HTTP ' + r.status); return await r.json(); } finally { clearTimeout(t); }
+  }
+  const fromPiped = list => (Array.isArray(list) ? list : list.items || []).filter(x => x && (x.type === 'stream' || !x.type) && x.url && !x.isShort)
+    .map(x => ({ id: ytId(x.url), title: x.title, ch: x.uploaderName || '', dur: x.duration > 0 ? x.duration : 0, live: x.duration === -1 && x.uploaded === -1, views: x.views || 0 })).filter(x => x.id);
+  const fromInv = list => (list || []).filter(x => x.type === 'video' && x.videoId)
+    .map(x => ({ id: x.videoId, title: x.title, ch: x.author || '', dur: x.lengthSeconds || 0, live: !!x.liveNow, views: x.viewCount || 0 }));
+  const isoDur = s => { const m = String(s || '').match(/P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/); return m ? ((+m[1] || 0)*86400 + (+m[2] || 0)*3600 + (+m[3] || 0)*60 + (+m[4] || 0)) : 0; };
+  async function viaKey(q, key) {
+    const region = (navigator.language.split('-')[1] || 'US').toUpperCase();
+    const s = q ? await getJSON(`https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&maxResults=24&q=${encodeURIComponent(q)}&key=${encodeURIComponent(key)}`)
+      : await getJSON(`https://www.googleapis.com/youtube/v3/videos?part=snippet,contentDetails,statistics&chart=mostPopular&maxResults=24&regionCode=${region}&key=${encodeURIComponent(key)}`);
+    const ids = s.items.map(x => typeof x.id === 'string' ? x.id : x.id.videoId).filter(Boolean);
+    let det = q ? null : s; try { if (!det && ids.length) det = await getJSON(`https://www.googleapis.com/youtube/v3/videos?part=contentDetails,statistics,snippet&id=${ids.join(',')}&key=${encodeURIComponent(key)}`); } catch {}
+    const by = {}; for (const d of (det && det.items) || []) by[d.id] = d;
+    const dec = t => { const el = document.createElement('textarea'); el.innerHTML = t; return el.value; };
+    return ids.map(id => { const d = by[id], sn = (d || s.items.find(x => (x.id.videoId || x.id) === id)).snippet;
+      return { id, title: dec(sn.title), ch: dec(sn.channelTitle || ''), dur: d ? isoDur(d.contentDetails.duration) : 0, live: sn.liveBroadcastContent === 'live', views: d ? +d.statistics.viewCount || 0 : 0 }; });
+  }
+  // ask the last front-end that worked first, then all the others at once and take the first good answer
+  async function find(q) {
+    const key = ytKey();
+    if (key) { try { return await viaKey(q, key); } catch (e) { console.warn('yt key', e); YT.status = 'Your YouTube key did not work, so the open search was used.'; } }
+    const region = (navigator.language.split('-')[1] || 'US').toUpperCase();
+    const url = (base, inv) => inv ? (q ? `${base}/api/v1/search?q=${encodeURIComponent(q)}&type=video` : `${base}/api/v1/trending?region=${region}`)
+      : (q ? `${base}/search?q=${encodeURIComponent(q)}&filter=videos` : `${base}/trending?region=${region}`);
+    const ask = async (base, inv, ms) => { const r = (inv ? fromInv : fromPiped)(await getJSON(url(base, inv), ms)); if (!r.length) throw new Error('empty'); lsSet('otheater-ytsrc', base); return r; };
+    const good = ls('otheater-ytsrc', ''), all = [...PIPED.map(b => [b, false]), ...INV.map(b => [b, true])];
+    const first = all.find(([b]) => b === good);
+    if (first) { try { return await ask(first[0], first[1], 5000); } catch {} }
+    return Promise.any(all.filter(x => x !== first).map(([b, inv]) => ask(b, inv, 9000)));
+  }
+  async function ytSearch(q, autoplay) {
+    q = String(q || '').trim(); YT.q = q; YT.tab = 'results'; YT.busy = true; YT.status = ''; YT.results = []; ytPanel(true); renderYT();
+    if (q) { ytSearches = [q, ...ytSearches.filter(x => x.toLowerCase() !== q.toLowerCase())].slice(0, 6); lsSet('otheater-ytq', ytSearches); }
+    const my = YT.reqN = (YT.reqN || 0) + 1;
+    try {
+      const r = await find(q); if (my !== YT.reqN) return;
+      YT.results = r.slice(0, 30); YT.status = r.length ? '' : 'Nothing found. Try other words.';
+      if (autoplay && r.length) { YT.busy = false; return ytPlay(r[0].id, r[0]); }
+    } catch (e) { if (my !== YT.reqN) return; console.warn('yt search', e);
+      YT.status = navigator.onLine === false ? 'YouTube needs an internet connection.' : 'YouTube search is not answering right now. Try again in a moment, or add your own YouTube key on the Upload screen.'; }
+    YT.busy = false; renderYT();
+  }
+  const card = (v, i) => ytBlocked.includes(v.id) ? `<div class="thitem ytno">
+      <div class="ththumb" style="background-image:url('${ytThumb(v.id)}')"><span>YouTube only</span></div>
+      <div class="thmeta yt"><b>${esc(v.title)}</b><small>Its owner doesn’t allow it outside YouTube</small></div></div>` : `<div class="thitem hit" ${k('thyv:' + i + ':' + v.id, `data-act="th:ytplay:${v.id}"`)}>
+      <div class="ththumb" style="background-image:url('${ytThumb(v.id)}')"><span class="${v.live ? 'live' : ''}">${v.live ? 'LIVE' : v.dur ? fmtDur(v.dur) : ''}</span>${pos['yt:' + v.id] > 5 && v.dur ? `<i class="thres" style="width:${Math.round(pos['yt:' + v.id]/v.dur*100)}%"></i>` : ''}</div>
+      <div class="thmeta yt"><b>${esc(v.title)}</b><small>${esc(v.ch)}${v.views ? ' · ' + views(v.views) : ''}</small></div></div>`;
+  function renderYT() {
+    bindHTML('ytq', YT.q ? `<span class="${YT.fresh && YT.kb ? 'ytsel' : ''}">${esc(YT.q)}</span><i class="ytcaret"></i>` : `<span class="dim">${YT.kb ? '' : 'Search YouTube'}</span><i class="ytcaret"></i>`);
+    onFlag('ytkb', YT.kb); onFlag('ytmic', !!YT.mic);
+    let h = '';
+    if (YT.tab === 'home') {
+      h += `<div class="ytsec">Pick a topic, tap 🎤 and say what to find, or tap the search box to type.</div>`;
+      if (ytRecent.length) h += `<div class="ytsec">Continue watching</div>` + ytRecent.slice(0, 6).map((v, i) => card(v, 'r' + i)).join('');
+      if (ytSearches.length) h += `<div class="ytsec">Recent searches</div><div class="ytrec">${ytSearches.map((s, i) => `<div class="pill hit" ${k('thyq:' + i, `data-act="th:ytrq:${i}"`)}>${esc(s)}</div>`).join('')}</div>`;
+    } else if (YT.busy) h = `<div class="thempty"><div class="thbig ytspin">▶</div><b>Searching${YT.q ? ` for “${esc(YT.q)}”` : ''}…</b></div>`;
+    else if (!YT.results.length) h = `<div class="thempty"><div class="thbig">📡</div><b>${esc(YT.status || 'Nothing here yet')}</b></div>`;
+    else h = (YT.status ? `<div class="ytsec">${esc(YT.status)}</div>` : '') + YT.results.map((v, i) => card(v, i)).join('');
+    bindHTML('ytgrid', h);
+  }
+  function ytPanel(on) { onFlag('thytp', on); if (on) onFlag('thlib', false); onFlag('thnolib', !$$('.thlib.on').length); }
+
+  /* the on-screen keyboard: pinch letters while wearing the headset */
+  const KROWS = ['1234567890', 'qwertyuiop', 'asdfghjkl\'', 'zxcvbnm-.'];
+  const kbHTML = p => `<div class="ytkb" data-on="ytkb">${KROWS.map((r, ri) => `<div class="ytkr">${[...r].map(c => `<div class="ytk hit" ${k(p + ri + c, `data-act="th:ytk:${c === "'" ? 'q' : c}"`)}>${c}</div>`).join('')}${ri === 3 ? `<div class="ytk wide hit" ${k(p + 'bs', 'data-act="th:ytk:bs"')}>⌫</div>` : ''}</div>`).join('')}
+    <div class="ytkr"><div class="ytk wide hit" ${k(p + 'cl', 'data-act="th:ytk:clear"')}>Clear</div><div class="ytk space hit" ${k(p + 'sp', 'data-act="th:ytk:sp"')}>space</div><div class="ytk wide hit" ${k(p + 'hide', 'data-act="th:ytk:hide"')}>Hide</div><div class="ytk wide go hit" ${k(p + 'go', 'data-act="th:ytk:go"')}>Search</div></div></div>`;
+  function key(c) {
+    if (c === 'go') { YT.kb = false; return ytSearch(YT.q); }
+    const fresh = YT.fresh; YT.fresh = false;     // the old words are "selected": the first key replaces them
+    if (c === 'hide') YT.kb = false; else if (c === 'bs') YT.q = fresh ? '' : YT.q.slice(0, -1);
+    else if (fresh && c !== 'clear') { YT.q = c === 'sp' ? '' : c === 'q' ? "'" : c; } else if (c === 'clear') YT.q = ''; else if (c === 'sp') { if (YT.q && !YT.q.endsWith(' ')) YT.q += ' '; }
+    else if (YT.q.length < 80) YT.q += c === 'q' ? "'" : c;
+    renderYT();
+  }
+  function listen() {             // say what you want to watch
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (YT.mic) { try { YT.mic.stop(); } catch {} return; }
+    if (!SR) { toast('Voice search needs Chrome with speech recognition'); return; }
+    const wait = VOICE.pause('yt') ? 350 : 0, r = new SR(); r.lang = navigator.language || 'en-US'; r.interimResults = true; r.continuous = false;
+    let heard = '';
+    r.onresult = ev => { heard = [...ev.results].map(x => x[0].transcript).join(' '); YT.q = heard.replace(/^(search( youtube)?( for)?|play|find|show me) /i, ''); renderYT(); };
+    r.onerror = ev => { if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') toast('Allow the microphone in Chrome site settings'); else if (ev.error === 'network') toast('Voice search needs internet'); };
+    r.onend = () => { YT.mic = null; renderYT(); VOICE.resume('yt'); if (heard.trim()) ytSearch(YT.q); };
+    YT.mic = r; YT.kb = false; YT.q = ''; renderYT(); toast('🎤 Say what you want to watch', 2200);
+    const go = () => { try { r.start(); } catch { YT.mic = null; renderYT(); VOICE.resume('yt'); } };
+    wait ? setTimeout(go, wait) : go();
+  }
+
+  /* players */
+  let apiP = null;
+  function ytApi() {
+    if (window.YT && window.YT.Player) return Promise.resolve();
+    return apiP || (apiP = new Promise((res, rej) => {
+      const prev = window.onYouTubeIframeAPIReady; window.onYouTubeIframeAPIReady = () => { prev && prev(); res(); };
+      const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.async = true;
+      s.onerror = () => { apiP = null; s.remove(); rej(new Error('YouTube player could not load')); };
+      document.head.appendChild(s); setTimeout(() => { if (!(window.YT && window.YT.Player)) { apiP = null; rej(new Error('YouTube player timed out')); } }, 20000);
+    }));
+  }
+  const holders = imm => $$(imm ? '[data-thyti]' : '[data-thyt]').filter(h => eyes.some(e => e.on && e.box.contains(h)));
+  const P0 = () => YT.players[0] && YT.players[0].ok ? YT.players[0].p : null;
+  const ERRS = { 2: 'That YouTube link looks broken.', 5: 'This video can’t play here.', 100: 'That video was removed or made private.', 101: 'The owner of this video only lets it play on YouTube itself.', 150: 'The owner of this video only lets it play on YouTube itself.', 153: 'YouTube refused to play this video here.' };
+  async function ytLoad(imm, t, go) {
+    ytUnload(); YT.imm = imm; YT.go = go; YT.t = t; YT.vid = G.cur.yt; YT.startT = performance.now(); YT.ok = false;
+    onFlag('thyton', true); onFlag('thytwait', true);
+    const vid = YT.vid;
+    try { await ytApi(); } catch (e) { toast(e.message, 3000); onFlag('thytwait', false); return; }
+    if (!G.cur || G.cur.yt !== vid || YT.imm !== imm) return;
+    holders(imm).forEach((h, i) => {
+      h.innerHTML = '<div></div>';
+      const slot = { ok: false, p: null, i };
+      slot.p = new window.YT.Player(h.firstChild, { width: '100%', height: '100%', videoId: vid,
+        playerVars: { autoplay: go ? 1 : 0, playsinline: 1, controls: 0, rel: 0, fs: 0, iv_load_policy: 3, disablekb: 1, modestbranding: 1, cc_load_policy: 0, start: Math.floor(t), origin: location.origin },
+        events: {
+          onReady: ev => { slot.ok = true; const p = ev.target;
+            if (i > 0) p.mute(); else { p.unMute(); p.setVolume(100); }
+            if (t > 1) p.seekTo(t, true); if (YT.go) p.playVideo(); else p.pauseVideo(); },
+          onStateChange: ev => { if (i) return;
+            if (ev.data === 1) { YT.ok = true; onFlag('thytwait', false); if (G.cur && !G.cur.dur) G.cur.dur = ev.target.getDuration() || 0; }
+            if (ev.data === 0 && G.cur) { pos[G.cur.id] = 0; savePos(); YT.go = false; } },
+          onError: ev => { if (i) return; toast(ERRS[ev.data] || 'YouTube could not play this video.', 4200); onFlag('thytwait', false);
+            const id = G.cur && G.cur.id; if (G.imm) exitImm(); stop(); ytPanel(true);
+            if (id) { ytRecent = ytRecent.filter(v => 'yt:' + v.id !== id); lsSet('otheater-yt', ytRecent); if (ev.data >= 100) ytBlocked = [id.slice(3), ...ytBlocked.filter(x => x !== id.slice(3))].slice(0, 300); }
+            renderYT(); },
+        } });
+      YT.players.push(slot);
+    });
+  }
+  function ytUnload() { for (const s of YT.players) { try { s.p.destroy(); } catch {} } YT.players = []; $$('[data-thyt],[data-thyti]').forEach(h => h.innerHTML = ''); onFlag('thyton', false); onFlag('thytwait', false); }
+  // the YouTube player looks like a <video> to the rest of oTheater
+  const ytFace = {
+    get currentTime() { const p = P0(); return p && p.getCurrentTime ? p.getCurrentTime() || YT.t : YT.t; },
+    set currentTime(t) { YT.t = t; for (const s of YT.players) if (s.ok) s.p.seekTo(t, true); YT.seekT = performance.now(); },
+    get duration() { const p = P0(); return (p && p.getDuration && p.getDuration()) || (G.cur && G.cur.dur) || 0; },
+    get paused() { return !YT.go; },
+    play() { YT.go = true; for (const s of YT.players) if (s.ok) s.p.playVideo(); return Promise.resolve(); },
+    pause() { YT.go = false; YT.t = this.currentTime; for (const s of YT.players) if (s.ok) s.p.pauseVideo(); },
+  };
+  // keep the second eye's player on the same frame as the first (it has its own buffer, so it drifts)
+  function ytSync(now = performance.now()) {
+    const p = P0(); if (!p || !p.getPlayerState) return;
+    const st = p.getPlayerState();
+    if (st === 1 || st === 2) YT.t = p.getCurrentTime() || YT.t;
+    // a browser that blocks sound until a tap: play muted rather than show a frozen picture
+    if (YT.go && !YT.ok && now - YT.startT > 4000 && st !== 3 && st !== 1) { p.mute(); p.playVideo(); YT.startT = now; if (!YT.mutedTold) { YT.mutedTold = 1; toast('Playing without sound. Tap the phone screen once, then press play again.', 4000); } }
+    if (YT.go && st === 2) p.playVideo(); else if (!YT.go && (st === 1 || st === 3)) p.pauseVideo();
+    for (const s of YT.players.slice(1)) { if (!s.ok || !s.p.getPlayerState) continue;
+      const bs = s.p.getPlayerState();
+      if (YT.go && bs !== 1 && bs !== 3) s.p.playVideo(); if (!YT.go && (bs === 1 || bs === 3)) s.p.pauseVideo();
+      if (now - YT.syncT < 1200 || now - YT.seekT < 2500 || st !== 1 || bs !== 1) continue; YT.syncT = now;
+      const d = p.getCurrentTime() - s.p.getCurrentTime();
+      if (Math.abs(d) > .08) { s.p.seekTo(p.getCurrentTime() + YT.lead, true); YT.seekT = now - 1000; YT.lead = clamp(YT.lead + (Math.abs(d) < .6 ? d*.5 : 0), 0, 1.2); }
+    }
+  }
+  function ytPlay(id, info) {
+    if (!id) return;
+    const v = info || YT.results.find(x => x.id === id) || ytRecent.find(x => x.id === id) || { id, title: 'YouTube video', ch: '', dur: 0 };
+    ytRecent = [{ id, title: v.title, ch: v.ch, dur: v.dur, live: v.live }, ...ytRecent.filter(x => x.id !== id)].slice(0, 12); lsSet('otheater-yt', ytRecent);
+    stop(); YT.kb = false; if (YT.mic) try { YT.mic.abort(); } catch {}
+    G.cur = { id: 'yt:' + id, name: v.title, dur: v.dur, yt: id, live: v.live };
+    bind('thtitle', '▶ ' + v.title); bind('thcap', '▶ ' + v.title);
+    onFlag('thlib', false); ytPanel(false); onFlag('thplay', true);
+    const p0 = pos[G.cur.id]; load(G.imm, !v.live && p0 && p0 < (v.dur || 1e9) - 10 ? p0 : 0, true);
+    if (!info || !info.title || info.title === 'YouTube video') ytTitle(id);
+  }
+  async function ytTitle(id) {          // a pasted link: ask YouTube for its name
+    try { const j = await getJSON(`https://www.youtube.com/oembed?url=${encodeURIComponent('https://www.youtube.com/watch?v=' + id)}&format=json`);
+      const r = ytRecent.find(x => x.id === id); if (r) { r.title = j.title; r.ch = j.author_name || ''; lsSet('otheater-yt', ytRecent); }
+      if (G.cur && G.cur.yt === id) { G.cur.name = j.title; bind('thtitle', '▶ ' + j.title); bind('thcap', '▶ ' + j.title); } } catch {}
+  }
+
   /* ---------- playback ---------- */
   const vids = (imm = G.imm) => $$(imm ? '[data-thvi]' : '[data-thv]');
-  const main = () => vids()[0];
+  const main = () => G.cur && G.cur.yt ? ytFace : vids()[0];
   async function play(id) {
     let blob = null, item = G.list.find(v => v.id === id);
     if (id.startsWith('d:')) { pickDrive(); return; }
@@ -1440,10 +1654,11 @@ const TH = (() => {
   function playBlob(blob, id, name, dur) {
     stop(); G.url = URL.createObjectURL(blob); G.cur = { id, name, dur };
     bind('thtitle', G.cur.name); bind('thcap', G.cur.name);
-    onFlag('thlib', false); onFlag('thplay', true);
+    onFlag('thlib', false); onFlag('thnolib', true); onFlag('thplay', true);
     load(G.imm, pos[id] && pos[id] < (G.cur.dur || 1e9) - 10 ? pos[id] : 0, true);
   }
   function load(imm, t, go) {
+    if (G.cur && G.cur.yt) return ytLoad(imm, t, go);
     vids(imm).forEach((vd, i) => {
       vd.src = G.url; vd.muted = i > 0; vd.playsInline = true;
       const seek = () => { try { vd.currentTime = t; } catch {} };
@@ -1454,17 +1669,18 @@ const TH = (() => {
   function unload(imm) { vids(imm).forEach(vd => { vd.pause(); vd.removeAttribute('src'); vd.load(); }); }
   function stop() {
     const m = main(); if (G.cur && m) { pos[G.cur.id] = m.currentTime; savePos(); }
-    unload(false); unload(true); if (G.url) URL.revokeObjectURL(G.url); G.url = null; G.cur = null;
+    unload(false); unload(true); ytUnload(); if (G.url) URL.revokeObjectURL(G.url); G.url = null; G.cur = null;
     onFlag('thplay', false);
   }
   function toggle() { const m = main(); if (!m || !G.cur) return; if (m.paused) m.play().catch(() => {}); else m.pause(); }
   function skip(s) { const m = main(); if (!m || !G.cur) return; m.currentTime = clamp(m.currentTime + s, 0, (m.duration || 0) - .2); sync(true); }
   function seekTo(f) { const m = main(); if (!m || !G.cur || !m.duration) return; m.currentTime = f*m.duration; sync(true); }
   function sync(force) {
-    const vs = vids(); if (!G.cur || !vs.length) return; const [a, ...rest] = vs;
+    if (G.cur && G.cur.yt) ytSync();
+    const vs = G.cur && G.cur.yt ? [ytFace] : vids(); if (!G.cur || !vs.length) return; const [a, ...rest] = vs;
     for (const b of rest) { if (force || Math.abs(a.currentTime - b.currentTime) > .12) b.currentTime = a.currentTime; if (a.paused !== b.paused) a.paused ? b.pause() : b.play().catch(() => {}); }
     const d = a.duration || G.cur.dur || 0;
-    bind('thtime', `${fmtDur(a.currentTime)} / ${fmtDur(d)}`); fill('thprog', d ? a.currentTime/d*100 : 0);
+    bind('thtime', G.cur.live ? '● LIVE' : `${fmtDur(a.currentTime)} / ${fmtDur(d)}`); fill('thprog', d ? a.currentTime/d*100 : 0);
     bindHTML('thpp', a.paused ? ICON.play : ICON.pause);
   }
 
@@ -1478,14 +1694,14 @@ const TH = (() => {
   function enterImm() {
     if (!G.cur) { toast('Pick a video first'); return; }
     const m = main(), t = m ? m.currentTime : 0, go = m ? !m.paused : true;
-    unload(false); G.imm = true; document.body.classList.add('thimm');
+    unload(false); if (G.cur.yt) ytUnload(); G.imm = true; document.body.classList.add('thimm');
     WIN.thimm.open = true; WIN.thbar.open = true; placeImm(); focusWin(WIN.thbar);
     load(true, t, go); labels(); G.offT = 0;
   }
   function exitImm() {
     if (!G.imm) return;
     const m = main(), t = m ? m.currentTime : 0, go = m ? !m.paused : false;
-    unload(true); G.imm = false; document.body.classList.remove('thimm');
+    unload(true); if (G.cur && G.cur.yt) ytUnload(); G.imm = false; document.body.classList.remove('thimm');
     WIN.thimm.open = false; WIN.thbar.open = false; unfocus(WIN.thbar);
     const w = WIN.theater; w.open = true; placeInFront(w); focusWin(w);
     if (G.cur) load(false, t, go);
@@ -1499,7 +1715,7 @@ const TH = (() => {
   function frame(dt) {
     if (!G.cur) return;
     sync(false);
-    G.saveT += dt; if (G.saveT > 5) { G.saveT = 0; const m = main(); if (m && m.currentTime > 1) { pos[G.cur.id] = m.currentTime; savePos(); } }
+    G.saveT += dt; if (G.saveT > 5) { G.saveT = 0; const m = main(); if (m && m.currentTime > 1 && !G.cur.live) { pos[G.cur.id] = m.currentTime; savePos(); } }
     if (G.imm && G.follow) {          // drift back in front of you if you keep looking away (plane turns, gyro drift)
       const w = WIN.thimm, off = angleTo(w);
       G.offT = off > 22*D2R ? G.offT + dt : 0;
@@ -1517,7 +1733,16 @@ const TH = (() => {
     switch (a) {
       case 'add': return pick();
       case 'drive': return pickDrive();
-      case 'lib': stop(); onFlag('thlib', true); return refresh();
+      case 'lib': stop(); ytPanel(false); onFlag('thlib', true); onFlag('thnolib', false); return refresh();
+      case 'yt': stop(); ytPanel(true); if (!YT.results.length && YT.tab === 'results') YT.tab = 'home'; return renderYT();
+      case 'ytplay': return ytPlay(b);
+      case 'ytk': return key(b);
+      case 'ytkb': YT.kb = !YT.kb; YT.fresh = YT.kb && !!YT.q; if (YT.mic) try { YT.mic.abort(); } catch {} return renderYT();
+      case 'ytmic': return listen();
+      case 'ytgo': YT.kb = false; return ytSearch(YT.q);
+      case 'yttopic': { const t = TOPICS[+b]; if (!t) return; YT.kb = false; return ytSearch(t[2]); }
+      case 'ytrq': YT.kb = false; return ytSearch(ytSearches[+b] || '');
+      case 'ythome': YT.kb = false; YT.tab = 'home'; YT.q = ''; YT.reqN = (YT.reqN || 0) + 1; YT.busy = false; return renderYT();
       case 'play': G.delArm = null; return play(b);
       case 'del': if (b.startsWith('d:')) { recent = recent.filter(r => r.id !== b); saveRecent(); return refresh(); }
         if (G.delArm !== b) { G.delArm = b; renderGrid(); setTimeout(() => { if (G.delArm === b) { G.delArm = null; renderGrid(); } }, 3000); return; }
@@ -1535,10 +1760,14 @@ const TH = (() => {
       case 'center': return placeImm();
     }
   }
-  function opened() { if (!G.cur) { onFlag('thlib', true); refresh(); } labels(); }
+  function opened() { if (!G.cur && !$$('.thytp.on').length) { onFlag('thlib', true); onFlag('thnolib', false); refresh(); } labels(); renderYT(); }
   function closed() { exitImm(); const m = main(); if (m) m.pause(); }
   const segs = (p) => Array.from({ length: SEG }, (_, i) => `<div class="thseg hit" style="left:${i/SEG*100}%;width:${100/SEG}%" ${k(p + i, `data-act="th:seek:${i}"`)}></div>`).join('');
-  return { act, frame, overlay, opened, closed, exitImm, segs, refresh, G, get imm() { return G.imm; }, importFile, play, probe, W_IMM, D_IMM };
+  const topics = () => TOPICS.map(([e, n], i) => `<div class="pill hit" ${k('thyt:' + i, `data-act="th:yttopic:${i}"`)}>${e} ${n}</div>`).join('');
+  // from a voice command or a pasted link: open oTheater and go
+  function youtube(q, autoplay) { const w = WIN.theater; if (!w.open) openWin('theater'); else focusWin(w); const id = ytId(q); if (id && /youtu|^[\w-]{11}$/.test(q)) return ytPlay(id); return ytSearch(q, autoplay); }
+  const hasKey = () => !!ytKey(), setKey = v => { if (v) lsSet('otheater-ytkey', v); else try { localStorage.removeItem('otheater-ytkey'); } catch {} };
+  return { act, frame, overlay, opened, closed, exitImm, segs, refresh, G, get imm() { return G.imm; }, importFile, play, probe, W_IMM, D_IMM, kbHTML, topics, youtube, ytId, YT, ytSearch, ytPlay, hasKey, setKey };
 })();
 
 /* =====================================================================
@@ -4783,6 +5012,11 @@ const UP = (() => {
         <p>Give an AI chatbot (Claude, ChatGPT, Gemini…) the App Maker Guide (copy it on the <a href="app/" target="_blank">App Maker page</a>) and describe the app you want. Add the file it gives back with <b>Apps</b> above, or paste its text here:</p>
         <textarea data-up-paste placeholder="// oVision app&#10;// name: …" spellcheck="false"></textarea><button class="hwpri" data-up="paste">Add app</button>
         ${UAPP.list.length ? `<div class="upinst">${UAPP.list.map(a => `<div><i style="background:linear-gradient(135deg,${a.c1},${a.c2})">${esc(a.icon)}</i><b>${esc(a.name)}</b><button data-up="rm:${a.id}">Remove</button></div>`).join('')}</div>` : ''}</div>
+      <div class="upapps upyt"><h3><b class="ytlogo">▶</b>YouTube in oTheater</h3>
+        <p>Paste a YouTube link (from the Share button in the YouTube app). It starts playing in oTheater when you go back to the headset.</p>
+        <div class="uprow"><input data-up-yt type="url" placeholder="https://youtu.be/…" spellcheck="false"><button class="hwpri" data-up="yt">Watch in oTheater</button></div>
+        <p class="hwnote">Search works without an account. If it is ever slow, you can add your own free YouTube Data API key (from Google Cloud) for faster search:</p>
+        <div class="uprow"><input data-up-ytkey type="text" placeholder="${TH.hasKey() ? 'Key saved. Paste a new one to replace it' : 'Optional API key'}" spellcheck="false" autocomplete="off"><button data-up="ytkey">${TH.hasKey() ? 'Save' : 'Save key'}</button>${TH.hasKey() ? '<button data-up="ytkeyrm">Remove key</button>' : ''}</div></div>
       <div class="uplog">${G.busy ? `<div class="upbusy">Adding ${G.busy} file${G.busy > 1 ? 's' : ''}… keep this screen open.</div>` : ''}${G.log.map(l => `<div class="${l.ok ? '' : 'bad'}">${l.ok ? '✓' : '✕'} ${esc(l.t)}</div>`).join('')}</div>
       <p class="hwnote">${free}${free ? ' · ' : ''}Everything stays on this phone and works offline.</p></div>`;
   }
@@ -4816,6 +5050,7 @@ const UP = (() => {
     audio();
     await loadMedia(); TH.refresh(); MUS.load();
     if (G.focus && WIN[G.focus]) openWin(G.focus);
+    if (G.ytNext) { const id = G.ytNext; G.ytNext = null; TH.youtube(id); }
   }
   function onClick(ev) {
     const b = ev.target.closest('[data-up]'); if (!b) return; const u = b.dataset.up;
@@ -4824,6 +5059,13 @@ const UP = (() => {
       if (!txt.trim()) { G.log.unshift({ ok: false, t: 'Paste the app’s text into the box first.' }); return render(); }
       try { const r = UAPP.install(txt); G.log.unshift({ ok: true, t: `${r.app.name} ${r.updated ? 'updated' : 'added to Home'}` }); } catch (e) { G.log.unshift({ ok: false, t: e.message || 'Couldn’t add that app.' }); }
       render(); }
+    if (u === 'yt') { const inp = box().querySelector('[data-up-yt]'), id = TH.ytId(inp ? inp.value : '');
+      if (!id) { G.log.unshift({ ok: false, t: 'That doesn’t look like a YouTube link.' }); return render(); }
+      G.ytNext = id; G.focus = 'theater'; G.log.unshift({ ok: true, t: 'Ready. Tap “Back to headset” and it starts playing.' }); render(); }
+    if (u === 'ytkey') { const inp = box().querySelector('[data-up-ytkey]'), v = inp ? inp.value.trim() : '';
+      if (!/^[\w-]{20,60}$/.test(v)) { G.log.unshift({ ok: false, t: 'Paste the whole API key (it usually starts with AIza).' }); return render(); }
+      TH.setKey(v); G.log.unshift({ ok: true, t: 'YouTube key saved on this phone.' }); render(); }
+    if (u === 'ytkeyrm') { TH.setKey(''); G.log.unshift({ ok: true, t: 'YouTube key removed.' }); render(); }
     if (u.startsWith('rm:')) { const a = UAPP.remove(u.slice(3)); if (a) G.log.unshift({ ok: true, t: `${a.name} removed` }); render(); }
   }
   return { open, back, onClick, onChange, G, get on() { return G.on; } };
@@ -6245,11 +6487,18 @@ Object.assign(WIN, {
   rdbar: { html: () => RD.barHTML() },
   theater: { html: () => `<div class="win thw">
     <div class="thhead"><h2>oTheater</h2><span class="sub" data-b="thsub"></span><span class="sp"></span>
-      <div class="btnp hit" ${k('th:lib', 'data-act="th:lib"')} data-on="thplay">Library</div>
-      <div class="btnp hit" ${k('th:drive', 'data-act="th:drive"')}>💾 Play from drive</div>
+      <div class="btnp hit" ${k('th:lib', 'data-act="th:lib"')} data-on="thnolib">My videos</div>
+      <div class="btnp hit ytbtn" ${k('th:yt', 'data-act="th:yt"')}><b class="ytlogo">▶</b> YouTube</div>
+      <div class="btnp hit" ${k('th:drive', 'data-act="th:drive"')}>💾 Drive</div>
       <div class="btnp hit" ${k('th:add', 'data-act="th:add"')}>+ Add videos</div></div>
     <div class="thstage"><div class="thlib on" data-on="thlib"><div class="scroller" ${k('th:grid', 'data-scroll')}><div class="inner" data-b="thgrid"></div></div></div>
-      <video playsinline data-thv></video></div>
+      <div class="thytp" data-on="thytp">
+        <div class="ytbar"><div class="pill hit" ${k('th:ythome', 'data-act="th:ythome"')}>⌂</div><div class="ytfield hit" ${k('th:ytkb', 'data-act="th:ytkb"')}><span class="ytg">🔍</span><span class="ytq" data-b="ytq"></span></div>
+          <div class="pill hit ytmicb" data-on="ytmic" ${k('th:ytmic', 'data-act="th:ytmic"')}>🎤</div><div class="btnp hit pri" ${k('th:ytgo', 'data-act="th:ytgo"')}>Search</div></div>
+        <div class="ytchips">${TH.topics()}</div>
+        <div class="scroller ytscroll" ${k('th:ytgrid', 'data-scroll')}><div class="inner" data-b="ytgrid"></div></div>
+        ${TH.kbHTML('thk:')}</div>
+      <video playsinline data-thv></video><div class="thyt" data-thyt></div><div class="thshield" data-on="thyton" ${k('th:shield', 'data-act="th:pp"')}><div class="thwait" data-on="thytwait"><i></i>Loading YouTube…</div></div></div>
     <div class="thctl" data-on="thplay"><div class="thtitle" data-b="thtitle"></div>
       <div class="thscrub"><i data-fill="thprog"></i>${TH.segs('ths:')}</div>
       <div class="throw"><div class="pill hit" ${k('th:back', 'data-act="th:back"')}>−10</div><div class="pill hit thpbig" ${k('th:pp', 'data-act="th:pp"')} data-b="thpp">${ICON.pause}</div><div class="pill hit" ${k('th:fwd', 'data-act="th:fwd"')}>+10</div>
@@ -6257,7 +6506,7 @@ Object.assign(WIN, {
         <div class="pill hit" ${k('th:smaller', 'data-act="th:smaller"')}>−</div><div class="pill hit" ${k('th:bigger', 'data-act="th:bigger"')}>+</div>
         <div class="btnp hit pri" ${k('th:imm', 'data-act="th:imm"')}>Immersive</div></div></div>
   </div>${WCTL('theater')}` },
-  thimm: { noGlass: true, dist: TH.D_IMM, html: () => `<div class="win thimmw"><video playsinline data-thvi></video></div>` },
+  thimm: { noGlass: true, dist: TH.D_IMM, html: () => `<div class="win thimmw"><video playsinline data-thvi></video><div class="thyt" data-thyti></div><div class="thshield" data-on="thyton" ${k('thi:shield', 'data-act="th:pp"')}><div class="thwait" data-on="thytwait"><i></i>Loading YouTube…</div></div></div>` },
   thbar: { noGlass: true, html: () => `<div class="win thbarw"><div class="thtitle" data-b="thcap"></div>
     <div class="thscrub"><i data-fill="thprog"></i>${TH.segs('thbs:')}</div>
     <div class="throw"><div class="pill hit" ${k('thb:back', 'data-act="th:back"')}>−10</div><div class="pill hit thpbig" ${k('thb:pp', 'data-act="th:pp"')} data-b="thpp">${ICON.pause}</div><div class="pill hit" ${k('thb:fwd', 'data-act="th:fwd"')}>+10</div>
@@ -6654,7 +6903,7 @@ const SND = (() => {
 const VOICE = (() => {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   let rec = null, live = false, pausedBy = new Set(), fails = 0, restartT = 0;
-  const HELP = 'Try: "open oMusic", "go home", "close", "close all", "recenter", "take a photo", "play music", "what time is it"';
+  const HELP = 'Try: "open oMusic", "go home", "close", "close all", "recenter", "take a photo", "play music", "search YouTube for cats", "play lofi on YouTube", "what time is it"';
   const norm = t => t.toLowerCase().replace(/theatre/g, 'theater').replace(/[’']/g, '').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
   const key = t => norm(t).replace(/ /g, '');
   const lev = (a, b) => { const d = Array.from({ length: a.length + 1 }, (_, i) => [i]); for (let j = 1; j <= b.length; j++) d[0][j] = j;
@@ -6688,6 +6937,11 @@ const VOICE = (() => {
     if (/^what time is it$|^(whats )?the time$/.test(t)) return ok(new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }));
     if (/^(stop listening|voice off|turn off voice( commands)?)$/.test(t)) { setOn(false); return true; }
     if (/^(help|what can i say|commands)$/.test(t)) { toast(HELP, 5000); return true; }
+    let y = t.match(/^(?:play|watch|put on) (.+?) (?:on|from) (?:youtube|you tube)$/);
+    if (y) { TH.youtube(y[1], true); return ok('Playing ' + y[1] + ' from YouTube'); }
+    y = t.match(/^(?:search |find |look up )?(?:on )?(?:youtube|you tube)(?: search)?(?: for)? (.+)$/) || t.match(/^(?:search|find|look up) (.+?) on (?:youtube|you tube)$/);
+    if (y) { TH.youtube(y[1]); return ok('Searching YouTube for ' + y[1]); }
+    if (/^(open )?(youtube|you tube)$/.test(t)) { if (!WIN.theater.open) openWin('theater'); TH.act('yt'); return ok('YouTube'); }
     const m = t.match(/^(open|launch|start|show|run|go to) (.+)$/);
     if (m) { const id = findApp(m[2]); if (id) { act('open:' + id); const a = [...APPS, ...UAPP.homeApps()].find(x => x[0] === id); return ok('Opening ' + (a ? a[1] : id)); }
       return ok(`No app called "${m[2]}"`); }
