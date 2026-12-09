@@ -664,7 +664,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 
 /* ================= settings ================= */
 const DEF = { mode: 'stereo', ipd: 400, eyeSize: 1, eyeY: 0, depth: 60, camFov: 100, zoom: 1, camId: '', mirror: null,
-  pinchOn: 0.32, smooth: 0.5, skeleton: true, handCursor: true, frosted: false, stats: false, env: 'reality', timer: 0, lapId: '', lapFlip: false, track: false, camRoll: 0, camDX: 0, camDY: 0, lens: 0, lensGrid: false, camDelay: -1, camLever: .1, handPredict: true, syncCam: false, headSensor: 'classic', fovAuto: true, fovFor: '' };
+  pinchOn: 0.51, smooth: 0.5, skeleton: true, handCursor: true, frosted: false, stats: false, env: 'reality', timer: 0, lapId: '', lapFlip: false, track: false, camRoll: 0, camDX: 0, camDY: 0, lens: 0, lensGrid: false, camDelay: -1, camLever: .1, handPredict: true, syncCam: false, headSensor: 'classic', fovAuto: true, fovFor: '' };
 const S = { ...DEF };
 try { Object.assign(S, JSON.parse(localStorage.getItem('ovision') || '{}')); } catch {}
 const save = () => { try { localStorage.setItem('ovision', JSON.stringify(S)); } catch {} };
@@ -674,6 +674,7 @@ if (S.trackV !== 2) { S.track = false; S.trackV = 2; save(); }
 // back to the 1.6 way of following your head (the phone's plain orientation reading, used the moment it arrives),
 // which worked best on real phones. The newer sensor and camera timing are still in Settings → Display.
 if (S.headV !== 3) { S.headSensor = 'classic'; S.syncCam = false; S.headV = 3; save(); }
+if (S.pinchV !== 1) { if (Math.abs(S.pinchOn - .32) < .005) S.pinchOn = .51; S.pinchV = 1; save(); }   // looser pinch: counts before the fingers fully touch
 if (S.fovV !== 1) { S.fovAuto = true; S.fovFor = ''; S.fovV = 1; save(); }   // measure every camera's real field of view once
 
 /* ================= math (three.js conventions) ================= */
