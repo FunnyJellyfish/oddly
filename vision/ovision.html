@@ -664,7 +664,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 
 /* ================= settings ================= */
 const DEF = { mode: 'stereo', ipd: 400, eyeSize: 1, eyeY: 0, depth: 60, camFov: 100, zoom: 1, camId: '', mirror: null,
-  pinchOn: 0.32, smooth: 0.5, skeleton: true, handCursor: true, frosted: false, stats: false, env: 'reality', timer: 0, lapId: '', lapFlip: false, track: false, camRoll: 0, camDX: 0, camDY: 0, lens: 0, lensGrid: false, camDelay: -1, camLever: .1, handPredict: true, syncCam: false, headSensor: 'classic' };
+  pinchOn: 0.32, smooth: 0.5, skeleton: true, handCursor: true, frosted: false, stats: false, env: 'reality', timer: 0, lapId: '', lapFlip: false, track: false, camRoll: 0, camDX: 0, camDY: 0, lens: 0, lensGrid: false, camDelay: -1, camLever: .1, handPredict: true, syncCam: false, headSensor: 'classic', fovAuto: true, fovFor: '' };
 const S = { ...DEF };
 try { Object.assign(S, JSON.parse(localStorage.getItem('ovision') || '{}')); } catch {}
 const save = () => { try { localStorage.setItem('ovision', JSON.stringify(S)); } catch {} };
@@ -674,6 +674,7 @@ if (S.trackV !== 2) { S.track = false; S.trackV = 2; save(); }
 // back to the 1.6 way of following your head (the phone's plain orientation reading, used the moment it arrives),
 // which worked best on real phones. The newer sensor and camera timing are still in Settings → Display.
 if (S.headV !== 3) { S.headSensor = 'classic'; S.syncCam = false; S.headV = 3; save(); }
+if (S.fovV !== 1) { S.fovAuto = true; S.fovFor = ''; S.fovV = 1; save(); }   // measure every camera's real field of view once
 
 /* ================= math (three.js conventions) ================= */
 // view matrix for an eye: head rotation, head position (metres → mm), then the eye's sideways offset
@@ -776,15 +777,19 @@ const ORI = (() => {
      Some phones stamp camera frames late, so their "capture time" makes the picture look fresher than it is, and
      windows run ahead of it (jiggle) whenever your head moves a little. Instead: watch how the picture shifts from
      frame to frame, and find how long ago the gyroscope turned the same way. That gap is the real delay. */
-  const MO = { c: null, x: null, px: null, py: null, t: 0, samp: [], lastEst: 0, busy: false, raw: [], since: 0, rest: 0 };
+  const MO = { c: null, x: null, px: null, py: null, t: 0, samp: [], lastEst: 0, busy: false, raw: [], since: 0, rest: 0, got: false, vw: 16, vh: 9 };
+  // the same motion also tells how wide the camera sees: degrees turned vs. pixels the picture slid. If the view's
+  // field of view doesn't match the camera's, windows slide less (or more) than the room and seem to follow you.
+  const FOV = { raw: [] };
+  const fovWanted = () => S.fovAuto !== false && S.fovFor !== (S.camId || 'cam');   // once per camera
   const diff = a => { const o = new Float32Array(a.length - 1); for (let i = 1; i < a.length; i++) o[i - 1] = a[i] - a[i - 1]; return o; };
   function profiles(v) {                                  // the picture squashed to brightness per column and per row (edges only)
-    if (!MO.c) { MO.c = document.createElement('canvas'); MO.c.width = 64; MO.c.height = 48; MO.x = MO.c.getContext('2d', { willReadFrequently: true }); }
-    MO.x.drawImage(v, 0, 0); const d = MO.x.getImageData(0, 0, 64, 48).data, px = new Float32Array(64), py = new Float32Array(48);
-    for (let y = 0; y < 48; y++) for (let x = 0; x < 64; x++) { const i = (y*64 + x)*4, l = d[i]*.3 + d[i + 1]*.59 + d[i + 2]*.11; px[x] += l; py[y] += l; }
+    if (!MO.c) { MO.c = document.createElement('canvas'); MO.c.width = 128; MO.c.height = 96; MO.x = MO.c.getContext('2d', { willReadFrequently: true }); }
+    MO.x.drawImage(v, 0, 0); const d = MO.x.getImageData(0, 0, 128, 96).data, px = new Float32Array(128), py = new Float32Array(96);
+    for (let y = 0; y < 96; y++) for (let x = 0; x < 128; x++) { const i = (y*128 + x)*4, l = d[i]*.3 + d[i + 1]*.59 + d[i + 2]*.11; px[x] += l; py[y] += l; }
     return [diff(px), diff(py)];
   }
-  function shift(a, b, M = 6) {                           // how many pixels b has slid relative to a (sub-pixel)
+  function shift(a, b, M = 14) {                           // how many pixels b has slid relative to a (sub-pixel)
     const n = a.length, e = []; let best = 0, bv = Infinity;
     for (let s = -M; s <= M; s++) { let sum = 0; for (let i = M; i < n - M; i++) { const d = a[i] - b[i + s]; sum += d*d; } e.push(sum); if (sum < bv) { bv = sum; best = s; } }
     const i = best + M; if (i > 0 && i < e.length - 1) { const den = e[i - 1] - 2*e[i] + e[i + 1]; if (den > 0) return best + .5*(e[i - 1] - e[i + 1])/den; }
@@ -806,22 +811,42 @@ const ORI = (() => {
     if (bestL <= 0 || bestL >= 236 || Math.abs(bestC) < .6) return;                              // no clear peak (or stuck at an end): don't trust it
     const i = bestL/4; let L = bestL;                                                              // refine between the steps
     if (i > 0 && i < cs.length - 1) { const a = Math.abs(cs[i - 1]), b = Math.abs(cs[i]), c = Math.abs(cs[i + 1]), den = a - 2*b + c; if (den < 0) L += 4*.5*(a - c)/den; }
+    MO.got = true; fovFrom(P, L);
     // only believe it once three measurements in a row agree, then use the middle one
     MO.raw.push(L); if (MO.raw.length > 3) MO.raw.shift(); CAM.estC = bestC;
     if (MO.raw.length < 3 || Math.max(...MO.raw) - Math.min(...MO.raw) > 40) return;
     const mid = MO.raw.slice().sort((a, b) => a - b)[1];
     CAM.est = CAM.estN ? CAM.est*.5 + mid*.5 : mid; CAM.estN++; CAM.lastGood = now; MO.raw.length = 0;
   }
+  function fovFrom(P, L) {
+    if (!fovWanted()) return;
+    let sxy = 0, syy = 0, n = 0;                          // pixels slid per radian turned (left out: frames that slid too far to measure)
+    for (const s of P) { if (Math.abs(s.dx) > 12.5) continue; const a = baseAt(s.t0 - L), b = baseAt(s.t - L); if (!a || !b) continue;
+      const r = qMul(qConj(a), b), yaw = r[1]*(r[3] < 0 ? -2 : 2); if (Math.abs(yaw) < .004) continue; sxy += s.dx*yaw; syy += yaw*yaw; n++; }
+    if (n < 30 || !syy) return;
+    const f128 = Math.abs(sxy/syy); if (f128 < 10) return;   // focal length in the 128-pixel-wide copy
+    const tl = 64*Math.max(MO.vw, MO.vh)/(MO.vw*f128), deg = 2*Math.atan(tl)/D2R;   // field of view across the long side, as the slider means it
+    if (deg < 40 || deg > 130) return;
+    FOV.raw.push(deg); if (FOV.raw.length > 3) FOV.raw.shift();
+    if (FOV.raw.length < 3 || Math.max(...FOV.raw) - Math.min(...FOV.raw) > 5) return;
+    const mid = Math.round(FOV.raw.slice().sort((a, b) => a - b)[1]);
+    FOV.raw.length = 0; S.fovFor = S.camId || 'cam';
+    if (Math.abs(mid - S.camFov) >= 2) { S.camFov = mid; fit(); toast(`Matched your camera: field of view ${mid}°`); }
+    save(); if (typeof syncSettings === 'function') syncSettings();
+  }
+  function resetFov() { FOV.raw.length = 0; S.fovFor = ''; MO.rest = 0; MO.since = 0; }
   function measure(v, now) {
     // only while it's needed (until it has settled, then a fresh look every 30 s), about 15 times a second, and never
     // blocking: the camera picture lives on the graphics chip, so it's shrunk there in the background before it's read
-    const off = S.camDelay >= 0 || S.syncCam === false || S.env !== 'reality' || now < MO.rest || (CAM.estN >= 2 && now - CAM.lastGood < 30000);
+    const wantDelay = S.camDelay < 0 && S.syncCam !== false && !(CAM.estN >= 2 && now - CAM.lastGood < 30000);
+    const off = S.env !== 'reality' || now < MO.rest || !(wantDelay || fovWanted());
     if (off) { MO.px = null; MO.since = 0; return; }
     if (MO.busy || now - MO.t < 60 || !window.createImageBitmap) return;
     if (!MO.since) MO.since = now;
-    if (!CAM.estN && now - MO.since > 45000) { MO.rest = now + 60000; MO.since = 0; MO.samp.length = 0; return; }   // can't tell (too still, or a plain wall): try again later
+    MO.vw = v.videoWidth || 16; MO.vh = v.videoHeight || 9;
+    if (!MO.got && now - MO.since > 45000) { MO.rest = now + 60000; MO.since = 0; MO.samp.length = 0; return; }   // can't tell (too still, or a plain wall): try again later
     MO.busy = true;
-    createImageBitmap(v, { resizeWidth: 64, resizeHeight: 48, resizeQuality: 'low' }).then(bmp => {
+    createImageBitmap(v, { resizeWidth: 128, resizeHeight: 96, resizeQuality: 'low' }).then(bmp => {
       MO.busy = false; let p; try { p = profiles(bmp); } catch { return; } finally { bmp.close && bmp.close(); }
       if (MO.px && now - MO.t < 300) MO.samp.push({ t: now, t0: MO.t, dx: shift(MO.px, p[0]), dy: shift(MO.py, p[1]) });
       MO.px = p[0]; MO.py = p[1]; MO.t = now;
@@ -854,7 +879,7 @@ const ORI = (() => {
     const now = performance.now(), l = lag(); if (!l) return now;
     return CAM.shownAt && now - CAM.shownAt < 150 ? CAM.shown : now - l;
   }
-  return { push, startSensor, onEvent, at, watchCamera, camDelay, lag, drawTime, CAM, get kind() { return kind; }, get ready() { return buf.length > 0; } };
+  return { push, startSensor, onEvent, at, watchCamera, camDelay, lag, drawTime, CAM, resetFov, get fovDone() { return !fovWanted(); }, get kind() { return kind; }, get ready() { return buf.length > 0; } };
 })();
 const onOrient = e => ORI.onEvent(e);
 const baseQ = t => { const q = ORI.at(t); return q ? qMul(q, qAxis(0, 0, 1, -screenAngle()*D2R)) : null; };
@@ -6127,14 +6152,14 @@ const WIN = {
     <div class="sect lbl" style="margin-top:12px">CAMERA DELAY</div><div class="sub" data-b="caldelay">Optional: draw windows for the moment the camera picture was taken. Off by default (the simple way works best on most phones).</div>
     ${toggle('syncCam', 'Lock windows to the camera picture')}${toggle('camDelayAuto', 'Measure it automatically')}${slider('camDelay', 0, 250, 'Delay')}${slider('camLever', 0, .2, 'Camera to eyes')}
     <div class="row hit" ${k('cal:hs', 'data-act="headsensor"')}><label>Head sensor</label><span class="valbtn" data-b="hsname">New</span></div>
-    <div class="sect lbl" style="margin-top:12px">CAMERA</div>${slider('camFov', 40, 130, 'Field of view')}${slider('camRoll', -15, 15, 'Roll')}${slider('camDX', -.2, .2, 'Left / right')}${slider('camDY', -.2, .2, 'Up / down')}</div>${WCTL('cal')}` },
+    <div class="sect lbl" style="margin-top:12px">CAMERA</div>${toggle('fovAuto', 'Match field of view to the camera')}${slider('camFov', 40, 130, 'Field of view')}${slider('camRoll', -15, 15, 'Roll')}${slider('camDX', -.2, .2, 'Left / right')}${slider('camDY', -.2, .2, 'Up / down')}</div>${WCTL('cal')}` },
   settings: { html: () => `<div class="win settings"><h2>Settings</h2><div class="scroller" ${k('set:list', 'data-scroll')}><div class="inner">
     <div class="sect lbl">DISPLAY</div>
     ${actRow('mode', 'View', 'Headset')}
     ${slider('ipd', 260, 560, 'Lens spacing')}${slider('lens', 0, .6, 'Lens correction')}${slider('eyeSize', 0.6, 1, 'View size')}${slider('eyeY', -80, 80, 'Vertical offset')}${slider('depth', 0, 120, '3D depth')}
     ${toggle('frosted', 'Frosted glass')}
     <div class="sect lbl">CAMERA</div>
-    ${actRow('cam', 'Camera', '…')}${toggle('track', 'Room tracking (experimental)')}<div class="sub trks" data-b="trkstat"></div>${slider('camFov', 40, 130, 'Field of view')}${slider('zoom', 1, 4, 'Zoom')}${toggle('mirror', 'Mirror camera')}
+    ${actRow('cam', 'Camera', '…')}${toggle('track', 'Room tracking (experimental)')}<div class="sub trks" data-b="trkstat"></div>${toggle('fovAuto', 'Match field of view to the camera')}${slider('camFov', 40, 130, 'Field of view')}${slider('zoom', 1, 4, 'Zoom')}${toggle('mirror', 'Mirror camera')}
     <div class="sect lbl">HANDS</div>
     ${actRow('lapcam', 'Lap camera', 'Off')}${toggle('lapFlip', 'Flip lap camera')}${toggle('handCursor', 'Hand circle selects')}${slider('pinchOn', 0.15, 0.6, 'Pinch sensitivity')}${slider('smooth', 0, 0.9, 'Smoothing')}${toggle('skeleton', 'Show hand skeleton')}
     <div class="sect lbl">SECURITY</div>
@@ -6648,11 +6673,12 @@ function act(a, el) {
     case 'count': count++; bind('count', String(count)); return;
     case 'countreset': count = 0; bind('count', '0'); return;
     case 'tog': if (v === 'camDelayAuto') { S.camDelay = S.camDelay < 0 ? Math.round(ORI.camDelay()) : -1; save(); syncSettings(); return; }
-      if (v === 'track') { TRK.setOn(S.track === false); syncSettings(); toast(S.track ? 'Room tracking on' : 'Room tracking off'); return; } S[v] = !S[v]; save(); syncSettings(); if (v === 'mirror') fit(); return;
+      if (v === 'track') { TRK.setOn(S.track === false); syncSettings(); toast(S.track ? 'Room tracking on' : 'Room tracking off'); return; } S[v] = !S[v]; save(); syncSettings(); if (v === 'mirror') fit();
+      if (v === 'fovAuto' && S.fovAuto) { ORI.resetFov(); toast('Turn your head slowly left and right for a few seconds'); } return;
     case 'mode': S.mode = S.mode === 'stereo' ? 'mono' : 'stereo'; save(); layout(); syncSettings(); return;
     case 'cam': return nextCamera();
     case 'lapcam': return nextLap();
-    case 'reset': { const keep = { camId: S.camId, env: S.env, timer: S.timer }; Object.assign(S, DEF, keep); save(); layout(); syncSettings(); toast('Display settings reset'); return; }
+    case 'reset': { const keep = { camId: S.camId, env: S.env, timer: S.timer }; Object.assign(S, DEF, keep); ORI.resetFov(); save(); layout(); syncSettings(); toast('Display settings reset'); return; }
   }
 }
 
@@ -6850,7 +6876,7 @@ function pinchMove(src) {
   } else if (act0.mode === 'slider') {
     const el = act0.el, lo = +el.dataset.min, hi = +el.dataset.max;
     S[act0.skey] = clamp(act0.v0 + dx/act0.wpx*(hi - lo), lo, hi); syncSettings();
-    if (['ipd', 'eyeSize', 'eyeY', 'depth'].includes(act0.skey)) layout(); else if (['camFov', 'zoom'].includes(act0.skey)) fit();
+    if (['ipd', 'eyeSize', 'eyeY', 'depth'].includes(act0.skey)) layout(); else if (['camFov', 'zoom'].includes(act0.skey)) { fit(); if (act0.skey === 'camFov' && S.fovAuto) { S.fovAuto = false; save(); syncSettings(); } }   // set by hand: stop matching it automatically
   } else if (act0.mode === 'press' || act0.mode === 'scroll' || act0.mode === 'pan') {
     if (act0.pan && pz.s > 1.01 && (act0.mode === 'pan' || act0.moved > 12)) {
       if (act0.mode !== 'pan') { act0.mode = 'pan'; cls(act0.key, 'press', false); }
@@ -8663,7 +8689,7 @@ const HW = (() => {
   async function onClick(ev) {
     const cam = ev.target.closest('.hwcam'), hw = ev.target.closest('[data-hw]'), fov = ev.target.closest('[data-fov]'), sit = ev.target.closest('[data-sit]');
     if (cam && H.step === 0) { const id = cam.dataset.id; if (!H.front) H.front = id; else if (id !== H.front) H.lap = id; else return; render(); return; }
-    if (fov) { S.camFov = +fov.dataset.fov; save(); render(); return; }
+    if (fov) { S.camFov = +fov.dataset.fov; S.fovAuto = false; save(); render(); return; }
     if (sit) { pref.sitting = sit.dataset.sit === '1'; localStorage.setItem('dino', JSON.stringify(pref)); render(); return; }
     if (!hw) return; const a = hw.dataset.hw;
     if (a === 'refresh') { stopAll(); await list(); render(); }
@@ -8682,7 +8708,7 @@ const HW = (() => {
   }
   function onInput(ev) {
     const t = ev.target;
-    if (t.dataset.s) { S[t.dataset.s] = +t.value; save(); const o = box().querySelector(`[data-out="${t.dataset.s}"]`); if (o) o.textContent = FMT[t.dataset.s](+t.value); applyAlign(); if (t.dataset.s === 'camFov') box().querySelectorAll('.hwopt').forEach(b => b.classList.toggle('on', Math.abs(+b.dataset.fov - S.camFov) < 1)); }
+    if (t.dataset.s) { S[t.dataset.s] = +t.value; if (t.dataset.s === 'camFov') S.fovAuto = false; save(); const o = box().querySelector(`[data-out="${t.dataset.s}"]`); if (o) o.textContent = FMT[t.dataset.s](+t.value); applyAlign(); if (t.dataset.s === 'camFov') box().querySelectorAll('.hwopt').forEach(b => b.classList.toggle('on', Math.abs(+b.dataset.fov - S.camFov) < 1)); }
     if (t.dataset.pref === 'you') { pref.you = +t.value; localStorage.setItem('dino', JSON.stringify(pref)); box().querySelector('[data-out="you"]').textContent = (+t.value).toFixed(2) + ' m'; }
     if (t.dataset.hw === 'flip') { S.lapFlip = t.checked; save(); render(); }
     if (t.dataset.hw === 'auto') localStorage.setItem('ovision-autovr', t.checked ? '1' : '0');
