@@ -29,14 +29,14 @@ async function make1(n) {
 }
 /* Faster tracking. Asked for two hands while only one is in view, the model runs its slow "find a hand" step on every
    frame, looking for the second. So one hand is followed by a one-hand tracker (which skips that step), and every
-   sixth frame a two-hand tracker looks for a second hand; once both are in view, it follows them. */
+   tenth frame a two-hand tracker looks for a second hand; once both are in view, it follows them. */
 async function make() {
   const one = await make1(1); let two;
   try { two = await make1(2); } catch (e) { console.warn('hand worker: second tracker failed', e); one.close && one.close(); return await make1(2); }
   let cur = 'one', n = 0;
   return {
     detectForVideo(img, t) {
-      const useTwo = cur === 'two' || ++n % 6 === 0, r = (useTwo ? two : one).detectForVideo(img, t);
+      const useTwo = cur === 'two' || ++n % 10 === 0, r = (useTwo ? two : one).detectForVideo(img, t);
       if (useTwo) cur = (r.landmarks || []).length >= 2 ? 'two' : 'one';
       return r;
     },
