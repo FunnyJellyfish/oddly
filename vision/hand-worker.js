@@ -18,14 +18,30 @@ self.importScripts = (...urls) => {
 let V = null, files = null, cfg = null, delegate = 'GPU';
 const markers = {}, making = {};
 
-async function make() {
-  const opts = d => ({ baseOptions: { modelAssetPath: cfg.model, delegate: d }, runningMode: 'VIDEO', numHands: 2,
+async function make1(n) {
+  const opts = d => ({ baseOptions: { modelAssetPath: cfg.model, delegate: d }, runningMode: 'VIDEO', numHands: n,
     minHandDetectionConfidence: .5, minHandPresenceConfidence: .5, minTrackingConfidence: .5 });
   if (delegate === 'GPU') {
     try { return await V.HandLandmarker.createFromOptions(files, opts('GPU')); }
     catch (e) { console.warn('hand worker: GPU delegate failed, using CPU', e); delegate = 'CPU'; }
   }
   return await V.HandLandmarker.createFromOptions(files, opts('CPU'));
+}
+/* Faster tracking. Asked for two hands while only one is in view, the model runs its slow "find a hand" step on every
+   frame, looking for the second. So one hand is followed by a one-hand tracker (which skips that step), and every
+   sixth frame a two-hand tracker looks for a second hand; once both are in view, it follows them. */
+async function make() {
+  const one = await make1(1); let two;
+  try { two = await make1(2); } catch (e) { console.warn('hand worker: second tracker failed', e); one.close && one.close(); return await make1(2); }
+  let cur = 'one', n = 0;
+  return {
+    detectForVideo(img, t) {
+      const useTwo = cur === 'two' || ++n % 6 === 0, r = (useTwo ? two : one).detectForVideo(img, t);
+      if (useTwo) cur = (r.landmarks || []).length >= 2 ? 'two' : 'one';
+      return r;
+    },
+    close() { one.close && one.close(); two.close && two.close(); }
+  };
 }
 
 onmessage = async ({ data: m }) => {

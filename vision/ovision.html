@@ -7012,6 +7012,14 @@ function euro(st, key, x, t) {
   f.x += (x - f.x)*alpha(fc); return f.x;
 }
 function processHands(list, tCap = performance.now()) {
+  const p0 = hState[0] && hState[0].prevLm && hState[0].prevLm[0], p1 = hState[1] && hState[1].prevLm && hState[1].prevLm[0];
+  const wd = (lm, p) => p ? Math.hypot(lm[0].x - p.x, lm[0].y - p.y) : 0;
+  if (list.length === 2 && p0 && wd(list[1], p0) + wd(list[0], p1) < wd(list[0], p0) + wd(list[1], p1)) list = [list[1], list[0]];
+  else if (list.length === 1 && p0 && p1 && wd(list[0], p1) < wd(list[0], p0)) {   // the hand that stayed was the second one
+    [hState[0], hState[1]] = [hState[1], hState[0]];
+    for (const s of handSrcs) s.id = s.id === 'hand0' ? 'hand1' : s.id === 'hand1' ? 'hand0' : s.id;
+    const g = GES.state; if (g.length > 1) [g[0], g[1]] = [g[1], g[0]];
+  }
   const v = E0.video, ax = (v.videoWidth || 16) / (v.videoHeight || 9);
   const d = (a, b) => Math.hypot((a.x - b.x)*ax, a.y - b.y, (a.z - b.z)*ax);
   hands = list.map((lm, i) => {
@@ -7160,9 +7168,18 @@ function track() {
 let MPV = null;
 async function makeMarker() {
   if (!MPV) { const vision = await import(MP_URL); MPV = { vision, files: await vision.FilesetResolver.forVisionTasks(MP_WASM) }; }
-  const opts = d => ({ baseOptions: { modelAssetPath: MODEL, delegate: d }, runningMode: 'VIDEO', numHands: 2, minHandDetectionConfidence: .5, minHandPresenceConfidence: .5, minTrackingConfidence: .5 });
-  try { const m = await MPV.vision.HandLandmarker.createFromOptions(MPV.files, opts('GPU')); m.__gpu = true; handDelegate = handDelegate || 'GPU'; return m; }
-  catch (e) { console.warn('GPU delegate failed, using CPU', e); handDelegate = handDelegate || 'CPU'; return await MPV.vision.HandLandmarker.createFromOptions(MPV.files, opts('CPU')); }
+  const opts = (d, n) => ({ baseOptions: { modelAssetPath: MODEL, delegate: d }, runningMode: 'VIDEO', numHands: n, minHandDetectionConfidence: .5, minHandPresenceConfidence: .5, minTrackingConfidence: .5 });
+  let d = 'GPU', one;
+  try { one = await MPV.vision.HandLandmarker.createFromOptions(MPV.files, opts('GPU', 1)); handDelegate = handDelegate || 'GPU'; }
+  catch (e) { console.warn('GPU delegate failed, using CPU', e); handDelegate = handDelegate || 'CPU'; d = 'CPU'; one = await MPV.vision.HandLandmarker.createFromOptions(MPV.files, opts('CPU', 1)); }
+  // one hand: a one-hand tracker (much faster); every sixth frame a two-hand tracker looks for a second hand (as in hand-worker.js)
+  let two; try { two = await MPV.vision.HandLandmarker.createFromOptions(MPV.files, opts(d, 2)); }
+  catch (e) { console.warn('second hand tracker failed', e); one.close && one.close(); const m = await MPV.vision.HandLandmarker.createFromOptions(MPV.files, opts(d, 2)); m.__gpu = d === 'GPU'; return m; }
+  let cur = 'one', n = 0;
+  return { __gpu: d === 'GPU',
+    detectForVideo(img, t) { const useTwo = cur === 'two' || ++n % 6 === 0, r = (useTwo ? two : one).detectForVideo(img, t);
+      if (useTwo) cur = (r.landmarks || []).length >= 2 ? 'two' : 'one'; return r; },
+    close() { one.close && one.close(); two.close && two.close(); } };
 }
 // Hand tracking runs in hand-worker.js when the browser allows it, so the headset view keeps drawing
 // while the model works. If the worker can't start, it runs here on the main thread as before.
