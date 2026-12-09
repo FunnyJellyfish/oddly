@@ -664,13 +664,16 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 
 /* ================= settings ================= */
 const DEF = { mode: 'stereo', ipd: 400, eyeSize: 1, eyeY: 0, depth: 60, camFov: 100, zoom: 1, camId: '', mirror: null,
-  pinchOn: 0.32, smooth: 0.5, skeleton: true, handCursor: true, frosted: false, stats: false, env: 'reality', timer: 0, lapId: '', lapFlip: false, track: false, camRoll: 0, camDX: 0, camDY: 0, lens: 0, lensGrid: false, camDelay: -1, camLever: .1, handPredict: true, syncCam: true, headSensor: 'new' };
+  pinchOn: 0.32, smooth: 0.5, skeleton: true, handCursor: true, frosted: false, stats: false, env: 'reality', timer: 0, lapId: '', lapFlip: false, track: false, camRoll: 0, camDX: 0, camDY: 0, lens: 0, lensGrid: false, camDelay: -1, camLever: .1, handPredict: true, syncCam: false, headSensor: 'classic' };
 const S = { ...DEF };
 try { Object.assign(S, JSON.parse(localStorage.getItem('ovision') || '{}')); } catch {}
 const save = () => { try { localStorage.setItem('ovision', JSON.stringify(S)); } catch {} };
 // Room tracking (AlvaAR) drifts in plain rooms and dragged Home off to the side, so it's now off unless you turn it on.
 // Turn it off once for everyone who had the old default; after that, Settings decides.
 if (S.trackV !== 2) { S.track = false; S.trackV = 2; save(); }
+// back to the 1.6 way of following your head (the phone's plain orientation reading, used the moment it arrives),
+// which worked best on real phones. The newer sensor and camera timing are still in Settings → Display.
+if (S.headV !== 3) { S.headSensor = 'classic'; S.syncCam = false; S.headV = 3; save(); }
 
 /* ================= math (three.js conventions) ================= */
 // view matrix for an eye: head rotation, head position (metres → mm), then the eye's sideways offset
@@ -812,7 +815,7 @@ const ORI = (() => {
   function measure(v, now) {
     // only while it's needed (until it has settled, then a fresh look every 30 s), about 15 times a second, and never
     // blocking: the camera picture lives on the graphics chip, so it's shrunk there in the background before it's read
-    const off = S.camDelay >= 0 || S.env !== 'reality' || now < MO.rest || (CAM.estN >= 2 && now - CAM.lastGood < 30000);
+    const off = S.camDelay >= 0 || S.syncCam === false || S.env !== 'reality' || now < MO.rest || (CAM.estN >= 2 && now - CAM.lastGood < 30000);
     if (off) { MO.px = null; MO.since = 0; return; }
     if (MO.busy || now - MO.t < 60 || !window.createImageBitmap) return;
     if (!MO.since) MO.since = now;
@@ -857,14 +860,14 @@ const onOrient = e => ORI.onEvent(e);
 const baseQ = t => { const q = ORI.at(t); return q ? qMul(q, qAxis(0, 0, 1, -screenAngle()*D2R)) : null; };
 function updateHead() {
   head.qT = head.gyro ? ORI.drawTime() : performance.now();
-  const qb = head.gyro ? baseQ(head.qT) : null;
+  const qb = head.gyro ? baseQ(ORI.lag() ? head.qT : Infinity) : null;   // no camera timing: simply the newest reading
   const q = qb ? qMul(qAxis(0, 1, 0, -(head.yawOffset + head.corr)), qb)
                : qMul(qAxis(0, 1, 0, head.lookYaw), qAxis(1, 0, 0, head.lookPitch));
   head.q = q; const f = head.fwd = qRot(q, [0, 0, -1]);
   head.pitch = Math.asin(clamp(f[1], -1, 1)); head.yaw = Math.atan2(-f[0], -f[2]);
 }
 function recenter(show = true) {
-  const qb = head.gyro ? baseQ(ORI.drawTime()) : null;
+  const qb = head.gyro ? baseQ(ORI.lag() ? ORI.drawTime() : Infinity) : null;
   if (qb) { const f = qRot(qb, [0, 0, -1]); head.yawOffset = Math.atan2(-f[0], -f[2]); }
   else { head.lookYaw = 0; head.lookPitch = 0; }
   if (typeof TRK !== 'undefined') TRK.recentered();
@@ -6121,7 +6124,7 @@ const WIN = {
     <div class="row hit" ${k('cal:pin', 'data-act="calpin"')} style="justify-content:center;margin-top:6px">📍 Pin marker</div>
     <div class="sect lbl" style="margin-top:12px">LENS CORRECTION</div><div class="sub">Turn on the grid. Raise the slider until its lines look straight all the way to the edges.</div>
     ${toggle('lensGrid', 'Show straight-line grid')}${slider('lens', 0, .6, 'Lens correction')}
-    <div class="sect lbl" style="margin-top:12px">CAMERA DELAY</div><div class="sub" data-b="caldelay">Windows are drawn for the moment the camera picture was taken, so they stay locked to the room.</div>
+    <div class="sect lbl" style="margin-top:12px">CAMERA DELAY</div><div class="sub" data-b="caldelay">Optional: draw windows for the moment the camera picture was taken. Off by default (the simple way works best on most phones).</div>
     ${toggle('syncCam', 'Lock windows to the camera picture')}${toggle('camDelayAuto', 'Measure it automatically')}${slider('camDelay', 0, 250, 'Delay')}${slider('camLever', 0, .2, 'Camera to eyes')}
     <div class="row hit" ${k('cal:hs', 'data-act="headsensor"')}><label>Head sensor</label><span class="valbtn" data-b="hsname">New</span></div>
     <div class="sect lbl" style="margin-top:12px">CAMERA</div>${slider('camFov', 40, 130, 'Field of view')}${slider('camRoll', -15, 15, 'Roll')}${slider('camDX', -.2, .2, 'Left / right')}${slider('camDY', -.2, .2, 'Up / down')}</div>${WCTL('cal')}` },
