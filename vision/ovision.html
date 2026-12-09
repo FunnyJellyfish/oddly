@@ -935,6 +935,9 @@ function layout() {
   GL.resize();
   fit(); LENS.update();
 }
+// The gaze dot sits at the same depth as the windows (about 0.9 m), not "at infinity": each eye's dot is shifted like
+// a window that far away. Otherwise, with your eyes on a window, the two dots don't merge and you see two.
+const RET_D = 900, retDX = e => -(e.off || 0)*(e.persp || 0)/RET_D;
 function fit() {
   for (const e of eyes) {
     const vw = E0.video.videoWidth || 16, vh = E0.video.videoHeight || 9;
@@ -943,6 +946,7 @@ function fit() {
     const tVis = head.gyro ? tY * fracY : Math.tan(30*D2R);
     e.persp = (e.h/2) / tVis * S.zoom;
     e.vp.style.perspective = e.persp + 'px';
+    e.ret.style.left = `calc(50% + ${retDX(e).toFixed(1)}px)`;
     e.video.style.transform = `translate(${S.camDX*100}%,${S.camDY*100}%) rotate(${S.camRoll}deg) scale(${S.mirror ? -S.zoom : S.zoom},${S.zoom})`;
   }
 }
@@ -6801,7 +6805,7 @@ function drawEnv(e, qi) {
 
 /* ================= input ================= */
 // A "source" is anything that can pinch: a tracked hand, a touch/mouse, or a button. Positions are eye-0 pixels.
-const center = () => [E0.w/2, E0.h/2];
+const center = () => [E0.w/2 + retDX(E0), E0.h/2];
 function targetAt(x, y) {
   if (!isFinite(x) || !isFinite(y)) return null;
   let fallback = null;
