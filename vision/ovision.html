@@ -7255,7 +7255,11 @@ function pinchStart(src) {
   else { act0.mode = 'press'; act0.scroll = el.closest('[data-scroll]'); act0.pan = el.matches('[data-pan]');
     if (act0.scroll) act0.st0 = +(act0.scroll.dataset.st || 0);
     if (act0.pan) { act0.px0 = pz.x; act0.py0 = pz.y; }
-    if (el.dataset.act) cls(act0.key, 'press', true); }
+    if (el.dataset.act) cls(act0.key, 'press', true);
+    // a plain button fires the moment your fingers touch, instead of waiting for the camera to see them open again.
+    // Buttons in a list you can scroll still wait for the release, since the pinch might turn into a scroll.
+    if (el.dataset.act && !act0.scroll && !act0.pan && src.id !== 'touch') {
+      act0.mode = 'fired'; act(el.dataset.act, el); click(); setTimeout(() => cls(act0.key || el.dataset.k, 'press', false), 140); } }
 }
 function pinchMove(src) {
   if (act0.src !== src) return;
@@ -7385,7 +7389,7 @@ function pollPad() {
 }
 
 /* ================= hand tracking ================= */
-let landmarker = null, handsFailed = false, lastVT = -1, trackMs = 0, trackFps = 0, tCount = 0, tStamp = performance.now(), hands = [];
+let landmarker = null, handsFailed = false, lastVT = -1, hLat = 0, trackMs = 0, trackFps = 0, tCount = 0, tStamp = performance.now(), hands = [];
 const hState = [];
 const BONES = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[0,17],[17,18],[18,19],[19,20]];
 function toEye(e, p) {
@@ -7399,7 +7403,7 @@ function toEye(e, p) {
 function euro(st, key, x, t) {
   const f = st[key] || (st[key] = { x, dx: 0, t }); const dt = Math.max(.004, (t - f.t)/1000); f.t = t;
   const alpha = fc => { const r = 2*Math.PI*fc*dt; return r/(r + 1); };
-  const dx = (x - f.x)/dt; f.dx += (dx - f.dx)*alpha(1.2);
+  const dx = (x - f.x)/dt; f.dx += (dx - f.dx)*alpha(3);   // notices quickly that you started moving, so the calm-at-rest smoothing lets go sooner
   const fc = (4 - 3.4*S.smooth) + .02*Math.abs(f.dx);
   f.x += (x - f.x)*alpha(fc); return f.x;
 }
@@ -7549,7 +7553,7 @@ function handFrame(v, slot) {
 let lastTT = 0;
 function track() {
   if (!landmarker || E0.video.readyState < 2 || E0.video.currentTime === lastVT) return;
-  const t0 = performance.now(); if (t0 - lastTT < 30) return;          // about 30 checks a second is plenty for hands
+  const t0 = performance.now(); if (t0 - lastTT < 18) return;          // never more than about 50 checks a second
   if (handW) { if (handBusy.main) return; lastVT = E0.video.currentTime; lastTT = t0; sendHands('main', E0.video, t0); return; }
   lastVT = E0.video.currentTime; lastTT = t0; let r;
   try { r = landmarker.detectForVideo(handFrame(E0.video, 'main'), t0); } catch (e) { console.warn(e); return; }
@@ -7569,7 +7573,7 @@ async function makeMarker() {
   catch (e) { console.warn('second hand tracker failed', e); one.close && one.close(); const m = await MPV.vision.HandLandmarker.createFromOptions(MPV.files, opts(d, 2)); m.__gpu = d === 'GPU'; return m; }
   let cur = 'one', n = 0;
   return { __gpu: d === 'GPU',
-    detectForVideo(img, t) { const useTwo = cur === 'two' || ++n % 6 === 0, r = (useTwo ? two : one).detectForVideo(img, t);
+    detectForVideo(img, t) { const useTwo = cur === 'two' || ++n % 10 === 0, r = (useTwo ? two : one).detectForVideo(img, t);
       if (useTwo) cur = (r.landmarks || []).length >= 2 ? 'two' : 'one'; return r; },
     close() { one.close && one.close(); two.close && two.close(); } };
 }
@@ -7603,7 +7607,9 @@ function onHands(m) {
   if (m.slot === 'main') {
     trackMs = trackMs*.8 + m.ms*.2;
     const now = performance.now(); tCount++; if (now - tStamp > 1000) { trackFps = tCount*1000/(now - tStamp); tCount = 0; tStamp = now; }
+    hLat = hLat*.8 + (now - m.t)*.2;                     // camera picture → result, the delay you feel
     processHands(m.landmarks || [], m.t);
+    track();                                               // a newer camera picture may already be waiting: start on it now
   } else if (m.slot === 'lap' && m.landmarks) lapHands(m.landmarks);
 }
 let handDelegate = '';
@@ -7627,6 +7633,8 @@ async function openCam(deviceId) {
   const base = { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 60 } };
   stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: deviceId ? { ...base, deviceId: { exact: deviceId } } : { ...base, facingMode: { ideal: 'environment' } } });
   E0.video.srcObject = stream; E0.video.play().catch(() => {}); ORI.watchCamera(E0.video);
+  // hand the hand model each camera picture the moment it arrives, not at the next screen redraw
+  if (E0.video.requestVideoFrameCallback && !E0.video.__handCb) { E0.video.__handCb = true; const cb = () => { try { track(); } catch {} E0.video.requestVideoFrameCallback(cb); }; E0.video.requestVideoFrameCallback(cb); }
   if (!GL.ok) { eyes[1].video.srcObject = stream; eyes[1].video.play().catch(() => {}); }
   const tr = stream.getVideoTracks()[0], st = tr.getSettings();
   S.camId = st.deviceId || deviceId || '';
@@ -8987,7 +8995,7 @@ function loop() {
     if (WIN.about.open && !(fN % 2)) updateAbout();
     if (WIN.settings.open) bind('trkstat', TRK.status());
     if (LK.until > Date.now() && LK.mode === 'locked') bind('lockmsg', `Too many tries. Wait ${Math.ceil((LK.until - Date.now())/1000)} seconds`);
-    if (S.stats) bind('stats', `${fps.toFixed(0)} fps · hands ${landmarker ? trackFps.toFixed(0) + ' fps ' + trackMs.toFixed(0) + ' ms ' + handDelegate + (handW ? ' worker' : '') : handsFailed ? 'off' : 'loading'} · head ${ORI.kind} · cam delay ${Math.round(ORI.camDelay())} ms${S.camDelay >= 0 ? ' (set)' : ORI.CAM.estN ? ' (measured)' : ORI.CAM.auto ? ' (camera)' : ' (guess)'}\n` +
+    if (S.stats) bind('stats', `${fps.toFixed(0)} fps · hands ${landmarker ? trackFps.toFixed(0) + ' fps ' + trackMs.toFixed(0) + ' ms' + (handW ? ' (delay ' + hLat.toFixed(0) + ' ms)' : '') + ' ' + handDelegate + (handW ? ' worker' : '') : handsFailed ? 'off' : 'loading'} · head ${ORI.kind} · cam delay ${Math.round(ORI.camDelay())} ms${S.camDelay >= 0 ? ' (set)' : ORI.CAM.estN ? ' (measured)' : ORI.CAM.auto ? ' (camera)' : ' (guess)'}\n` +
       `${head.gyro ? 'gyro' : 'drag'} yaw ${(head.yaw/D2R).toFixed(0)}° pitch ${(head.pitch/D2R).toFixed(0)}° · ${S.zoom.toFixed(1)}× · ${GL.ok ? 'glass' : 'basic'}\n` +
       (hands.map((h, i) => `hand ${i + 1} ${h.pinching ? 'PINCH' : 'open'} ${h.ratio.toFixed(2)}`).join(' · ') || 'no hands') +
       (LAP.stream ? `\nlap ${LAP.fps.toFixed(0)} fps · ${LAP.ratio == null ? 'no hand' : (lapSrc.pinching ? 'PINCH ' : 'open ') + LAP.ratio.toFixed(2)}` : ''));
