@@ -269,16 +269,22 @@ body.gl .win{background:transparent;box-shadow:0 28px 60px rgba(0,0,0,.28)}
 .ytfield.hov{background:rgba(255,255,255,.17)}.ytq{overflow:hidden;text-overflow:ellipsis}.ytq .dim{color:var(--dim)}
 .ytcaret{display:inline-block;width:2px;height:18px;background:#ff3b3b;vertical-align:-3px;margin-left:1px;animation:ytblink 1s steps(1) infinite}@keyframes ytblink{50%{opacity:0}}
 .ytmicb.on{background:#ff3b3b;color:#fff;animation:ytpulse 1s ease-in-out infinite}@keyframes ytpulse{50%{box-shadow:0 0 0 8px rgba(255,59,59,.25)}}
-.ytchips{display:flex;gap:6px;padding:0 14px 8px;overflow:hidden;flex-wrap:nowrap}.ytchips .pill{height:34px;font-size:13px;padding:0 11px;white-space:nowrap;flex:none}
+.ytchips{display:flex;gap:6px;padding:0 14px 8px;overflow:hidden;flex-wrap:nowrap}.ytchips .pill{height:34px;font-size:13px;padding:0 9px;white-space:nowrap;flex:none}
 .thytp .ytscroll{flex:1;min-height:0;height:auto}.thytp .inner{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:4px 14px 14px}
 .ytsec{grid-column:1/-1;color:var(--dim);font-size:13px;margin-top:4px}.ytrec{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}.ytrec .pill{height:34px;font-size:13px;padding:0 12px}
 .thmeta.yt{padding-right:0}.thmeta.yt b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:13px;line-height:1.25}
-.ththumb span.live{background:#e01b1b;color:#fff}.thitem.ytno{opacity:.4}.ytsel{background:rgba(80,140,255,.45);border-radius:4px}
+.ththumb span.live{background:#e01b1b;color:#fff}.thitem.ytno{opacity:.4}
+.ytstar{position:absolute;right:12px;top:12px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:19px;background:rgba(0,0,0,.6);color:#fff}.ytstar.hov{background:rgba(0,0,0,.85);transform:scale(1.12)}.ytstar.on{color:#ffd54a}
+.ytsavebtn{display:none}.ytsavebtn.on{display:inline-flex}.ytsavebtn.pri{color:#ffd54a}
+.ytsavedb{position:relative;color:#ffd54a}.ytsavedb small{position:absolute;right:-2px;top:-4px;font-size:10px;background:#ff3b3b;color:#fff;border-radius:9px;padding:0 5px;line-height:16px}.ytsavedb small:empty{display:none}
+.ytvoice{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:16px;background:linear-gradient(90deg,rgba(255,59,59,.22),rgba(255,59,59,.06));border:1px solid rgba(255,59,59,.35)}
+.ytvoice i{font-style:normal;font-size:26px;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:#ff3b3b;flex:none}.ytvoice b{display:block;font-size:16px}.ytvoice small{color:var(--dim);font-size:12.5px}
+.ytvoice.hov{background:linear-gradient(90deg,rgba(255,59,59,.34),rgba(255,59,59,.1))}.ytvoice.on i{animation:ytpulse 1s ease-in-out infinite}.ytsel{background:rgba(80,140,255,.45);border-radius:4px}
 .ytspin{animation:ytspin 1.4s linear infinite;display:inline-block;color:#ff3b3b}
 .ytkb{position:absolute;left:0;right:0;bottom:0;z-index:3;display:none;padding:10px 12px 12px;background:rgba(24,25,36,.97);border-top:1px solid rgba(255,255,255,.12)}.ytkb.on{display:block}
 .ytkr{display:flex;gap:5px;justify-content:center;margin-top:5px}.ytk{flex:1;max-width:66px;height:44px;display:grid;place-items:center;border-radius:10px;background:rgba(255,255,255,.12);font:500 19px var(--body)}
 .ytk.hov{background:rgba(255,255,255,.3)}.ytk.press{background:rgba(255,255,255,.45)}.ytk.wide{max-width:110px;font-size:14px}.ytk.space{max-width:300px;flex:3;font-size:14px;color:var(--dim)}.ytk.go{background:#ff3b3b;color:#fff}
-.thbarw{width:900px;padding:14px 16px;background:rgba(18,19,28,.9);border-radius:26px;font-family:var(--body)}
+.thbarw{width:1000px;padding:14px 16px;background:rgba(18,19,28,.9);border-radius:26px;font-family:var(--body)}
 
 .ssw{width:480px;padding:18px 20px 16px;font-family:var(--body)}
 .sshead{display:flex;align-items:baseline;gap:10px}.sshead h2{margin:0;font-size:22px}.sshead .sub{color:var(--dim);font:12px var(--mono)}
@@ -1515,15 +1521,31 @@ const TH = (() => {
       <div class="ththumb" style="background-image:url('${ytThumb(v.id)}')"><span>YouTube only</span></div>
       <div class="thmeta yt"><b>${esc(v.title)}</b><small>Its owner doesn’t allow it outside YouTube</small></div></div>` : `<div class="thitem hit" ${k('thyv:' + i + ':' + v.id, `data-act="th:ytplay:${v.id}"`)}>
       <div class="ththumb" style="background-image:url('${ytThumb(v.id)}')"><span class="${v.live ? 'live' : ''}">${v.live ? 'LIVE' : v.dur ? fmtDur(v.dur) : ''}</span>${pos['yt:' + v.id] > 5 && v.dur ? `<i class="thres" style="width:${Math.round(pos['yt:' + v.id]/v.dur*100)}%"></i>` : ''}</div>
-      <div class="thmeta yt"><b>${esc(v.title)}</b><small>${esc(v.ch)}${v.views ? ' · ' + views(v.views) : ''}</small></div></div>`;
+      <div class="thmeta yt"><b>${esc(v.title)}</b><small>${esc(v.ch)}${v.views ? ' · ' + views(v.views) : ''}</small></div>
+      <div class="ytstar hit ${isSaved(v.id) ? 'on' : ''}" ${k('thys:' + i + ':' + v.id, `data-act="th:ytsave:${v.id}"`)}>${isSaved(v.id) ? '★' : '☆'}</div></div>`;
+  /* Saved: your own list of videos to watch later (kept on this phone; the video itself still streams from YouTube) */
+  let ytSaved = ls('otheater-ytsaved', []);
+  const isSaved = id => ytSaved.some(v => v.id === id);
+  const infoOf = id => YT.results.find(x => x.id === id) || ytRecent.find(x => x.id === id) || ytSaved.find(x => x.id === id) || (G.cur && G.cur.yt === id ? { id, title: G.cur.name, dur: G.cur.dur, live: G.cur.live } : null);
+  function toggleSave(id, quiet) {
+    if (!/^[\w-]{11}$/.test(id || '')) return false;
+    if (isSaved(id)) { ytSaved = ytSaved.filter(v => v.id !== id); if (!quiet) toast('Removed from Saved'); }
+    else { const v = infoOf(id) || { id, title: 'YouTube video' }; ytSaved = [{ id, title: v.title, ch: v.ch || '', dur: v.dur || 0, live: !!v.live, views: v.views || 0 }, ...ytSaved].slice(0, 200); if (!quiet) toast('★ Saved. Find it under Saved in YouTube'); }
+    lsSet('otheater-ytsaved', ytSaved); saveLabel(); renderYT(); return isSaved(id);
+  }
+  function saveLabel() { const on = !!(G.cur && G.cur.yt && isSaved(G.cur.yt)); bind('ytsavelbl', on ? '★ Saved' : '☆ Save'); cls('th:ytsavecur', 'pri', on); cls('thb:ytsavecur', 'pri', on); bind('ytsavedn', ytSaved.length ? String(ytSaved.length) : ''); }
   function renderYT() {
     bindHTML('ytq', YT.q ? `<span class="${YT.fresh && YT.kb ? 'ytsel' : ''}">${esc(YT.q)}</span><i class="ytcaret"></i>` : `<span class="dim">${YT.kb ? '' : 'Search YouTube'}</span><i class="ytcaret"></i>`);
     onFlag('ytkb', YT.kb); onFlag('ytmic', !!YT.mic);
     let h = '';
     if (YT.tab === 'home') {
-      h += `<div class="ytsec">Pick a topic, tap 🎤 and say what to find, or tap the search box to type.</div>`;
+      h += `<div class="ytvoice hit ${YT.mic ? 'on' : ''}" ${k('th:ytmicbig', 'data-act="th:ytmic"')}><i>🎤</i><div><b>${YT.mic ? 'Listening… say what you want to watch' : 'Pinch here and say what to watch'}</b><small>Or pick a topic above, or pinch the search box to type</small></div></div>`;
+      if (ytSaved.length) h += `<div class="ytsec">★ Saved</div>` + ytSaved.slice(0, 3).map((v, i) => card(v, 's' + i)).join('') + (ytSaved.length > 3 ? `<div class="ytrec"><div class="pill hit" ${k('th:ytsavedall', 'data-act="th:ytsaved"')}>See all ${ytSaved.length} saved</div></div>` : '');
       if (ytRecent.length) h += `<div class="ytsec">Continue watching</div>` + ytRecent.slice(0, 6).map((v, i) => card(v, 'r' + i)).join('');
       if (ytSearches.length) h += `<div class="ytsec">Recent searches</div><div class="ytrec">${ytSearches.map((s, i) => `<div class="pill hit" ${k('thyq:' + i, `data-act="th:ytrq:${i}"`)}>${esc(s)}</div>`).join('')}</div>`;
+    } else if (YT.tab === 'saved') {
+      h = ytSaved.length ? `<div class="ytsec">★ Saved · ${ytSaved.length} video${ytSaved.length > 1 ? 's' : ''}. Pinch ★ on one to remove it.</div>` + ytSaved.map((v, i) => card(v, 'S' + i)).join('')
+        : `<div class="thempty"><div class="thbig">☆</div><b>Nothing saved yet</b><p>Pinch the ☆ on any video, or ☆ Save while one plays, to keep it here for later.</p></div>`;
     } else if (YT.busy) h = `<div class="thempty"><div class="thbig ytspin">▶</div><b>Searching${YT.q ? ` for “${esc(YT.q)}”` : ''}…</b></div>`;
     else if (!YT.results.length) h = `<div class="thempty"><div class="thbig">📡</div><b>${esc(YT.status || 'Nothing here yet')}</b></div>`;
     else h = (YT.status ? `<div class="ytsec">${esc(YT.status)}</div>` : '') + YT.results.map((v, i) => card(v, i)).join('');
@@ -1629,7 +1651,7 @@ const TH = (() => {
     ytRecent = [{ id, title: v.title, ch: v.ch, dur: v.dur, live: v.live }, ...ytRecent.filter(x => x.id !== id)].slice(0, 12); lsSet('otheater-yt', ytRecent);
     stop(); YT.kb = false; if (YT.mic) try { YT.mic.abort(); } catch {}
     G.cur = { id: 'yt:' + id, name: v.title, dur: v.dur, yt: id, live: v.live };
-    bind('thtitle', '▶ ' + v.title); bind('thcap', '▶ ' + v.title);
+    bind('thtitle', '▶ ' + v.title); bind('thcap', '▶ ' + v.title); saveLabel();
     onFlag('thlib', false); ytPanel(false); onFlag('thplay', true);
     const p0 = pos[G.cur.id]; load(G.imm, !v.live && p0 && p0 < (v.dur || 1e9) - 10 ? p0 : 0, true);
     if (!info || !info.title || info.title === 'YouTube video') ytTitle(id);
@@ -1742,6 +1764,9 @@ const TH = (() => {
       case 'ytgo': YT.kb = false; return ytSearch(YT.q);
       case 'yttopic': { const t = TOPICS[+b]; if (!t) return; YT.kb = false; return ytSearch(t[2]); }
       case 'ytrq': YT.kb = false; return ytSearch(ytSearches[+b] || '');
+      case 'ytsave': return toggleSave(b);
+      case 'ytsavecur': return G.cur && G.cur.yt ? toggleSave(G.cur.yt) : null;
+      case 'ytsaved': YT.kb = false; YT.tab = 'saved'; YT.reqN = (YT.reqN || 0) + 1; YT.busy = false; return renderYT();
       case 'ythome': YT.kb = false; YT.tab = 'home'; YT.q = ''; YT.reqN = (YT.reqN || 0) + 1; YT.busy = false; return renderYT();
       case 'play': G.delArm = null; return play(b);
       case 'del': if (b.startsWith('d:')) { recent = recent.filter(r => r.id !== b); saveRecent(); return refresh(); }
@@ -1760,14 +1785,15 @@ const TH = (() => {
       case 'center': return placeImm();
     }
   }
-  function opened() { if (!G.cur && !$$('.thytp.on').length) { onFlag('thlib', true); onFlag('thnolib', false); refresh(); } labels(); renderYT(); }
+  function opened() { if (!G.cur && !$$('.thytp.on').length) { onFlag('thlib', true); onFlag('thnolib', false); refresh(); } labels(); saveLabel(); renderYT(); }
   function closed() { exitImm(); const m = main(); if (m) m.pause(); }
   const segs = (p) => Array.from({ length: SEG }, (_, i) => `<div class="thseg hit" style="left:${i/SEG*100}%;width:${100/SEG}%" ${k(p + i, `data-act="th:seek:${i}"`)}></div>`).join('');
   const topics = () => TOPICS.map(([e, n], i) => `<div class="pill hit" ${k('thyt:' + i, `data-act="th:yttopic:${i}"`)}>${e} ${n}</div>`).join('');
   // from a voice command or a pasted link: open oTheater and go
   function youtube(q, autoplay) { const w = WIN.theater; if (!w.open) openWin('theater'); else focusWin(w); const id = ytId(q); if (id && /youtu|^[\w-]{11}$/.test(q)) return ytPlay(id); return ytSearch(q, autoplay); }
   const hasKey = () => !!ytKey(), setKey = v => { if (v) lsSet('otheater-ytkey', v); else try { localStorage.removeItem('otheater-ytkey'); } catch {} };
-  return { act, frame, overlay, opened, closed, exitImm, segs, refresh, G, get imm() { return G.imm; }, importFile, play, probe, W_IMM, D_IMM, kbHTML, topics, youtube, ytId, YT, ytSearch, ytPlay, hasKey, setKey };
+  return { act, frame, overlay, opened, closed, exitImm, segs, refresh, G, get imm() { return G.imm; }, importFile, play, probe, W_IMM, D_IMM, kbHTML, topics, youtube, ytId, YT, ytSearch, ytPlay, hasKey, setKey,
+    saveCur: () => G.cur && G.cur.yt ? toggleSave(G.cur.yt, true) : null, get saved() { return ytSaved; } };
 })();
 
 /* =====================================================================
@@ -6494,7 +6520,7 @@ Object.assign(WIN, {
     <div class="thstage"><div class="thlib on" data-on="thlib"><div class="scroller" ${k('th:grid', 'data-scroll')}><div class="inner" data-b="thgrid"></div></div></div>
       <div class="thytp" data-on="thytp">
         <div class="ytbar"><div class="pill hit" ${k('th:ythome', 'data-act="th:ythome"')}>⌂</div><div class="ytfield hit" ${k('th:ytkb', 'data-act="th:ytkb"')}><span class="ytg">🔍</span><span class="ytq" data-b="ytq"></span></div>
-          <div class="pill hit ytmicb" data-on="ytmic" ${k('th:ytmic', 'data-act="th:ytmic"')}>🎤</div><div class="btnp hit pri" ${k('th:ytgo', 'data-act="th:ytgo"')}>Search</div></div>
+          <div class="pill hit ytmicb" data-on="ytmic" ${k('th:ytmic', 'data-act="th:ytmic"')}>🎤</div><div class="pill hit ytsavedb" ${k('th:ytsaved', 'data-act="th:ytsaved"')}>★<small data-b="ytsavedn"></small></div><div class="btnp hit pri" ${k('th:ytgo', 'data-act="th:ytgo"')}>Search</div></div>
         <div class="ytchips">${TH.topics()}</div>
         <div class="scroller ytscroll" ${k('th:ytgrid', 'data-scroll')}><div class="inner" data-b="ytgrid"></div></div>
         ${TH.kbHTML('thk:')}</div>
@@ -6503,6 +6529,7 @@ Object.assign(WIN, {
       <div class="thscrub"><i data-fill="thprog"></i>${TH.segs('ths:')}</div>
       <div class="throw"><div class="pill hit" ${k('th:back', 'data-act="th:back"')}>−10</div><div class="pill hit thpbig" ${k('th:pp', 'data-act="th:pp"')} data-b="thpp">${ICON.pause}</div><div class="pill hit" ${k('th:fwd', 'data-act="th:fwd"')}>+10</div>
         <span class="zv" data-b="thtime">0:00</span><span class="sp"></span>
+        <div class="btnp hit ytsavebtn" data-on="thyton" ${k('th:ytsavecur', 'data-act="th:ytsavecur"')} data-b="ytsavelbl">☆ Save</div>
         <div class="pill hit" ${k('th:smaller', 'data-act="th:smaller"')}>−</div><div class="pill hit" ${k('th:bigger', 'data-act="th:bigger"')}>+</div>
         <div class="btnp hit pri" ${k('th:imm', 'data-act="th:imm"')}>Immersive</div></div></div>
   </div>${WCTL('theater')}` },
@@ -6511,6 +6538,7 @@ Object.assign(WIN, {
     <div class="thscrub"><i data-fill="thprog"></i>${TH.segs('thbs:')}</div>
     <div class="throw"><div class="pill hit" ${k('thb:back', 'data-act="th:back"')}>−10</div><div class="pill hit thpbig" ${k('thb:pp', 'data-act="th:pp"')} data-b="thpp">${ICON.pause}</div><div class="pill hit" ${k('thb:fwd', 'data-act="th:fwd"')}>+10</div>
       <span class="zv" data-b="thtime">0:00</span><span class="sp"></span>
+      <div class="btnp hit ytsavebtn" data-on="thyton" ${k('thb:ytsavecur', 'data-act="th:ytsavecur"')} data-b="ytsavelbl">☆ Save</div>
       <div class="btnp hit" ${k('thb:size', 'data-act="th:size"')} data-b="thsize">Size</div><div class="btnp hit" ${k('thb:room', 'data-act="th:room"')} data-b="throom">Room</div>
       <div class="btnp hit" ${k('thb:follow', 'data-act="th:follow"')} data-b="thfollow">Follow</div><div class="btnp hit" ${k('thb:center', 'data-act="th:center"')}>Recenter</div>
       <div class="btnp hit" ${k('thb:exit', 'data-act="th:exit"')}>Exit</div></div></div>` },
@@ -6903,7 +6931,7 @@ const SND = (() => {
 const VOICE = (() => {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   let rec = null, live = false, pausedBy = new Set(), fails = 0, restartT = 0;
-  const HELP = 'Try: "open oMusic", "go home", "close", "close all", "recenter", "take a photo", "play music", "search YouTube for cats", "play lofi on YouTube", "what time is it"';
+  const HELP = 'Try: "open oMusic", "go home", "close", "close all", "recenter", "take a photo", "play music", "search YouTube for cats", "play lofi on YouTube", "save this video", "show saved", "what time is it"';
   const norm = t => t.toLowerCase().replace(/theatre/g, 'theater').replace(/[’']/g, '').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
   const key = t => norm(t).replace(/ /g, '');
   const lev = (a, b) => { const d = Array.from({ length: a.length + 1 }, (_, i) => [i]); for (let j = 1; j <= b.length; j++) d[0][j] = j;
@@ -6937,6 +6965,8 @@ const VOICE = (() => {
     if (/^what time is it$|^(whats )?the time$/.test(t)) return ok(new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }));
     if (/^(stop listening|voice off|turn off voice( commands)?)$/.test(t)) { setOn(false); return true; }
     if (/^(help|what can i say|commands)$/.test(t)) { toast(HELP, 5000); return true; }
+    if (/^(save|bookmark|keep) (this|the|that)? ?(video|one)?( for later)?$|^watch (this )?later$/.test(t)) { const r = TH.saveCur(); return ok(r == null ? 'Play a YouTube video first' : r ? '★ Saved for later' : 'Removed from Saved'); }
+    if (/^(show |open |go to )?(my )?saved( videos)?$|^watch later( list)?$/.test(t)) { if (!WIN.theater.open) openWin('theater'); TH.act('yt'); TH.act('ytsaved'); return ok('Saved videos'); }
     let y = t.match(/^(?:play|watch|put on) (.+?) (?:on|from) (?:youtube|you tube)$/);
     if (y) { TH.youtube(y[1], true); return ok('Playing ' + y[1] + ' from YouTube'); }
     y = t.match(/^(?:search |find |look up )?(?:on )?(?:youtube|you tube)(?: search)?(?: for)? (.+)$/) || t.match(/^(?:search|find|look up) (.+?) on (?:youtube|you tube)$/);
