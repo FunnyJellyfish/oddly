@@ -286,6 +286,33 @@ body.gl .win{background:transparent;box-shadow:0 28px 60px rgba(0,0,0,.28)}
 .ytk.hov{background:rgba(255,255,255,.3)}.ytk.press{background:rgba(255,255,255,.45)}.ytk.wide{max-width:110px;font-size:14px}.ytk.space{max-width:300px;flex:3;font-size:14px;color:var(--dim)}.ytk.go{background:#ff3b3b;color:#fff}
 .thbarw{width:1000px;padding:14px 16px;background:rgba(18,19,28,.9);border-radius:26px;font-family:var(--body)}
 
+.siriw{width:780px;padding:14px 16px 16px;font-family:var(--body)}
+.sihead{display:flex;align-items:center;gap:12px;margin-bottom:12px}.sihead h2{margin:0;font:700 24px var(--disp)}.siti .sub{display:block;margin-top:2px}
+.sihead .pill{height:42px;min-width:44px;font-size:15px;padding:0 14px}.sispk{opacity:.45}.sispk.on{opacity:1}
+.siow{width:66px;height:66px;border-radius:50%;display:grid;place-items:center;transition:transform .25s}
+.siorb{width:58px;height:58px;border-radius:50%;position:relative;background:conic-gradient(from 0deg,#ff4fd8,#7b4fff,#2ee9ff,#3dffa8,#ffd54a,#ff4fd8);box-shadow:0 0 22px rgba(123,79,255,.55);animation:sispin 7s linear infinite}
+.siorb::after{content:'';position:absolute;inset:6px;border-radius:50%;background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.9),rgba(255,255,255,.12) 42%,rgba(12,10,28,.72) 78%)}
+.siow.hov{transform:scale(1.08)}.siow.press{transform:scale(.94)}
+.siow[data-st=listen]{animation:sipulse 1s ease-in-out infinite}.siow[data-st=listen] .siorb{animation-duration:2s}
+.siow[data-st=think] .siorb,.siow[data-st=write] .siorb{animation-duration:.8s}
+.siow[data-st=speak]{animation:siwave .45s ease-in-out infinite alternate}.siow[data-st=speak] .siorb{animation-duration:3s}
+@keyframes sispin{to{transform:rotate(360deg)}}@keyframes sipulse{50%{box-shadow:0 0 0 10px rgba(255,79,216,.22);transform:scale(1.06)}}@keyframes siwave{to{transform:scale(1.12)}}
+.sibox{position:relative;height:380px;border-radius:18px;background:rgba(10,11,20,.55);overflow:hidden}.sibox .scroller{height:380px}.sibox .inner{padding:14px 16px 18px}
+.sihead .sp{flex:1}
+.sb{width:fit-content;max-width:78%;margin:8px 0;padding:10px 14px;border-radius:18px;font-size:17px;line-height:1.42;white-space:pre-wrap;overflow-wrap:anywhere}
+.sb.u{margin-left:auto;background:linear-gradient(135deg,#7b4fff,#4a6bff);border-bottom-right-radius:6px}
+.sb.a{background:rgba(255,255,255,.1);border-bottom-left-radius:6px}
+.sb.c{margin:6px auto;max-width:90%;width:max-content;padding:6px 14px;font-size:14px;color:#9ff5c8;background:rgba(61,255,168,.1)}
+.sidots{display:flex;gap:5px;padding:6px 14px}.sidots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.6);animation:sidot 1s ease-in-out infinite}.sidots i:nth-child(2){animation-delay:.15s}.sidots i:nth-child(3){animation-delay:.3s}
+@keyframes sidot{50%{opacity:.25;transform:translateY(-4px)}}
+.sihello{text-align:center;padding:28px 10px 6px}.sihi{font:650 26px var(--disp);background:linear-gradient(90deg,#ff7be5,#a98bff,#5fe9ff);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:18px}
+.sichips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.sichip{padding:11px 16px;border-radius:999px;background:rgba(255,255,255,.09);font-size:15px}.sichip.hov{background:rgba(255,255,255,.2)}.sichip.press{background:rgba(255,255,255,.3)}
+.sicard{padding:14px 16px;margin-bottom:8px;border-radius:16px;background:linear-gradient(135deg,rgba(123,79,255,.22),rgba(46,233,255,.1));border:1px solid rgba(255,255,255,.12)}.sicard b{font-size:16px}.sicard p{margin:6px 0 0;color:var(--dim);font-size:14px;line-height:1.4}
+.sibtns{display:flex;gap:10px;margin-top:12px}.sibtn{flex:1;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.1)}.sibtn b{display:block}.sibtn small{color:var(--dim);font-size:12.5px}.sibtn.hov{background:rgba(255,255,255,.2)}.sibtn.press{background:rgba(255,255,255,.3)}
+.siprog{height:8px;border-radius:4px;background:rgba(255,255,255,.12);margin-top:10px;overflow:hidden}.siprog i{display:block;height:100%;background:linear-gradient(90deg,#ff4fd8,#7b4fff,#2ee9ff);transition:width .3s}
+.sibar{display:flex;gap:10px;align-items:center;margin-top:12px}.sifield{flex:1}.sifield.ph .ytq{color:var(--dim)}
+.simic{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:22px;background:rgba(255,255,255,.12)}.simic.hov{background:rgba(255,255,255,.24)}.simic.on{background:#ff3bb0;animation:ytpulse 1s ease-in-out infinite}
+.sikb .sigo{background:linear-gradient(135deg,#7b4fff,#4a6bff)}
 .webw{width:900px;padding:12px 14px 14px;font-family:var(--body)}
 .webbar{display:flex;gap:7px;align-items:center;margin-bottom:10px}.webbar .pill{min-width:44px;height:42px;font-size:20px}.webbar .pill.off{opacity:.35}.webstar.on{color:#ffd54a}
 .webview{position:relative;width:872px;height:520px;border-radius:18px;overflow:hidden;background:#fff}
@@ -1193,6 +1220,7 @@ const ICON = {
   beat: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="14" r="7"/><circle cx="12" cy="14" r="2.6" fill="#fff"/><path d="M12 2v4M5 4l2 3M19 4l-2 3"/></svg>',
   solar: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><circle cx="12" cy="12" r="3.2" fill="#fff"/><ellipse cx="12" cy="12" rx="9.5" ry="4.2" transform="rotate(-20 12 12)"/><circle cx="20.2" cy="9" r="1.6" fill="#fff"/></svg>',
   theater: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M10 8.5v5l4-2.5z" fill="#fff"/><path d="M8 20h8"/></svg>',
+  siri: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M6.5 12c1.2-3 2.2-3 3.3 0s2.2 3 3.4 0 2.2-3 3.3 0"/></svg>',
   web: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.7 3.8 5.7 3.8 9s-1.2 6.3-3.8 9c-2.6-2.7-3.8-5.7-3.8-9S9.4 5.7 12 3z"/></svg>',
   defender: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="2" fill="#fff"/></svg>',
   states: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg>',
@@ -1209,7 +1237,7 @@ const APPS = [['camera', 'Camera', 'linear-gradient(135deg,#5c5f72,#23242e)'], [
   ['music', 'oMusic', 'linear-gradient(135deg,#ff6b7a,#d41a52)'], ['envs', 'Environments', 'linear-gradient(135deg,#5ad1ff,#2f6bff)'],
   ['cal', 'Calibrate', 'linear-gradient(135deg,#9b7bff,#5a2fe0)'], ['settings', 'Settings', 'linear-gradient(135deg,#9aa0ab,#5d636e)'],
   ['about', 'About', 'linear-gradient(135deg,#2a2b48,#1b1c2e)'], ['moneycraft', 'Moneycraft', 'linear-gradient(135deg,#6fd34a,#2d8a2a)'],
-  ['defender', 'Desk Defender', 'linear-gradient(135deg,#ff5a6e,#7b1fa2)'], ['states', 'States', 'linear-gradient(135deg,#3fa9ff,#1d4fb8)'], ['theater', 'oTheater', 'linear-gradient(135deg,#ff9f43,#c0392b)'], ['web', 'oWeb', 'linear-gradient(135deg,#29c5f6,#2a5bd7)'],['solar', 'Solar System', 'linear-gradient(135deg,#1b2a6b,#6a3fbf)'], ['pet', 'oPet', 'linear-gradient(135deg,#ffb347,#ff5e7e)'], ['escape', 'Escape', 'linear-gradient(135deg,#2c3e50,#8e44ad)'], ['destroyer', 'Room Destroyer', 'linear-gradient(135deg,#ff512f,#3a1c71)'], ['dino', 'Dinosaurs', 'linear-gradient(135deg,#7bc043,#2e6b30)'], ['elements', 'Element Wall', 'linear-gradient(135deg,#26c6da,#3949ab)'], ['beat', 'Beat Pinch', 'linear-gradient(135deg,#ff3cac,#2b86c5)'], ['war', 'Iron Meridian', 'linear-gradient(135deg,#5b6b3a,#1d2416)'], ['build', 'Build Mode', 'linear-gradient(135deg,#f7971e,#c0392b)'], ['draw', 'Air Draw', 'linear-gradient(135deg,#8e2de2,#4a00e0)'], ['focus', 'Focus Room', 'linear-gradient(135deg,#3a7bd5,#1c3a5e)'], ['upload', 'Upload', 'linear-gradient(135deg,#34d1bf,#1b7f9e)'], ['cube', 'oCube', 'linear-gradient(135deg,#ff7a14,#d8202c 55%,#1f62dc)'], ['egg', 'Egg Hop', 'linear-gradient(135deg,#ffd54a,#ff8a00)']];
+  ['defender', 'Desk Defender', 'linear-gradient(135deg,#ff5a6e,#7b1fa2)'], ['states', 'States', 'linear-gradient(135deg,#3fa9ff,#1d4fb8)'], ['theater', 'oTheater', 'linear-gradient(135deg,#ff9f43,#c0392b)'], ['web', 'oWeb', 'linear-gradient(135deg,#29c5f6,#2a5bd7)'], ['siri', 'oSiri', 'linear-gradient(135deg,#ff4fd8,#7b4fff 50%,#2ee9ff)'],['solar', 'Solar System', 'linear-gradient(135deg,#1b2a6b,#6a3fbf)'], ['pet', 'oPet', 'linear-gradient(135deg,#ffb347,#ff5e7e)'], ['escape', 'Escape', 'linear-gradient(135deg,#2c3e50,#8e44ad)'], ['destroyer', 'Room Destroyer', 'linear-gradient(135deg,#ff512f,#3a1c71)'], ['dino', 'Dinosaurs', 'linear-gradient(135deg,#7bc043,#2e6b30)'], ['elements', 'Element Wall', 'linear-gradient(135deg,#26c6da,#3949ab)'], ['beat', 'Beat Pinch', 'linear-gradient(135deg,#ff3cac,#2b86c5)'], ['war', 'Iron Meridian', 'linear-gradient(135deg,#5b6b3a,#1d2416)'], ['build', 'Build Mode', 'linear-gradient(135deg,#f7971e,#c0392b)'], ['draw', 'Air Draw', 'linear-gradient(135deg,#8e2de2,#4a00e0)'], ['focus', 'Focus Room', 'linear-gradient(135deg,#3a7bd5,#1c3a5e)'], ['upload', 'Upload', 'linear-gradient(135deg,#34d1bf,#1b7f9e)'], ['cube', 'oCube', 'linear-gradient(135deg,#ff7a14,#d8202c 55%,#1f62dc)'], ['egg', 'Egg Hop', 'linear-gradient(135deg,#ffd54a,#ff8a00)']];
 const ENVS = [['reality', 'Reality', 'Your room, live', 'linear-gradient(135deg,#30344a,#0d0e16)'],
   ['dusk', 'Dusk', 'Santa Barbara coast', 'linear-gradient(180deg,#3b2a6b,#ff7a59 70%,#1d3f7a 71%)'],
   ['void', 'Midnight', 'Stars and a quiet floor', 'radial-gradient(circle at 50% 80%,#2a2b48,#07070d 70%)']];
@@ -2045,6 +2073,251 @@ const WEB = (() => {
 })();
 
 /* =====================================================================
+   LLM — one small open-source language model that runs on the phone's GPU (WebLLM).
+   Downloaded once, then cached by the browser and usable offline. oSiri and oPet share it.
+   ===================================================================== */
+const LLM = (() => {
+  const MODELS = {
+    quick: { name: 'Quick', base: 'Qwen2.5-0.5B-Instruct', mb: 300, note: 'Fast, simple answers' },
+    smart: { name: 'Smart', base: 'Llama-3.2-1B-Instruct', mb: 700, note: 'Better answers, a bit slower' },
+  };
+  const P = (() => { try { return JSON.parse(localStorage.getItem('ollm') || '{}'); } catch { return {}; } })();
+  P.have = P.have || {};
+  const store = () => { if (INSIDE) return; try { localStorage.setItem('ollm', JSON.stringify(P)); } catch {} };
+  let lib = null, engine = null, loaded = null, loading = null, loadingKey = null, busy = Promise.resolve(), progs = new Set();
+  const pickOk = k => MODELS[k] ? k : 'quick';
+  async function load(key, onProg) {
+    key = pickOk(key || P.pick);
+    if (onProg) progs.add(onProg);
+    try {
+      while (loading) { await loading.catch(() => {}); }
+      if (loaded === key && engine) return engine;
+      loadingKey = key;
+      loading = (async () => {
+        if (!navigator.gpu) throw new Error('nogpu');
+        const adapter = await navigator.gpu.requestAdapter(); if (!adapter) throw new Error('nogpu');
+        const id = `${MODELS[key].base}-${adapter.features.has('shader-f16') ? 'q4f16_1' : 'q4f32_1'}-MLC`;
+        lib = lib || await import('https://esm.run/@mlc-ai/web-llm@0.2');
+        const cb = p => { for (const f of progs) try { f(p.progress || 0); } catch {} };
+        if (engine) { loaded = null; engine.setInitProgressCallback(cb); await engine.reload(id); }
+        else engine = await lib.CreateMLCEngine(id, { initProgressCallback: cb });
+        loaded = key; P.pick = key; P.have[key] = true; store();
+        return engine;
+      })();
+      return await loading;
+    } finally { loading = null; loadingKey = null; if (onProg) progs.delete(onProg); }
+  }
+  // one answer at a time: oSiri and the pet take turns
+  const locked = fn => { const r = busy.then(fn, fn); busy = r.catch(() => {}); return r; };
+  const need = () => { if (!engine || !loaded) throw new Error('not loaded'); return engine; };
+  const chat = (messages, o = {}) => locked(async () => { const r = await need().chat.completions.create({ messages, ...o }); return r.choices[0].message.content || ''; });
+  const stream = (messages, o, onText) => locked(async () => {
+    const it = await need().chat.completions.create({ messages, stream: true, ...o });
+    let s = ''; for await (const c of it) { const d = (c.choices[0] && c.choices[0].delta && c.choices[0].delta.content) || ''; if (d) { s += d; onText(s); } }
+    return s;
+  });
+  const stop = () => { try { engine && engine.interruptGenerate(); } catch {} };
+  return { MODELS, load, chat, stream, stop, supported: !!navigator.gpu,
+    get loaded() { return loaded; }, get loadingKey() { return loadingKey; }, get pick() { return pickOk(P.pick); }, set pick(k) { P.pick = pickOk(k); store(); },
+    has: k => !!P.have[pickOk(k)],
+    useEngine(e, key = 'quick') { engine = e; loaded = key; } };   // tests put a stand-in model here
+})();
+
+/* =====================================================================
+   oSIRI — a voice assistant. Say "Hey oSiri…" anywhere, or open it and pinch the orb.
+   Headset commands ("open oMusic", "search YouTube for cats") run straight away; everything else
+   goes to the on-phone language model, and the answer is read out loud as it's written.
+   ===================================================================== */
+const SIRI = (() => {
+  const G = { msgs: [], q: '', kb: false, fresh: false, st: 'idle', mic: null, live: null, gen: 0, prog: 0, err: '' };
+  try { const d = JSON.parse(localStorage.getItem('osiri') || '{}'); G.msgs = Array.isArray(d.msgs) ? d.msgs.slice(-30) : []; G.speak = d.speak !== false; } catch { G.speak = true; }
+  const store = () => { if (INSIDE) return; try { localStorage.setItem('osiri', JSON.stringify({ msgs: G.msgs.slice(-30), speak: G.speak })); } catch {} };
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const CHIPS = ['Tell me a fun fact', 'Explain black holes simply', 'Write a haiku about pizza', 'Give me a riddle', 'Open oMusic', 'What can you do?'];
+  const KR = ['1234567890', 'qwertyuiop', "asdfghjkl'", 'zxcvbnm,.?'];
+  const KC = { "'": 'ap', ',': 'cm', '.': 'dt', '?': 'qm' }, KV = { ap: "'", cm: ',', dt: '.', qm: '?' };
+  const CAN = "I can answer questions, explain things, tell jokes and stories, and help you write. I also run the headset: say things like open oMusic, search YouTube for cats, search the web for volcanoes, take a photo, or go home.";
+
+  function prompt() {
+    const now = new Date().toLocaleString([], { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+    return 'You are oSiri, the friendly, upbeat voice assistant inside oVision UnPro, a headset that turns a phone into mixed-reality glasses. ' +
+      'You run entirely on the phone with no internet, so you cannot check news, weather, prices or anything live: say so briefly, and suggest saying "search the web for ..." instead. ' +
+      'Your words are read out loud: answer in 1 to 3 short, clear sentences unless asked for more. No markdown, no emoji, no lists unless asked. ' +
+      'Keep everything kind and family-friendly. If you are not sure of a fact, say so rather than guessing. ' +
+      `Right now it is ${now}. ` +
+      `The headset's apps are: ${APPS.map(a => a[1]).join(', ')}. ` +
+      'If the user wants the headset to do something, tell them the exact words to say, such as "open oMusic", "search YouTube for cats", "search the web for volcanoes", "take a photo", "play music" or "go home".';
+  }
+  // what the model writes, made fit to show and to say
+  const tidy = s => s.replace(/\*\*|__|`/g, '').replace(/^#+\s*/gm, '').replace(/^\s*[-*]\s+/gm, '• ').trim();
+  const sayable = s => s.replace(/[•*_#>]/g, ' ').replace(/\p{Extended_Pictographic}/gu, '').replace(/\s+/g, ' ').trim();
+
+  /* ---------- talking ---------- */
+  let spoken = 0, talkT = 0;
+  function speakOut(text) {
+    if (!G.speak || !window.speechSynthesis || !text.trim()) return;
+    if (G.st !== 'speak') { G.st = 'speak'; VOICE.pause('siri'); orb(); }   // so the headset doesn't hear itself
+    try { const u = new SpeechSynthesisUtterance(sayable(text)); u.rate = 1.04; u.lang = navigator.language || 'en-US'; speechSynthesis.speak(u); } catch {}
+    clearInterval(talkT);
+    talkT = setInterval(() => { if (G.live == null && !speechSynthesis.speaking && !speechSynthesis.pending) doneTalking(); }, 300);
+  }
+  // say each sentence as soon as the model has finished writing it
+  function speakNew(full, final) {
+    let rest = full.slice(spoken);
+    for (;;) { const m = rest.match(/^[\s\S]*?[.!?…:](?=\s)/); if (!m || m[0].trim().length < 2) break; speakOut(m[0]); spoken += m[0].length; rest = full.slice(spoken); }
+    if (final && rest.trim()) { speakOut(rest); spoken = full.length; }
+  }
+  function doneTalking() { clearInterval(talkT); if (G.st === 'speak') { G.st = 'idle'; orb(); } VOICE.resume('siri'); }
+  function hush() {          // stop talking and thinking right now
+    G.gen++; if (G.live != null) LLM.stop(); clearInterval(talkT);   // (only while it's writing: a stray stop could cut off the next answer)
+    try { if (G.st === 'speak') speechSynthesis.cancel(); } catch {}
+    if (G.live != null) { if (G.live.trim()) G.msgs.push({ role: 'assistant', content: G.live.trim() + ' …' }); G.live = null; store(); }
+    if (G.st === 'speak') VOICE.resume('siri');
+    if (G.st !== 'listen') G.st = 'idle';
+  }
+
+  /* ---------- asking ---------- */
+  // oSiri's own canned lines ("note"): shown and spoken like answers, but not sent to the model as if it had said them
+  function reply(text) { G.msgs.push({ role: 'note', content: text }); store(); render(); spoken = 0; speakNew(text, true); }
+  // the conversation so far, for the model: only real questions and its own answers
+  function history() {
+    const out = [];
+    G.msgs.forEach((m, i) => { const nx = G.msgs[i + 1];
+      if (m.role === 'assistant' || (m.role === 'user' && (!nx || nx.role === 'assistant'))) out.push({ role: m.role, content: m.content.replace(/ …$/, '') }); });
+    return out.slice(-9);
+  }
+  async function ask(text) {
+    text = String(text || '').trim(); if (!text) return;
+    hush(); G.q = ''; G.kb = false; G.fresh = false;
+    G.msgs.push({ role: 'user', content: text }); store();
+    // headset commands first, the same ones voice commands know ("can you open oMusic please" counts too)
+    const cmd = text.replace(/^(hey |ok |okay )?(o ?siri|oh siri)[, ]*/i, '').replace(/^(can|could|would|will) you (please )?|^please |^i (want|would like|d like) to |^lets /i, '').replace(/ for me\??$| please\??$|\?$/i, '');
+    if (/^(what can you do|help|what do you do)\b/i.test(cmd)) return reply(CAN);
+    let said = null;
+    if (VOICE.run(cmd, m => { said = m; })) { G.msgs.push({ role: 'cmd', content: '✓ ' + (said || 'Done') }); store(); render(); return; }
+    if (!LLM.loaded) {
+      if (!LLM.supported) return reply("I can't think on this browser: my brain needs WebGPU, which Chrome on most newer phones has. I can still run commands like open oMusic.");
+      if (LLM.loadingKey) return reply("Give me a moment, I'm still loading my brain.");
+      if (LLM.has(LLM.pick)) {       // downloaded before: load it from the phone, then answer
+        const q = G.msgs[G.msgs.length - 1]; reply('Waking up my brain, one moment…'); const w = G.msgs[G.msgs.length - 1];
+        loadBrain(LLM.pick).then(() => { if (!LLM.loaded) return; G.msgs = G.msgs.filter(m => m !== q && m !== w); ask(text); });
+        return;
+      }
+      return reply('First I need to download my brain. Pinch Quick or Smart above, and ask me again.');
+    }
+    const my = ++G.gen; G.st = 'think'; G.live = ''; spoken = 0; render();
+    let hist = history(); while (hist.length && hist[0].role !== 'user') hist.shift();
+    try {
+      const full = await LLM.stream([{ role: 'system', content: prompt() }, ...hist], { max_tokens: LLM.loaded === 'smart' ? 220 : 160, temperature: .7 }, s => {
+        if (my !== G.gen) return;
+        G.live = tidy(s); if (G.st === 'think' && !G.speak) { G.st = 'write'; orb(); }
+        bind('sirilive', G.live); followBottom(); speakNew(G.live, false);
+      });
+      if (my !== G.gen) return;
+      const out = tidy(full) || "Sorry, I'm not sure what to say.";
+      G.live = null; G.msgs.push({ role: 'assistant', content: out }); store();
+      speakNew(out, true);
+      if (G.st === 'think' || G.st === 'write') G.st = 'idle';
+      render();
+    } catch (e) {
+      if (my !== G.gen) return; console.warn(e);
+      G.live = null; G.st = 'idle'; reply('Sorry, my brain hiccupped. Please try again.');
+    }
+  }
+
+  /* ---------- the brain ---------- */
+  async function loadBrain(key) {
+    if (!LLM.supported) { G.err = 'nogpu'; render(); return; }
+    G.err = ''; G.prog = 0; LLM.pick = key; render();
+    try { await LLM.load(key, p => { G.prog = p; bind('siriprog', Math.round(p*100) + '%'); $$('[data-siribar]').forEach(b => b.style.width = Math.round(p*100) + '%'); }); }
+    catch (e) { console.warn(e); G.err = e && e.message === 'nogpu' ? 'nogpu' : 'error'; }
+    render();
+  }
+
+  /* ---------- listening ---------- */
+  function listen() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (G.mic) { try { G.mic.stop(); } catch {} return; }
+    if (!SR) { toast('Talking to oSiri needs Chrome with speech recognition. You can type instead.'); G.kb = true; G.fresh = true; return render(); }
+    hush();
+    const wait = VOICE.pause('siri-mic') ? 350 : 0, r = new SR(); r.lang = navigator.language || 'en-US'; r.interimResults = true; r.continuous = false;
+    let heard = '';
+    r.onresult = ev => { heard = [...ev.results].map(x => x[0].transcript).join(' '); G.q = heard; bar(); };
+    r.onerror = ev => { if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') toast('Allow the microphone in Chrome site settings'); else if (ev.error === 'network') toast('Speech recognition needs internet'); };
+    r.onend = () => { if (G.mic !== r) return; G.mic = null; if (G.st === 'listen') G.st = 'idle'; VOICE.resume('siri-mic'); render(); if (heard.trim()) ask(heard); };
+    G.mic = r; G.st = 'listen'; G.kb = false; G.q = ''; render();
+    const go = () => { try { r.start(); } catch { G.mic = null; G.st = 'idle'; VOICE.resume('siri-mic'); render(); } };
+    wait ? setTimeout(go, wait) : go();
+  }
+
+  /* ---------- drawing ---------- */
+  const STAT = { idle: 'Pinch the orb and talk', listen: 'Listening…', think: 'Thinking…', write: 'Writing…', speak: 'Speaking · pinch the orb to stop' };
+  function orb() { $$('[data-siriorb]').forEach(e => e.dataset.st = G.st); bind('siristat', STAT[G.st] || ''); onFlag('sirimic', G.st === 'listen'); }
+  function bar() {
+    bind('siriq', G.q || (G.st === 'listen' ? 'Listening…' : 'Pinch here to type'));
+    cls('siri:kb', 'ph', !G.q); cls('siri:kb', 'ytsel', !!(G.kb && G.fresh && G.q));
+    onFlag('sirikb', G.kb); onFlag('sirispk', G.speak);
+    bind('sirimodel', '🧠 ' + LLM.MODELS[LLM.loadingKey || LLM.loaded || LLM.pick].name);
+  }
+  function followBottom() { const sc = $$('[data-k="siri:scroll"]')[0]; if (sc) scrollTo(sc, 1e9); }
+  function setupCard() {
+    if (LLM.loaded) return '';
+    if (G.err === 'nogpu' || !LLM.supported) return `<div class="sicard"><b>🧠 No brain on this browser</b><p>oSiri's thinking runs on the phone's graphics chip (WebGPU), which this browser doesn't offer. Chrome on most newer Android phones has it. Headset commands like "open oMusic" still work.</p></div>`;
+    if (LLM.loadingKey) return `<div class="sicard"><b>🧠 ${LLM.has(LLM.loadingKey) ? 'Waking up' : 'Downloading'} the ${LLM.MODELS[LLM.loadingKey].name} brain… <span data-b="siriprog">${Math.round(G.prog*100)}%</span></b>
+      <div class="siprog"><i data-siribar style="width:${Math.round(G.prog*100)}%"></i></div><p>${LLM.has(LLM.loadingKey) ? 'Loading from this phone.' : 'Only the first time. After this, it works offline.'}</p></div>`;
+    return `<div class="sicard"><b>🧠 ${G.err === 'error' ? "Couldn't load the brain. Check your internet and try again." : 'Give oSiri a brain'}</b>
+      <p>It's a small AI model that runs privately on your phone. ${Object.values(LLM.MODELS).some((m, i) => LLM.has(Object.keys(LLM.MODELS)[i])) ? '' : 'It downloads once, then works offline. '}Commands like "open oMusic" already work.</p>
+      <div class="sibtns">${Object.entries(LLM.MODELS).map(([id, m]) => `<div class="sibtn hit" ${k('siri:get:' + id, `data-act="siri:get:${id}"`)}><b>${m.name}</b><small>${LLM.has(id) ? 'Downloaded' : '~' + m.mb + ' MB'} · ${m.note}</small></div>`).join('')}</div></div>`;
+  }
+  function render() {
+    let h = setupCard();
+    if (!G.msgs.length && G.live == null) h += `<div class="sihello"><div class="sihi">Hi! What can I do for you?</div><div class="sichips">${CHIPS.map((c, i) => `<div class="sichip hit" ${k('siri:chip:' + i, `data-act="siri:chip:${i}"`)}>${esc(c)}</div>`).join('')}</div></div>`;
+    for (const m of G.msgs) h += `<div class="sb ${m.role === 'user' ? 'u' : m.role === 'cmd' ? 'c' : 'a'}">${esc(m.content)}</div>`;
+    if (G.live != null) h += `<div class="sb a" data-b="sirilive">${esc(G.live)}</div>${G.live ? '' : '<div class="sidots"><i></i><i></i><i></i></div>'}`;
+    bindHTML('siribody', h); bar(); orb(); followBottom();
+  }
+
+  /* ---------- typing ---------- */
+  const kbHTML = () => `<div class="ytkb sikb" data-on="sirikb">${KR.map((r, ri) => `<div class="ytkr">${[...r].map(c => `<div class="ytk hit" ${k('sk:' + ri + (KC[c] || c), `data-act="siri:k:${KC[c] || c}"`)}>${c}</div>`).join('')}${ri === 3 ? `<div class="ytk wide hit" ${k('sk:bs', 'data-act="siri:k:bs"')}>⌫</div>` : ''}</div>`).join('')}
+    <div class="ytkr"><div class="ytk wide hit" ${k('sk:cl', 'data-act="siri:k:clear"')}>Clear</div><div class="ytk space hit" ${k('sk:sp', 'data-act="siri:k:sp"')}>space</div><div class="ytk wide hit" ${k('sk:hide', 'data-act="siri:k:hide"')}>Hide</div><div class="ytk wide go sigo hit" ${k('sk:go', 'data-act="siri:k:go"')}>Ask</div></div></div>`;
+  function key(c) {
+    if (c === 'go') return ask(G.q);
+    const fresh = G.fresh; G.fresh = false;
+    if (c === 'hide') G.kb = false;
+    else if (c === 'clear') G.q = '';
+    else if (c === 'bs') G.q = fresh ? '' : G.q.slice(0, -1);
+    else if (c === 'sp') { if (G.q && !G.q.endsWith(' ')) G.q += ' '; }
+    else { const ch = KV[c] || c; if (fresh) G.q = ch; else if (G.q.length < 200) G.q += ch; }
+    bar();
+  }
+
+  function act(v) {
+    const i = v.indexOf(':'), a = i < 0 ? v : v.slice(0, i), b = i < 0 ? '' : v.slice(i + 1);
+    switch (a) {
+      case 'orb': case 'mic': if (G.st === 'speak' || G.st === 'think' || G.st === 'write') { hush(); return render(); } return listen();
+      case 'kb': G.kb = !G.kb; G.fresh = G.kb && !!G.q; return bar();
+      case 'k': return key(b);
+      case 'send': return G.q.trim() ? ask(G.q) : listen();
+      case 'chip': return ask(CHIPS[+b]);
+      case 'get': return loadBrain(b);
+      case 'model': { const ids = Object.keys(LLM.MODELS), nx = ids[(ids.indexOf(LLM.loaded || LLM.pick) + 1) % ids.length];
+        if (LLM.loadingKey) return;
+        if (LLM.loaded || LLM.has(nx)) { if (!LLM.has(nx)) toast(`Downloading the ${LLM.MODELS[nx].name} brain (~${LLM.MODELS[nx].mb} MB)`); return loadBrain(nx); }
+        LLM.pick = nx; return render(); }
+      case 'speak': G.speak = !G.speak; store(); if (!G.speak && G.st === 'speak') { try { speechSynthesis.cancel(); } catch {} doneTalking(); } return bar();
+      case 'clear': hush(); G.msgs = []; store(); return render();
+    }
+  }
+  function opened() { render(); if (!LLM.loaded && !LLM.loadingKey && LLM.supported && LLM.has(LLM.pick)) loadBrain(LLM.pick); }
+  function closed() { hush(); if (G.mic) try { G.mic.abort(); } catch {} G.mic = null; G.st = 'idle'; VOICE.resume('siri-mic'); }
+  // "Hey oSiri, …" from anywhere
+  function summon(rest) { if (!WIN.siri.open) openWin('siri'); else focusWin(WIN.siri); if (rest && rest.trim()) ask(rest); else setTimeout(listen, 250); }
+  // after you've been talking to oSiri, things you say that aren't commands go to it
+  const wants = () => WIN.siri.open && zlist.filter(w => w.open && w.id !== 'home' && w.id !== 'lock').pop() === WIN.siri && !G.mic;
+  return { act, opened, closed, kbHTML, ask, summon, wants, G, render };
+})();
+
+/* =====================================================================
    SOLAR SYSTEM — planets orbiting in your room.
    Model: a tabletop solar system floating in front of you.
    Around me: you stand at the centre, the room goes dark and the planets circle you.
@@ -2472,11 +2745,9 @@ const PET = (() => {
     if (confirmFirst && brainState !== 'confirm') { brainState = 'confirm'; render(); return; }
     brainState = 'loading'; render();
     try {
-      const adapter = await navigator.gpu.requestAdapter(); if (!adapter) throw new Error('no GPU adapter');
-      const f16 = adapter.features.has('shader-f16'), id = `Qwen2.5-0.5B-Instruct-${f16 ? 'q4f16_1' : 'q4f32_1'}-MLC`;
-      const webllm = await import('https://esm.run/@mlc-ai/web-llm@0.2');
-      const engine = await webllm.CreateMLCEngine(id, { initProgressCallback: p => bind('petbrain', `Loading smart brain… ${Math.round((p.progress || 0)*100)}%`) });
-      brain = { reply: async (sys, msgs) => { const r = await engine.chat.completions.create({ messages: [{ role: 'system', content: sys }, ...msgs], max_tokens: 64, temperature: .8 }); return r.choices[0].message.content; } };
+      // the same model oSiri uses, downloaded once and shared
+      await LLM.load(null, p => bind('petbrain', `Loading smart brain… ${Math.round(p*100)}%`));
+      brain = { reply: (sys, msgs) => LLM.chat([{ role: 'system', content: sys }, ...msgs], { max_tokens: 64, temperature: .8 }) };
       brainState = 'on'; D.brain = true; save(); render(); say('*blinks* I feel… smarter!', 'happy');
     } catch (e) { console.warn(e); brainState = 'error'; render(); toast('Smart brain could not load. Check your internet for the first download.'); }
   }
@@ -6767,6 +7038,17 @@ Object.assign(WIN, {
       <div class="webframe" data-on="webframe"><div class="webh" data-webh></div><div class="webshield" data-on="websame" data-webv ${k('web:shield')}></div></div>
       ${WEB.kbHTML()}</div>
   </div>${WCTL('web')}` },
+  siri: { html: () => `<div class="win siriw">
+    <div class="sihead"><div class="siow hit" data-siriorb data-st="idle" ${k('siri:orb', 'data-act="siri:orb"')}><div class="siorb"></div></div>
+      <div class="siti"><h2>oSiri</h2><span class="sub" data-b="siristat">Pinch the orb and talk</span></div><span class="sp"></span>
+      <div class="pill hit sipill" ${k('siri:model', 'data-act="siri:model"')} data-b="sirimodel">🧠 Quick</div>
+      <div class="pill hit sispk" data-on="sirispk" ${k('siri:speak', 'data-act="siri:speak"')}>🔊</div>
+      <div class="pill hit sipill" ${k('siri:clear', 'data-act="siri:clear"')}>Clear</div></div>
+    <div class="sibox"><div class="scroller" ${k('siri:scroll', 'data-scroll')}><div class="inner" data-b="siribody"></div></div>${SIRI.kbHTML()}</div>
+    <div class="sibar"><div class="simic hit" data-on="sirimic" ${k('siri:mic', 'data-act="siri:mic"')}>🎤</div>
+      <div class="ytfield hit sifield" ${k('siri:kb', 'data-act="siri:kb"')}><span class="ytq" data-b="siriq">Pinch here to type</span></div>
+      <div class="btnp hit pri" ${k('siri:send', 'data-act="siri:send"')}>Ask</div></div>
+  </div>${WCTL('siri')}` },
   theater: { html: () => `<div class="win thw">
     <div class="thhead"><h2>oTheater</h2><span class="sub" data-b="thsub"></span><span class="sp"></span>
       <div class="btnp hit" ${k('th:lib', 'data-act="th:lib"')} data-on="thnolib">My videos</div>
@@ -6853,6 +7135,7 @@ function openWin(id) {
   if (id === 'states') ST.opened();
   if (id === 'theater') TH.opened();
   if (id === 'web') WEB.opened();
+  if (id === 'siri') SIRI.opened();
   if (id === 'solar') SS.opened();
   if (id === 'dino') DINO.opened();
   if (id === 'focus') FOCUS.opened();
@@ -6864,7 +7147,7 @@ function openWin(id) {
   if (id === 'pet') PET.opened();
 }
 function showHome() { if (locked() || SU.active) return; const h = WIN.home; placeInFront(h, -4*D2R); h.open = true; front = null; }
-function closeWin(id) { WIN[id].open = false; unfocus(WIN[id]); if (id === 'egg') EGG.closed(); if (id === 'uapp') UAPP.closed(); if (id === 'photos') closeViewer(); if (id === 'notes') stopDictation(); if (id === 'states') ST.closed(); if (id === 'theater') TH.closed(); if (id === 'web') WEB.closed(); if (id === 'solar') SS.closed(); if (id === 'dino') DINO.closed(); if (id === 'focus') FOCUS.closed(); if (id === 'draw') DRAW.closed(); if (id === 'cube') CUBE.closed(); if (id === 'elements' || id === 'elinfo') EL.closed(id); if (id === 'thimm' || id === 'thbar') TH.exitImm(); }
+function closeWin(id) { WIN[id].open = false; unfocus(WIN[id]); if (id === 'egg') EGG.closed(); if (id === 'uapp') UAPP.closed(); if (id === 'photos') closeViewer(); if (id === 'notes') stopDictation(); if (id === 'states') ST.closed(); if (id === 'theater') TH.closed(); if (id === 'web') WEB.closed(); if (id === 'siri') SIRI.closed(); if (id === 'solar') SS.closed(); if (id === 'dino') DINO.closed(); if (id === 'focus') FOCUS.closed(); if (id === 'draw') DRAW.closed(); if (id === 'cube') CUBE.closed(); if (id === 'elements' || id === 'elinfo') EL.closed(id); if (id === 'thimm' || id === 'thbar') TH.exitImm(); }
 
 /* ================= screen lock (pattern) ================= */
 const LK = { cfg: null, mode: 'off', first: null, path: [], fails: 0, until: 0, fromSettings: false };
@@ -7188,7 +7471,7 @@ const SND = (() => {
 const VOICE = (() => {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   let rec = null, live = false, pausedBy = new Set(), fails = 0, restartT = 0;
-  const HELP = 'Try: "open oMusic", "go home", "close", "close all", "recenter", "take a photo", "play music", "search YouTube for cats", "play lofi on YouTube", "save this video", "show saved", "what time is it"';
+  const HELP = 'Try: "open oMusic", "go home", "close", "close all", "recenter", "take a photo", "play music", "search YouTube for cats", "play lofi on YouTube", "save this video", "show saved", "what time is it", "hey oSiri, tell me a joke"';
   const norm = t => t.toLowerCase().replace(/theatre/g, 'theater').replace(/[’']/g, '').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
   const key = t => norm(t).replace(/ /g, '');
   const lev = (a, b) => { const d = Array.from({ length: a.length + 1 }, (_, i) => [i]); for (let j = 1; j <= b.length; j++) d[0][j] = j;
@@ -7205,9 +7488,12 @@ const VOICE = (() => {
     return bd <= 1 ? best : null;
   }
   const topWin = () => { for (let i = zlist.length - 1; i >= 0; i--) { const w = zlist[i]; if (w.open && w.id !== 'home' && w.id !== 'lock') return w; } return null; };
-  function run(said) {
+  function run(said, tell) {
     let t = norm(said).replace(/^(hey |ok |okay )?(o ?vision|oh vision)\b ?/, '').replace(/ please$/, '').replace(/^please /, ''); if (!t) return false;
-    const ok = msg => { toast('🎙 ' + msg, 1600); return true; };
+    const ok = msg => { if (tell) tell(msg); else toast('🎙 ' + msg, 1600); return true; };
+    // "Hey oSiri, …" / "oh Siri …": the assistant (not when oSiri itself is asking)
+    const sw = !tell && t.match(/^(?:hey |ok |okay |hi )?(?:o ?|oh )?siri\b ?(.*)$/);
+    if (sw) { SIRI.summon(sw[1]); return true; }
     if (/^(go )?(back )?home( screen)?$|^show home$/.test(t)) { showHome(); return ok('Home'); }
     if (/^(close|exit|quit) (all|everything)( windows| apps)?$/.test(t)) { for (const w of Object.values(WIN)) if (w.open && w.id !== 'home' && w.id !== 'lock') closeWin(w.id); return ok('Closed everything'); }
     if (/^(close|exit|quit)( (this|it|that|window|app|this window|this app))?$/.test(t)) { const w = topWin(); if (!w) return ok('Nothing to close'); closeWin(w.id); return ok('Closed'); }
@@ -7242,7 +7528,8 @@ const VOICE = (() => {
     if (!SR || rec || !live || pausedBy.size) return;
     const r = new SR(); r.continuous = true; r.interimResults = false; r.lang = navigator.language || 'en-US'; r.maxAlternatives = 3;
     r.onresult = ev => { for (let i = ev.resultIndex; i < ev.results.length; i++) { const res = ev.results[i]; if (!res.isFinal) continue;
-      for (let k = 0; k < res.length; k++) if (run(res[k].transcript)) break; } fails = 0; };
+      let done = false; for (let k = 0; k < res.length; k++) if (run(res[k].transcript)) { done = true; break; }
+      if (!done && SIRI.wants()) SIRI.ask(res[0].transcript); } fails = 0; };   // talking to oSiri: the rest is a question for it
     r.onerror = ev => {
       if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') { toast('Voice commands need the microphone. Allow it in Chrome site settings.', 3500); setOn(false); }
       else if (ev.error === 'network') { toast('Voice commands need an internet connection', 3000); fails += 3; }
@@ -7310,6 +7597,7 @@ function act(a, el) {
     case 'st': return ST.act(v);
     case 'th': return TH.act(v);
     case 'web': return WEB.act(v);
+    case 'siri': return SIRI.act(v);
     case 'ss': return SS.act(v);
     case 'pet': return PET.act(v);
     case 'esc': return ESC.act(v);
@@ -9474,7 +9762,7 @@ layout(); syncSettings();
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { stopDictation(); if (CAM.rec) stopRecording(); } });
 
 /* test hooks */
-window.__ov = { WEB, SND, VOICE, GES, CUBE, EGG, UAPP, CUBECORE, PYRACORE, LENS, UP, MUS, HW, SU, FOCUS, DRAW, BUILD, get handSrcs() { return handSrcs; }, qRot, WAR, DINO, EL, BP, TRK, ESC, RD, PET, SS, GES, DD, ST, TH, get LAP() { return LAP; }, get lapSrc() { return lapSrc; }, get stream() { return stream; }, MC, zlist, head, WIN, S, eyes, act0, pz, LK, CAM, V, NT, GL, setOrient: (a, b, g) => onOrient({ alpha: a, beta: b, gamma: g }), hands: processHands, recenter, act, showHome, showLock,
+window.__ov = { WEB, SIRI, LLM, SND, VOICE, GES, CUBE, EGG, UAPP, CUBECORE, PYRACORE, LENS, UP, MUS, HW, SU, FOCUS, DRAW, BUILD, get handSrcs() { return handSrcs; }, qRot, WAR, DINO, EL, BP, TRK, ESC, RD, PET, SS, GES, DD, ST, TH, get LAP() { return LAP; }, get lapSrc() { return lapSrc; }, get stream() { return stream; }, MC, zlist, head, WIN, S, eyes, act0, pz, LK, CAM, V, NT, GL, setOrient: (a, b, g) => onOrient({ alpha: a, beta: b, gamma: g }), hands: processHands, recenter, act, showHome, showLock,
   get media() { return media; }, get notes() { return notes; }, get noteSel() { return noteSel; },
   get hover() { return hovKey; }, get aim() { return { by: aim.by, key: aim.el && aim.el.dataset.k }; }, state: () => ({ count, playing, zoom: S.zoom, env: S.env, locked: locked(), lockMode: LK.mode }) };
 }
