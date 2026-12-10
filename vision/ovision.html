@@ -31,7 +31,7 @@ body.gl .eye canvas.env2d{display:none}
 .camroot{position:absolute;inset:0;transform-style:preserve-3d;pointer-events:none}
 .obj{position:absolute;left:0;top:0;transform-style:preserve-3d;pointer-events:auto}
 .obj.hidden{visibility:hidden}
-.obj.dim{opacity:.28;pointer-events:none;transition:opacity .25s}
+.obj.dim{opacity:.28;transition:opacity .25s}
 .ret{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;border:2px solid rgba(255,255,255,.9);box-shadow:0 0 6px rgba(0,0,0,.5);pointer-events:none;transition:transform .12s,background .12s,opacity .2s}
 .ret.hov{transform:scale(.6);background:#fff}
 .ret.pinch{transform:scale(1.5);background:var(--mint);border-color:var(--mint)}
@@ -7248,6 +7248,7 @@ function pinchStart(src) {
   if (!el && MC.playing) { act0.mode = 'game'; act0.gameT = performance.now(); act0.gamePt = a.by === 'point' ? [src.x, src.y] : center(); return; }
   if (!el) return;
   const wrap = el.closest('.wrapping'), w = wrap && WIN[wrap.dataset.win];
+  if (w && w.id !== 'home' && WIN.home.open && !locked()) WIN.home.open = false;   // pinching a window behind Home puts Home away and uses that window
   if (w && w.id !== 'home') focusWin(w);
   if (el.dataset.lockgrid != null) { act0.mode = 'pattern'; LK.path = []; drawPath(); patternPoint(src); return; }
   if (el.dataset.grab) { act0.mode = 'drag'; act0.w = w; act0.offYaw = w.yaw - head.yaw; act0.offPitch = w.pitch - head.pitch; w.els.forEach(x => x.classList.add('dragging')); }
@@ -7310,7 +7311,9 @@ function pinchEnd(src) {
   }
   if (mode === 'drag') act0.w.els.forEach(x => x.classList.remove('dragging'));
   if (mode === 'slider') save();
-  if (mode === 'none' && !act0.onWin && !TH.imm && !ESC.active && !RD.active && !BP.active && !WAR.active && !BUILD.active && !DRAW.active && !CUBE.active && performance.now() - act0.t > 700 && act0.moved < 50) showHome();
+  // a quick pinch on empty space puts Home away (like tapping outside a pop-up)
+  if (mode === 'none' && WIN.home.open && !act0.onWin && !locked() && performance.now() - act0.t < 450 && act0.moved < 40) { WIN.home.open = false; front = zlist[zlist.length - 1] || null; }
+  else if (mode === 'none' && !act0.onWin && !TH.imm && !ESC.active && !RD.active && !BP.active && !WAR.active && !BUILD.active && !DRAW.active && !CUBE.active && performance.now() - act0.t > 700 && act0.moved < 50) showHome();
   act0.src = null; act0.mode = null; holdStart = 0;
 }
 
