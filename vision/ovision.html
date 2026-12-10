@@ -2108,7 +2108,9 @@ const LLM = (() => {
     } finally { loading = null; loadingKey = null; if (onProg) progs.delete(onProg); }
   }
   // one answer at a time: oSiri and the pet take turns
-  const locked = fn => { const r = busy.then(fn, fn); busy = r.catch(() => {}); return r; };
+  // if the phone takes the graphics chip away (low memory, tab in the background), forget the engine: the next question reloads it from the phone
+  const lost = e => { if (/Instance|lost|destroyed|GPUBuffer|mapAsync|DeviceLost/i.test(String(e && (e.message || e)))) { try { engine && engine.unload(); } catch {} engine = null; loaded = null; } throw e; };
+  const locked = fn => { const r = busy.then(fn, fn).catch(lost); busy = r.catch(() => {}); return r; };
   const need = () => { if (!engine || !loaded) throw new Error('not loaded'); return engine; };
   const chat = (messages, o = {}) => locked(async () => { const r = await need().chat.completions.create({ messages, ...o }); return r.choices[0].message.content || ''; });
   const stream = (messages, o, onText) => locked(async () => {
@@ -2221,7 +2223,7 @@ const SIRI = (() => {
       render();
     } catch (e) {
       if (my !== G.gen) return; console.warn(e);
-      G.live = null; G.st = 'idle'; reply('Sorry, my brain hiccupped. Please try again.');
+      G.live = null; G.st = 'idle'; reply(LLM.loaded ? 'Sorry, my brain hiccupped. Please try again.' : 'Sorry, my brain dozed off. Ask again and I’ll wake it up.');
     }
   }
 
