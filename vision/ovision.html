@@ -713,9 +713,11 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 
 /* ================= settings ================= */
 const DEF = { mode: 'stereo', ipd: 400, eyeSize: 1, eyeY: 0, depth: 60, camFov: 100, zoom: 1, camId: '', mirror: null,
-  pinchOn: 0.4, smooth: 0.5, skeleton: true, handCursor: true, frosted: false, stats: false, env: 'reality', timer: 0, lapId: '', lapFlip: false, track: false, camRoll: 0, camDX: 0, camDY: 0, lens: 0, lensGrid: false, camDelay: -1, camLever: .1, handPredict: true, syncCam: false, headSensor: 'classic', fovAuto: true, fovFor: '', spatial: true, voice: false };
+  pinchOn: 0.4, smooth: 0.5, skeleton: true, handCursor: false, frosted: false, stats: false, env: 'reality', timer: 0, lapId: '', lapFlip: false, track: false, camRoll: 0, camDX: 0, camDY: 0, lens: 0, lensGrid: false, camDelay: -1, camLever: .1, handPredict: true, syncCam: false, headSensor: 'classic', fovAuto: true, fovFor: '', spatial: true, voice: false };
 const S = { ...DEF };
 try { Object.assign(S, JSON.parse(localStorage.getItem('ovision') || '{}')); } catch {}
+// your head aims and a pinch only clicks: aiming with the hand circle made too many accidental presses (switched once for everyone)
+if (!S.headAim1) { S.headAim1 = true; S.handCursor = false; }
 // oVision running inside oWeb (inside oVision) shares this phone's storage: it must not change your real settings
 const INSIDE = (() => { try { return window.top !== window && window.parent.location.origin === location.origin; } catch { return false; } })();
 const save = () => { if (INSIDE) return; try { localStorage.setItem('ovision', JSON.stringify(S)); } catch {} };
@@ -1793,6 +1795,10 @@ const TH = (() => {
         if (G.delArm !== b) { G.delArm = b; renderGrid(); setTimeout(() => { if (G.delArm === b) { G.delArm = null; renderGrid(); } }, 3000); return; }
         G.delArm = null; delete pos[b]; savePos(); return TDB.del(b).then(refresh);
       case 'pp': return toggle();
+      // the picture itself: one stray pinch (yours or someone walking by) mustn't pause the film, so it takes two quick pinches
+      case 'tap': { const now = performance.now();
+        if (now - (G.tapT || 0) < 700) { G.tapT = 0; return toggle(); }
+        G.tapT = now; if (!G.tapTold) { G.tapTold = true; toast('Pinch twice on the picture to pause'); } return; }
       case 'back': return skip(-10);
       case 'fwd': return skip(10);
       case 'seek': return seekTo((+b + .5)/SEG);
@@ -6681,7 +6687,7 @@ const WIN = {
     <div class="sect lbl">CAMERA</div>
     ${actRow('cam', 'Camera', '…')}${toggle('track', 'Room tracking (experimental)')}<div class="sub trks" data-b="trkstat"></div>${toggle('fovAuto', 'Match field of view to the camera')}${slider('camFov', 40, 130, 'Field of view')}${slider('zoom', 1, 4, 'Zoom')}${toggle('mirror', 'Mirror camera')}
     <div class="sect lbl">HANDS</div>
-    ${actRow('lapcam', 'Lap camera', 'Off')}${toggle('lapFlip', 'Flip lap camera')}${toggle('handCursor', 'Hand circle selects')}${slider('pinchOn', 0.15, 0.6, 'Pinch sensitivity')}${slider('smooth', 0, 0.9, 'Smoothing')}${toggle('skeleton', 'Show hand skeleton')}
+    ${actRow('lapcam', 'Lap camera', 'Off')}${toggle('lapFlip', 'Flip lap camera')}${toggle('handCursor', 'Aim with hand circle (not head)')}${slider('pinchOn', 0.15, 0.6, 'Pinch sensitivity')}${slider('smooth', 0, 0.9, 'Smoothing')}${toggle('skeleton', 'Show hand skeleton')}
     <div class="sect lbl">SOUND & VOICE</div>
     ${toggle('spatial', '3D sound (best with headphones)')}${toggle('voice', 'Voice commands')}<div class="sub" style="padding:2px 4px 8px">Say "open oCube", "go home", "close" or "help". Needs internet.</div>
     <div class="sect lbl">SECURITY</div>
@@ -6774,7 +6780,7 @@ Object.assign(WIN, {
         <div class="ytchips">${TH.topics()}</div>
         <div class="scroller ytscroll" ${k('th:ytgrid', 'data-scroll')}><div class="inner" data-b="ytgrid"></div></div>
         ${TH.kbHTML('thk:')}</div>
-      <video playsinline data-thv></video><div class="thyt" data-thyt></div><div class="thshield" data-on="thyton" ${k('th:shield', 'data-act="th:pp"')}><div class="thwait" data-on="thytwait"><i></i>Loading YouTube…</div></div></div>
+      <video playsinline data-thv></video><div class="thyt" data-thyt></div><div class="thshield" data-on="thyton" ${k('th:shield', 'data-act="th:tap"')}><div class="thwait" data-on="thytwait"><i></i>Loading YouTube…</div></div></div>
     <div class="thctl" data-on="thplay"><div class="thtitle" data-b="thtitle"></div>
       <div class="thscrub"><i data-fill="thprog"></i>${TH.segs('ths:')}</div>
       <div class="throw"><div class="pill hit" ${k('th:back', 'data-act="th:back"')}>−10</div><div class="pill hit thpbig" ${k('th:pp', 'data-act="th:pp"')} data-b="thpp">${ICON.pause}</div><div class="pill hit" ${k('th:fwd', 'data-act="th:fwd"')}>+10</div>
@@ -6783,7 +6789,7 @@ Object.assign(WIN, {
         <div class="pill hit" ${k('th:smaller', 'data-act="th:smaller"')}>−</div><div class="pill hit" ${k('th:bigger', 'data-act="th:bigger"')}>+</div>
         <div class="btnp hit pri" ${k('th:imm', 'data-act="th:imm"')}>Immersive</div></div></div>
   </div>${WCTL('theater')}` },
-  thimm: { noGlass: true, dist: TH.D_IMM, html: () => `<div class="win thimmw"><video playsinline data-thvi></video><div class="thyt" data-thyti></div><div class="thshield" data-on="thyton" ${k('thi:shield', 'data-act="th:pp"')}><div class="thwait" data-on="thytwait"><i></i>Loading YouTube…</div></div></div>` },
+  thimm: { noGlass: true, dist: TH.D_IMM, html: () => `<div class="win thimmw"><video playsinline data-thvi></video><div class="thyt" data-thyti></div><div class="thshield" data-on="thyton" ${k('thi:shield', 'data-act="th:tap"')}><div class="thwait" data-on="thytwait"><i></i>Loading YouTube…</div></div></div>` },
   thbar: { noGlass: true, html: () => `<div class="win thbarw"><div class="thtitle" data-b="thcap"></div>
     <div class="thscrub"><i data-fill="thprog"></i>${TH.segs('thbs:')}</div>
     <div class="throw"><div class="pill hit" ${k('thb:back', 'data-act="th:back"')}>−10</div><div class="pill hit thpbig" ${k('thb:pp', 'data-act="th:pp"')} data-b="thpp">${ICON.pause}</div><div class="pill hit" ${k('thb:fwd', 'data-act="th:fwd"')}>+10</div>
@@ -7699,6 +7705,7 @@ function euro(st, key, x, t) {
   const fc = (4 - 3.4*S.smooth) + .02*Math.abs(f.dx);
   f.x += (x - f.x)*alpha(fc); return f.x;
 }
+const FAR_HAND = .055;
 function processHands(list, tCap = performance.now()) {
   const p0 = hState[0] && hState[0].prevLm && hState[0].prevLm[0], p1 = hState[1] && hState[1].prevLm && hState[1].prevLm[0];
   const wd = (lm, p) => p ? Math.hypot(lm[0].x - p.x, lm[0].y - p.y) : 0;
@@ -7733,14 +7740,18 @@ function processHands(list, tCap = performance.now()) {
     else st.vel = null;
     st.prevLm = lm; st.prevT = tCap;
     const ah = S.handPredict ? late : 0;
-    return { lm, ratio, pinching: st.pinching, x: st.x, y: st.y, ax: st.x + st.vx*ah, ay: st.y + st.vy*ah, vx: st.vx, vy: st.vy, slot: i, palm: Math.hypot(lm[0].x - lm[9].x, lm[0].y - lm[9].y), vel: st.vel, t: tCap };
+    return { lm, ratio, pinching: st.pinching, x: st.x, y: st.y, ax: st.x + st.vx*ah, ay: st.y + st.vy*ah, vx: st.vx, vy: st.vy, slot: i, palm: Math.hypot(lm[0].x - lm[9].x, lm[0].y - lm[9].y), size: d(lm[0], lm[9]), vel: st.vel, t: tCap };
   });
   hState.length = list.length;
   const prev = handSrcs;
-  handSrcs = hands.map(h => { const s = prev.find(p => p.id === 'hand' + h.slot) || { id: 'hand' + h.slot, pinching: false }; s.was = s.pinching; s.x = h.ax; s.y = h.ay; s.palm = h.palm; s.pinching = h.pinching; return s; });
+  handSrcs = hands.map(h => { const s = prev.find(p => p.id === 'hand' + h.slot) || { id: 'hand' + h.slot, pinching: false }; s.was = s.pinching; s.x = h.ax; s.y = h.ay; s.palm = h.palm; s.pinching = h.pinching;
+    // a hand that looks small to the camera is far away: someone else's, across the room. It can't start a pinch.
+    // (your own hand, within arm's reach of the phone, palm is ~0.12+ of the picture's height; a person 2m+ away is under ~0.05)
+    // With two hands seen, one much smaller than the other is someone else's too.
+    s.far = h.size < FAR_HAND || hands.some(o => o !== h && h.size < o.size*.55); return s; });
   if (!act0.src) aim = computeAim();
   for (const s of handSrcs) {
-    if (!s.was && s.pinching && !act0.src && handSrcs.filter(o => o.pinching).length < 2) pinchStart(s);
+    if (!s.was && s.pinching && !act0.src && !s.far && handSrcs.filter(o => o.pinching).length < 2) pinchStart(s);
     else if (s.was && s.pinching) pinchMove(s);
     else if (s.was && !s.pinching) pinchEnd(s);
   }
