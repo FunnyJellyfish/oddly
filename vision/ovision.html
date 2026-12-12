@@ -257,7 +257,8 @@ body.gl .win{background:transparent;box-shadow:0 28px 60px rgba(0,0,0,.28)}
 .thseg{position:absolute;top:0;bottom:0}.thseg.hov{background:rgba(255,255,255,.25)}
 .throw{display:flex;align-items:center;gap:8px;margin-top:10px}.throw .sp{flex:1}.throw .zv{font:13px var(--mono);color:var(--dim);margin-left:6px}
 .throw .pill{min-width:46px;height:42px}.throw .pill.thpbig{min-width:56px}.throw .zv{white-space:nowrap;flex:none}.throw .btnp{height:42px;font-size:14px}
-.thimmw{width:960px;height:540px;padding:0;border-radius:18px;overflow:hidden;background:#000;box-shadow:0 0 60px rgba(120,140,255,.18)}
+.thimmw{width:960px;height:540px;padding:0;border-radius:3px;overflow:hidden;background:#000}
+.thtap{position:absolute;inset:0;z-index:1}
 .thimmw video{width:100%;height:100%;object-fit:contain;display:block}
 .thimmw{position:relative}.thimmw video{position:absolute;inset:0}
 .thyt{position:absolute;inset:0;z-index:1;background:#000;display:none}.thyt:not(:empty){display:block}.thyt iframe{width:100%;height:100%;border:0;display:block;pointer-events:none}
@@ -1594,17 +1595,22 @@ const ST = (() => {
 /* =====================================================================
    oTHEATER — a video player with two modes.
    Screen: a normal window you can drag (bar underneath) and resize (− / + or two hands).
-   Immersive: a giant screen a few metres away, the room dimmed around it, other windows hidden.
+   Immersive: a cinema. The screen hangs 14 m away and is sized to what you can actually see through the
+     headset (Huge fills your view from side to side), in a dark theater lit by the film itself: the walls,
+     curtains and rows of seats pick up the picture's colour. The house lights go down when the film plays
+     and come back up when you pause. The controls hide while it plays; look down (or pinch the picture once)
+     to bring them back. Rooms: Theater, Dark (just the screen) or Your room (passthrough, dimmed).
      "Follow" gently re-centres the screen when you've been looking elsewhere, for planes and cars.
    Videos are imported once into the app's own storage, so they play offline. Your oPhotos
    recordings show up too. Each video remembers where you stopped.
    ===================================================================== */
 const TH = (() => {
-  const G = { imm: false, cur: null, list: [], follow: false, room: 1, size: 1, delArm: null, offT: 0, saveT: 0, url: null, busy: false };
-  const ROOMS = [['Visible', 0], ['Dim', .72], ['Dark', .93]], SIZES = [['Medium', 42], ['Large', 56], ['Huge', 74]];
-  const SEG = 24, W_IMM = 960, D_IMM = 4000;
-  try { const s = JSON.parse(localStorage.getItem('otheater') || '{}'); if (s.room != null) G.room = s.room; if (s.size != null) G.size = s.size; if (s.follow != null) G.follow = s.follow; } catch {}
-  const store = () => { try { localStorage.setItem('otheater', JSON.stringify({ room: G.room, size: G.size, follow: G.follow })); } catch {} };
+  const G = { imm: false, cur: null, list: [], follow: false, room: 0, size: 1, delArm: null, offT: 0, saveT: 0, url: null, busy: false };
+  // Size is the screen's width as a share of what you can see through the headset, so it looks the same with any camera.
+  const ROOMS = [['Theater', 'theater'], ['Dark', 'dark'], ['Your room', 'room']], SIZES = [['Big', .8], ['Huge', 1], ['Giant', 1.3]];
+  const SEG = 24, W_IMM = 960, D_IMM = 14000;
+  try { const s = JSON.parse(localStorage.getItem('otheater') || '{}'); if (s.v === 2) { if (s.room != null) G.room = s.room; if (s.size != null) G.size = s.size; } if (s.follow != null) G.follow = s.follow; } catch {}
+  const store = () => { try { localStorage.setItem('otheater', JSON.stringify({ v: 2, room: G.room, size: G.size, follow: G.follow })); } catch {} };
   const pos = (() => { try { return JSON.parse(localStorage.getItem('otheater-pos') || '{}'); } catch { return {}; } })();
   const savePos = () => { try { localStorage.setItem('otheater-pos', JSON.stringify(pos)); } catch {} };
   // movies played straight from a USB drive: only their names and thumbnails are kept, never the video
@@ -1949,25 +1955,35 @@ const TH = (() => {
     bindHTML('thpp', a.paused ? ICON.play : ICON.pause);
   }
 
-  /* ---------- immersive ---------- */
-  function immScale() { const half = SIZES[G.size][1]/2*D2R; return 2*D_IMM*Math.tan(half)/W_IMM; }
-  function placeImm(yaw = head.yaw, pitch = clamp(head.pitch, -30*D2R, 30*D2R)) {
-    const w = WIN.thimm, b = WIN.thbar; w.yaw = yaw; w.pitch = pitch; w.s = immScale();
-    const halfH = Math.atan(Math.tan(SIZES[G.size][1]/2*D2R)*9/16);
-    b.yaw = yaw; b.pitch = clamp(pitch - halfH - 5*D2R, -55*D2R, 20*D2R); b.s = 1;
+  /* ---------- immersive: the theater ---------- */
+  const T = { light: 1, glow: [.42, .46, .58], lum: .35, sampT: 0, sc: null, bar: 1, showUntil: 0, hinted: false, M: null };
+  const DM = D_IMM/1000;                                    // screen distance in metres
+  // half-width of the screen, as the tangent of the angle from its centre to its edge
+  const tanHalf = () => Math.min(SIZES[G.size][1]*E0.w/2/(E0.persp || 400), Math.tan(62*D2R));
+  const halfV = () => Math.atan(tanHalf()*9/16);
+  const immScale = () => 2*D_IMM*tanHalf()/W_IMM;
+  function placeBar() {
+    const w = WIN.thimm, b = WIN.thbar;
+    b.yaw = w.yaw; b.pitch = clamp(w.pitch - Math.min(halfV() + 4*D2R, 30*D2R), -60*D2R, 20*D2R); b.s = .85;
   }
+  function placeImm(yaw = head.yaw, pitch = clamp(head.pitch, -30*D2R, 30*D2R)) {
+    const w = WIN.thimm; w.yaw = yaw; w.pitch = pitch; w.s = immScale(); w.o = [0, 0, 0]; placeBar();
+  }
+  const playing = () => { const m = main(); return !!(G.cur && m && !m.paused); };
+  const reveal = (s = 3.5) => { T.showUntil = performance.now() + s*1000; };
   function enterImm() {
     if (!G.cur) { toast('Pick a video first'); return; }
     const m = main(), t = m ? m.currentTime : 0, go = m ? !m.paused : true;
     unload(false); if (G.cur.yt) ytUnload(); G.imm = true; document.body.classList.add('thimm');
     WIN.thimm.open = true; WIN.thbar.open = true; placeImm(); focusWin(WIN.thbar);
-    load(true, t, go); labels(); G.offT = 0;
+    load(true, t, go); labels(); G.offT = 0; T.light = 1; T.bar = 1; reveal(4);
+    if (!T.hinted) { T.hinted = true; setTimeout(() => { if (G.imm) toast('Look down for the controls'); }, 4500); }
   }
   function exitImm() {
     if (!G.imm) return;
     const m = main(), t = m ? m.currentTime : 0, go = m ? !m.paused : false;
     unload(true); if (G.cur && G.cur.yt) ytUnload(); G.imm = false; document.body.classList.remove('thimm');
-    WIN.thimm.open = false; WIN.thbar.open = false; unfocus(WIN.thbar);
+    WIN.thimm.open = false; WIN.thbar.open = false; unfocus(WIN.thbar); for (const el of WIN.thbar.els) el.style.opacity = '';
     const w = WIN.theater; w.open = true; placeInFront(w); focusWin(w);
     if (G.cur) load(false, t, go);
   }
@@ -1975,26 +1991,162 @@ const TH = (() => {
     bind('throom', 'Room: ' + ROOMS[G.room][0]); bind('thsize', 'Size: ' + SIZES[G.size][0]);
     bind('thfollow', G.follow ? 'Follow: On' : 'Follow: Off'); cls('thb:follow', 'pri', G.follow);
   }
-  const dim = () => G.imm ? ROOMS[G.room][1] : 0;
+  // the average colour of the picture, which lights the room (YouTube's picture can't be read, so it gets a soft blue-white)
+  function sample() {
+    const m = main(); if (!m || G.cur.yt || !(m.readyState >= 2) || !m.videoWidth) return null;
+    const c = T.sc || (T.sc = Object.assign(document.createElement('canvas'), { width: 8, height: 5 })), x = c.getContext('2d', { willReadFrequently: true });
+    try { x.drawImage(m, 0, 0, 8, 5); const d = x.getImageData(0, 0, 8, 5).data; let r = 0, g = 0, b = 0;
+      for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; } const k = d.length/4*255; return [r/k, g/k, b/k]; } catch { return null; }
+  }
+  function immFrame(dt) {
+    const w = WIN.thimm, now = performance.now(), on = playing();
+    const s = immScale(); if (Math.abs(s - w.s) > 1e-3) { w.s = s; placeBar(); }   // the view changed (camera or display settings)
+    // house lights: down slowly as the film starts, back up a little quicker when you pause
+    T.light += ((on ? 0 : 1) - T.light)*Math.min(1, dt*(on ? .9 : 2.2));
+    T.sampT += dt; if (T.sampT > .12) { T.sampT = 0; const c = sample() || (G.cur && G.cur.yt && on ? [.42, .46, .58] : null);
+      if (c) T.want = c; else if (!on) T.want = null; }
+    const want = T.want || [.42, .46, .58], k = Math.min(1, dt*4);
+    for (let i = 0; i < 3; i++) T.glow[i] += (want[i] - T.glow[i])*k;
+    const lum = T.want ? .2126*want[0] + .7152*want[1] + .0722*want[2] : .3; T.lum += (lum - T.lum)*k;
+    // controls: shown while paused, for a moment after you use them, or when you look below the screen
+    // (not just at its bottom edge, where the subtitles are)
+    const f = qRot(qConj(qMul(qAxis(0, 1, 0, w.yaw), qAxis(1, 0, 0, w.pitch))), head.fwd), relP = Math.asin(clamp(f[1], -1, 1)), down = relP < -(halfV() + 1*D2R);
+    const show = !on || now < T.showUntil || down || (act0.src && act0.el && WIN.thbar.els.some(el => el.contains(act0.el)));
+    if (down) T.showUntil = Math.max(T.showUntil, now + 1500);   // don't flicker at the edge
+    T.bar += ((show ? 1 : 0) - T.bar)*Math.min(1, dt*(show ? 9 : 2.5));
+    const op = T.bar > .985 ? '' : T.bar < .02 ? '0' : T.bar.toFixed(2);
+    for (const el of WIN.thbar.els) if (el.style.opacity !== op) el.style.opacity = op;
+  }
 
   function frame(dt) {
     if (!G.cur) return;
     sync(false);
     G.saveT += dt; if (G.saveT > 5) { G.saveT = 0; const m = main(); if (m && m.currentTime > 1 && !G.cur.live) { pos[G.cur.id] = m.currentTime; savePos(); } }
+    if (G.imm) immFrame(dt);
     if (G.imm && G.follow) {          // drift back in front of you if you keep looking away (plane turns, gyro drift)
       const w = WIN.thimm, off = angleTo(w);
-      G.offT = off > 22*D2R ? G.offT + dt : 0;
+      G.offT = off > Math.max(22*D2R, Math.atan(tanHalf()) + 6*D2R) ? G.offT + dt : 0;
       if (G.offT > 1.5) { let dy = head.yaw - w.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); const k = Math.min(1, dt*1.8);
         placeImm(w.yaw + dy*k, w.pitch + (clamp(head.pitch, -30*D2R, 30*D2R) - w.pitch)*k); if (off < 4*D2R) G.offT = 0; }
     }
   }
-  function overlay(e) {               // dims the room around the big screen (drawn on the per-eye layer above the passthrough)
-    const a = dim(); if (a <= 0) return;
-    const c = e.actx; c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = `rgba(0,0,0,${a})`; c.fillRect(0, 0, e.ar.width, e.ar.height);
+
+  /* The room is drawn on each eye's layer above the passthrough and below the windows: plain 3D polygons in the
+     screen's own frame (x right, y up, -z towards the screen, metres, your eyes at 0), clipped at your nose. */
+  function viewMat(e, qi) {
+    const w = WIN.thimm, q = qMul(qi, qMul(qAxis(0, 1, 0, w.yaw), qAxis(1, 0, 0, w.pitch)));
+    const X = qRot(q, [1, 0, 0]), Y = qRot(q, [0, 1, 0]), Z = qRot(q, [0, 0, 1]), o = qRot(qi, head.pos.map(v => -v));
+    return [X, Y, Z, [o[0] - e.off/1000, o[1], o[2]]];
+  }
+  const toV = (M, p) => { const [X, Y, Z, o] = M; return [X[0]*p[0] + Y[0]*p[1] + Z[0]*p[2] + o[0], X[1]*p[0] + Y[1]*p[1] + Z[1]*p[2] + o[1], -(X[2]*p[0] + Y[2]*p[1] + Z[2]*p[2] + o[2])]; };
+  const NEAR = .05;
+  function clipNear(vs) {             // Sutherland–Hodgman against z = NEAR (z is distance ahead)
+    const out = [];
+    for (let i = 0; i < vs.length; i++) { const a = vs[i], b = vs[(i + 1) % vs.length], ia = a[2] >= NEAR, ib = b[2] >= NEAR;
+      if (ia) out.push(a); if (ia !== ib) { const t = (NEAR - a[2])/(b[2] - a[2]); out.push([a[0] + (b[0] - a[0])*t, a[1] + (b[1] - a[1])*t, NEAR]); } }
+    return out;
+  }
+  const pj = (e, v) => [e.w/2 + e.persp*v[0]/v[2], e.h/2 - e.persp*v[1]/v[2]];
+  function path(c, e, M, pts, closed = true) {
+    let vs = pts.map(p => toV(M, p)); if (closed) vs = clipNear(vs); else if (vs.some(v => v[2] < NEAR)) return false;
+    if (vs.length < 2) return false;
+    c.beginPath(); vs.forEach((v, i) => { const p = pj(e, v); i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]); }); if (closed) c.closePath(); return true;
+  }
+  const rgb = (col, k = 1, a = 1) => `rgba(${col.map(v => Math.round(clamp(v*k, 0, 1)*255)).join(',')},${a})`;
+  const mixc = (a, b, t) => a.map((v, i) => v + (b[i] - v)*t);
+  const HOUSE = [1, .82, .62];         // warm house lights
+  function room(e) {
+    const tw = tanHalf(), sw = DM*tw, sh = sw*9/16, D = DM;
+    const Wr = sw + 3.4, yC = sh + 3.2, Zb = 5, Zf = -D - .3, fl = z => -1.2 + sh*z/D;
+    return { sw, sh, D, Wr, yC, Zb, Zf, fl };
+  }
+  // The room is soft and dark, so it's drawn at one canvas pixel per CSS pixel and stretched onto the eye's layer:
+  // several times fewer pixels to fill on a phone than drawing it at full resolution.
+  T.cvs = new Map();
+  function lowCtx(e) {
+    let o = T.cvs.get(e); const w = Math.max(1, Math.round(e.w)), h = Math.max(1, Math.round(e.h));
+    if (!o) { o = document.createElement('canvas'); T.cvs.set(e, o); }
+    if (o.width !== w || o.height !== h) { o.width = w; o.height = h; }
+    const c = o.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; return [c, o];
+  }
+  function overlay(e) {
+    if (!G.imm) return;
+    const dpr = devicePixelRatio || 1, kind = ROOMS[G.room][1], qi = qConj(head.q);
+    if (kind === 'room') { const c = e.actx; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; drawRoom(e, c, kind, qi); return; }
+    const [c, o] = lowCtx(e); drawRoom(e, c, kind, qi);
+    const a = e.actx; a.setTransform(1, 0, 0, 1, 0, 0); a.globalCompositeOperation = 'source-over'; a.globalAlpha = 1; a.drawImage(o, 0, 0, e.ar.width, e.ar.height);
+  }
+  function drawRoom(e, c, kind, qi) {
+    const M = viewMat(e, qi), r = room(e), L = T.light, glow = T.glow, lum = clamp(T.lum, .04, 1);
+    const sc = toV(M, [0, 0, -r.D]), se = toV(M, [r.sw, 0, -r.D]);
+    const ctr = sc[2] > NEAR ? pj(e, sc) : null, rad = ctr && se[2] > NEAR ? Math.hypot(...pj(e, se).map((v, i) => v - ctr[i])) : 0;
+    const spill = (k, rk) => {        // light thrown by the picture, falling off away from the screen
+      if (!ctr || !rad) return; c.globalCompositeOperation = 'lighter';
+      const g = c.createRadialGradient(ctr[0], ctr[1], rad*.2, ctr[0], ctr[1], rad*rk);
+      g.addColorStop(0, rgb(glow, lum*k*1.6)); g.addColorStop(.45, rgb(glow, lum*k*.55)); g.addColorStop(1, rgb(glow, 0));
+      c.fillStyle = g; c.fillRect(0, 0, e.w, e.h); c.globalCompositeOperation = 'source-over';
+    };
+    const mask = () => { if (path(c, e, M, [[-r.sw - .3, -r.sh - .3, -r.D + .05], [r.sw + .3, -r.sh - .3, -r.D + .05], [r.sw + .3, r.sh + .3, -r.D + .05], [-r.sw - .3, r.sh + .3, -r.D + .05]])) { c.fillStyle = '#000'; c.fill(); } };
+    if (kind === 'room') { c.fillStyle = 'rgba(0,0,0,.6)'; c.fillRect(0, 0, e.w, e.h); spill(.22, 2.2); mask(); return; }
+    c.fillStyle = '#000'; c.fillRect(0, 0, e.w, e.h);
+    if (kind === 'dark') { spill(.18, 2.4); mask(); return; }
+
+    const { sw, sh, D, Wr, yC, Zb, Zf, fl } = r, amb = .045 + .55*L;
+    // each surface: its own colour under the house lights, plus the picture's light tinted by that colour
+    const lit = (base, k, rk) => { if (!ctr || !rad) return null; const g = c.createRadialGradient(ctr[0], ctr[1], rad*.15, ctr[0], ctr[1], rad*rk), t = base.map((v, i) => v*glow[i]);
+      g.addColorStop(0, rgb(t, lum*k)); g.addColorStop(.35, rgb(t, lum*k*.42)); g.addColorStop(1, rgb(t, 0)); return g; };
+    const surf = (pts, base, k = 3.2, rk = 2.6) => { if (!path(c, e, M, pts)) return;
+      c.fillStyle = rgb(mixc(base, HOUSE.map((h, i) => h*base[i]), .5), amb); c.fill();
+      const g = lit(base, k, rk); if (g) { c.globalCompositeOperation = 'lighter'; c.fillStyle = g; c.fill(); c.globalCompositeOperation = 'source-over'; } };
+    // floor, walls, ceiling, the black wall around the screen, the back wall
+    surf([[-Wr, fl(Zb), Zb], [Wr, fl(Zb), Zb], [Wr, fl(Zf), Zf], [-Wr, fl(Zf), Zf]], [.24, .09, .12], 1.6, 2.2);
+    surf([[-Wr, fl(Zb), Zb], [-Wr, fl(Zf), Zf], [-Wr, yC, Zf], [-Wr, yC, Zb]], [.3, .25, .27], 2);
+    surf([[Wr, fl(Zb), Zb], [Wr, yC, Zb], [Wr, yC, Zf], [Wr, fl(Zf), Zf]], [.3, .25, .27], 2);
+    surf([[-Wr, yC, Zb], [-Wr, yC, Zf], [Wr, yC, Zf], [Wr, yC, Zb]], [.13, .12, .15], 2.4);
+    surf([[-Wr, fl(Zf), Zf], [Wr, fl(Zf), Zf], [Wr, yC, Zf], [-Wr, yC, Zf]], [.07, .065, .08]);
+    surf([[-Wr, fl(Zb), Zb], [-Wr, yC, Zb], [Wr, yC, Zb], [Wr, fl(Zb), Zb]], [.25, .2, .22]);
+    // red velvet curtains either side of the screen, in soft folds
+    const RED = [.62, .07, .11];
+    for (const sgn of [-1, 1]) {
+      const x0 = sgn*(sw + .6), x1 = sgn*(Wr - .15), z = Zf + .06, y0 = fl(Zf), y1 = yC - .3;
+      surf([[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]], RED, 2);
+      c.fillStyle = 'rgba(0,0,0,.38)';
+      for (let i = 0, n = Math.max(4, Math.round(Math.abs(x1 - x0)/.5)); i < n; i += 2) {
+        const xa = x0 + (x1 - x0)*(i + .15)/n, xb = x0 + (x1 - x0)*(i + .85)/n;
+        if (path(c, e, M, [[xa, y0, z - .01], [xb, y0, z - .01], [xb, y1, z - .01], [xa, y1, z - .01]])) c.fill(); }
+    }
+    // wall lights along both sides (these are the house lights you see dimming)
+    if (L > .02) { c.globalCompositeOperation = 'lighter';
+      for (const sgn of [-1, 1]) for (const z of [-2.5, -6.5, -10.5, 1.5]) { if (z < Zf + 1) continue;
+        const v = toV(M, [sgn*(Wr - .04), 1.8, z]); if (v[2] < NEAR) continue; const p = pj(e, v), R0 = e.persp*1.6/v[2];
+        const g = c.createRadialGradient(p[0], p[1], 0, p[0], p[1], R0); g.addColorStop(0, rgb(HOUSE, .6*L)); g.addColorStop(.1, rgb(HOUSE, .32*L)); g.addColorStop(1, rgb(HOUSE, 0));
+        c.fillStyle = g; c.fillRect(p[0] - R0, p[1] - R0, R0*2, R0*2); }
+      c.globalCompositeOperation = 'source-over'; }
+    mask();
+    // rows of seats in front of you, far to near: dark backs with the screen's light along their tops
+    const rows = []; for (let z = -1.25; z > Zf + 3.5; z -= 1.25) rows.push(z);
+    const xs = Wr - 1.5, seat = .58, nS = Math.floor(2*xs/seat), x0 = -nS*seat/2, SEAT = [.2, .06, .08];
+    const ARC = [[.02, -.16], [.05, -.05], [.12, -.01], [.29, 0], [.46, -.01], [.53, -.05], [.56, -.16]];   // one seat back's rounded top
+    for (const z of rows.reverse()) {
+      const yT = fl(z) + .92, top = [];
+      for (let i = 0; i < nS; i++) { const a0 = x0 + i*seat; for (const [dx, dy] of ARC) top.push([a0 + dx, yT + dy, z]); }
+      const poly = [...top, [x0 + nS*seat, yT - 1.1, z], [x0, yT - 1.1, z]];
+      if (!path(c, e, M, poly)) continue;
+      c.fillStyle = rgb(SEAT, .12 + .55*L); c.fill();
+      const near = clamp((-z - 1)/6, 0, 1);    // nearer rows get a fainter edge, so they don't buzz at the bottom of your view
+      if (ctr && path(c, e, M, top, false)) { c.strokeStyle = rgb(glow, Math.min(1, .3 + lum*1.6), .25 + .45*near); c.lineWidth = 1; c.stroke(); }
+    }
+    // little amber step lights down both aisles
+    c.fillStyle = 'rgba(255,170,70,.9)';
+    for (const sgn of [-1, 1]) for (let z = -.6; z > Zf + 3; z -= 1.25) {
+      const v = toV(M, [sgn*(Wr - .75), fl(z) + .06, z]); if (v[2] < NEAR) continue;
+      const p = pj(e, v), R0 = Math.max(.7, e.persp*.045/v[2]); c.beginPath(); c.arc(p[0], p[1], R0, 0, 7); c.fill();
+    }
   }
 
   function act(v) {
     const [a, b] = [v.split(':')[0], v.split(':').slice(1).join(':')];
+    if (G.imm) reveal();
     switch (a) {
       case 'add': return pick();
       case 'drive': return pickDrive();
@@ -2016,10 +2168,11 @@ const TH = (() => {
         if (G.delArm !== b) { G.delArm = b; renderGrid(); setTimeout(() => { if (G.delArm === b) { G.delArm = null; renderGrid(); } }, 3000); return; }
         G.delArm = null; delete pos[b]; savePos(); return TDB.del(b).then(refresh);
       case 'pp': return toggle();
-      // the picture itself: one stray pinch (yours or someone walking by) mustn't pause the film, so it takes two quick pinches
+      // the picture itself: one stray pinch (yours or someone walking by) mustn't pause the film, so it takes two quick pinches.
+      // One pinch just brings the controls back.
       case 'tap': { const now = performance.now();
         if (now - (G.tapT || 0) < 700) { G.tapT = 0; return toggle(); }
-        G.tapT = now; if (!G.tapTold) { G.tapTold = true; toast('Pinch twice on the picture to pause'); } return; }
+        G.tapT = now; reveal(4); if (!G.tapTold) { G.tapTold = true; toast('Pinch twice on the picture to pause'); } return; }
       case 'back': return skip(-10);
       case 'fwd': return skip(10);
       case 'seek': return seekTo((+b + .5)/SEG);
@@ -8039,7 +8192,7 @@ Object.assign(WIN, {
         <div class="pill hit" ${k('th:smaller', 'data-act="th:smaller"')}>−</div><div class="pill hit" ${k('th:bigger', 'data-act="th:bigger"')}>+</div>
         <div class="btnp hit pri" ${k('th:imm', 'data-act="th:imm"')}>Immersive</div></div></div>
   </div>${WCTL('theater')}` },
-  thimm: { noGlass: true, dist: TH.D_IMM, html: () => `<div class="win thimmw"><video playsinline data-thvi></video><div class="thyt" data-thyti></div><div class="thshield" data-on="thyton" ${k('thi:shield', 'data-act="th:tap"')}><div class="thwait" data-on="thytwait"><i></i>Loading YouTube…</div></div></div>` },
+  thimm: { noGlass: true, dist: TH.D_IMM, html: () => `<div class="win thimmw"><video playsinline data-thvi></video><div class="thyt" data-thyti></div><div class="thtap" ${k('thi:tap', 'data-act="th:tap"')}></div><div class="thshield" data-on="thyton" ${k('thi:shield', 'data-act="th:tap"')}><div class="thwait" data-on="thytwait"><i></i>Loading YouTube…</div></div></div>` },
   thbar: { noGlass: true, html: () => `<div class="win thbarw"><div class="thtitle" data-b="thcap"></div>
     <div class="thscrub"><i data-fill="thprog"></i>${TH.segs('thbs:')}</div>
     <div class="throw"><div class="pill hit" ${k('thb:back', 'data-act="th:back"')}>−10</div><div class="pill hit thpbig" ${k('thb:pp', 'data-act="th:pp"')} data-b="thpp">${ICON.pause}</div><div class="pill hit" ${k('thb:fwd', 'data-act="th:fwd"')}>+10</div>
@@ -8416,7 +8569,9 @@ const SND = (() => {
   function place(p, m) { if (!m) return; const t = ac.currentTime;
     if (p.positionX) { p.positionX.setTargetAtTime(m[0], t, .03); p.positionY.setTargetAtTime(m[1], t, .03); p.positionZ.setTargetAtTime(m[2], t, .03); } else p.setPosition(...m); }
   // a window's place in metres (windows keep it in millimetres)
-  const winPos = id => () => { const w = WIN[id]; return w && w.pos ? w.pos.map(x => x/1000) : null; };
+  // the cinema screen hangs 14 m away; its sound is placed 4 m out in the same direction so it stays as loud as before
+  const winPos = id => () => { const w = WIN[id]; if (!w || !w.pos) return null; const p = w.pos.map(x => x/1000);
+    if (id !== 'thimm') return p; const k = Math.min(1, 4/(Math.hypot(...p) || 1)); return p.map(x => x*k); };
   // where a one-off sound should go: a fresh panner at m (metres), or the plain output when 3D sound is off
   function at(m) { if (!audio()) return null; if (!on() || !m) return ac.destination; const p = panner(); p.positionX ? (p.positionX.value = m[0], p.positionY.value = m[1], p.positionZ.value = m[2]) : p.setPosition(...m); return p; }
   // a lasting sound that follows something (a window, a pet): one input that's re-placed every frame
