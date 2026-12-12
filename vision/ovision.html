@@ -843,7 +843,7 @@ body.mcplay .ghud{display:block}
   const REG = 'ov-users';
   const SHARED = /^(ov-users|ollm|ovision-hw-done|ovision-cam-chosen|ovision-autovr)$/;
   // the first user's keys have no prefix, and other pages on this website share the storage: only oVision's own get wiped
-  const MINE = /^(ovision|otheater|oweb-|osiri|ovapp:|opet|states-tut|escape-best|rd-|dino$|bp-|war-vr|focus$|airdraw|build-|ocube|egghop|gesture-says|moneycraft-|otranslate)/;
+  const MINE = /^(ovision|otheater|oweb-|osiri|ovapp:|opet|states-tut|escape-best|rd-|dino$|bp-|war-vr|focus$|airdraw|build-|ocube|egghop|gesture-says|moneycraft-|otranslate|ovwar:)/;
   const DBS = ['ovision', 'otheater', 'omusic'];
   const rget = k => { try { return raw.get.call(ls, k); } catch { return null; } };
   const rset = (k, v) => { try { raw.set.call(ls, k, v); } catch {} };
@@ -875,6 +875,15 @@ body.mcplay .ghud{display:block}
   // before the first user is made, everything belongs to who that will be (u0)
   const curId = reg.cur || 'u0', prefix = pre(curId);
   const map = k => (SHARED.test(k) || !prefix) ? k : prefix + k;
+  // Iron Meridian runs in its own frame, which doesn't get the renaming above. Its saves (tw.…) are filed
+  // here as ovwar:tw.… under the user's name instead (see WAR below). Saves made before that were shared by
+  // every user, and by the game on the website: they're copied once to whoever is using oVision now.
+  if (!reg.warMoved) {
+    const old = []; for (let i = 0; i < ls.length; i++) { const k = raw.key.call(ls, i); if (k && k.startsWith('tw.')) old.push(k); }
+    for (const k of old) if (rget(prefix + 'ovwar:' + k) == null) rset(prefix + 'ovwar:' + k, rget(k));
+    // once oVision has been set up here, later saves from the website's game stay the website's
+    if (old.length || rget(REG) != null) { reg.warMoved = true; saveReg(); }
+  }
   P.getItem = function (k) { return this === ls ? raw.get.call(this, map(String(k))) : raw.get.call(this, k); };
   P.setItem = function (k, v) { return this === ls ? raw.set.call(this, map(String(k)), v) : raw.set.call(this, k, v); };
   P.removeItem = function (k) { return this === ls ? raw.rm.call(this, map(String(k))) : raw.rm.call(this, k); };
@@ -901,6 +910,8 @@ body.mcplay .ghud{display:block}
     remove(id) { if (!find(id)) return false; const here = id === curId; reg.users = reg.users.filter(u => u.id !== id);
       if (here) { reg.wipe = [...(reg.wipe || []), id]; reg.cur = reg.users.length ? reg.users[0].id : null; } else wipeNow(id);
       saveReg(); return here; },
+    // where Iron Meridian's frame keeps its save k for the user in use
+    warKey(k) { return prefix + 'ovwar:' + String(k); },
     // made with "download the AI brain" ticked: true once, on its first start
     takeBrain() { if (reg.brain && reg.brain === reg.cur) { delete reg.brain; saveReg(); return true; } return false; },
   };
@@ -4910,7 +4921,11 @@ const WAR = (() => {
       if (window.__warThree) patches.push([/https:\/\/cdn\.jsdelivr\.net\/npm\/three@[\d.]+\/build\/three\.min\.js/, window.__warThree]);   // tests only
       for (const [re, to] of patches) { if (!re.test(src)) throw new Error('war.html has changed: ' + re); src = src.replace(re, to); }
       // the game's sounds play through oVision UnPro's audio (a hidden frame can't start its own)
-      src = src.replace(/<head>/i, '<head><script>window.AudioContext=window.webkitAudioContext=function(){return parent.audio();};window.__twNoRender=true;window.addEventListener("error",e=>{parent.__warErr=e.message+" @"+e.lineno+":"+e.colno;});<\/script>');
+      src = src.replace(/<head>/i, '<head><script>window.AudioContext=window.webkitAudioContext=function(){return parent.audio();};'
+        // the game's saves go under the oVision user's own name, not where the website's copy of the game keeps them
+        + '(function(){try{var U=parent.OVU;if(!U)return;var L=localStorage,P=Storage.prototype,g=P.getItem,s=P.setItem,r=P.removeItem;'
+        + 'P.getItem=function(k){return g.call(this,this===L?U.warKey(k):k);};P.setItem=function(k,v){return s.call(this,this===L?U.warKey(k):k,v);};P.removeItem=function(k){return r.call(this,this===L?U.warKey(k):k);};}catch(e){}})();'
+        + 'window.__twNoRender=true;window.addEventListener("error",e=>{parent.__warErr=e.message+" @"+e.lineno+":"+e.colno;});<\/script>');
       const f = document.createElement('iframe');
       f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1;
       f.style.cssText = 'position:fixed;left:0;top:0;border:0;opacity:0;pointer-events:none;z-index:-1;';
