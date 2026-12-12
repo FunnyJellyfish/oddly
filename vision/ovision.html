@@ -41,8 +41,11 @@ body.gl .eye canvas.env2d{display:none}
 .ret.hold{border-color:var(--violet);box-shadow:0 0 0 6px rgba(123,79,255,.35)}
 .estats{position:absolute;left:8px;top:8px;font:500 10px/1.45 var(--mono);background:rgba(0,0,0,.55);padding:5px 7px;border-radius:8px;white-space:pre;pointer-events:none;display:none;z-index:3}
 body.stats .estats{display:block}
-.etoast{position:absolute;left:50%;bottom:10%;transform:translateX(-50%);background:rgba(16,16,28,.8);padding:8px 14px;border-radius:14px;font-size:13px;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;z-index:3}
+.etoast{position:absolute;left:50%;top:60%;transform:translateX(-50%);max-width:62%;width:max-content;text-align:center;background:rgba(16,16,28,.82);padding:8px 14px;border-radius:14px;font-size:13px;line-height:1.35;opacity:0;transition:opacity .3s;pointer-events:none;z-index:3}
 .etoast.on{opacity:1}
+/* toasts ride under the window you're using, so both eyes see them at the window's depth */
+.wtoast{position:absolute;left:50%;top:calc(100% + 16px);transform:translateX(-50%);max-width:560px;width:max-content;text-align:center;background:rgba(16,16,28,.86);padding:10px 18px;border-radius:16px;font-size:17px;line-height:1.35;box-shadow:0 10px 30px rgba(0,0,0,.35);opacity:0;transition:opacity .3s;pointer-events:none}
+.wtoast.on{opacity:1}
 
 /* ---------- windows ---------- */
 .win{border-radius:34px;overflow:hidden;position:relative;background:rgba(34,35,52,.86);box-shadow:inset 0 0 0 1px var(--line),0 24px 60px rgba(0,0,0,.35);text-shadow:0 1px 2px rgba(0,0,0,.35)}
@@ -7511,7 +7514,7 @@ for (const [id, w] of Object.entries(WIN)) {
   Object.assign(w, { id, yaw: 0, pitch: 0, s: 1, open: false, els: [], layers: [] });
   for (const e of eyes) {
     const el = document.createElement('div'); el.className = 'obj wrapping' + (id === 'home' ? ' home' : ''); el.dataset.win = id;
-    el.innerHTML = '<div class="cl">'.repeat(4) + w.html() + '</div>'.repeat(4);   // one clip layer per window in front
+    el.innerHTML = '<div class="cl">'.repeat(4) + w.html() + '</div>'.repeat(4) + '<div class="wtoast" data-b="toast"></div>';   // one clip layer per window in front; the toast sits just under the window
     // each window gets its own 3D layer, so windows stack by focus order instead of cutting through each other
     const root = document.createElement('div'); root.className = 'camroot'; root.appendChild(el); e.vp.appendChild(root); e.roots.push(root); w.els.push(el);
   }
@@ -7525,7 +7528,24 @@ const cls = (key, c, on) => keyed(key).forEach(x => x.classList.toggle(c, on));
 const onFlag = (f, on) => $$(`[data-on="${f}"]`).forEach(x => x.classList.toggle('on', on));
 const fill = (f, pct) => $$(`[data-fill="${f}"]`).forEach(x => x.style.width = pct + '%');
 let toastT;
-function toast(m, ms = 1900) { bind('toast', m); $$('.etoast').forEach(x => x.classList.add('on')); clearTimeout(toastT); toastT = setTimeout(() => $$('.etoast').forEach(x => x.classList.remove('on')), ms); }
+// The window a toast goes under: the one you're using, if you're looking near it. Otherwise it floats in front of you.
+function toastHost() {
+  try { WIN.home; zlist.length; front; } catch { return null; }   // a toast during startup, before the windows exist
+  const ok = w => w && w.open && w.els && w.els[0] && !w.els[0].classList.contains('hidden') && !w.els[0].classList.contains('dim') && angleTo(w) < 40*D2R;
+  if (WIN.home && WIN.home.open && ok(WIN.home)) return WIN.home;
+  if (ok(front)) return front;
+  let best = null, ba = 1e9;
+  for (const w of zlist) if (ok(w)) { const a = angleTo(w); if (a < ba) { ba = a; best = w; } }
+  return best;
+}
+function toast(m, ms = 1900) {
+  bind('toast', m);
+  const host = toastHost();
+  $$('.wtoast.on').forEach(x => x.classList.remove('on'));
+  $$('.etoast').forEach(x => x.classList.toggle('on', !host));
+  if (host) for (const el of host.els) { const t = el.querySelector(':scope > .wtoast'); if (t) t.classList.add('on'); }
+  clearTimeout(toastT); toastT = setTimeout(() => $$('.etoast.on, .wtoast.on').forEach(x => x.classList.remove('on')), ms);
+}
 
 /* ================= window state ================= */
 let front = null;
