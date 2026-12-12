@@ -313,6 +313,11 @@ body.gl .win{background:transparent;box-shadow:0 28px 60px rgba(0,0,0,.28)}
 .sibar{display:flex;gap:10px;align-items:center;margin-top:12px}.sifield{flex:1}.sifield.ph .ytq{color:var(--dim)}
 .simic{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:22px;background:rgba(255,255,255,.12)}.simic.hov{background:rgba(255,255,255,.24)}.simic.on{background:#ff3bb0;animation:ytpulse 1s ease-in-out infinite}
 .sikb .sigo{background:linear-gradient(135deg,#7b4fff,#4a6bff)}
+.win.vorbw{background:none;box-shadow:none;border:0;padding:6px;display:flex;flex-direction:column;align-items:center;gap:4px;animation:vbob 3.2s ease-in-out infinite}
+@keyframes vbob{50%{transform:translateY(-7px)}}
+.vorb{width:54px;height:54px;opacity:.55;transition:opacity .3s,transform .25s}.vorb .siorb{width:44px;height:44px}
+.vorb[data-st=ready]{opacity:.9}.vorb[data-st=listen],.vorb[data-st=think],.vorb[data-st=write],.vorb[data-st=speak],.vorb.hov{opacity:1}
+.vorb.hov{transform:scale(1.15)}.vorbl{font:600 12px var(--body);color:#fff;text-shadow:0 1px 4px #000;min-height:14px}
 .webw{width:900px;padding:12px 14px 14px;font-family:var(--body)}
 .webbar{display:flex;gap:7px;align-items:center;margin-bottom:10px}.webbar .pill{min-width:44px;height:42px;font-size:20px}.webbar .pill.off{opacity:.35}.webstar.on{color:#ffd54a}
 .webview{position:relative;width:872px;height:520px;border-radius:18px;overflow:hidden;background:#fff}
@@ -676,6 +681,27 @@ body.mcplay .ghud{display:block}
 #setup li{margin-top:5px}
 #setup .err{color:#ffb547;margin-top:12px;font-size:14px;min-height:18px}
 #setup .install{display:flex;flex-direction:column;gap:2px;width:100%;margin-top:8px;padding:12px 16px;border-radius:18px;border:1px dashed rgba(46,233,165,.55);background:rgba(46,233,165,.08);color:#fff;text-align:left;font:inherit}
+#setup .users:empty{display:none}#setup .users{margin:14px auto 0;max-width:560px}
+.urow{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.uchip{display:flex;align-items:center;gap:7px;padding:6px 12px 6px 6px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#fff;font:500 14px var(--body);max-width:180px}
+.uchip i{font-style:normal;font-size:18px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.1);flex:none}
+.uchip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.uchip.me{border-color:var(--mint);background:rgba(46,233,165,.14)}.uchip.me i{background:rgba(46,233,165,.3)}
+.uchip.add,.uchip.man{color:var(--dim)}
+.uman{margin-top:10px;padding:10px;border-radius:16px;background:rgba(255,255,255,.05);text-align:left}
+.uman>div{display:flex;align-items:center;gap:6px;padding:5px 2px}.uman>div i{font-style:normal;font-size:18px}.uman>div b{flex:1;font-weight:600;font-size:14px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.uman small{color:var(--mint);font-weight:500}
+.uman button{padding:6px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.08);color:#fff;font:500 12.5px var(--body)}.uman button.warn{color:#ff8c8c;border-color:rgba(255,120,120,.4)}
+#setup .uman p{margin:6px 2px 0;font-size:12px;max-width:none}
+.ubrain{margin-top:10px;padding:10px 14px;border-radius:14px;background:rgba(123,79,255,.16);font-size:13.5px;text-align:left}.ubrain.ok{background:rgba(46,233,165,.14)}.ubrain.bad{background:rgba(255,120,80,.16)}
+.ubrain small{display:block;color:var(--dim);margin-top:3px}.ubar{display:block;height:6px;border-radius:3px;background:rgba(255,255,255,.12);margin-top:7px;overflow:hidden}.ubar i{display:block;height:100%;background:linear-gradient(90deg,#ff4fd8,#7b4fff,#2ee9ff);transition:width .3s}
+#newuser{position:fixed;inset:0;z-index:40;display:flex;overflow-y:auto;background:radial-gradient(ellipse at 50% 20%,#30285a,var(--navy) 70%);padding:20px max(20px,env(safe-area-inset-right)) 20px max(20px,env(safe-area-inset-left))}#newuser[hidden]{display:none}
+.nucard{margin:auto;width:100%;max-width:520px;text-align:center;color:#fff;font-family:var(--body)}
+.nucard .logo{width:64px;height:64px;border-radius:18px}.nucard h1{font:650 32px/1.1 var(--disp);margin:10px 0 0}.nucard p{color:var(--dim);margin:10px auto 0;font-size:14.5px}.nucard .nunote{color:var(--mint)}
+.nuname{display:block;text-align:left;margin-top:18px;font-size:13px;color:var(--dim)}.nuname input{display:block;width:100%;margin-top:6px;padding:13px 16px;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);color:#fff;font:500 18px var(--body);outline:none}.nuname input:focus{border-color:var(--mint)}
+.nuemo{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px}.nuemo button{width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);font-size:22px}.nuemo button.on{border-color:var(--mint);background:rgba(46,233,165,.22);transform:scale(1.08)}
+.nubrain{display:flex;gap:12px;align-items:flex-start;text-align:left;margin-top:16px;padding:14px;border-radius:16px;background:linear-gradient(135deg,rgba(123,79,255,.2),rgba(46,233,255,.08));border:1px solid rgba(255,255,255,.12);font-size:14.5px}
+.nubrain input{width:22px;height:22px;margin-top:1px;accent-color:#7b4fff;flex:none}.nubrain small{display:block;color:var(--dim);font-size:12.5px;margin-top:4px}.nubrain.off{opacity:.6}
+.nuerr{color:#ffb547;min-height:18px;margin-top:10px;font-size:14px}
+.nubtns{display:flex;gap:10px;justify-content:center;margin-top:6px}.nubtns button{padding:13px 22px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.08);color:#fff;font:600 16px var(--body)}.nubtns button.pri{background:linear-gradient(135deg,#2ee9a5,#1fb38a);border:0;color:#062a1e;min-width:180px}
 #setup .install b{color:var(--mint)}#setup .install span{color:var(--dim);font-size:13px}#setup .install[hidden]{display:none}
 @media(max-width:520px){.modes{grid-template-columns:1fr}}
 #setup{touch-action:pan-y;-webkit-overflow-scrolling:touch}
@@ -686,6 +712,7 @@ body.mcplay .ghud{display:block}
   #setup .logo{grid-column:1;width:52px;height:52px;border-radius:14px}
   #setup h1{grid-column:1;font-size:30px;margin-top:4px}
   #setup .tag{grid-column:1}
+  #setup .users{grid-column:1;margin:8px 0 0}#setup .urow{justify-content:flex-start}
   #setup p{grid-column:1;margin:6px 0 0;font-size:14.5px}
   #setup .modes{grid-column:2;grid-row:1/span 4;grid-template-columns:1fr;margin-top:0;align-self:center}
   #setup .modes button{padding:12px 14px}
@@ -704,6 +731,7 @@ body.mcplay .ghud{display:block}
   <svg class="logo" viewBox="0 0 1024 1024" data-logo></svg>
   <h1>oVision UnPro</h1>
   <div class="tag">Spatial computing by Oddly, Inc.</div>
+  <div class="users" id="users"></div>
   <p>Put your phone in a headset, plug in a camera, and the room becomes your screen.</p>
   <div class="modes">
     <button class="pri" id="goHeadset"><b>Headset</b><span>Two views, one per eye. Start, then slide the phone into the headset.</span></button>
@@ -713,7 +741,7 @@ body.mcplay .ghud{display:block}
   <div class="err" id="setupErr"></div>
   <button class="install" id="installBtn" hidden><b>Install oVision UnPro</b><span>Adds it to your home screen. It opens fullscreen and works offline.</span></button>
   <ul>
-    <li><b>Aim</b> with your head or point with your hand. The circle by your fingers selects too.</li>
+    <li><b>Aim</b> with your head: the dot in the middle of your view picks what you pinch.</li>
     <li><b>Pinch</b> thumb and index finger to tap. Pinch the bar under a window to move it.</li>
     <li><b>Two hands:</b> resize a window, zoom a photo, or zoom the room.</li>
     <li><b>Home:</b> pinch and hold on empty space for about a second.</li>
@@ -726,6 +754,88 @@ body.mcplay .ghud{display:block}
 <div id="vr"><canvas id="gl"></canvas>
 <div class="eye" id="eye0"></div>
 <div class="eye off" id="eye1"></div></div>
+<div id="newuser" hidden></div>
+
+<script>
+/* =====================================================================
+   USERS — everyone who uses this phone gets their own oVision: settings, photos, videos, music,
+   notes, games, chats and screen lock. It happens underneath everything else, before any app
+   reads its saved data: each user's things are filed under their own name in the phone's storage
+   (u:<id>:key, and databases named <db>~<id>), so the apps never need to know about users.
+   The first user (u0) keeps what was already saved before users existed, unrenamed.
+   The phone's hardware calibration and the downloaded AI model belong to the phone, so all users share them.
+   Switching user reloads the page, so every app starts fresh with the new user's things.
+   ===================================================================== */
+(() => {
+  let ls = null; try { ls = window.localStorage; ls.length; } catch { ls = null; }
+  if (!ls) { window.OVU = null; return; }
+  const P = Storage.prototype, raw = { get: P.getItem, set: P.setItem, rm: P.removeItem, key: P.key };
+  const REG = 'ov-users';
+  const SHARED = /^(ov-users|ollm|ovision-hw-done|ovision-cam-chosen|ovision-autovr)$/;
+  // the first user's keys have no prefix, and other pages on this website share the storage: only oVision's own get wiped
+  const MINE = /^(ovision|otheater|oweb-|osiri|ovapp:|opet|states-tut|escape-best|rd-|dino$|bp-|war-vr|focus$|airdraw|build-|ocube|egghop|moneycraft-)/;
+  const DBS = ['ovision', 'otheater', 'omusic'];
+  const rget = k => { try { return raw.get.call(ls, k); } catch { return null; } };
+  const rset = (k, v) => { try { raw.set.call(ls, k, v); } catch {} };
+  const rrm = k => { try { raw.rm.call(ls, k); } catch {} };
+  const pre = id => id === 'u0' ? '' : `u:${id}:`;
+  const dbOf = (n, id) => id === 'u0' ? n : `${n}~${id}`;
+  const rawOpen = IDBFactory.prototype.open, rawDel = IDBFactory.prototype.deleteDatabase;
+  let reg = null; try { reg = JSON.parse(rget(REG) || 'null'); } catch {}
+  if (!reg || !Array.isArray(reg.users)) reg = { users: [], cur: null, wipe: [] };
+  const saveReg = () => rset(REG, JSON.stringify(reg));
+  const legacy = ['ovision', 'ovision-setup-done', 'ovision-lock', 'ovision-notes'].some(k => rget(k) != null);
+
+  // how the headset is put together (lens, cameras, eye spacing) survives clearing a user's data
+  const HWSET = ['mode', 'ipd', 'eyeSize', 'eyeY', 'depth', 'camFov', 'zoom', 'camId', 'mirror', 'lapId', 'lapFlip', 'camRoll', 'camDX', 'camDY', 'lens', 'lensGrid', 'camDelay', 'camLever', 'headSensor', 'fovAuto', 'fovFor', 'syncCam', 'handPredict'];
+  function wipeNow(entry) {
+    const [id, keepHw] = String(entry).split('+'), p = pre(id), keys = [];
+    let hw = null; if (keepHw) try { const s = JSON.parse(rget(p + 'ovision') || 'null'); if (s) { hw = {}; for (const f of HWSET) if (f in s) hw[f] = s[f]; } } catch {}
+    for (let i = 0; i < ls.length; i++) { const k = raw.key.call(ls, i); if (k == null || SHARED.test(k)) continue; if (p ? k.startsWith(p) : MINE.test(k)) keys.push(k); }
+    keys.forEach(rrm);
+    if (hw) rset(p + 'ovision', JSON.stringify(hw));
+    for (const n of DBS) try { rawDel.call(indexedDB, dbOf(n, id)); } catch {}
+  }
+  // clearing the user that's in use waits for the next start, before anything has its data open
+  if (reg.wipe && reg.wipe.length) { reg.wipe.forEach(wipeNow); reg.wipe = []; saveReg(); }
+
+  const want = new URLSearchParams(location.search).get('user');
+  if (want && reg.users.some(u => u.id === want)) { reg.cur = want; saveReg(); }
+  if (!reg.users.some(u => u.id === reg.cur)) { reg.cur = reg.users.length ? reg.users[0].id : null; saveReg(); }
+  // before the first user is made, everything belongs to who that will be (u0)
+  const curId = reg.cur || 'u0', prefix = pre(curId);
+  const map = k => (SHARED.test(k) || !prefix) ? k : prefix + k;
+  P.getItem = function (k) { return this === ls ? raw.get.call(this, map(String(k))) : raw.get.call(this, k); };
+  P.setItem = function (k, v) { return this === ls ? raw.set.call(this, map(String(k)), v) : raw.set.call(this, k, v); };
+  P.removeItem = function (k) { return this === ls ? raw.rm.call(this, map(String(k))) : raw.rm.call(this, k); };
+  IDBFactory.prototype.open = function (n, ...a) { return rawOpen.call(this, DBS.includes(String(n)) ? dbOf(String(n), curId) : n, ...a); };
+  IDBFactory.prototype.deleteDatabase = function (n) { return rawDel.call(this, DBS.includes(String(n)) ? dbOf(String(n), curId) : n); };
+
+  const find = id => reg.users.find(u => u.id === id);
+  window.OVU = {
+    get users() { return reg.users.map(u => ({ ...u })); },
+    get cur() { const u = find(reg.cur); return u ? { ...u } : null; },
+    get fresh() { return !reg.users.length; },
+    legacy: legacy && !reg.users.length,
+    // a new user. Starts with a copy of the current user's headset settings (lens, cameras, eye spacing), nothing else.
+    create(name, emoji, brain) {
+      const id = find('u0') || reg.users.length ? 'u' + Date.now().toString(36) : 'u0';
+      const u = { id, name: String(name).trim().slice(0, 24) || 'User', emoji: emoji || '🙂', made: Date.now() };
+      if (id !== 'u0') try { const s = JSON.parse(rget(prefix + 'ovision') || 'null'); if (s) { const hw = {}; for (const f of HWSET) if (f in s) hw[f] = s[f]; rset(pre(id) + 'ovision', JSON.stringify(hw)); } } catch {}
+      reg.users.push(u); reg.cur = id; if (brain) reg.brain = id; saveReg(); return u;
+    },
+    switchTo(id) { if (!find(id)) return false; reg.cur = id; saveReg(); return true; },
+    rename(id, name, emoji) { const u = find(id); if (!u) return; if (name != null) u.name = String(name).trim().slice(0, 24) || u.name; if (emoji) u.emoji = emoji; saveReg(); },
+    // erase one user's oVision things (true: it's the user in use, so reload to finish)
+    clear(id) { if (!find(id)) return false; if (id === curId) { reg.wipe = [...(reg.wipe || []), id + '+hw']; saveReg(); return true; } wipeNow(id + '+hw'); return false; },
+    remove(id) { if (!find(id)) return false; const here = id === curId; reg.users = reg.users.filter(u => u.id !== id);
+      if (here) { reg.wipe = [...(reg.wipe || []), id]; reg.cur = reg.users.length ? reg.users[0].id : null; } else wipeNow(id);
+      saveReg(); return here; },
+    // made with "download the AI brain" ticked: true once, on its first start
+    takeBrain() { if (reg.brain && reg.brain === reg.cur) { delete reg.brain; saveReg(); return true; } return false; },
+  };
+})();
+</script>
 
 <script type="module">
 {
@@ -2296,6 +2406,7 @@ const SIRI = (() => {
   function act(v) {
     const i = v.indexOf(':'), a = i < 0 ? v : v.slice(0, i), b = i < 0 ? '' : v.slice(i + 1);
     switch (a) {
+      case 'summon': return summon('');
       case 'orb': case 'mic': if (G.st === 'speak' || G.st === 'think' || G.st === 'write') { hush(); return render(); } return listen();
       case 'kb': G.kb = !G.kb; G.fresh = G.kb && !!G.q; return bar();
       case 'k': return key(b);
@@ -2315,8 +2426,35 @@ const SIRI = (() => {
   // "Hey oSiri, …" from anywhere
   function summon(rest) { if (!WIN.siri.open) openWin('siri'); else focusWin(WIN.siri); if (rest && rest.trim()) ask(rest); else setTimeout(listen, 250); }
   // after you've been talking to oSiri, things you say that aren't commands go to it
-  const wants = () => WIN.siri.open && zlist.filter(w => w.open && w.id !== 'home' && w.id !== 'lock').pop() === WIN.siri && !G.mic;
+  const wants = () => WIN.siri.open && zlist.filter(w => w.open && w.id !== 'home' && w.id !== 'lock' && w.id !== 'vorb').pop() === WIN.siri && !G.mic;
   return { act, opened, closed, kbHTML, ask, summon, wants, G, render };
+})();
+
+/* ---------- the voice orb: while voice commands are on, a little orb floats low on your left.
+   It stays put while you look around a bit (so you can look at it and pinch it), and drifts back
+   when you turn away. It glows while it's listening; pinch it to talk to oSiri. ---------- */
+const ORB = (() => {
+  const SIDE = 26*D2R, DOWN = 17*D2R;
+  let placed = false, going = false, lastSt = '';
+  const want = () => started && S.voice && VOICE.supported && !TH.imm && !locked() && !SU.active;
+  function spot() { return [head.yaw + SIDE, clamp(head.pitch - DOWN, -55*D2R, 20*D2R)]; }
+  function frame(dt) {
+    const w = WIN.vorb;
+    if (!want()) { if (w.open) w.open = false; placed = false; return; }
+    const [ty, tp] = spot();
+    if (!placed) { w.o = head.pos.slice(); w.yaw = ty; w.pitch = tp; w.open = true; placed = true; }
+    if (!going && angleTo(w) > 50*D2R) going = true;
+    if (going) {
+      let dy = ty - w.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+      const k = Math.min(1, dt*2.6); w.yaw += dy*k; w.pitch += (tp - w.pitch)*k; w.o = head.pos.slice();
+      if (Math.abs(dy) < 2*D2R && Math.abs(tp - w.pitch) < 2*D2R) going = false;
+    }
+    // how it looks: oSiri's state when it's busy, otherwise whether voice commands are hearing you
+    const st = SIRI.G.st !== 'idle' ? SIRI.G.st : VOICE.listening ? 'ready' : 'idle';
+    if (st !== lastSt) { lastSt = st; w.els.forEach(e => { const o = e.querySelector('[data-vorb]'); if (o) o.dataset.st = st; });
+      bind('vorbl', { listen: 'Listening…', think: 'Thinking…', write: 'Writing…', speak: 'Speaking', ready: '', idle: '' }[st] || ''); }
+  }
+  return { frame };
 })();
 
 /* =====================================================================
@@ -3101,7 +3239,7 @@ const PET = (() => {
     rec.onend = () => { cls('pet:talk', 'rec', false); VOICE.resume('pet'); };
     const r0 = rec; setTimeout(() => { try { r0.start(); } catch { VOICE.resume('pet'); } }, wait);
   }
-  function opened() { if (!D) load(); if (D && !P.out) bringOut(); render(); setTimeout(drawPreviews, 30); if (D && D.brain && brainState === 'off') loadBrain(false); }
+  function opened() { if (!D) load(); if (D && !P.out) bringOut(); render(); setTimeout(drawPreviews, 30); if (D && (D.brain || LLM.loaded || LLM.has(LLM.pick)) && brainState === 'off' && LLM.supported) loadBrain(false); }   // the brain picked in user setup (or by oSiri) wakes the pet up too
   const html = () => `<div class="win petw">
     <div class="petadopt" data-on="petadopt"><h2>Adopt a pet</h2><p class="sub">It will live in your room. Pick one:</p>
       <div class="pgrid">${Object.entries(SPECIES).map(([id, s]) => `<div class="pcard hit" ${k('pa:' + id, `data-act="pet:adopt:${id}"`)}><canvas data-petprev="${id}" width="120" height="110"></canvas><b>${s.label}</b>${s.fly && !s.bird ? '<small>mythical · flies</small>' : s.flame ? '<small>mythical · flies</small>' : s.fly ? '<small>flies</small>' : ''}</div>`).join('')}</div></div>
@@ -6953,6 +7091,7 @@ const WIN = {
     <div class="row hit" ${k('cal:hs', 'data-act="headsensor"')}><label>Head sensor</label><span class="valbtn" data-b="hsname">New</span></div>
     <div class="sect lbl" style="margin-top:12px">CAMERA</div>${toggle('fovAuto', 'Match field of view to the camera')}${slider('camFov', 40, 130, 'Field of view')}${slider('camRoll', -15, 15, 'Roll')}${slider('camDX', -.2, .2, 'Left / right')}${slider('camDY', -.2, .2, 'Up / down')}</div>${WCTL('cal')}` },
   settings: { html: () => `<div class="win settings"><h2>Settings</h2><div class="scroller" ${k('set:list', 'data-scroll')}><div class="inner">
+    <div class="sect lbl">USER</div><div data-b="userrows"></div><div class="sub" style="padding:2px 4px 8px">Pinch someone to switch. Add, rename or clear users on the start page.</div>
     <div class="sect lbl">DISPLAY</div>
     ${actRow('mode', 'View', 'Headset')}
     ${slider('ipd', 260, 560, 'Lens spacing')}${slider('lens', 0, .6, 'Lens correction')}${slider('eyeSize', 0.6, 1, 'View size')}${slider('eyeY', -80, 80, 'Vertical offset')}${slider('depth', 0, 120, '3D depth')}
@@ -6962,7 +7101,7 @@ const WIN = {
     <div class="sect lbl">HANDS</div>
     ${actRow('lapcam', 'Lap camera', 'Off')}${toggle('lapFlip', 'Flip lap camera')}${toggle('handCursor', 'Aim with hand circle (not head)')}${slider('pinchOn', 0.15, 0.6, 'Pinch sensitivity')}${slider('smooth', 0, 0.9, 'Smoothing')}${toggle('skeleton', 'Show hand skeleton')}
     <div class="sect lbl">SOUND & VOICE</div>
-    ${toggle('spatial', '3D sound (best with headphones)')}${toggle('voice', 'Voice commands')}<div class="sub" style="padding:2px 4px 8px">Say "open oCube", "go home", "close" or "help". Needs internet.</div>
+    ${toggle('spatial', '3D sound (best with headphones)')}${toggle('voice', 'Voice commands')}<div class="sub" style="padding:2px 4px 8px">Say "open oCube", "go home", "close", "help" or "Hey oSiri…". A little orb floats below your view while it listens: pinch it to talk to oSiri. Needs internet.</div>
     <div class="sect lbl">SECURITY</div>
     ${actRow('lockmode', 'Screen lock', 'Off')}${actRow('lockchange', 'Change pattern', 'Change')}
     <div class="sect lbl">SYSTEM</div>
@@ -7040,6 +7179,7 @@ Object.assign(WIN, {
       <div class="webframe" data-on="webframe"><div class="webh" data-webh></div><div class="webshield" data-on="websame" data-webv ${k('web:shield')}></div></div>
       ${WEB.kbHTML()}</div>
   </div>${WCTL('web')}` },
+  vorb: { noGlass: true, dist: R*.72, html: () => `<div class="win vorbw"><div class="siow vorb hit" data-vorb data-st="idle" ${k('vorb', 'data-act="siri:summon"')}><div class="siorb"></div></div><div class="vorbl" data-b="vorbl"></div></div>` },
   siri: { html: () => `<div class="win siriw">
     <div class="sihead"><div class="siow hit" data-siriorb data-st="idle" ${k('siri:orb', 'data-act="siri:orb"')}><div class="siorb"></div></div>
       <div class="siti"><h2>oSiri</h2><span class="sub" data-b="siristat">Pinch the orb and talk</span></div><span class="sp"></span>
@@ -7114,7 +7254,7 @@ function toast(m, ms = 1900) { bind('toast', m); $$('.etoast').forEach(x => x.cl
 /* ================= window state ================= */
 let front = null;
 const zlist = [];                                   // windows by focus order; the last one is nearest
-function focusWin(w) { if (!w || w.id === 'home') return; const i = zlist.indexOf(w); if (i >= 0) zlist.splice(i, 1); zlist.push(w); front = w; }
+function focusWin(w) { if (!w || w.id === 'home' || w.id === 'vorb') return; const i = zlist.indexOf(w); if (i >= 0) zlist.splice(i, 1); zlist.push(w); front = w; }
 function unfocus(w) { const i = zlist.indexOf(w); if (i >= 0) zlist.splice(i, 1); front = zlist[zlist.length - 1] || null; }
 function angleTo(w) { const d = dirOf(w.yaw, w.pitch), f = head.fwd; return Math.acos(clamp(d[0]*f[0] + d[1]*f[1] + d[2]*f[2], -1, 1)); }
 function placeInFront(w, dPitch = 0) { w.o = head.pos.slice(); w.yaw = head.yaw; w.pitch = clamp(head.pitch + dPitch, -25*D2R, 25*D2R); }
@@ -7489,7 +7629,7 @@ const VOICE = (() => {
     }
     return bd <= 1 ? best : null;
   }
-  const topWin = () => { for (let i = zlist.length - 1; i >= 0; i--) { const w = zlist[i]; if (w.open && w.id !== 'home' && w.id !== 'lock') return w; } return null; };
+  const topWin = () => { for (let i = zlist.length - 1; i >= 0; i--) { const w = zlist[i]; if (w.open && w.id !== 'home' && w.id !== 'lock' && w.id !== 'vorb') return w; } return null; };
   function run(said, tell) {
     let t = norm(said).replace(/^(hey |ok |okay )?(o ?vision|oh vision)\b ?/, '').replace(/ please$/, '').replace(/^please /, ''); if (!t) return false;
     const ok = msg => { if (tell) tell(msg); else toast('🎙 ' + msg, 1600); return true; };
@@ -7600,6 +7740,7 @@ function act(a, el) {
     case 'th': return TH.act(v);
     case 'web': return WEB.act(v);
     case 'siri': return SIRI.act(v);
+    case 'user': return USERS.act(v);
     case 'ss': return SS.act(v);
     case 'pet': return PET.act(v);
     case 'esc': return ESC.act(v);
@@ -9558,7 +9699,7 @@ function loop() {
   const nowT = performance.now(), dt = Math.min(.05, (nowT - lastT)/1000); lastT = nowT;
   updateHead(); pollPad(); track(); trackLap(); bootTick(); TRK.frame(dt); SND.tick();
   if (act0.mode === 'game' && !act0.walking && nowT - act0.gameT > 260) { act0.walking = true; MC.setWalk(1); }
-  MC.frame(dt); DD.frame(dt); TH.frame(dt); SS.frame(dt); PET.frame(dt); ESC.frame(dt); RD.frame(dt); DINO.frame(dt); EL.frame(dt); BP.frame(dt); WAR.frame(dt); FOCUS.frame(dt); DRAW.frame(dt); BUILD.frame(dt); CUBE.frame(dt); EGG.frame(dt); UAPP.tick(dt);
+  MC.frame(dt); DD.frame(dt); TH.frame(dt); SS.frame(dt); PET.frame(dt); ESC.frame(dt); RD.frame(dt); DINO.frame(dt); EL.frame(dt); BP.frame(dt); WAR.frame(dt); FOCUS.frame(dt); DRAW.frame(dt); BUILD.frame(dt); CUBE.frame(dt); EGG.frame(dt); UAPP.tick(dt); ORB.frame(dt);
   if (!act0.src) aim = computeAim();
   twoHands();
   render();
@@ -9744,13 +9885,103 @@ const HW = (() => {
   return { open, close, onClick, onInput, H, isExt };
 })();
 
+/* =====================================================================
+   USERS — the picker on the start page, the new-user setup (with the AI brain download),
+   and the list in Settings. The storage underneath is set up by the script before this one (OVU).
+   ===================================================================== */
+const USERS = (() => {
+  const EMO = ['🦊', '🐼', '🐸', '🦄', '🐙', '🐯', '🐧', '🦖', '🚀', '🌈', '⚡', '🎧'];
+  const G = { manage: false, pick: EMO[Math.floor(Math.random()*EMO.length)], prog: null, err: '' };
+  const U = window.OVU;
+  const reload = vr => location.replace(location.pathname + (vr ? '?vr' : ''));
+  function bar() {
+    const box = $('#users'); if (!box) return;
+    if (!U || U.fresh) { box.innerHTML = ''; return; }
+    const us = U.users, me = U.cur;
+    const brain = G.prog == null ? '' : G.prog === 'done' ? '<div class="ubrain ok">🧠 AI brain ready for oSiri and oPet ✓</div>'
+      : G.prog === 'err' ? `<div class="ubrain bad">🧠 The AI brain couldn’t download. ${esc(G.err)} You can try again in oSiri.</div>`
+      : `<div class="ubrain">🧠 Downloading the AI brain for oSiri and oPet… <b>${Math.round(G.prog*100)}%</b><span class="ubar"><i style="width:${Math.round(G.prog*100)}%"></i></span><small>You can start now. It keeps going in the headset.</small></div>`;
+    box.innerHTML = `<div class="urow">${us.map(u => `<button class="uchip ${me && u.id === me.id ? 'me' : ''}" data-u="go:${u.id}" title="${esc(u.name)}"><i>${esc(u.emoji)}</i><span>${esc(u.name)}</span></button>`).join('')}
+      <button class="uchip add" data-u="new"><i>＋</i><span>Add</span></button><button class="uchip man" data-u="manage"><i>${G.manage ? '✓' : '⚙'}</i><span>${G.manage ? 'Done' : 'Manage'}</span></button></div>
+      ${G.manage ? `<div class="uman">${us.map(u => `<div><i>${esc(u.emoji)}</i><b>${esc(u.name)}${me && u.id === me.id ? ' <small>in use</small>' : ''}</b>
+        <button data-u="ren:${u.id}">Rename</button><button data-u="clr:${u.id}">Clear data</button><button class="warn" data-u="del:${u.id}">Delete</button></div>`).join('')}
+        <p>Clear data erases that user’s photos, videos, music, notes, apps, game scores, chats and settings on this phone. The headset setup and the AI brain stay.</p></div>` : ''}${brain}`;
+  }
+  function form() {
+    const box = $('#newuser'); if (!U) return;
+    const fresh = U.fresh, gpu = !!navigator.gpu, have = LLM.has('quick');
+    box.hidden = false; document.body.classList.add('nuopen');
+    box.innerHTML = `<div class="nucard"><svg class="logo" viewBox="0 0 1024 1024">${LOGO_STATIC}</svg>
+      <h1>${fresh ? 'Welcome to oVision UnPro' : 'Add a user'}</h1>
+      <p>${fresh ? 'First, make your user. Everyone who uses this phone gets their own oVision: settings, photos, music, games and chats.' : 'They get their own settings, photos, music, games and chats. The headset setup is shared.'}</p>
+      ${U.legacy ? '<p class="nunote">Everything already saved in oVision on this phone will belong to this user.</p>' : ''}
+      <label class="nuname">Name<input id="nuName" maxlength="24" placeholder="Your name" autocomplete="off"></label>
+      <div class="nuemo">${EMO.map(e => `<button data-u="emo:${e}" class="${e === G.pick ? 'on' : ''}">${e}</button>`).join('')}</div>
+      <label class="nubrain ${gpu ? '' : 'off'}"><input type="checkbox" id="nuBrain" ${gpu ? 'checked' : 'disabled'} ${have ? 'checked disabled' : ''}>
+        <span><b>${have ? 'AI brain: already on this phone ✓' : 'Download the AI brain'}</b> for oSiri and oPet
+        <small>${!gpu ? 'This browser can’t run it (it needs WebGPU, which Chrome on most newer Android phones has).' : have ? 'oSiri and oPet will use it right away.' : 'Qwen 2.5 (~300 MB), once for the whole phone. Runs privately on the phone and works offline. Use Wi-Fi.'}</small></span></label>
+      <div class="nuerr" id="nuErr"></div>
+      <div class="nubtns">${fresh ? '' : '<button data-u="cancel">Cancel</button>'}<button class="pri" data-u="make">${fresh ? 'Create my user' : 'Create user'}</button></div></div>`;
+    setTimeout(() => { const i = $('#nuName'); if (i) i.focus(); }, 50);
+  }
+  function make() {
+    const name = ($('#nuName').value || '').trim();
+    if (!name) { $('#nuErr').textContent = 'Type a name first.'; $('#nuName').focus(); return; }
+    if (U.users.some(u => u.name.toLowerCase() === name.toLowerCase())) { $('#nuErr').textContent = 'There’s already a user with that name.'; return; }
+    const b = $('#nuBrain'), brain = !!(b && b.checked && !b.disabled);
+    U.create(name, G.pick, brain); reload(false);
+  }
+  function onClick(ev) {
+    const b = ev.target.closest('[data-u]'); if (!b || !U) return;
+    const v = b.dataset.u, i = v.indexOf(':'), a = i < 0 ? v : v.slice(0, i), id = i < 0 ? '' : v.slice(i + 1), who = U.users.find(u => u.id === id);
+    if (a === 'new') return form();
+    if (a === 'cancel') { $('#newuser').hidden = true; document.body.classList.remove('nuopen'); return; }
+    if (a === 'emo') { G.pick = id; $$('#newuser .nuemo button').forEach(x => x.classList.toggle('on', x.dataset.u === v)); return; }
+    if (a === 'make') return make();
+    if (a === 'manage') { G.manage = !G.manage; return bar(); }
+    if (a === 'go') { if (U.cur && U.cur.id === id) return; U.switchTo(id); return reload(false); }
+    if (!who) return;
+    if (a === 'ren') { const n = prompt('New name for ' + who.name, who.name); if (n && n.trim()) { U.rename(id, n); bar(); } return; }
+    if (a === 'clr') { if (!confirm(`Erase all of ${who.name}’s oVision data on this phone?\n\nPhotos, videos, music, notes, apps, game scores, chats and settings. The headset setup is kept. This can’t be undone.`)) return;
+      if (U.clear(id)) return reload(false); return bar(); }
+    if (a === 'del') { if (!confirm(`Delete ${who.name} and all their oVision data on this phone? This can’t be undone.`)) return;
+      const here = U.remove(id); if (here) return reload(false); return bar(); }
+  }
+  // the brain download picked in the new-user setup starts as soon as that user's first start page opens
+  function brainNow() {
+    G.prog = 0; bar();
+    LLM.load('quick', p => { if (G.prog !== 'done') { G.prog = p; const t = $('#users .ubrain b'), w = $('#users .ubar i'); if (t) t.textContent = Math.round(p*100) + '%'; else bar(); if (w) w.style.width = Math.round(p*100) + '%'; } })
+      .then(() => { G.prog = 'done'; bar(); toast('AI brain ready for oSiri and oPet'); })
+      .catch(e => { console.warn(e); G.prog = 'err'; G.err = e && e.message === 'nogpu' ? 'This browser can’t run it.' : 'Check your internet.'; bar(); });
+  }
+  // Settings → User, in the headset
+  function rows() {
+    if (!U || U.fresh) return bindHTML('userrows', '');
+    const me = U.cur;
+    bindHTML('userrows', U.users.map(u => `<div class="row hit" ${k('user:' + u.id, `data-act="user:${u.id}"`)}><label>${esc(u.emoji)} ${esc(u.name)}</label><span class="valbtn">${me && u.id === me.id ? 'In use' : 'Switch'}</span></div>`).join(''));
+  }
+  function act(id) {
+    if (!U) return; const me = U.cur, u = U.users.find(x => x.id === id); if (!u) return;
+    if (me && me.id === id) return toast(`You’re ${u.name}`);
+    toast(`Switching to ${u.emoji} ${u.name}…`); U.switchTo(id); setTimeout(() => reload(true), 700);
+  }
+  function boot() {
+    $('#users') && $('#users').addEventListener('click', onClick); $('#newuser').addEventListener('click', onClick);
+    $('#newuser').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'nuName') make(); });
+    if (!U) return;
+    if (U.fresh) form(); else { bar(); rows(); if (U.takeBrain() && LLM.supported) brainNow(); }
+  }
+  return { boot, act, rows, form, get G() { return G; } };
+})();
+USERS.boot();
+
 $('#goHW').onclick = () => HW.open();
 $('#up').addEventListener('click', e => UP.onClick(e)); $('#up').addEventListener('change', e => UP.onChange(e));
 $('#hw').addEventListener('click', e => HW.onClick(e)); $('#hw').addEventListener('input', e => HW.onInput(e)); $('#hw').addEventListener('change', e => HW.onInput(e));
 $('#goHeadset').onclick = () => start('stereo');
 // opened from the home-screen icon after Hardware Setup: skip the start page and go straight into the headset
 { const app = matchMedia('(display-mode: fullscreen)').matches || matchMedia('(display-mode: standalone)').matches || /[?&]vr\b/.test(location.search);
-  if (app && localStorage.getItem('ovision-hw-done') && localStorage.getItem('ovision-autovr') !== '0') addEventListener('load', () => setTimeout(() => { if (!started) start('stereo'); }, 60)); }
+  if (app && !(window.OVU && OVU.fresh) && localStorage.getItem('ovision-hw-done') && localStorage.getItem('ovision-autovr') !== '0') addEventListener('load', () => setTimeout(() => { if (!started) start('stereo'); }, 60)); }
 /* installable app: offline worker + an Install button when Chrome offers one */
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1'))
   addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(e => console.warn('offline mode unavailable', e)));
