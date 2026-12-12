@@ -103,3 +103,19 @@ oVision source code is published on GitHub.
                   Saira Stencil One
    License:  SIL Open Font License 1.1
              https://openfontlicense.org
+
+
+11. Tesseract.js 7 and Tesseract OCR language data (text reading in Live Translate)
+   Loaded from: cdn.jsdelivr.net the first time Live Translate is used,
+                then kept on the phone
+   Authors:  Tesseract.js contributors (naptha); Tesseract OCR by Google and
+             contributors
+   Source:   https://github.com/naptha/tesseract.js
+             https://github.com/tesseract-ocr/tessdata_best
+   License:  Apache License 2.0
+             https://www.apache.org/licenses/LICENSE-2.0
+
+   Translations in Live Translate come from the browser's own translator
+   when it has one, otherwise from the free MyMemory service
+   (https://mymemory.translated.net). The words being translated are sent
+   to that service.
