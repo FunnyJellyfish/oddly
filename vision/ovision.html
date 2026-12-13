@@ -41,8 +41,11 @@ body.gl .eye canvas.env2d{display:none}
 .ret.hold{border-color:var(--violet);box-shadow:0 0 0 6px rgba(123,79,255,.35)}
 .estats{position:absolute;left:8px;top:8px;font:500 10px/1.45 var(--mono);background:rgba(0,0,0,.55);padding:5px 7px;border-radius:8px;white-space:pre;pointer-events:none;display:none;z-index:3}
 body.stats .estats{display:block}
-.etoast{position:absolute;left:50%;bottom:10%;transform:translateX(-50%);background:rgba(16,16,28,.8);padding:8px 14px;border-radius:14px;font-size:13px;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;z-index:3}
+.etoast{position:absolute;left:50%;top:60%;transform:translateX(-50%);max-width:62%;width:max-content;text-align:center;background:rgba(16,16,28,.82);padding:8px 14px;border-radius:14px;font-size:13px;line-height:1.35;opacity:0;transition:opacity .3s;pointer-events:none;z-index:3}
 .etoast.on{opacity:1}
+/* toasts ride under the window you're using, so both eyes see them at the window's depth */
+.wtoast{position:absolute;left:50%;top:calc(100% + 16px);transform:translateX(-50%);max-width:560px;width:max-content;text-align:center;background:rgba(16,16,28,.86);padding:10px 18px;border-radius:16px;font-size:17px;line-height:1.35;box-shadow:0 10px 30px rgba(0,0,0,.35);opacity:0;transition:opacity .3s;pointer-events:none}
+.wtoast.on{opacity:1}
 
 /* ---------- windows ---------- */
 .win{border-radius:34px;overflow:hidden;position:relative;background:rgba(34,35,52,.86);box-shadow:inset 0 0 0 1px var(--line),0 24px 60px rgba(0,0,0,.35);text-shadow:0 1px 2px rgba(0,0,0,.35)}
@@ -254,7 +257,8 @@ body.gl .win{background:transparent;box-shadow:0 28px 60px rgba(0,0,0,.28)}
 .thseg{position:absolute;top:0;bottom:0}.thseg.hov{background:rgba(255,255,255,.25)}
 .throw{display:flex;align-items:center;gap:8px;margin-top:10px}.throw .sp{flex:1}.throw .zv{font:13px var(--mono);color:var(--dim);margin-left:6px}
 .throw .pill{min-width:46px;height:42px}.throw .pill.thpbig{min-width:56px}.throw .zv{white-space:nowrap;flex:none}.throw .btnp{height:42px;font-size:14px}
-.thimmw{width:960px;height:540px;padding:0;border-radius:18px;overflow:hidden;background:#000;box-shadow:0 0 60px rgba(120,140,255,.18)}
+.thimmw{width:960px;height:540px;padding:0;border-radius:3px;overflow:hidden;background:#000}
+.thtap{position:absolute;inset:0;z-index:1}
 .thimmw video{width:100%;height:100%;object-fit:contain;display:block}
 .thimmw{position:relative}.thimmw video{position:absolute;inset:0}
 .thyt{position:absolute;inset:0;z-index:1;background:#000;display:none}.thyt:not(:empty){display:block}.thyt iframe{width:100%;height:100%;border:0;display:block;pointer-events:none}
@@ -608,6 +612,73 @@ body.mcplay .ghud{display:block}
 .eggwall{padding:6px 6px 8px;border-radius:14px;background:rgba(255,255,255,.08)}.eggwall.on{box-shadow:inset 0 0 0 2.5px #ff9f1c}
 .eggwall i{display:block;height:58px;border-radius:9px;background-size:80px 80px}
 .eggwall b{display:block;margin-top:5px;font-size:12.5px;font-weight:600}.eggwall small{font-size:12px;color:rgba(255,255,255,.65)}
+/* Gesture Says */
+.gsaysw{width:640px;padding:16px 18px 12px;font-family:var(--body)}
+.gsytop{display:flex;align-items:center;gap:12px;height:40px;padding:0 6px}.gsytop .sp{flex:1}
+.gsyhearts{font-size:20px;letter-spacing:2px}.gsyscore{font:700 26px var(--mono);min-width:70px}.gsymult{font:700 16px var(--mono);color:#ffd54a}
+.gsybest{font:600 13px var(--mono);color:var(--dim)}
+.gsystage{position:relative;height:318px;margin-top:8px;border-radius:24px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 2px rgba(255,255,255,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:box-shadow .15s,background .15s}
+.gsystage.good{box-shadow:inset 0 0 0 3px var(--mint);background:rgba(46,233,165,.12)}
+.gsystage.bad{box-shadow:inset 0 0 0 3px var(--red);background:rgba(255,77,94,.15)}
+.gsysays{height:36px;padding:0 18px;border-radius:18px;font:700 16px var(--body);letter-spacing:.16em;text-transform:uppercase;display:flex;align-items:center;background:var(--violet);color:#fff}
+.gsysays:empty{background:transparent}
+.gsysign{position:relative;width:150px;height:150px;margin:10px 0 4px;display:grid;place-items:center}
+.gsyring{position:absolute;inset:0;border-radius:50%;--p:0%;background:conic-gradient(var(--mint) var(--p),rgba(255,255,255,.1) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 9px),#000 calc(100% - 8px));mask:radial-gradient(farthest-side,transparent calc(100% - 9px),#000 calc(100% - 8px))}
+.gsystage.trap .gsyring{background:conic-gradient(var(--red) var(--p),rgba(255,255,255,.1) 0)}
+.gsyemo{font-size:92px;line-height:1}
+.gsylabel{font:700 26px var(--body);height:34px}
+.gsybar{width:70%;height:10px;border-radius:5px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:12px}
+.gsybar i{display:block;height:100%;width:100%;border-radius:5px;background:linear-gradient(90deg,var(--mint),#5ad1ff)}.gsybar i.low{background:linear-gradient(90deg,var(--red),#ff9f43)}
+.gsystage.notime .gsybar{visibility:hidden}
+.gsyhint{height:22px;margin-top:8px;font-size:14.5px;color:var(--dim);text-align:center;padding:0 20px}
+.gsystage.away .gsyhint{color:#ffd54a}.gsystage.away .gsysign,.gsystage.away .gsylabel{opacity:.35}
+.gsystage.fx .gsysign,.gsystage.fx .gsylabel,.gsystage.fx .gsybar,.gsystage.fx .gsysays,.gsystage.fx .gsyhint{opacity:0}
+.gsyfx{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;pointer-events:none;opacity:0}
+.gsyfx b{font:800 40px var(--body)}.gsyfx span{font:600 18px var(--mono);color:rgba(255,255,255,.85)}
+.gsystage.good .gsyfx b{color:var(--mint)}.gsystage.bad .gsyfx b{color:var(--red)}
+.gsyfoot{display:flex;align-items:center;gap:10px;height:36px;padding:0 8px;margin-top:6px;font-size:16px}.gsyfoot .sp{flex:1}.gsyyou{font-weight:600}.gsysigns{font-size:18px;letter-spacing:3px}
+.gsyov{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;align-items:center;padding:26px;text-align:center;background:rgba(20,21,34,.96);border-radius:34px}.gsyov.on{display:flex}
+.gsylogo{font:800 40px var(--body)}.gsylogo i{color:var(--mint);font-style:normal}
+.gsycount{font:800 120px/1 var(--body);color:var(--mint)}.gsycsub{font-size:18px;color:var(--dim);margin-top:12px}
+.gsyover{font:800 24px var(--body);color:var(--red);letter-spacing:.14em;text-transform:uppercase}.gsybig{font:800 76px/1.05 var(--mono);margin-top:6px}
+.gsymsg{font-size:18px;margin:6px 0 4px;color:#ffd54a}
+.gsywarn{margin:10px auto 0;max-width:440px;font-size:14px;color:#ffb3ba}
+/* Live Translate */
+.trw{width:640px;height:452px;padding:16px 18px 14px;font-family:var(--body);box-sizing:border-box;overflow:hidden;text-align:center}
+.trbody{height:100%;display:flex;flex-direction:column}.trbody>.gs{flex:1;display:flex;flex-direction:column;justify-content:center}
+.trlogo{font:800 40px var(--body)}.trlogo i{color:#29c5f6;font-style:normal}
+.trpair{display:flex;align-items:center;justify-content:center;gap:12px;margin:14px 0 4px}
+.trchip{min-width:190px;padding:9px 16px;border-radius:18px;background:rgba(255,255,255,.09);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.14);text-align:left}
+.trchip small{display:block;font-size:12px;color:var(--dim);letter-spacing:.06em;text-transform:uppercase}.trchip b{font-size:19px;font-weight:600}
+.trswap{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:22px;background:rgba(255,255,255,.1)}
+.trwarn{margin:8px auto 0;max-width:460px;font-size:14px;color:#ffb3ba}
+.trpick h2,.trtut h2{margin:4px 0 12px;font:700 26px var(--body);text-align:center}
+.trgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.trlang{display:flex;align-items:center;gap:10px;height:52px;padding:0 14px;border-radius:16px;background:rgba(255,255,255,.08);font-size:17px;font-weight:600}
+.trlang span{font-size:24px}.trlang.on{background:rgba(41,197,246,.25);box-shadow:inset 0 0 0 2px #29c5f6}
+.trpick .gs-btns{margin-top:12px}
+.trtut{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:0 12px}
+.trstep{font:600 13px var(--mono);color:var(--dim);letter-spacing:.08em;text-transform:uppercase}
+.trtut p{margin:0 auto;max-width:520px;font-size:18px;line-height:1.45;color:rgba(255,255,255,.9)}.trtut p b{color:var(--mint)}
+.trtut .gs-btns{margin-top:18px}
+.trdemo{position:relative;width:250px;height:110px;margin:18px auto 0;border-radius:14px;background:#1f8a4c}
+.trdemo span{position:absolute;inset:0;display:grid;place-items:center;font:800 34px var(--body);color:#fff}
+.trdemo b{position:absolute;left:40px;right:40px;top:30px;height:50px;display:grid;place-items:center;border-radius:10px;background:rgba(14,16,28,.9);font:600 30px var(--body);color:#fff;animation:trdemo 3s infinite}
+@keyframes trdemo{0%,30%{opacity:0;transform:scale(.92)}42%,88%{opacity:1;transform:none}100%{opacity:0}}
+.trdemo i{position:absolute;width:22px;height:22px;border:3px solid var(--mint)}
+.trdemo i:nth-child(1){left:-10px;top:-10px;border-right:0;border-bottom:0;border-radius:6px 0 0 0}.trdemo i:nth-child(2){right:-10px;top:-10px;border-left:0;border-bottom:0;border-radius:0 6px 0 0}
+.trdemo i:nth-child(3){right:-10px;bottom:-10px;border-left:0;border-top:0;border-radius:0 0 6px 0}.trdemo i:nth-child(4){left:-10px;bottom:-10px;border-right:0;border-top:0;border-radius:0 0 0 6px}
+.trwait{margin-top:18px;font:600 17px var(--mono);color:var(--mint)}
+.trlive{flex:1;display:flex;flex-direction:column;min-height:0;text-align:left}
+.trtop{display:flex;align-items:center;gap:10px;height:34px;padding:0 6px;font-size:15px;color:rgba(255,255,255,.85)}.trtop .sp{flex:1}
+.trdot{width:11px;height:11px;border-radius:50%;background:var(--mint);box-shadow:0 0 10px var(--mint)}.trdot[data-s=amber]{background:#ffd54a;box-shadow:0 0 10px #ffd54a}.trdot[data-s=off]{background:rgba(255,255,255,.35);box-shadow:none}
+.trmini{font-size:20px}
+.trlist{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;margin:8px 0;overflow:hidden}
+.tritem{padding:10px 16px;border-radius:16px;background:rgba(255,255,255,.07)}.tritem:first-child{background:rgba(41,197,246,.16);box-shadow:inset 0 0 0 1.5px rgba(41,197,246,.5)}
+.tritem b{display:block;font-size:21px;font-weight:600;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tritem small{display:block;margin-top:2px;font-size:14px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tritem:first-child b{font-size:26px}
+.trempty{flex:1;display:grid;place-items:center;padding:0 40px;text-align:center;font-size:18px;color:var(--dim)}
+.trbtns{display:flex;gap:10px;justify-content:center}.trbtns .btnp{min-width:110px}
 .cubew{width:560px;padding:22px 24px}.cubew h2{margin:0}
 .cbmenu{text-align:center}.cblogo svg{width:84px;height:84px}.cbmenu p{color:var(--dim);margin:4px 0 12px}
 .cbstats{display:flex;gap:10px;justify-content:center;margin:12px 0}.cbstats div{flex:1;background:rgba(255,255,255,.07);border-radius:16px;padding:10px}.cbstats small{display:block;color:var(--dim);font-size:13px}.cbstats b{font:700 24px var(--mono)}
@@ -792,7 +863,7 @@ body.mcplay .ghud{display:block}
   const REG = 'ov-users';
   const SHARED = /^(ov-users|ollm|ovision-hw-done|ovision-cam-chosen|ovision-autovr)$/;
   // the first user's keys have no prefix, and other pages on this website share the storage: only oVision's own get wiped
-  const MINE = /^(ovision|otheater|oweb-|osiri|ovapp:|opet|states-tut|escape-best|rd-|dino$|bp-|war-vr|focus$|airdraw|build-|ocube|egghop|moneycraft-)/;
+  const MINE = /^(ovision|otheater|oweb-|osiri|ovapp:|opet|states-tut|escape-best|rd-|dino$|bp-|war-vr|focus$|airdraw|build-|ocube|egghop|gesture-says|moneycraft-|otranslate|ovwar:)/;
   const DBS = ['ovision', 'otheater', 'omusic'];
   const rget = k => { try { return raw.get.call(ls, k); } catch { return null; } };
   const rset = (k, v) => { try { raw.set.call(ls, k, v); } catch {} };
@@ -824,6 +895,15 @@ body.mcplay .ghud{display:block}
   // before the first user is made, everything belongs to who that will be (u0)
   const curId = reg.cur || 'u0', prefix = pre(curId);
   const map = k => (SHARED.test(k) || !prefix) ? k : prefix + k;
+  // Iron Meridian runs in its own frame, which doesn't get the renaming above. Its saves (tw.…) are filed
+  // here as ovwar:tw.… under the user's name instead (see WAR below). Saves made before that were shared by
+  // every user, and by the game on the website: they're copied once to whoever is using oVision now.
+  if (!reg.warMoved) {
+    const old = []; for (let i = 0; i < ls.length; i++) { const k = raw.key.call(ls, i); if (k && k.startsWith('tw.')) old.push(k); }
+    for (const k of old) if (rget(prefix + 'ovwar:' + k) == null) rset(prefix + 'ovwar:' + k, rget(k));
+    // once oVision has been set up here, later saves from the website's game stay the website's
+    if (old.length || rget(REG) != null) { reg.warMoved = true; saveReg(); }
+  }
   P.getItem = function (k) { return this === ls ? raw.get.call(this, map(String(k))) : raw.get.call(this, k); };
   P.setItem = function (k, v) { return this === ls ? raw.set.call(this, map(String(k)), v) : raw.set.call(this, k, v); };
   P.removeItem = function (k) { return this === ls ? raw.rm.call(this, map(String(k))) : raw.rm.call(this, k); };
@@ -850,6 +930,8 @@ body.mcplay .ghud{display:block}
     remove(id) { if (!find(id)) return false; const here = id === curId; reg.users = reg.users.filter(u => u.id !== id);
       if (here) { reg.wipe = [...(reg.wipe || []), id]; reg.cur = reg.users.length ? reg.users[0].id : null; } else wipeNow(id);
       saveReg(); return here; },
+    // where Iron Meridian's frame keeps its save k for the user in use
+    warKey(k) { return prefix + 'ovwar:' + String(k); },
     // made with "download the AI brain" ticked: true once, on its first start
     takeBrain() { if (reg.brain && reg.brain === reg.cur) { delete reg.brain; saveReg(); return true; } return false; },
   };
@@ -1343,6 +1425,8 @@ const ICON = {
   draw: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="M3 17c3-6 6 2 9-4s5-5 9-3"/><circle cx="20" cy="6" r="1.6" fill="#fff"/><path d="M4 21h4"/></svg>',
   upload: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7 9l5-5 5 5"/><path d="M4 15v4h16v-4"/></svg>',
   egg: '<svg viewBox="0 0 24 24"><path d="M12 2.5c3.6 0 6.5 5.2 6.5 9.6a6.5 6.5 0 0 1-13 0C5.5 7.7 8.4 2.5 12 2.5z" fill="#fff"/><path d="M8.2 13.2l1.6 1.4 1.5-1.6 1.6 1.6 1.5-1.4 1.4 1.2" fill="none" stroke="#ff8a00" stroke-width="1.4" stroke-linejoin="round"/></svg>',
+  transl: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h9M7.5 3v2M5 5c.6 3 2.6 5.4 5.5 6.6M10 5c-.7 3.3-3 6-6.5 7.4"/><path d="M12.5 21l4-10 4 10M14 17.5h5"/></svg>',
+  gsays: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11M11 11V4a1.5 1.5 0 0 1 3 0v7M14 11V7.5a1.5 1.5 0 0 1 3 0V14a6 6 0 0 1-6 6h-.6a5 5 0 0 1-4.1-2.2L3.7 14a1.5 1.5 0 0 1 2.5-1.7L8 15"/><path d="M19.5 3.5l1.5-1M20.5 6.5h1.8" stroke-width="1.6"/></svg>',
   cube: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linejoin="round"><path d="M12 2.8 20 7.2v9.6L12 21.2 4 16.8V7.2z"/><path d="M4 7.2 12 11.6 20 7.2M12 11.6v9.6"/><path d="M8 5 16 9.4M16 5 8 9.4M4 12l8 4.4 8-4.4" stroke-width="1.1" opacity=".75"/></svg>',
   focus: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2"/><path d="M9 3h6"/></svg>',
   war: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"><path d="M3 17l5-9 4 6 3-4 6 7z" fill="rgba(255,255,255,.25)"/><path d="M12 3v6M12 3l5 1.5L12 6"/><path d="M2 20h20"/></svg>',
@@ -1367,7 +1451,7 @@ const APPS = [['camera', 'Camera', 'linear-gradient(135deg,#5c5f72,#23242e)'], [
   ['music', 'oMusic', 'linear-gradient(135deg,#ff6b7a,#d41a52)'], ['envs', 'Environments', 'linear-gradient(135deg,#5ad1ff,#2f6bff)'],
   ['cal', 'Calibrate', 'linear-gradient(135deg,#9b7bff,#5a2fe0)'], ['settings', 'Settings', 'linear-gradient(135deg,#9aa0ab,#5d636e)'],
   ['about', 'About', 'linear-gradient(135deg,#2a2b48,#1b1c2e)'], ['moneycraft', 'Moneycraft', 'linear-gradient(135deg,#6fd34a,#2d8a2a)'],
-  ['defender', 'Desk Defender', 'linear-gradient(135deg,#ff5a6e,#7b1fa2)'], ['states', 'States', 'linear-gradient(135deg,#3fa9ff,#1d4fb8)'], ['theater', 'oTheater', 'linear-gradient(135deg,#ff9f43,#c0392b)'], ['web', 'oWeb', 'linear-gradient(135deg,#29c5f6,#2a5bd7)'], ['siri', 'oSiri', 'linear-gradient(135deg,#ff4fd8,#7b4fff 50%,#2ee9ff)'], ['users', 'Users', 'linear-gradient(135deg,#2ee9a5,#1b8f9e)'],['solar', 'Solar System', 'linear-gradient(135deg,#1b2a6b,#6a3fbf)'], ['pet', 'oPet', 'linear-gradient(135deg,#ffb347,#ff5e7e)'], ['escape', 'Escape', 'linear-gradient(135deg,#2c3e50,#8e44ad)'], ['destroyer', 'Room Destroyer', 'linear-gradient(135deg,#ff512f,#3a1c71)'], ['dino', 'Dinosaurs', 'linear-gradient(135deg,#7bc043,#2e6b30)'], ['elements', 'Element Wall', 'linear-gradient(135deg,#26c6da,#3949ab)'], ['beat', 'Beat Pinch', 'linear-gradient(135deg,#ff3cac,#2b86c5)'], ['war', 'Iron Meridian', 'linear-gradient(135deg,#5b6b3a,#1d2416)'], ['build', 'Build Mode', 'linear-gradient(135deg,#f7971e,#c0392b)'], ['draw', 'Air Draw', 'linear-gradient(135deg,#8e2de2,#4a00e0)'], ['focus', 'Focus Room', 'linear-gradient(135deg,#3a7bd5,#1c3a5e)'], ['upload', 'Upload', 'linear-gradient(135deg,#34d1bf,#1b7f9e)'], ['cube', 'oCube', 'linear-gradient(135deg,#ff7a14,#d8202c 55%,#1f62dc)'], ['egg', 'Egg Hop', 'linear-gradient(135deg,#ffd54a,#ff8a00)']];
+  ['defender', 'Desk Defender', 'linear-gradient(135deg,#ff5a6e,#7b1fa2)'], ['states', 'States', 'linear-gradient(135deg,#3fa9ff,#1d4fb8)'], ['theater', 'oTheater', 'linear-gradient(135deg,#ff9f43,#c0392b)'], ['web', 'oWeb', 'linear-gradient(135deg,#29c5f6,#2a5bd7)'], ['siri', 'oSiri', 'linear-gradient(135deg,#ff4fd8,#7b4fff 50%,#2ee9ff)'], ['users', 'Users', 'linear-gradient(135deg,#2ee9a5,#1b8f9e)'],['solar', 'Solar System', 'linear-gradient(135deg,#1b2a6b,#6a3fbf)'], ['pet', 'oPet', 'linear-gradient(135deg,#ffb347,#ff5e7e)'], ['escape', 'Escape', 'linear-gradient(135deg,#2c3e50,#8e44ad)'], ['destroyer', 'Room Destroyer', 'linear-gradient(135deg,#ff512f,#3a1c71)'], ['dino', 'Dinosaurs', 'linear-gradient(135deg,#7bc043,#2e6b30)'], ['elements', 'Element Wall', 'linear-gradient(135deg,#26c6da,#3949ab)'], ['beat', 'Beat Pinch', 'linear-gradient(135deg,#ff3cac,#2b86c5)'], ['war', 'Iron Meridian', 'linear-gradient(135deg,#5b6b3a,#1d2416)'], ['build', 'Build Mode', 'linear-gradient(135deg,#f7971e,#c0392b)'], ['draw', 'Air Draw', 'linear-gradient(135deg,#8e2de2,#4a00e0)'], ['focus', 'Focus Room', 'linear-gradient(135deg,#3a7bd5,#1c3a5e)'], ['upload', 'Upload', 'linear-gradient(135deg,#34d1bf,#1b7f9e)'], ['cube', 'oCube', 'linear-gradient(135deg,#ff7a14,#d8202c 55%,#1f62dc)'], ['egg', 'Egg Hop', 'linear-gradient(135deg,#ffd54a,#ff8a00)'], ['gsays', 'Gesture Says', 'linear-gradient(135deg,#2ee9a5,#7b4fff)'], ['transl', 'Translate', 'linear-gradient(135deg,#29c5f6,#7b4fff)']];
 const ENVS = [['reality', 'Reality', 'Your room, live', 'linear-gradient(135deg,#30344a,#0d0e16)'],
   ['dusk', 'Dusk', 'Santa Barbara coast', 'linear-gradient(180deg,#3b2a6b,#ff7a59 70%,#1d3f7a 71%)'],
   ['void', 'Midnight', 'Stars and a quiet floor', 'radial-gradient(circle at 50% 80%,#2a2b48,#07070d 70%)']];
@@ -1531,17 +1615,22 @@ const ST = (() => {
 /* =====================================================================
    oTHEATER — a video player with two modes.
    Screen: a normal window you can drag (bar underneath) and resize (− / + or two hands).
-   Immersive: a giant screen a few metres away, the room dimmed around it, other windows hidden.
+   Immersive: a cinema. The screen hangs 14 m away and is sized to what you can actually see through the
+     headset (Huge fills your view from side to side), in a dark theater lit by the film itself: the walls,
+     curtains and rows of seats pick up the picture's colour. The house lights go down when the film plays
+     and come back up when you pause. The controls hide while it plays; look down (or pinch the picture once)
+     to bring them back. Rooms: Theater, Dark (just the screen) or Your room (passthrough, dimmed).
      "Follow" gently re-centres the screen when you've been looking elsewhere, for planes and cars.
    Videos are imported once into the app's own storage, so they play offline. Your oPhotos
    recordings show up too. Each video remembers where you stopped.
    ===================================================================== */
 const TH = (() => {
-  const G = { imm: false, cur: null, list: [], follow: false, room: 1, size: 1, delArm: null, offT: 0, saveT: 0, url: null, busy: false };
-  const ROOMS = [['Visible', 0], ['Dim', .72], ['Dark', .93]], SIZES = [['Medium', 42], ['Large', 56], ['Huge', 74]];
-  const SEG = 24, W_IMM = 960, D_IMM = 4000;
-  try { const s = JSON.parse(localStorage.getItem('otheater') || '{}'); if (s.room != null) G.room = s.room; if (s.size != null) G.size = s.size; if (s.follow != null) G.follow = s.follow; } catch {}
-  const store = () => { try { localStorage.setItem('otheater', JSON.stringify({ room: G.room, size: G.size, follow: G.follow })); } catch {} };
+  const G = { imm: false, cur: null, list: [], follow: false, room: 0, size: 1, delArm: null, offT: 0, saveT: 0, url: null, busy: false };
+  // Size is the screen's width as a share of what you can see through the headset, so it looks the same with any camera.
+  const ROOMS = [['Theater', 'theater'], ['Dark', 'dark'], ['Your room', 'room']], SIZES = [['Big', .8], ['Huge', 1], ['Giant', 1.3]];
+  const SEG = 24, W_IMM = 960, D_IMM = 14000;
+  try { const s = JSON.parse(localStorage.getItem('otheater') || '{}'); if (s.v === 2) { if (s.room != null) G.room = s.room; if (s.size != null) G.size = s.size; } if (s.follow != null) G.follow = s.follow; } catch {}
+  const store = () => { try { localStorage.setItem('otheater', JSON.stringify({ v: 2, room: G.room, size: G.size, follow: G.follow })); } catch {} };
   const pos = (() => { try { return JSON.parse(localStorage.getItem('otheater-pos') || '{}'); } catch { return {}; } })();
   const savePos = () => { try { localStorage.setItem('otheater-pos', JSON.stringify(pos)); } catch {} };
   // movies played straight from a USB drive: only their names and thumbnails are kept, never the video
@@ -1886,25 +1975,35 @@ const TH = (() => {
     bindHTML('thpp', a.paused ? ICON.play : ICON.pause);
   }
 
-  /* ---------- immersive ---------- */
-  function immScale() { const half = SIZES[G.size][1]/2*D2R; return 2*D_IMM*Math.tan(half)/W_IMM; }
-  function placeImm(yaw = head.yaw, pitch = clamp(head.pitch, -30*D2R, 30*D2R)) {
-    const w = WIN.thimm, b = WIN.thbar; w.yaw = yaw; w.pitch = pitch; w.s = immScale();
-    const halfH = Math.atan(Math.tan(SIZES[G.size][1]/2*D2R)*9/16);
-    b.yaw = yaw; b.pitch = clamp(pitch - halfH - 5*D2R, -55*D2R, 20*D2R); b.s = 1;
+  /* ---------- immersive: the theater ---------- */
+  const T = { light: 1, glow: [.42, .46, .58], lum: .35, sampT: 0, sc: null, bar: 1, showUntil: 0, hinted: false, M: null };
+  const DM = D_IMM/1000;                                    // screen distance in metres
+  // half-width of the screen, as the tangent of the angle from its centre to its edge
+  const tanHalf = () => Math.min(SIZES[G.size][1]*E0.w/2/(E0.persp || 400), Math.tan(62*D2R));
+  const halfV = () => Math.atan(tanHalf()*9/16);
+  const immScale = () => 2*D_IMM*tanHalf()/W_IMM;
+  function placeBar() {
+    const w = WIN.thimm, b = WIN.thbar;
+    b.yaw = w.yaw; b.pitch = clamp(w.pitch - Math.min(halfV() + 4*D2R, 30*D2R), -60*D2R, 20*D2R); b.s = .85;
   }
+  function placeImm(yaw = head.yaw, pitch = clamp(head.pitch, -30*D2R, 30*D2R)) {
+    const w = WIN.thimm; w.yaw = yaw; w.pitch = pitch; w.s = immScale(); w.o = [0, 0, 0]; placeBar();
+  }
+  const playing = () => { const m = main(); return !!(G.cur && m && !m.paused); };
+  const reveal = (s = 3.5) => { T.showUntil = performance.now() + s*1000; };
   function enterImm() {
     if (!G.cur) { toast('Pick a video first'); return; }
     const m = main(), t = m ? m.currentTime : 0, go = m ? !m.paused : true;
     unload(false); if (G.cur.yt) ytUnload(); G.imm = true; document.body.classList.add('thimm');
     WIN.thimm.open = true; WIN.thbar.open = true; placeImm(); focusWin(WIN.thbar);
-    load(true, t, go); labels(); G.offT = 0;
+    load(true, t, go); labels(); G.offT = 0; T.light = 1; T.bar = 1; reveal(4);
+    if (!T.hinted) { T.hinted = true; setTimeout(() => { if (G.imm) toast('Look down for the controls'); }, 4500); }
   }
   function exitImm() {
     if (!G.imm) return;
     const m = main(), t = m ? m.currentTime : 0, go = m ? !m.paused : false;
     unload(true); if (G.cur && G.cur.yt) ytUnload(); G.imm = false; document.body.classList.remove('thimm');
-    WIN.thimm.open = false; WIN.thbar.open = false; unfocus(WIN.thbar);
+    WIN.thimm.open = false; WIN.thbar.open = false; unfocus(WIN.thbar); for (const el of WIN.thbar.els) el.style.opacity = '';
     const w = WIN.theater; w.open = true; placeInFront(w); focusWin(w);
     if (G.cur) load(false, t, go);
   }
@@ -1912,26 +2011,162 @@ const TH = (() => {
     bind('throom', 'Room: ' + ROOMS[G.room][0]); bind('thsize', 'Size: ' + SIZES[G.size][0]);
     bind('thfollow', G.follow ? 'Follow: On' : 'Follow: Off'); cls('thb:follow', 'pri', G.follow);
   }
-  const dim = () => G.imm ? ROOMS[G.room][1] : 0;
+  // the average colour of the picture, which lights the room (YouTube's picture can't be read, so it gets a soft blue-white)
+  function sample() {
+    const m = main(); if (!m || G.cur.yt || !(m.readyState >= 2) || !m.videoWidth) return null;
+    const c = T.sc || (T.sc = Object.assign(document.createElement('canvas'), { width: 8, height: 5 })), x = c.getContext('2d', { willReadFrequently: true });
+    try { x.drawImage(m, 0, 0, 8, 5); const d = x.getImageData(0, 0, 8, 5).data; let r = 0, g = 0, b = 0;
+      for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; } const k = d.length/4*255; return [r/k, g/k, b/k]; } catch { return null; }
+  }
+  function immFrame(dt) {
+    const w = WIN.thimm, now = performance.now(), on = playing();
+    const s = immScale(); if (Math.abs(s - w.s) > 1e-3) { w.s = s; placeBar(); }   // the view changed (camera or display settings)
+    // house lights: down slowly as the film starts, back up a little quicker when you pause
+    T.light += ((on ? 0 : 1) - T.light)*Math.min(1, dt*(on ? .9 : 2.2));
+    T.sampT += dt; if (T.sampT > .12) { T.sampT = 0; const c = sample() || (G.cur && G.cur.yt && on ? [.42, .46, .58] : null);
+      if (c) T.want = c; else if (!on) T.want = null; }
+    const want = T.want || [.42, .46, .58], k = Math.min(1, dt*4);
+    for (let i = 0; i < 3; i++) T.glow[i] += (want[i] - T.glow[i])*k;
+    const lum = T.want ? .2126*want[0] + .7152*want[1] + .0722*want[2] : .3; T.lum += (lum - T.lum)*k;
+    // controls: shown while paused, for a moment after you use them, or when you look below the screen
+    // (not just at its bottom edge, where the subtitles are)
+    const f = qRot(qConj(qMul(qAxis(0, 1, 0, w.yaw), qAxis(1, 0, 0, w.pitch))), head.fwd), relP = Math.asin(clamp(f[1], -1, 1)), down = relP < -(halfV() + 1*D2R);
+    const show = !on || now < T.showUntil || down || (act0.src && act0.el && WIN.thbar.els.some(el => el.contains(act0.el)));
+    if (down) T.showUntil = Math.max(T.showUntil, now + 1500);   // don't flicker at the edge
+    T.bar += ((show ? 1 : 0) - T.bar)*Math.min(1, dt*(show ? 9 : 2.5));
+    const op = T.bar > .985 ? '' : T.bar < .02 ? '0' : T.bar.toFixed(2);
+    for (const el of WIN.thbar.els) if (el.style.opacity !== op) el.style.opacity = op;
+  }
 
   function frame(dt) {
     if (!G.cur) return;
     sync(false);
     G.saveT += dt; if (G.saveT > 5) { G.saveT = 0; const m = main(); if (m && m.currentTime > 1 && !G.cur.live) { pos[G.cur.id] = m.currentTime; savePos(); } }
+    if (G.imm) immFrame(dt);
     if (G.imm && G.follow) {          // drift back in front of you if you keep looking away (plane turns, gyro drift)
       const w = WIN.thimm, off = angleTo(w);
-      G.offT = off > 22*D2R ? G.offT + dt : 0;
+      G.offT = off > Math.max(22*D2R, Math.atan(tanHalf()) + 6*D2R) ? G.offT + dt : 0;
       if (G.offT > 1.5) { let dy = head.yaw - w.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); const k = Math.min(1, dt*1.8);
         placeImm(w.yaw + dy*k, w.pitch + (clamp(head.pitch, -30*D2R, 30*D2R) - w.pitch)*k); if (off < 4*D2R) G.offT = 0; }
     }
   }
-  function overlay(e) {               // dims the room around the big screen (drawn on the per-eye layer above the passthrough)
-    const a = dim(); if (a <= 0) return;
-    const c = e.actx; c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = `rgba(0,0,0,${a})`; c.fillRect(0, 0, e.ar.width, e.ar.height);
+
+  /* The room is drawn on each eye's layer above the passthrough and below the windows: plain 3D polygons in the
+     screen's own frame (x right, y up, -z towards the screen, metres, your eyes at 0), clipped at your nose. */
+  function viewMat(e, qi) {
+    const w = WIN.thimm, q = qMul(qi, qMul(qAxis(0, 1, 0, w.yaw), qAxis(1, 0, 0, w.pitch)));
+    const X = qRot(q, [1, 0, 0]), Y = qRot(q, [0, 1, 0]), Z = qRot(q, [0, 0, 1]), o = qRot(qi, head.pos.map(v => -v));
+    return [X, Y, Z, [o[0] - e.off/1000, o[1], o[2]]];
+  }
+  const toV = (M, p) => { const [X, Y, Z, o] = M; return [X[0]*p[0] + Y[0]*p[1] + Z[0]*p[2] + o[0], X[1]*p[0] + Y[1]*p[1] + Z[1]*p[2] + o[1], -(X[2]*p[0] + Y[2]*p[1] + Z[2]*p[2] + o[2])]; };
+  const NEAR = .05;
+  function clipNear(vs) {             // Sutherland–Hodgman against z = NEAR (z is distance ahead)
+    const out = [];
+    for (let i = 0; i < vs.length; i++) { const a = vs[i], b = vs[(i + 1) % vs.length], ia = a[2] >= NEAR, ib = b[2] >= NEAR;
+      if (ia) out.push(a); if (ia !== ib) { const t = (NEAR - a[2])/(b[2] - a[2]); out.push([a[0] + (b[0] - a[0])*t, a[1] + (b[1] - a[1])*t, NEAR]); } }
+    return out;
+  }
+  const pj = (e, v) => [e.w/2 + e.persp*v[0]/v[2], e.h/2 - e.persp*v[1]/v[2]];
+  function path(c, e, M, pts, closed = true) {
+    let vs = pts.map(p => toV(M, p)); if (closed) vs = clipNear(vs); else if (vs.some(v => v[2] < NEAR)) return false;
+    if (vs.length < 2) return false;
+    c.beginPath(); vs.forEach((v, i) => { const p = pj(e, v); i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]); }); if (closed) c.closePath(); return true;
+  }
+  const rgb = (col, k = 1, a = 1) => `rgba(${col.map(v => Math.round(clamp(v*k, 0, 1)*255)).join(',')},${a})`;
+  const mixc = (a, b, t) => a.map((v, i) => v + (b[i] - v)*t);
+  const HOUSE = [1, .82, .62];         // warm house lights
+  function room(e) {
+    const tw = tanHalf(), sw = DM*tw, sh = sw*9/16, D = DM;
+    const Wr = sw + 3.4, yC = sh + 3.2, Zb = 5, Zf = -D - .3, fl = z => -1.2 + sh*z/D;
+    return { sw, sh, D, Wr, yC, Zb, Zf, fl };
+  }
+  // The room is soft and dark, so it's drawn at one canvas pixel per CSS pixel and stretched onto the eye's layer:
+  // several times fewer pixels to fill on a phone than drawing it at full resolution.
+  T.cvs = new Map();
+  function lowCtx(e) {
+    let o = T.cvs.get(e); const w = Math.max(1, Math.round(e.w)), h = Math.max(1, Math.round(e.h));
+    if (!o) { o = document.createElement('canvas'); T.cvs.set(e, o); }
+    if (o.width !== w || o.height !== h) { o.width = w; o.height = h; }
+    const c = o.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; return [c, o];
+  }
+  function overlay(e) {
+    if (!G.imm) return;
+    const dpr = devicePixelRatio || 1, kind = ROOMS[G.room][1], qi = qConj(head.q);
+    if (kind === 'room') { const c = e.actx; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; drawRoom(e, c, kind, qi); return; }
+    const [c, o] = lowCtx(e); drawRoom(e, c, kind, qi);
+    const a = e.actx; a.setTransform(1, 0, 0, 1, 0, 0); a.globalCompositeOperation = 'source-over'; a.globalAlpha = 1; a.drawImage(o, 0, 0, e.ar.width, e.ar.height);
+  }
+  function drawRoom(e, c, kind, qi) {
+    const M = viewMat(e, qi), r = room(e), L = T.light, glow = T.glow, lum = clamp(T.lum, .04, 1);
+    const sc = toV(M, [0, 0, -r.D]), se = toV(M, [r.sw, 0, -r.D]);
+    const ctr = sc[2] > NEAR ? pj(e, sc) : null, rad = ctr && se[2] > NEAR ? Math.hypot(...pj(e, se).map((v, i) => v - ctr[i])) : 0;
+    const spill = (k, rk) => {        // light thrown by the picture, falling off away from the screen
+      if (!ctr || !rad) return; c.globalCompositeOperation = 'lighter';
+      const g = c.createRadialGradient(ctr[0], ctr[1], rad*.2, ctr[0], ctr[1], rad*rk);
+      g.addColorStop(0, rgb(glow, lum*k*1.6)); g.addColorStop(.45, rgb(glow, lum*k*.55)); g.addColorStop(1, rgb(glow, 0));
+      c.fillStyle = g; c.fillRect(0, 0, e.w, e.h); c.globalCompositeOperation = 'source-over';
+    };
+    const mask = () => { if (path(c, e, M, [[-r.sw - .3, -r.sh - .3, -r.D + .05], [r.sw + .3, -r.sh - .3, -r.D + .05], [r.sw + .3, r.sh + .3, -r.D + .05], [-r.sw - .3, r.sh + .3, -r.D + .05]])) { c.fillStyle = '#000'; c.fill(); } };
+    if (kind === 'room') { c.fillStyle = 'rgba(0,0,0,.6)'; c.fillRect(0, 0, e.w, e.h); spill(.22, 2.2); mask(); return; }
+    c.fillStyle = '#000'; c.fillRect(0, 0, e.w, e.h);
+    if (kind === 'dark') { spill(.18, 2.4); mask(); return; }
+
+    const { sw, sh, D, Wr, yC, Zb, Zf, fl } = r, amb = .045 + .55*L;
+    // each surface: its own colour under the house lights, plus the picture's light tinted by that colour
+    const lit = (base, k, rk) => { if (!ctr || !rad) return null; const g = c.createRadialGradient(ctr[0], ctr[1], rad*.15, ctr[0], ctr[1], rad*rk), t = base.map((v, i) => v*glow[i]);
+      g.addColorStop(0, rgb(t, lum*k)); g.addColorStop(.35, rgb(t, lum*k*.42)); g.addColorStop(1, rgb(t, 0)); return g; };
+    const surf = (pts, base, k = 3.2, rk = 2.6) => { if (!path(c, e, M, pts)) return;
+      c.fillStyle = rgb(mixc(base, HOUSE.map((h, i) => h*base[i]), .5), amb); c.fill();
+      const g = lit(base, k, rk); if (g) { c.globalCompositeOperation = 'lighter'; c.fillStyle = g; c.fill(); c.globalCompositeOperation = 'source-over'; } };
+    // floor, walls, ceiling, the black wall around the screen, the back wall
+    surf([[-Wr, fl(Zb), Zb], [Wr, fl(Zb), Zb], [Wr, fl(Zf), Zf], [-Wr, fl(Zf), Zf]], [.24, .09, .12], 1.6, 2.2);
+    surf([[-Wr, fl(Zb), Zb], [-Wr, fl(Zf), Zf], [-Wr, yC, Zf], [-Wr, yC, Zb]], [.3, .25, .27], 2);
+    surf([[Wr, fl(Zb), Zb], [Wr, yC, Zb], [Wr, yC, Zf], [Wr, fl(Zf), Zf]], [.3, .25, .27], 2);
+    surf([[-Wr, yC, Zb], [-Wr, yC, Zf], [Wr, yC, Zf], [Wr, yC, Zb]], [.13, .12, .15], 2.4);
+    surf([[-Wr, fl(Zf), Zf], [Wr, fl(Zf), Zf], [Wr, yC, Zf], [-Wr, yC, Zf]], [.07, .065, .08]);
+    surf([[-Wr, fl(Zb), Zb], [-Wr, yC, Zb], [Wr, yC, Zb], [Wr, fl(Zb), Zb]], [.25, .2, .22]);
+    // red velvet curtains either side of the screen, in soft folds
+    const RED = [.62, .07, .11];
+    for (const sgn of [-1, 1]) {
+      const x0 = sgn*(sw + .6), x1 = sgn*(Wr - .15), z = Zf + .06, y0 = fl(Zf), y1 = yC - .3;
+      surf([[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]], RED, 2);
+      c.fillStyle = 'rgba(0,0,0,.38)';
+      for (let i = 0, n = Math.max(4, Math.round(Math.abs(x1 - x0)/.5)); i < n; i += 2) {
+        const xa = x0 + (x1 - x0)*(i + .15)/n, xb = x0 + (x1 - x0)*(i + .85)/n;
+        if (path(c, e, M, [[xa, y0, z - .01], [xb, y0, z - .01], [xb, y1, z - .01], [xa, y1, z - .01]])) c.fill(); }
+    }
+    // wall lights along both sides (these are the house lights you see dimming)
+    if (L > .02) { c.globalCompositeOperation = 'lighter';
+      for (const sgn of [-1, 1]) for (const z of [-2.5, -6.5, -10.5, 1.5]) { if (z < Zf + 1) continue;
+        const v = toV(M, [sgn*(Wr - .04), 1.8, z]); if (v[2] < NEAR) continue; const p = pj(e, v), R0 = e.persp*1.6/v[2];
+        const g = c.createRadialGradient(p[0], p[1], 0, p[0], p[1], R0); g.addColorStop(0, rgb(HOUSE, .6*L)); g.addColorStop(.1, rgb(HOUSE, .32*L)); g.addColorStop(1, rgb(HOUSE, 0));
+        c.fillStyle = g; c.fillRect(p[0] - R0, p[1] - R0, R0*2, R0*2); }
+      c.globalCompositeOperation = 'source-over'; }
+    mask();
+    // rows of seats in front of you, far to near: dark backs with the screen's light along their tops
+    const rows = []; for (let z = -1.25; z > Zf + 3.5; z -= 1.25) rows.push(z);
+    const xs = Wr - 1.5, seat = .58, nS = Math.floor(2*xs/seat), x0 = -nS*seat/2, SEAT = [.2, .06, .08];
+    const ARC = [[.02, -.16], [.05, -.05], [.12, -.01], [.29, 0], [.46, -.01], [.53, -.05], [.56, -.16]];   // one seat back's rounded top
+    for (const z of rows.reverse()) {
+      const yT = fl(z) + .92, top = [];
+      for (let i = 0; i < nS; i++) { const a0 = x0 + i*seat; for (const [dx, dy] of ARC) top.push([a0 + dx, yT + dy, z]); }
+      const poly = [...top, [x0 + nS*seat, yT - 1.1, z], [x0, yT - 1.1, z]];
+      if (!path(c, e, M, poly)) continue;
+      c.fillStyle = rgb(SEAT, .12 + .55*L); c.fill();
+      const near = clamp((-z - 1)/6, 0, 1);    // nearer rows get a fainter edge, so they don't buzz at the bottom of your view
+      if (ctr && path(c, e, M, top, false)) { c.strokeStyle = rgb(glow, Math.min(1, .3 + lum*1.6), .25 + .45*near); c.lineWidth = 1; c.stroke(); }
+    }
+    // little amber step lights down both aisles
+    c.fillStyle = 'rgba(255,170,70,.9)';
+    for (const sgn of [-1, 1]) for (let z = -.6; z > Zf + 3; z -= 1.25) {
+      const v = toV(M, [sgn*(Wr - .75), fl(z) + .06, z]); if (v[2] < NEAR) continue;
+      const p = pj(e, v), R0 = Math.max(.7, e.persp*.045/v[2]); c.beginPath(); c.arc(p[0], p[1], R0, 0, 7); c.fill();
+    }
   }
 
   function act(v) {
     const [a, b] = [v.split(':')[0], v.split(':').slice(1).join(':')];
+    if (G.imm) reveal();
     switch (a) {
       case 'add': return pick();
       case 'drive': return pickDrive();
@@ -1953,10 +2188,11 @@ const TH = (() => {
         if (G.delArm !== b) { G.delArm = b; renderGrid(); setTimeout(() => { if (G.delArm === b) { G.delArm = null; renderGrid(); } }, 3000); return; }
         G.delArm = null; delete pos[b]; savePos(); return TDB.del(b).then(refresh);
       case 'pp': return toggle();
-      // the picture itself: one stray pinch (yours or someone walking by) mustn't pause the film, so it takes two quick pinches
+      // the picture itself: one stray pinch (yours or someone walking by) mustn't pause the film, so it takes two quick pinches.
+      // One pinch just brings the controls back.
       case 'tap': { const now = performance.now();
         if (now - (G.tapT || 0) < 700) { G.tapT = 0; return toggle(); }
-        G.tapT = now; if (!G.tapTold) { G.tapTold = true; toast('Pinch twice on the picture to pause'); } return; }
+        G.tapT = now; reveal(4); if (!G.tapTold) { G.tapTold = true; toast('Pinch twice on the picture to pause'); } return; }
       case 'back': return skip(-10);
       case 'fwd': return skip(10);
       case 'seek': return seekTo((+b + .5)/SEG);
@@ -3193,7 +3429,7 @@ const PET = (() => {
   }
   function inView() { const toPet = Math.atan2(-P.pos[0], -P.pos[2]); let off = toPet - head.yaw; off = Math.atan2(Math.sin(off), Math.cos(off)); return Math.abs(off) < 60*D2R; }
   setTimeout(() => GES.on(ev => {          // hooked up once everything has loaded
-    if (!D || !P.out || !inView() || locked()) return;
+    if (!D || !P.out || !inView() || locked() || (typeof GS !== 'undefined' && GS.playing)) return;   // signs made for Gesture Says aren't for the pet
     if (ev.name === 'wave') { wake(); P.state = 'wave'; P.st = 0; P.timer = 1.8; P.stay = false; say(`${S().say} Hi${D.user ? ' ' + D.user : ''}!`, 'happy'); voice('happy'); bump('love', 3);
       setTimeout(() => { if (P.state === 'idle' || P.state === 'wave') come(); }, 1900); }
     else if (ev.name === 'open') { if (!P.stay) stay(); }
@@ -4858,7 +5094,11 @@ const WAR = (() => {
       if (window.__warThree) patches.push([/https:\/\/cdn\.jsdelivr\.net\/npm\/three@[\d.]+\/build\/three\.min\.js/, window.__warThree]);   // tests only
       for (const [re, to] of patches) { if (!re.test(src)) throw new Error('war.html has changed: ' + re); src = src.replace(re, to); }
       // the game's sounds play through oVision UnPro's audio (a hidden frame can't start its own)
-      src = src.replace(/<head>/i, '<head><script>window.AudioContext=window.webkitAudioContext=function(){return parent.audio();};window.__twNoRender=true;window.addEventListener("error",e=>{parent.__warErr=e.message+" @"+e.lineno+":"+e.colno;});<\/script>');
+      src = src.replace(/<head>/i, '<head><script>window.AudioContext=window.webkitAudioContext=function(){return parent.audio();};'
+        // the game's saves go under the oVision user's own name, not where the website's copy of the game keeps them
+        + '(function(){try{var U=parent.OVU;if(!U)return;var L=localStorage,P=Storage.prototype,g=P.getItem,s=P.setItem,r=P.removeItem;'
+        + 'P.getItem=function(k){return g.call(this,this===L?U.warKey(k):k);};P.setItem=function(k,v){return s.call(this,this===L?U.warKey(k):k,v);};P.removeItem=function(k){return r.call(this,this===L?U.warKey(k):k);};}catch(e){}})();'
+        + 'window.__twNoRender=true;window.addEventListener("error",e=>{parent.__warErr=e.message+" @"+e.lineno+":"+e.colno;});<\/script>');
       const f = document.createElement('iframe');
       f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1;
       f.style.cssText = 'position:fixed;left:0;top:0;border:0;opacity:0;pointer-events:none;z-index:-1;';
@@ -6693,6 +6933,742 @@ const EGG = (() => {
     <div class="eggpanel" data-b="eggpanel"></div></div></div>${WCTL('egg')}`; }
   return { html, act, opened, closed, frame, down, up, envs, look, G, get R() { return R; }, get active() { return G.active; }, get playing() { return G.active && G.phase === 'play' && !!R && !R.dead; } };
 })();
+/* =====================================================================
+   GESTURE SAYS — Simon Says with your hands. A sign shows up. If Simon says it,
+   make it with your hand before the bar runs out. If Simon didn't say it, don't!
+   Signs are read from the same hand tracking that does pinching, so nothing extra
+   downloads. It speeds up as you go, new signs join in, and three misses ends the game.
+   The window stays where you put it (no wall anchoring).
+   ===================================================================== */
+const GS = (() => {
+  const SIGNS = {
+    thumbs: ['👍', 'Thumbs up', 'A fist with your thumb pointing up'],
+    peace: ['✌️', 'Peace', 'Index and middle fingers up'],
+    fist: ['✊', 'Fist', 'Close all your fingers'],
+    open: ['🖐️', 'Open hand', 'Spread all five fingers'],
+    point: ['☝️', 'Point', 'Only your index finger up'],
+    rock: ['🤘', 'Rock on', 'Index and pinky up, the middle two down'],
+    wave: ['👋', 'Wave', 'Open hand, swing it side to side'],
+  };
+  const UNLOCK = [[0, ['thumbs', 'peace', 'fist', 'open']], [6, ['point']], [12, ['rock']], [18, ['wave']]];
+  const HOLD = .2, TRAP_HOLD = .34, LIVES = 3, GAP = .5, MISS_GAP = 1.15;
+  const TUT = [
+    { sign: 'thumbs', says: true, hint: 'Simon says, so do it! Hold the sign until the ring fills.' },
+    { sign: 'peace', says: true, hint: 'Index and middle fingers up.' },
+    { sign: 'fist', says: true, hint: 'Close all your fingers.' },
+    { sign: 'open', says: true, hint: 'Spread all five fingers.' },
+    { sign: 'thumbs', says: false, hint: 'No "Simon says" this time, so don\'t do it. Just wait for the bar.' },
+  ];
+  const G = { active: false, phase: 'menu', best: 0, tutDone: false, voice: true, score: 0, lives: LIVES, streak: 0, maxStreak: 0, hits: 0,
+    round: 0, newBest: false, pool: [], lastTrap: false, force: null, away: false };
+  try { const s = JSON.parse(localStorage.getItem('gesture-says') || '{}'); G.best = s.best | 0; G.tutDone = !!s.tut; if (s.voice === false) G.voice = false; } catch {}
+  const store = () => { try { localStorage.setItem('gesture-says', JSON.stringify({ best: G.best, tut: G.tutDone, voice: G.voice })); } catch {} };
+  let P = null;                                   // the sign on screen: { sign, says, t, dur, hold, t0, hint }
+  let fx = null, wait = 0, cd = 0, cdShown = 0, tutI = 0, seen = 0, lastWave = 0, subbed = false, you = 'none', cur = new Set();
+  const holdT = {}, gotT = {}; for (const s in SIGNS) holdT[s] = 0;
+  const cache = {}, memo = { ov: null, fx: null };
+  const q = sel => { let a = cache[sel]; if (!a || !a.length || !a[0].isConnected) a = cache[sel] = $$(sel); return a; };
+
+  /* ---------- reading your hand ---------- */
+  const D = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, (a.z - b.z)*.5);
+  function shape(lm) {
+    const s = GES.shape(lm, false);               // the shared reader: open, point, peace, thumbs, fist (a fist that looks like a pinch still counts)
+    if (s !== 'none') return s;
+    const palm = D(lm[0], lm[9]) || 1e-3, w = lm[0];
+    const ext = (tip, pip) => D(w, lm[tip]) > D(w, lm[pip])*1.12 && D(w, lm[tip]) > palm*1.15;
+    if (ext(8, 6) && !ext(12, 10) && !ext(16, 14) && ext(20, 18)) return 'rock';
+    return 'none';
+  }
+  function sense(dt) {
+    const now = performance.now();
+    const list = hands.filter(h => h && h.lm && !(h.size < FAR_HAND));   // a small hand far across the room is someone else's
+    cur = new Set(); you = 'none';
+    for (const h of list) { const s = shape(h.lm); if (s !== 'none') { cur.add(s); if (you === 'none') you = s; } }
+    if (list.length) seen = now;
+    if (now - lastWave < 700) you = 'wave';
+    for (const s in holdT) {                       // a moment of shaky tracking (under 0.15 s) doesn't restart the ring
+      if (cur.has(s)) { holdT[s] += dt; gotT[s] = now; } else if (now - (gotT[s] || 0) > 150) holdT[s] = 0;
+    }
+  }
+
+  /* ---------- sounds and voice ---------- */
+  const tone = (f, t = 0, d = .12, g = .05, type = 'triangle') => { if (audio()) blip(f, ac.currentTime + t, d, g, type); };
+  function say(text) {
+    if (!G.voice || !window.speechSynthesis) return;
+    try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.rate = 1.15; speechSynthesis.speak(u); } catch {}
+  }
+
+  /* ---------- the game ---------- */
+  const dur = () => Math.max(1.4, 3.2*Math.pow(.955, G.hits));        // seconds to make the sign; shrinks as you get more right
+  const mult = () => 1 + Math.min(4, Math.floor(G.streak/5))*.5;        // ×1.5 at a streak of 5, up to ×3
+  function unlocked() { const out = []; for (const [n, l] of UNLOCK) if (G.hits >= n) out.push(...l); return out; }
+  function begin(tut) {
+    audio(); Object.assign(G, { phase: 'count', score: 0, lives: LIVES, streak: 0, maxStreak: 0, hits: 0, round: 0, newBest: false, lastTrap: false, force: null, tut: !!tut });
+    G.pool = unlocked(); P = null; fx = null; wait = 0; tutI = 0; cd = 3; cdShown = 0;
+  }
+  function ask() {
+    let sign, says, hint = '', d;
+    if (G.tut) { const s = TUT[tutI]; sign = s.sign; says = s.says; hint = s.hint; d = says ? Infinity : 3.6; }
+    else if (G.force) { sign = G.force; says = true; hint = 'New! ' + SIGNS[sign][2] + '.'; d = dur() + 2; G.force = null; }
+    else {
+      const prev = G.prev, now = performance.now();
+      let opts = G.pool.filter(s => s !== prev && !cur.has(s) && now - (gotT[s] || 0) > 400);   // never the last sign, or one you're making
+      if (!opts.length) opts = G.pool.filter(s => s !== prev);
+      sign = opts[Math.floor(Math.random()*opts.length)];
+      says = G.round < 3 || G.lastTrap || Math.random() > .28;           // no tricks in the first 3, never two tricks in a row
+      d = says ? dur() : Math.max(1.2, dur()*.8);
+      if (sign === 'wave' && says) d += .9;                              // a wave takes two swings
+    }
+    G.round++; G.lastTrap = !says; G.prev = sign;
+    for (const s in holdT) holdT[s] = 0, gotT[s] = 0;
+    P = { sign, says, t: 0, dur: d, hold: 0, t0: performance.now(), hint };
+    tone(740, 0, .06, .035, 'sine');                                   // the same tick either way: listen to the words, not the beep
+    say((says ? 'Simon says ' : '') + SIGNS[sign][1]);
+  }
+  function feedback(kind, text, sub = '', life = .9) { fx = { kind, text, sub, t: 0, life }; }
+  function hit() {
+    const left = P.dur === Infinity ? 1 : 1 - P.t/P.dur;
+    G.streak++; G.maxStreak = Math.max(G.maxStreak, G.streak);
+    if (G.tut) { G.tutOk = true; feedback('good', ['Nice!', 'Got it!', 'Perfect!'][tutI % 3]); wait = .8; P = null; good(); return; }
+    G.hits++;
+    const pts = Math.round((100 + 100*left)*mult()); G.score += pts;
+    feedback('good', left > .62 ? 'Lightning!' : left > .3 ? 'Nice!' : 'Just in time!', `+${pts}` + (mult() > 1 ? `  ·  ×${mult()} streak` : ''), GAP + .1);
+    P = null; wait = GAP; good();
+    const now = unlocked().filter(s => !G.pool.includes(s));
+    if (now.length) { G.pool.push(...now); G.force = now[0]; feedback('new', 'New sign!', `${SIGNS[now[0]][0]} ${SIGNS[now[0]][1]}`, 1.5); wait = 1.5;
+      tone(988, .15, .12, .05, 'sine'); tone(1319, .27, .18, .05, 'sine'); setTimeout(() => say('New sign. ' + SIGNS[now[0]][1]), 350); }
+  }
+  function good() { tone(784, 0, .09, .05, 'sine'); tone(1175, .08, .14, .05, 'sine'); }
+  function miss(why) {
+    const s = SIGNS[P.sign];
+    G.streak = 0; tone(196, 0, .28, .07, 'sawtooth'); tone(147, .12, .3, .05, 'sawtooth');
+    if (G.tut) {
+      G.tutOk = false; feedback('bad', 'Oops! Simon didn\'t say.', 'Let\'s try that one again', 1.4); wait = 1.4; P = null; say('Oops! Simon didn\'t say.'); return;
+    }
+    G.lives--;
+    feedback('bad', why === 'trap' ? 'Simon didn\'t say!' : 'Too slow!', why === 'trap' ? `You made ${s[0]} ${s[1]}` : `It was ${s[0]} ${s[1]}`, MISS_GAP);
+    P = null; wait = MISS_GAP;
+  }
+  function dodge() {
+    G.streak++; G.maxStreak = Math.max(G.maxStreak, G.streak);
+    if (G.tut) { G.tutOk = true; feedback('good', 'Well done!', 'You didn\'t fall for it', 1); wait = 1; P = null; good(); return; }
+    const pts = Math.round(60*mult()); G.score += pts;
+    feedback('good', 'Not fooled!', `+${pts}`, GAP + .1); P = null; wait = GAP; good();
+  }
+  function next() {
+    if (G.tut) {
+      if (G.tutOk) tutI++; G.tutOk = false;
+      if (tutI >= TUT.length) { G.tutDone = true; store(); G.phase = 'tutdone'; P = null; say('You\'re ready!'); [523, 659, 784].forEach((f, i) => tone(f, i*.1, .18)); return; }
+    } else if (G.lives <= 0) return over();
+    ask();
+  }
+  function over() {
+    G.phase = 'over'; P = null;
+    G.newBest = G.score > G.best; if (G.newBest) G.best = G.score; store();
+    say(G.newBest ? `New high score! ${G.score}` : `Game over. ${G.score} points.`);
+    (G.newBest ? [523, 659, 784, 1047] : [392, 330, 262]).forEach((f, i) => tone(f, i*.11, .2, .05));
+  }
+  function step(dt) {
+    if (fx) { fx.t += dt; if (fx.t > fx.life) fx = null; }
+    if (G.phase === 'count') {
+      cd -= dt; const n = Math.ceil(cd);
+      if (n !== cdShown && n > 0) { cdShown = n; tone(n === 1 ? 660 : 520, 0, .08, .04, 'sine'); }
+      if (cd <= 0) { G.phase = G.tut ? 'tut' : 'play'; tone(1046, 0, .14, .05, 'sine'); ask(); }
+      return;
+    }
+    if (G.phase !== 'play' && G.phase !== 'tut') return;
+    if (wait > 0) { wait -= dt; if (wait <= 0) next(); return; }
+    if (!P) return;
+    G.away = performance.now() - seen > 450;
+    if (G.away) return;                                                  // the clock waits while your hand is out of view
+    const need = P.says ? HOLD : TRAP_HOLD;
+    const doing = P.sign === 'wave' ? lastWave > P.t0 + 120 : holdT[P.sign] >= need;
+    P.hold = P.sign === 'wave' ? (doing ? 1 : 0) : Math.min(1, holdT[P.sign]/need);
+    if (P.says) { if (doing) return hit(); P.t += dt; if (P.t >= P.dur) miss('slow'); }
+    else { if (doing) return miss('trap'); P.t += dt; if (P.t >= P.dur) dodge(); }
+  }
+
+  /* ---------- picture ---------- */
+  const btn = (key, label, pri) => ({ key: 'gsy:' + key, act: 'gs:' + key, label, pri });
+  function overlay() {
+    if (G.phase === 'menu') {
+      const warn = handsFailed ? '<p class="gsywarn">Hand tracking isn\'t running, so your signs can\'t be read. Reopen oVision UnPro to try again.</p>' : '';
+      return startHTML({ logo: '<div class="gsylogo">Gesture <i>Says</i></div>', tag: 'Simon Says with your hands',
+        about: 'When Simon says a sign, make it with your hand before the bar runs out. If Simon didn\'t say it, don\'t! It gets faster, and new signs join in.',
+        extra: warn, best: G.best ? `High score: <b>${G.best.toLocaleString()}</b>` : 'No high score yet',
+        buttons: [btn('start', 'Start', G.tutDone), btn('tut', 'Tutorial', !G.tutDone), btn('voice', G.voice ? 'Voice: on' : 'Voice: off')] });
+    }
+    if (G.phase === 'count') return `<div class="gsycount">${Math.max(1, Math.ceil(cd))}</div><div class="gsycsub">${G.tut ? 'Tutorial · ' : ''}Hold your hand up where the camera can see it</div>`;
+    if (G.phase === 'over') return `<div class="gsyover">Game over</div><div class="gsybig">${G.score.toLocaleString()}</div>
+      <div class="gsymsg">${G.newBest ? '🏆 New high score!' : `High score: ${G.best.toLocaleString()}`}</div>
+      <div class="escstats"><span>Signs made</span><b>${G.hits}</b><span>Best streak</span><b>${G.maxStreak}</b></div>
+      <div class="gs-btns">${[btn('start', 'Play again', 1), btn('menu', 'Main menu')].map(b => `<div class="btnp hit ${b.pri ? 'pri' : ''}" ${k(b.key, `data-act="${b.act}"`)}>${b.label}</div>`).join('')}</div>`;
+    if (G.phase === 'tutdone') return `<div class="gsylogo">You're ready!</div><p class="gs-about" style="max-width:460px">That's the whole game. In a real round the bar gets shorter, Simon tries to trick you, and new signs like ☝️ Point, 🤘 Rock on and 👋 Wave show up as you go.</p>
+      <div class="gs-btns">${[btn('start', 'Start', 1), btn('menu', 'Main menu')].map(b => `<div class="btnp hit ${b.pri ? 'pri' : ''}" ${k(b.key, `data-act="${b.act}"`)}>${b.label}</div>`).join('')}</div>`;
+    return '';
+  }
+  function paint() {
+    const playing = G.phase === 'play' || G.phase === 'tut';
+    bind('gsyhearts', G.tut ? '' : '❤️'.repeat(Math.max(0, G.lives)) + '🖤'.repeat(LIVES - Math.max(0, G.lives)));
+    bind('gsyscore', G.tut ? 'Tutorial' : G.score.toLocaleString());
+    bind('gsymult', !G.tut && mult() > 1 ? `×${mult()}` : '');
+    bind('gsybest', G.best ? `Best ${G.best.toLocaleString()}` : '');
+    const showP = P && !fx;
+    bind('gsysays', showP && P.says ? 'Simon says' : '');
+    bind('gsyemo', showP ? SIGNS[P.sign][0] : '');
+    bind('gsylabel', showP ? SIGNS[P.sign][1] : '');
+    if (fx && fx !== memo.fx) { memo.fx = fx; bindHTML('gsyfx', `<b>${fx.text}</b>${fx.sub ? `<span>${fx.sub}</span>` : ''}`); }
+    const fa = fx ? Math.min(1, (fx.life - fx.t)/.25) : 0;
+    let hint = '';
+    if (playing && G.away && P) hint = '✋ Show your hand to the camera. The clock waits for you.';
+    else if (playing && P && P.hint) hint = P.hint;
+    bind('gsyhint', hint);
+    bind('gsysigns', G.phase === 'play' ? G.pool.map(x => SIGNS[x][0]).join(' ') : '');
+    bind('gsyyou', you !== 'none' ? `You: ${SIGNS[you][0]} ${SIGNS[you][1]}` : performance.now() - seen < 450 ? 'You: no sign yet' : 'No hand seen');
+    const left = P && P.dur !== Infinity ? Math.max(0, 1 - P.t/P.dur) : 1;
+    for (const el of q('[data-gsystage]')) {
+      el.classList.toggle('trap', !!(showP && !P.says)); el.classList.toggle('fx', !!fx);
+      el.classList.toggle('good', !!(fx && fx.kind !== 'bad')); el.classList.toggle('bad', !!(fx && fx.kind === 'bad'));
+      el.classList.toggle('away', !!(playing && G.away && P)); el.classList.toggle('notime', !!(P && P.dur === Infinity));
+    }
+    for (const el of q('[data-gsybar]')) { const w = (left*100).toFixed(1) + '%'; if (el.style.width !== w) el.style.width = w; el.classList.toggle('low', left < .3); }
+    for (const el of q('[data-gsyring]')) { const p = ((showP ? P.hold : 0)*100).toFixed(0) + '%'; if (el.style.getPropertyValue('--p') !== p) el.style.setProperty('--p', p); }
+    for (const el of q('[data-b="gsyfx"]')) { const o = fa.toFixed(2); if (el.style.opacity !== o) el.style.opacity = o; }
+    const ov = overlay();
+    if (ov !== memo.ov) { memo.ov = ov; bindHTML('gsyov', ov); for (const el of q('[data-b="gsyov"]')) el.classList.toggle('on', !!ov); }
+  }
+
+  function frame(dt) {
+    if (!G.active) return;
+    sense(dt); step(dt); paint();
+  }
+  function act(v) {
+    if (v === 'start') return begin(false);
+    if (v === 'tut') return begin(true);
+    if (v === 'menu') { G.phase = 'menu'; P = null; fx = null; G.tut = false; return; }
+    if (v === 'voice') { G.voice = !G.voice; store(); if (!G.voice) try { speechSynthesis.cancel(); } catch {} else say('Voice on'); return; }
+  }
+  function opened() {
+    G.active = true; for (const s in cache) delete cache[s]; memo.ov = memo.fx = null;
+    if (!subbed) { subbed = true; GES.on(ev => { if (ev.name === 'wave') lastWave = ev.t || performance.now(); }); }
+    if (G.phase !== 'over' && G.phase !== 'tutdone') { G.phase = 'menu'; P = null; fx = null; G.tut = false; }
+  }
+  function closed() {
+    G.active = false; try { speechSynthesis.cancel(); } catch {}
+    if (G.phase === 'play' && G.score > G.best) { G.best = G.score; store(); }
+    G.phase = 'menu'; P = null; fx = null; G.tut = false;
+  }
+  function html() {
+    return `<div class="win gsaysw">
+      <div class="gsytop"><span class="gsyhearts" data-b="gsyhearts"></span><span class="gsyscore" data-b="gsyscore">0</span><span class="gsymult" data-b="gsymult"></span><span class="sp"></span><span class="gsybest" data-b="gsybest"></span></div>
+      <div class="gsystage" data-gsystage>
+        <div class="gsysays" data-b="gsysays"></div>
+        <div class="gsysign"><div class="gsyring" data-gsyring></div><div class="gsyemo" data-b="gsyemo"></div></div>
+        <div class="gsylabel" data-b="gsylabel"></div>
+        <div class="gsybar"><i data-gsybar></i></div>
+        <div class="gsyhint" data-b="gsyhint"></div>
+        <div class="gsyfx" data-b="gsyfx"></div>
+      </div>
+      <div class="gsyfoot"><span class="gsyyou" data-b="gsyyou">No hand seen</span><span class="sp"></span><span class="gsysigns" data-b="gsysigns"></span></div>
+      <div class="gsyov on" data-b="gsyov"></div>
+    </div>${WCTL('gsays')}`;
+  }
+  return { html, act, opened, closed, frame, shape, G, SIGNS, get P() { return P; }, get active() { return G.active; },
+    get playing() { return G.active && (G.phase === 'play' || G.phase === 'tut' || G.phase === 'count'); } };
+})();
+
+/* =====================================================================
+   TRANSLATE — point at a sign or a menu and read it in your language.
+   Reading: the middle of the camera picture is cleaned up in a small worker (every word comes out dark on
+   white, whatever the sign's colours) and read on the phone by Tesseract (tesseract.js, Apache-2.0, loaded
+   from jsDelivr the first time and kept after that). Each line found is pinned to the direction it was seen
+   in, using the head pose of that camera picture, so its translation stays on the words as you turn your head.
+   Translating: Chrome's own on-phone translator when the phone has one for the two languages, otherwise the
+   free MyMemory service (no key or account; needs internet; about 5,000 characters a day per phone).
+   ===================================================================== */
+const TR = (() => {
+  // id (translator code), name, flag, Tesseract language, practice sign
+  const LANGS = [
+    ['es', 'Spanish', '🇪🇸', 'spa', ['SALIDA DE', 'EMERGENCIA']], ['fr', 'French', '🇫🇷', 'fra', ['SORTIE DE', 'SECOURS']],
+    ['de', 'German', '🇩🇪', 'deu', ['NOTAUSGANG']], ['it', 'Italian', '🇮🇹', 'ita', ['USCITA DI', 'EMERGENZA']],
+    ['pt', 'Portuguese', '🇵🇹', 'por', ['SAÍDA DE', 'EMERGÊNCIA']], ['vi', 'Vietnamese', '🇻🇳', 'vie', ['LỐI THOÁT', 'HIỂM']],
+    ['zh', 'Chinese', '🇨🇳', 'chi_sim', ['紧急出口']], ['ja', 'Japanese', '🇯🇵', 'jpn', ['非常口']],
+    ['ko', 'Korean', '🇰🇷', 'kor', ['비상구']], ['en', 'English', '🇺🇸', 'eng', ['EMERGENCY', 'EXIT']]];
+  const L = id => LANGS.find(l => l[0] === id) || LANGS[0];
+  const CDN = 'https://cdn.jsdelivr.net/npm', TV = '7.0.0';
+  const BOX = { w: .8, h: .52 };                   // the reading area: the middle of your view, inside the green corners
+  const G = { active: false, phase: 'menu', from: 'es', to: 'en', pick: null, paused: false, count: 0, tutDone: false, tut: 0, recent: [] };
+  try { const s = JSON.parse(localStorage.getItem('otranslate') || '{}');
+    if (L(s.from)[0] === s.from) G.from = s.from; if (L(s.to)[0] === s.to) G.to = s.to; G.count = s.count | 0; G.tutDone = !!s.tut;
+    if (G.from === G.to) G.to = G.from === 'en' ? 'es' : 'en'; } catch {}
+  const store = () => { try { localStorage.setItem('otranslate', JSON.stringify({ from: G.from, to: G.to, count: G.count, tut: G.tutDone })); } catch {} };
+  const tone = (f, t = 0, d = .08, g = .04, type = 'sine') => { if (audio()) blip(f, ac.currentTime + t, d, g, type); };
+
+  /* ---------- text reader (Tesseract) ---------- */
+  const OCR = { worker: null, lang: null, loading: null, want: null, prog: 0, err: '', ready: false };
+  let scriptP = null;
+  const loadScript = () => scriptP || (scriptP = new Promise((res, rej) => {
+    if (window.Tesseract) return res();
+    const s = document.createElement('script'); s.src = `${CDN}/tesseract.js@${TV}/dist/tesseract.min.js`; s.crossOrigin = 'anonymous';
+    s.onload = res; s.onerror = () => { scriptP = null; rej(new Error('script')); }; document.head.appendChild(s);
+  }));
+  async function reader() {
+    const lang = L(G.from)[3];
+    if (OCR.worker && OCR.lang === lang) return OCR.worker;
+    if (OCR.loading && OCR.want === lang) return OCR.loading;
+    OCR.want = lang; OCR.ready = false; OCR.prog = 0; OCR.err = '';
+    const p = (async () => {
+      await loadScript();
+      if (OCR.worker) { const old = OCR.worker; OCR.worker = null; old.terminate().catch(() => {}); }
+      const w = await Tesseract.createWorker(lang, 1, {
+        workerPath: `${CDN}/tesseract.js@${TV}/dist/worker.min.js`, corePath: `${CDN}/tesseract.js-core@${TV}`,
+        langPath: `${CDN}/@tesseract.js-data/${lang}/4.0.0_best_int`,
+        logger: m => { if (m && /load|init/i.test(m.status || '') && OCR.want === lang) OCR.prog = m.progress || 0; } });
+      await w.setParameters({ tessedit_pageseg_mode: '3' });
+      if (OCR.want !== lang) { w.terminate().catch(() => {}); throw new Error('changed'); }
+      OCR.worker = w; OCR.lang = lang; OCR.ready = true; return w;
+    })();
+    OCR.loading = p;
+    try { return await p; }
+    catch (e) { if (OCR.want === lang && e.message !== 'changed') OCR.err = navigator.onLine === false ? 'offline' : 'load'; throw e; }
+    finally { if (OCR.loading === p) OCR.loading = null; }
+  }
+
+  /* ---------- clean-up worker: camera crop in, plain grey PGM picture out (off the main thread) ---------- */
+  function prepWorker() {
+    onmessage = ({ data: { id, bmp, R } }) => {
+      try {
+        const w = bmp.width, h = bmp.height, cv = new OffscreenCanvas(w, h), x = cv.getContext('2d', { willReadFrequently: true });
+        x.drawImage(bmp, 0, 0); bmp.close && bmp.close();
+        const px = x.getImageData(0, 0, w, h).data, n = w*h, W1 = w + 1, g = new Float32Array(n);
+        for (let i = 0; i < n; i++) g[i] = .299*px[i*4] + .587*px[i*4 + 1] + .114*px[i*4 + 2];
+        const integ = f => { const I = new Float64Array(W1*(h + 1)); for (let y = 0; y < h; y++) { let row = 0; for (let x = 0; x < w; x++) { row += f[y*w + x]; I[(y + 1)*W1 + x + 1] = I[y*W1 + x + 1] + row; } } return I; };
+        const box = (I, x, y, r) => { const x0 = Math.max(0, x - r), x1 = Math.min(w, x + r + 1), y0 = Math.max(0, y - r), y1 = Math.min(h, y + r + 1);
+          return (I[y1*W1 + x1] - I[y0*W1 + x1] - I[y1*W1 + x0] + I[y0*W1 + x0])/((x1 - x0)*(y1 - y0)); };
+        // how far each pixel is from its neighbourhood. Letters are the minority, so they're the long tail of that spread:
+        // its lean says whether the letters here are darker or lighter than the sign, and light letters get flipped to dark.
+        // Done at two sizes and the darker kept, so thin small print and fat headline letters both come out solid.
+        const Ig = integ(g), head = new TextEncoder().encode(`P5\n${w} ${h}\n255\n`), out = new Uint8Array(head.length + n), o = head.length;
+        out.fill(255, o);
+        for (const r of [R, R*3]) {
+          const d = new Float32Array(n), s = new Float32Array(n), q = new Float32Array(n);
+          for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y*w + x, v = g[i] - box(Ig, x, y, r); d[i] = v; s[i] = v*Math.abs(v); q[i] = v*v; }
+          const Is = integ(s), Iq = integ(q), r2 = Math.round(r*2.5);
+          for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+            const i = y*w + x, sk = box(Is, x, y, r2)/(box(Iq, x, y, r2) + 1), t = Math.abs(sk) < .14 ? 0 : sk > 0 ? d[i] : -d[i];   // no clear lean: a plain edge, not letters
+            const v = 255 - Math.max(0, Math.min(255, (t - 12)*7)); if (v < out[o + i]) out[o + i] = v;
+          }
+        }
+        out.set(head);
+        postMessage({ id, pgm: out }, [out.buffer]);
+      } catch (e) { postMessage({ id, err: String(e) }); }
+    };
+  }
+  let PW = null, pwId = 0; const pwWait = {};
+  function prep(bmp) {
+    if (!PW) { PW = new Worker(URL.createObjectURL(new Blob([`(${prepWorker})()`], { type: 'text/javascript' })));
+      PW.onmessage = ({ data }) => { const f = pwWait[data.id]; delete pwWait[data.id]; if (f) f(data); }; }
+    const id = ++pwId, R = Math.max(8, Math.round(bmp.width/56));
+    return new Promise((res, rej) => { pwWait[id] = d => d.err ? rej(new Error(d.err)) : res(d.pgm); PW.postMessage({ id, bmp, R }, [bmp]); });
+  }
+
+  /* ---------- reading the lines ---------- */
+  const CJK = /[぀-ヿ㐀-鿿가-힯]/;
+  function clean(t) {
+    t = t.replace(/[|_~`^]/g, ' ').replace(/\s+/g, ' ').trim();
+    const hy = /\p{L}[-‐]$/u.test(t);                    // a word broken over two lines: keep its hyphen so the halves join up
+    t = t.replace(/^[^\p{L}\p{N}¿¡(“"'«]+/u, '').replace(/[^\p{L}\p{N}.!?)”"'»%€$£¥:]+$/u, '').trim();
+    if (hy) t += '-';
+    if (CJK.test(t)) t = t.replace(/(?<=[぀-ヿ㐀-鿿가-힯]) (?=[぀-ヿ㐀-鿿가-힯])/g, '');
+    return t;
+  }
+  const keyOf = t => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\p{L}\p{N}]+/gu, '');
+  function sim(a, b) {                                     // 1 = the same, 0 = nothing alike (edit distance)
+    if (a === b) return 1; if (!a || !b) return 0;
+    const m = a.length, n = b.length; if (Math.abs(m - n) > Math.max(m, n)*.6) return 0;
+    let prev = new Array(n + 1), cur = new Array(n + 1); for (let j = 0; j <= n; j++) prev[j] = j;
+    for (let i = 1; i <= m; i++) { cur[0] = i; for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); [prev, cur] = [cur, prev]; }
+    return 1 - prev[n]/Math.max(m, n);
+  }
+  // Tesseract's lines -> things to translate. Lines that belong together (a two-line sign) are joined; menu items,
+  // prices and times stay one line each.
+  function units(data, W = 1e9, H = 1e9) {
+    const lines = [];
+    for (const b of data.blocks || []) for (const p of b.paragraphs || []) for (const l of p.lines || []) {
+      const t = clean(l.text || ''), bb = l.bbox, h = bb.y1 - bb.y0;
+      const letters = (t.match(/\p{L}/gu) || []).length, ok = (t.match(/[\p{L}\p{N} .,:;!?'"%€$()-]/gu) || []).length;
+      if (bb.x0 < 3 || bb.y0 < 2 || bb.x1 > W - 3 || bb.y1 > H - 2) continue;    // cut off by the edge of the reading area: half a sentence translates badly
+      if (l.confidence < 62 || h < 9 || letters < (CJK.test(t) ? 1 : 2) || ok < t.length*.8) continue;
+      lines.push({ t, bb, h, conf: l.confidence, num: /\d/.test(t) });
+    }
+    lines.sort((a, b) => a.bb.y0 - b.bb.y0);
+    const out = [];
+    for (const l of lines) {
+      const u = out[out.length - 1], last = u && u.lines[u.lines.length - 1];
+      const join = u && u.lines.length < 3 && !l.num && !last.num && l.bb.y0 - last.bb.y1 < last.h*.9 && l.h/last.h > .75 && l.h/last.h < 1.33 &&
+        Math.min(l.bb.x1, last.bb.x1) - Math.max(l.bb.x0, last.bb.x0) > Math.min(l.bb.x1 - l.bb.x0, last.bb.x1 - last.bb.x0)*.4;
+      if (join) { u.lines.push(l); u.bb = { x0: Math.min(u.bb.x0, l.bb.x0), y0: u.bb.y0, x1: Math.max(u.bb.x1, l.bb.x1), y1: l.bb.y1 }; u.conf = Math.min(u.conf, l.conf); }
+      else out.push({ lines: [l], bb: { ...l.bb }, conf: l.conf });
+    }
+    for (const u of out) u.text = u.lines.map(l => l.t).reduce((a, b) => /[-‐]$/.test(a) ? a.slice(0, -1) + b : a + (CJK.test(a.slice(-1)) ? '' : ' ') + b);
+    return out;
+  }
+
+  /* ---------- where things are: camera pixels <-> directions around you ---------- */
+  const nrm = v => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0]/l, v[1]/l, v[2]/l]; };
+  function viewMap() {                                     // how the camera picture sits in your view (the same sums as fit())
+    const e = eyes.find(x => x.on) || E0, v = E0.video, vw = v.videoWidth, vh = v.videoHeight;
+    if (!vw || !vh || !e.persp || v.readyState < 2) return null;
+    return { e, vw, vh, sc: Math.max(e.w/vw, e.h/vh)*S.zoom, mir: !!S.mirror, persp: e.persp };
+  }
+  const pixDir = (m, q, u, y) => { let ox = (u - m.vw/2)*m.sc; const oy = (y - m.vh/2)*m.sc; if (m.mir) ox = -ox; return qRot(q, nrm([ox/m.persp, -oy/m.persp, -1])); };
+  const angle = (a, b) => Math.acos(clamp(a[0]*b[0] + a[1]*b[1] + a[2]*b[2], -1, 1));
+  function inQuad(qi, quad, d) {                          // is direction d inside the four corner directions? (seen from the head pose qi)
+    const f = v => { const r = qRot(qi, v); return r[2] < -.05 ? [r[0]/-r[2], r[1]/-r[2]] : null; }, p = f(d), Q = quad.map(f);
+    if (!p || Q.some(x => !x)) return false;
+    let sgn = 0;
+    for (let i = 0; i < 4; i++) { const a = Q[i], b = Q[(i + 1) % 4], cr = (b[0] - a[0])*(p[1] - a[1]) - (b[1] - a[1])*(p[0] - a[0]);
+      if (cr !== 0) { if (sgn && Math.sign(cr) !== sgn) return false; sgn = Math.sign(cr); } }
+    return true;
+  }
+  function eyePt(e, qi, d) { const v = qRot(qi, d); return v[2] > -.05 ? null : [e.w/2 + e.persp*v[0]/-v[2], e.h/2 - e.persp*v[1]/-v[2]]; }
+
+  /* ---------- labels: one per thing read, pinned where it was seen ---------- */
+  let labels = [], lid = 0;
+  const TRC = new Map(), trQ = [], trBusy = new Set();
+  function place(us, toDir, q, inBox) {
+    const now = performance.now(), seen = new Set();
+    for (const u of us) {
+      const { x0, y0, x1, y1 } = u.bb, pad = (y1 - y0)*.08;
+      let corners = [toDir(x0 - pad, y0 - pad), toDir(x1 + pad, y0 - pad), toDir(x1 + pad, y1 + pad), toDir(x0 - pad, y1 + pad)];
+      { const qi = qConj(q), a = qRot(qi, corners[0]), b = qRot(qi, corners[1]); if (b[0]/-b[2] < a[0]/-a[2]) corners = [corners[1], corners[0], corners[3], corners[2]]; }   // mirrored picture: keep the top-left corner first so text isn't drawn backwards
+      const c = nrm(corners.reduce((a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], [0, 0, 0])), hRad = angle(corners[0], corners[3]), key = keyOf(u.text);
+      if (!key) continue;
+      let best = null, bs = 0;
+      for (const l of labels) { if (seen.has(l)) continue; const a = angle(l.c, c); if (a > Math.max(l.hRad*.8, 1.5*D2R)) continue;
+        const s = sim(l.key, key); if (s > .45 && s > bs) { bs = s; best = l; } }
+      if (best) {
+        const k = .55; best.corners = best.corners.map((o, i) => nrm(o.map((x, j) => x + (corners[i][j] - x)*k))); best.c = nrm(best.c.map((x, j) => x + (c[j] - x)*k)); best.hRad = hRad;
+        if (best.key !== key && (u.conf >= best.conf - 3 || sim(best.key, key) < .8)) {
+          if (sim(best.key, key) < .85) { best.tr = null; best.trAt = 0; best.err = ''; best.lay = null; }
+          best.text = u.text; best.key = key; best.conf = u.conf; best.lines = u.lines.length;
+        }
+        best.hits++; best.seen = now; best.miss = 0; best.rival = null; seen.add(best);
+      } else {
+        // part of something already pinned (a line half out of view, a word the reader dropped): count it as seeing that,
+        // unless the same different words keep turning up there, which means the sign really changed
+        const qi = qConj(q), over = labels.find(o => !seen.has(o) && (inQuad(qi, o.corners, c) || inQuad(qi, corners, o.c)));
+        if (over) {
+          over.rival = over.rival && sim(over.rival.key, key) > .8 ? { key, n: over.rival.n + 1 } : { key, n: 1 };
+          seen.add(over); over.seen = now; over.miss = 0;
+          if (over.rival.n < 3) continue;
+          labels = labels.filter(o => o !== over);
+        }
+        const l = { id: ++lid, text: u.text, key, conf: u.conf, lines: u.lines.length, corners, c, hRad, hits: 1, seen: now, born: now, miss: 0, tr: null, trAt: 0, err: '', lay: null };
+        labels.push(l); seen.add(l);
+      }
+    }
+    for (const l of labels) if (!seen.has(l) && inBox(l.c)) l.miss++;                // looked right at it and it wasn't there
+    labels = labels.filter(l => !(l.miss >= 3 || (l.hits < 2 && l.miss >= 1 && !l.tr) || now - l.seen > 45000));
+    // two labels on top of each other: keep the one seen more
+    labels.sort((a, b) => b.hits - a.hits);
+    labels = labels.filter((l, i) => !labels.slice(0, i).some(o => angle(o.c, l.c) < Math.min(o.hRad, l.hRad)*.5));
+    while (labels.length > 14) labels.pop();
+    for (const l of labels) if (!l.tr && !l.err && (l.hits >= 2 || l.conf >= 88 || G.phase === 'tut')) want(l);
+  }
+
+  /* ---------- translating ---------- */
+  const TX = { pair: '', api: null, mode: '', quota: false, err: '' };
+  async function translator() {
+    const pair = G.from + '>' + G.to; if (TX.pair === pair && TX.mode) return TX;
+    TX.pair = pair; TX.api = null; TX.mode = 'web';
+    try {
+      if ('Translator' in self) {
+        const o = { sourceLanguage: G.from, targetLanguage: G.to }, a = await Translator.availability(o);
+        const use = t => { if (TX.pair === pair) { TX.api = t; TX.mode = 'device'; } };
+        if (a === 'available') use(await Translator.create(o));
+        else if (a !== 'unavailable') Translator.create(o).then(use).catch(() => {});   // the phone fetches the language pack; translate online until it's there
+      }
+    } catch {}
+    return TX;
+  }
+  const unent = s => s.replace(/&#(\d+);/g, (_, n) => String.fromCharCode(+n)).replace(/&quot;/g, '"').replace(/&apos;|&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+  async function translate(text) {
+    const t = await translator();
+    if (t.mode === 'device' && t.api) try { return await t.api.translate(text); } catch { t.mode = 'web'; t.api = null; }
+    if (navigator.onLine === false) throw new Error('offline');
+    const code = x => x === 'zh' ? 'zh-CN' : x;
+    const r = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text.slice(0, 480))}&langpair=${code(G.from)}%7C${code(G.to)}`);
+    const j = await r.json(), out = j && j.responseData && j.responseData.translatedText;
+    if (r.status === 429 || /MYMEMORY WARNING|QUOTA/i.test(out || '') || /quota|limit/i.test(String(j && j.responseDetails))) { TX.quota = true; TX.quotaAt = performance.now(); throw new Error('quota'); }
+    if (!out || +j.responseStatus !== 200) throw new Error('bad');
+    TX.quota = false; return unent(out);
+  }
+  function cached(key) {
+    const p = G.from + '>' + G.to + ':', hit = TRC.get(p + key); if (hit) return hit;
+    for (const [k, v] of TRC) if (k.startsWith(p) && sim(k.slice(p.length), key) > .88) return v;
+    return null;
+  }
+  function want(l) {
+    const c = cached(l.key); if (c) return got(l, c, true);
+    if (!trQ.includes(l) && !trBusy.has(l.key)) trQ.push(l);
+    pump();
+  }
+  function pump() {
+    while (trQ.length && trBusy.size < 2) {
+      const l = trQ.shift(); if (!labels.includes(l) || l.tr) continue;
+      const pair = G.from + '>' + G.to, key = l.key, text = l.text; trBusy.add(key);
+      translate(text).then(out => {
+        TRC.set(pair + ':' + key, out); if (TRC.size > 400) TRC.delete(TRC.keys().next().value);
+        if (pair === G.from + '>' + G.to) for (const o of labels) if (!o.tr && sim(o.key, key) > .88) got(o, out);
+        TX.err = '';
+      }).catch(e => { TX.err = e.message; for (const o of labels) if (o.key === key) { o.err = e.message; o.errAt = performance.now(); } })
+        .finally(() => { trBusy.delete(key); pump(); });
+    }
+  }
+  let lastDing = 0;
+  function got(l, out, quiet) {
+    l.tr = out.trim() || l.text; l.trAt = performance.now(); l.err = ''; l.lay = null;
+    const same = keyOf(l.tr) === l.key;
+    if (!G.recent.length || G.recent[0].src !== l.text) {
+      G.recent = [{ src: l.text, tr: l.tr, to: G.to, same }, ...G.recent.filter(r => r.src !== l.text)].slice(0, 4);
+      if (!quiet && G.phase === 'live') { G.count++; store(); }
+    }
+    if (!quiet && performance.now() - lastDing > 450) { lastDing = performance.now(); tone(880, 0, .06, .03); tone(1320, .06, .08, .025); }
+  }
+
+  /* ---------- the scanning loop ---------- */
+  let busy = false, nextAt = 0, lastFwd = null, spd = 0, sweep = 0, status = '', scans = 0;
+  async function scan() {
+    const m = viewMap(); if (!m) { status = 'cam'; return; }
+    busy = true; scans++;
+    const q = head.q.slice(), lang = G.from;
+    try {
+      const w = await reader();
+      const cw = Math.min(m.vw, m.e.w*BOX.w/m.sc), ch = Math.min(m.vh, m.e.h*BOX.h/m.sc), sx = (m.vw - cw)/2, sy = (m.vh - ch)/2;
+      const s = Math.min(1.8, 1100/cw), dw = Math.round(cw*s), dh = Math.round(ch*s);
+      const bmp = await createImageBitmap(E0.video, sx, sy, cw, ch, { resizeWidth: dw, resizeHeight: dh, resizeQuality: 'high' });
+      const pgm = await prep(bmp);
+      if (G.phase !== 'live' || G.paused || lang !== G.from) return;
+      const { data } = await w.recognize(pgm, {}, { blocks: true, text: false });
+      if (G.phase !== 'live' || G.paused || lang !== G.from) return;
+      const qi = qConj(q), tx = Math.tan(Math.atan(m.e.w*BOX.w/2/m.persp)), ty = Math.tan(Math.atan(m.e.h*BOX.h/2/m.persp));
+      place(units(data, dw, dh), (x, y) => pixDir(m, q, sx + x/s, sy + y/s), q, d => { const v = qRot(qi, d); return v[2] < 0 && Math.abs(v[0]/-v[2]) < tx*.9 && Math.abs(v[1]/-v[2]) < ty*.9; });
+    } catch (e) { if (e && e.message !== 'changed') console.warn('translate scan', e); }
+    finally { busy = false; nextAt = performance.now() + 350; }
+  }
+
+  /* ---------- tutorial practice sign: a sign floating beside you, read with the same reader ---------- */
+  let sign = null;
+  function makeSign() {
+    const [, , , , words] = L(G.from), cv = document.createElement('canvas'); cv.width = 560; cv.height = 300;
+    const c = cv.getContext('2d'); c.fillStyle = '#1f8a4c'; c.beginPath(); c.roundRect(0, 0, 560, 300, 28); c.fill();
+    c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = 8; c.beginPath(); c.roundRect(14, 14, 532, 272, 18); c.stroke();
+    c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    const fs = words.length > 1 ? 72 : 96; c.font = `700 ${fs}px "Space Grotesk", Arial, sans-serif`;
+    let f = fs; for (const t of words) while (c.measureText(t).width > 480 && f > 30) { f -= 4; c.font = `700 ${f}px "Space Grotesk", Arial, sans-serif`; }
+    words.forEach((t, i) => c.fillText(t, 280, 150 + (i - (words.length - 1)/2)*f*1.25));
+    const Y = head.yaw + 24*D2R, ctr = [-Math.sin(Y), 0, -Math.cos(Y)], r = [Math.cos(Y), 0, -Math.sin(Y)], u = [0, 1, 0], W = Math.tan(13*D2R), H = W*300/560;
+    const at = (fx, fy) => nrm([0, 1, 2].map(i => ctr[i] + r[i]*(fx - .5)*2*W + u[i]*(.5 - fy)*2*H));
+    sign = { cv, ctr, at, hold: 0, busy: false, tries: 0, done: false, words };
+  }
+  async function readSign() {
+    sign.busy = true; sign.tries++;
+    let us = [];
+    try {
+      const w = await reader(), bmp = await createImageBitmap(sign.cv), pgm = await prep(bmp);
+      const { data } = await w.recognize(pgm, {}, { blocks: true, text: false });
+      us = units(data);
+    } catch (e) { console.warn('practice sign', e); }
+    if (!us.length && sign.tries >= 2)                      // the reader missed it twice: use the sign's own words so the lesson goes on
+      us = [{ text: sign.words.join(CJK.test(sign.words[0]) ? '' : ' '), bb: { x0: 50, y0: 60, x1: 510, y1: 240 }, conf: 99, lines: sign.words.map(t => ({ t })) }];
+    if (G.phase === 'tut' && sign) { if (us.length) place(us, (x, y) => sign.at(x/560, y/300), head.q, () => false); sign.busy = false; sign.hold = 0; }
+  }
+
+  /* ---------- every frame ---------- */
+  function frame(dt) {
+    if (!G.active) return;
+    const f = head.fwd || qRot(head.q, [0, 0, -1]);
+    if (lastFwd && dt > 0) spd += (angle(lastFwd, f)/dt/D2R - spd)*Math.min(1, dt*8);
+    lastFwd = f.slice(); sweep = (sweep + dt*.9) % 1;
+    const now = performance.now();
+    if (G.phase === 'live') {
+      status = OCR.err ? (OCR.err === 'offline' ? 'offline' : 'load_err') : !OCR.ready ? 'load' : G.paused ? 'paused' : spd > 22 ? 'still' : busy ? 'read' : 'look';
+      if (!viewMap()) status = 'cam';
+      if (!G.paused && !busy && now > nextAt && spd < 22 && !OCR.err) scan();
+      if (OCR.err && now > nextAt) { nextAt = now + 6000; OCR.err = ''; reader().catch(() => {}); }   // try loading again every few seconds
+      for (const l of labels) if (l.err && !l.tr && now - (l.errAt || 0) > (TX.quota ? 600000 : 8000)) { l.err = ''; want(l); }   // out of free translations: try again every 10 minutes
+    }
+    if (G.phase === 'tut' && G.tut === 2 && sign && !sign.done) {
+      const a = angle(f, sign.ctr);
+      if (!sign.busy) sign.hold = a < 9*D2R && spd < 30 ? sign.hold + dt : 0;
+      if (sign.hold > .6 && !sign.busy && !labels.length) readSign();
+      if (labels.some(l => l.tr)) { sign.done = true; tone(784, 0, .1, .05); tone(1175, .1, .16, .05); setTimeout(() => { if (G.phase === 'tut' && G.tut === 2) { G.tut = 3; G.tutDone = true; store(); } }, 1400); }
+    }
+    paint();
+  }
+
+  /* ---------- drawing over the room ---------- */
+  function layout(c, l, w, h) {                           // fit the translation into the label's box (or a little wider)
+    const words = l.tr.split(/\s+/), cj = CJK.test(l.tr), tokens = cj ? [...l.tr.replace(/\s+/g, '')] : words, sep = cj ? '' : ' ';
+    let best = null;
+    for (let n = Math.max(1, l.lines); n <= Math.max(1, l.lines) + 2; n++) {
+      for (let fsz = Math.min(64, h/n*.74); fsz >= 11; fsz -= 1.5) {
+        c.font = `600 ${fsz}px "Space Grotesk", system-ui, sans-serif`;
+        const lines = []; let cur = '';
+        for (const t of tokens) { const tr = cur ? cur + sep + t : t; if (c.measureText(tr).width > w*.94 && cur) { lines.push(cur); cur = t; } else cur = tr; }
+        if (cur) lines.push(cur);
+        const wid = Math.max(...lines.map(x => c.measureText(x).width));
+        if (lines.length <= n && wid <= w*1.7) { const s = { fsz, lines, wid }; if (!best || s.fsz > best.fsz) best = s; break; }
+      }
+    }
+    return best || { fsz: 11, lines: [l.tr], wid: c.measureText(l.tr).width };
+  }
+  function drawLabel(c, e, qi, l, now) {
+    const p0 = eyePt(e, qi, l.corners[0]), p1 = eyePt(e, qi, l.corners[1]), p3 = eyePt(e, qi, l.corners[3]); if (!p0 || !p1 || !p3) return;
+    const ax = p1[0] - p0[0], ay = p1[1] - p0[1], w = Math.hypot(ax, ay), h = Math.hypot(p3[0] - p0[0], p3[1] - p0[1]);
+    if (w < 6 || h < 4 || p0[0] < -w*2 || p0[0] > e.w + w || p0[1] < -h*2 || p0[1] > e.h + h) return;
+    c.save(); c.translate(p0[0], p0[1]); c.rotate(Math.atan2(ay, ax));
+    const age = now - l.seen, fade = age > 30000 ? Math.max(0, 1 - (age - 30000)/15000) : 1;
+    if (!l.tr) {                                         // read, translation on its way: outline the words
+      const pulse = .55 + .35*Math.sin(now/160);
+      c.globalAlpha = fade; c.strokeStyle = l.err ? 'rgba(255,120,130,.9)' : `rgba(46,233,165,${pulse})`; c.lineWidth = 2.5; c.setLineDash([8, 6]);
+      c.beginPath(); c.roundRect(0, 0, w, h, Math.min(10, h*.3)); c.stroke(); c.setLineDash([]);
+      c.fillStyle = l.err ? '#ffb3ba' : '#2ee9a5'; c.font = '600 13px "Space Grotesk", sans-serif'; c.textBaseline = 'bottom';
+      c.fillText(l.err ? (l.err === 'quota' ? 'Free translations used up for today' : 'Couldn’t translate, trying again') : 'Translating' + '.'.repeat(1 + Math.floor(now/300) % 3), 2, -4);
+    } else {
+      const k = 'w' + Math.round(w) + 'h' + Math.round(h);
+      if (!l.lay || l.lay.k !== k) { l.lay = layout(c, l, w, h); l.lay.k = k; }
+      const { fsz, lines, wid } = l.lay, bw = Math.max(w, wid/.94), bh = Math.max(h, lines.length*fsz*1.2 + fsz*.3), bx = (w - bw)/2, by = (h - bh)/2;
+      const pop = Math.min(1, (now - l.trAt)/220); c.globalAlpha = fade*pop;
+      const sc = .92 + .08*pop; c.translate(w/2, h/2); c.scale(sc, sc); c.translate(-w/2, -h/2);
+      c.fillStyle = 'rgba(14,16,28,.88)'; c.beginPath(); c.roundRect(bx, by, bw, bh, Math.min(12, bh*.25)); c.fill();
+      c.fillStyle = '#2ee9a5'; c.fillRect(bx, by + bh*.18, 3, bh*.64);
+      c.fillStyle = '#fff'; c.font = `600 ${fsz}px "Space Grotesk", system-ui, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
+      lines.forEach((t, i) => c.fillText(t, w/2, h/2 + (i - (lines.length - 1)/2)*fsz*1.2));
+    }
+    c.restore();
+  }
+  function drawSign(c, e, qi) {
+    const p0 = eyePt(e, qi, sign.at(0, 0)), p1 = eyePt(e, qi, sign.at(1, 0)), p3 = eyePt(e, qi, sign.at(0, 1));
+    if (!p0 || !p1 || !p3 || Math.min(p0[0], p1[0]) > e.w || Math.max(p0[0], p1[0]) < 0) {    // off to the side: point at it
+      const v = qRot(qi, sign.ctr), left = v[0] < 0, y = e.h/2;
+      c.fillStyle = 'rgba(46,233,165,.95)'; c.font = '700 18px "Space Grotesk", sans-serif'; c.textBaseline = 'middle'; c.textAlign = left ? 'left' : 'right';
+      const x = left ? 18 : e.w - 18; c.beginPath(); c.moveTo(x + (left ? 0 : 0), y); c.lineTo(x + (left ? 16 : -16), y - 12); c.lineTo(x + (left ? 16 : -16), y + 12); c.fill();
+      c.fillText('Practice sign', x + (left ? 24 : -24), y); return;
+    }
+    c.save(); c.setTransform(devicePixelRatio*(p1[0] - p0[0])/560, devicePixelRatio*(p1[1] - p0[1])/560, devicePixelRatio*(p3[0] - p0[0])/300, devicePixelRatio*(p3[1] - p0[1])/300, devicePixelRatio*p0[0], devicePixelRatio*p0[1]);
+    c.shadowColor = 'rgba(0,0,0,.4)'; c.shadowBlur = 20; c.drawImage(sign.cv, 0, 0); c.restore();
+  }
+  const HINT = { still: 'Hold still to read', cam: 'Waiting for the camera', paused: 'Paused', offline: 'The reader needs internet the first time', load_err: 'Couldn’t load the reader. Trying again…' };
+  function drawBrackets(c, e) {
+    const bw = e.w*BOX.w, bh = e.h*BOX.h, x = (e.w - bw)/2, y = (e.h - bh)/2, len = Math.min(bw, bh)*.14;
+    const col = status === 'still' ? '255,213,74' : status === 'paused' ? '255,255,255' : '46,233,165', a = status === 'paused' ? .35 : .85;
+    c.strokeStyle = `rgba(${col},${a})`; c.lineWidth = 3; c.lineCap = 'round'; c.beginPath();
+    for (const [sx, sy] of [[0, 0], [1, 0], [1, 1], [0, 1]]) { const cx = x + sx*bw, cy = y + sy*bh, dx = sx ? -len : len, dy = sy ? -len : len; c.moveTo(cx + dx, cy); c.lineTo(cx, cy); c.lineTo(cx, cy + dy); }
+    c.stroke();
+    if (status === 'read') { const sy = y + bh*sweep, g = c.createLinearGradient(0, sy - 18, 0, sy); g.addColorStop(0, 'rgba(46,233,165,0)'); g.addColorStop(1, 'rgba(46,233,165,.28)'); c.fillStyle = g; c.fillRect(x + 6, sy - 18, bw - 12, 18); }
+    const txt = status === 'load' ? `Getting the ${L(G.from)[1]} reader ready ${Math.round(OCR.prog*100)}%` : HINT[status] || '';
+    if (txt) { c.font = '600 15px "Space Grotesk", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'top'; const tw = c.measureText(txt).width + 24;
+      c.fillStyle = 'rgba(14,16,28,.72)'; c.beginPath(); c.roundRect(e.w/2 - tw/2, y + bh + 10, tw, 28, 14); c.fill(); c.fillStyle = `rgb(${col})`; c.fillText(txt, e.w/2, y + bh + 16); c.textAlign = 'left'; }
+  }
+  function drawEye(e, qi) {
+    if (!G.active || !(G.phase === 'live' || (G.phase === 'tut' && G.tut >= 2))) return;
+    const c = e.actx, now = performance.now(); c.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+    if (G.phase === 'tut' && sign) drawSign(c, e, qi);
+    if (G.phase === 'live' || (G.phase === 'tut' && G.tut === 2)) {
+      if (G.phase === 'tut') status = sign && sign.busy ? 'read' : !OCR.ready && sign && sign.hold > 0 ? 'load' : spd > 30 ? 'still' : 'look';
+      drawBrackets(c, e);
+    }
+    for (const l of labels) drawLabel(c, e, qi, l, now);
+    c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+  }
+
+  /* ---------- the window ---------- */
+  const B = (key, label, cls = '') => `<div class="btnp hit ${cls}" ${k('tr:' + key, `data-act="tr:${key}"`)}>${label}</div>`;
+  const chip = (which) => { const l = L(G[which]); return `<div class="trchip hit" ${k('tr:pick' + which, `data-act="tr:pick:${which}"`)}><small>${which === 'from' ? 'Reading' : 'Into'}</small><b>${l[2]} ${l[1]}</b></div>`; };
+  const pair = () => `<div class="trpair">${chip('from')}<div class="trswap hit" ${k('tr:swap', 'data-act="tr:swap"')}>⇄</div>${chip('to')}</div>`;
+  const TUT = [
+    ['Pick your languages', 'Choose what the signs are written in, and the language you want to read. You can change these any time.'],
+    ['Look at the words', 'Words inside the <b>green corners</b> in the middle of your view get read. Hold your head still for a second and the translation covers the words.'],
+    ['Try it', 'A practice sign is floating to your <b>left</b>. Turn to it and put it inside the green corners.'],
+    ['You’re ready!', 'Translations stay on the words as you turn your head. Look down at this panel to read them bigger, and pinch one to hear it. <b>Pause</b> keeps them still while you read.']];
+  function body() {
+    if (G.phase === 'menu') {
+      const note = TX.quota ? '<p class="trwarn">The free translations are used up for today. They come back tomorrow.</p>' : '';
+      return startHTML({ logo: '<div class="trlogo">Live <i>Translate</i></div>', tag: 'Point at a sign or menu',
+        about: 'Look at a sign or a menu and its translation appears right over the words. Reading happens on your phone. If your phone can’t translate those languages itself, the words are sent online to be translated.', extra: pair() + note,
+        best: G.count ? `Lines translated: <b>${G.count.toLocaleString()}</b>` : 'Nothing translated yet',
+        buttons: [{ key: 'tr:start', act: 'tr:start', label: 'Start', pri: G.tutDone }, { key: 'tr:tut', act: 'tr:tut', label: 'Tutorial', pri: !G.tutDone }] });
+    }
+    if (G.phase === 'pick') {
+      const which = G.pick, other = which === 'from' ? G.to : G.from;
+      return `<div class="trpick"><h2>${which === 'from' ? 'The signs are in…' : 'Translate into…'}</h2><div class="trgrid">${LANGS.filter(l => l[0] !== other).map(l =>
+        `<div class="trlang hit ${G[which] === l[0] ? 'on' : ''}" ${k('tr:l' + l[0], `data-act="tr:set:${l[0]}"`)}><span>${l[2]}</span>${l[1]}</div>`).join('')}</div>
+        <div class="gs-btns">${B('back', 'Back')}</div></div>`;
+    }
+    if (G.phase === 'tut') {
+      const [t, p] = TUT[G.tut];
+      const extra = G.tut === 0 ? pair() : G.tut === 1 ? '<div class="trdemo"><i></i><i></i><i></i><i></i><span>SALIDA</span><b>EXIT</b></div>' : G.tut === 2 ? '<div class="trwait" data-b="trtutstat">Looking for the sign…</div>' : '';
+      const btns = G.tut === 3 ? B('start', 'Start translating', 'pri') + B('menu', 'Main menu') : G.tut === 2 ? B('skip', 'Skip') + B('menu', 'Main menu') : B('next', 'Next', 'pri') + B('menu', 'Main menu');
+      return `<div class="trtut"><div class="trstep">Tutorial · ${G.tut + 1} of ${TUT.length}</div><h2>${t}</h2><p>${p}</p>${extra}<div class="gs-btns">${btns}</div></div>`;
+    }
+    // live
+    const list = G.recent.length ? G.recent.map((r, i) => `<div class="tritem hit" ${k('tr:say' + i, `data-act="tr:say:${i}"`)}><b>${esc(r.tr)}</b><small>${esc(r.src)}${r.same ? ' · already in ' + L(r.to)[1] : ''}</small></div>`).join('')
+      : `<div class="trempty">Look at some printed words. Their translation shows up over them, and here.</div>`;
+    return `<div class="trlive"><div class="trtop"><i class="trdot"></i><span data-b="trstat">Starting…</span><span class="sp"></span><span class="trmini">${L(G.from)[2]} → ${L(G.to)[2]}</span></div>
+      <div class="trlist">${list}</div>
+      <div class="trbtns">${B('pause', G.paused ? '▶ Resume' : '⏸ Pause', G.paused ? 'pri' : '')}${B('clear', 'Clear')}${B('swap2', '⇄ Swap')}${B('menu', 'Done')}</div></div>`;
+  }
+  const memo = { body: null, stat: null };
+  function paint() {
+    const h = body(); if (h !== memo.body) { memo.body = h; bindHTML('trbody', h); }
+    if (G.phase === 'live') {
+      const t = status === 'load' ? `Getting the ${L(G.from)[1]} reader ready (${Math.round(OCR.prog*100)}%)…` : { read: 'Reading…', look: labels.length ? 'Translating what you see' : 'Looking for words',
+        paused: 'Paused: the translations stay where they are' }[status] || HINT[status] || '';
+      const quota = TX.quota ? ' · free translations used up for today' : TX.err === 'offline' ? ' · translating needs internet' : '';
+      bind('trstat', t + quota);
+      const st = status === 'still' || status === 'load' ? 'amber' : status === 'paused' ? 'off' : 'on';
+      if (st !== memo.stat) { memo.stat = st; $$('.trdot').forEach(x => x.dataset.s = st); }
+    }
+    if (G.phase === 'tut' && G.tut === 2) bind('trtutstat', sign && sign.done ? 'Got it! ✓' : sign && (sign.busy || labels.length) ? (OCR.ready ? 'Reading the sign…' : `Getting the reader ready ${Math.round(OCR.prog*100)}%…`) : sign && sign.hold > 0 ? 'Hold still…' : 'Looking for the sign…');
+  }
+  function toLive() {
+    G.phase = 'live'; G.paused = false; labels = []; nextAt = performance.now() + 400;
+    const w = WIN.transl; placeInFront(w); w.pitch = clamp(head.pitch - 34*D2R, -70*D2R, 10*D2R);    // tuck the panel below your view: the words you're reading stay clear
+    toast('Look down to see this panel'); reader().catch(() => {}); translator();
+  }
+  function toMenu() { G.phase = 'menu'; labels = []; sign = null; G.paused = false; const w = WIN.transl; if (w.open) placeInFront(w); }
+  function act(v) {
+    audio();
+    const [a, b] = [v.split(':')[0], v.split(':').slice(1).join(':')];
+    switch (a) {
+      case 'start': tone(660, 0, .06); tone(990, .06, .08); return toLive();
+      case 'tut': G.phase = 'tut'; G.tut = 0; labels = []; sign = null; return;
+      case 'next':
+        G.tut = Math.min(3, G.tut + 1);
+        if (G.tut === 2) { labels = []; makeSign(); const w = WIN.transl; w.pitch = clamp(head.pitch - 30*D2R, -70*D2R, 10*D2R); reader().catch(() => {}); translator(); }
+        return;
+      case 'skip': G.tut = 3; G.tutDone = true; store(); labels = []; return;
+      case 'menu': return toMenu();
+      case 'pick': G.back = G.phase === 'tut' ? 'tut' : 'menu'; G.pick = b; G.phase = 'pick'; return;
+      case 'back': G.phase = G.back || 'menu'; return;
+      case 'set': G[G.pick] = b; if (G.from === G.to) G[G.pick === 'from' ? 'to' : 'from'] = b === 'en' ? 'es' : 'en';
+        store(); TX.pair = ''; TX.quota = false; G.phase = G.back || 'menu'; if (G.pick === 'from') reader().catch(() => {}); return;
+      case 'swap': case 'swap2': [G.from, G.to] = [G.to, G.from]; store(); TX.pair = ''; labels = []; G.recent = []; if (G.phase === 'live') { reader().catch(() => {}); toast(`${L(G.from)[1]} → ${L(G.to)[1]}`); } return;
+      case 'pause': G.paused = !G.paused; tone(G.paused ? 520 : 780, 0, .06); return;
+      case 'clear': labels = []; G.recent = []; return;
+      case 'say': { const r = G.recent[+b]; if (!r || !window.speechSynthesis) return;
+        try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(r.tr); u.lang = r.to; u.rate = 1; speechSynthesis.speak(u); } catch {} return; }
+    }
+  }
+  function opened() { G.active = true; memo.body = memo.stat = null; if (G.phase !== 'menu') toMenu(); reader().catch(() => {}); }    // start fetching the reader while you look at the menu
+  function closed() { G.active = false; labels = []; sign = null; G.phase = 'menu'; try { speechSynthesis.cancel(); } catch {}
+    for (const e of eyes) { const c = e.actx; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, e.ar.width, e.ar.height); } }
+  const html = () => `<div class="win trw"><div class="trbody" data-b="trbody"></div></div>${WCTL('transl')}`;
+  return { html, act, opened, closed, frame, drawEye, G, get labels() { return labels; }, get live() { return G.active && (G.phase === 'live' || (G.phase === 'tut' && G.tut === 2)); },
+    _t: { units, clean, keyOf, sim, place, pixDir, viewMap, reader, translate, prepWorker } };
+})();
 
 const ALIGN = (() => {
   let m = null;
@@ -7138,6 +8114,7 @@ const WIN = {
     Hand tracking: MediaPipe by Google, Apache-2.0<br>
     Smart brain: WebLLM by MLC AI, Apache-2.0, running Qwen2.5-0.5B by Alibaba Cloud, Apache-2.0<br>
     oCube solver: cubejs by Petri Lehtinen and Ludovic Fernandez, MIT<br>
+    Text reading in Live Translate: Tesseract.js and Tesseract OCR, Apache-2.0<br>
     Element data: Periodic-Table-JSON by Bowserinator, CC BY-SA 3.0, from Wikipedia<br>
     Iron Meridian: three.js, cannon-es and PeerJS, MIT<br>
     Fonts: Space Grotesk, JetBrains Mono, Fraunces, Press Start 2P, IBM Plex, Saira, SIL Open Font License<br>
@@ -7184,6 +8161,8 @@ Object.assign(WIN, {
   draw: { html: () => DRAW.html() },
   cube: { html: () => CUBE.html() },
   egg: { html: () => EGG.html() },
+  gsays: { html: () => GS.html() },
+  transl: { html: () => TR.html() },
   uapp: { html: () => `<div class="win uappw"><div class="uapp" data-b="uapp"></div><div class="uerr" data-b="uerr"></div></div>${WCTL('uapp')}` },
   bmmenu: { html: () => `<div class="win gsw"><div data-b="bmmenu"></div></div>` },
   bmbar: { html: () => BUILD.barHTML() },
@@ -7238,7 +8217,7 @@ Object.assign(WIN, {
         <div class="pill hit" ${k('th:smaller', 'data-act="th:smaller"')}>−</div><div class="pill hit" ${k('th:bigger', 'data-act="th:bigger"')}>+</div>
         <div class="btnp hit pri" ${k('th:imm', 'data-act="th:imm"')}>Immersive</div></div></div>
   </div>${WCTL('theater')}` },
-  thimm: { noGlass: true, dist: TH.D_IMM, html: () => `<div class="win thimmw"><video playsinline data-thvi></video><div class="thyt" data-thyti></div><div class="thshield" data-on="thyton" ${k('thi:shield', 'data-act="th:tap"')}><div class="thwait" data-on="thytwait"><i></i>Loading YouTube…</div></div></div>` },
+  thimm: { noGlass: true, dist: TH.D_IMM, html: () => `<div class="win thimmw"><video playsinline data-thvi></video><div class="thyt" data-thyti></div><div class="thtap" ${k('thi:tap', 'data-act="th:tap"')}></div><div class="thshield" data-on="thyton" ${k('thi:shield', 'data-act="th:tap"')}><div class="thwait" data-on="thytwait"><i></i>Loading YouTube…</div></div></div>` },
   thbar: { noGlass: true, html: () => `<div class="win thbarw"><div class="thtitle" data-b="thcap"></div>
     <div class="thscrub"><i data-fill="thprog"></i>${TH.segs('thbs:')}</div>
     <div class="throw"><div class="pill hit" ${k('thb:back', 'data-act="th:back"')}>−10</div><div class="pill hit thpbig" ${k('thb:pp', 'data-act="th:pp"')} data-b="thpp">${ICON.pause}</div><div class="pill hit" ${k('thb:fwd', 'data-act="th:fwd"')}>+10</div>
@@ -7260,7 +8239,7 @@ for (const [id, w] of Object.entries(WIN)) {
   Object.assign(w, { id, yaw: 0, pitch: 0, s: 1, open: false, els: [], layers: [] });
   for (const e of eyes) {
     const el = document.createElement('div'); el.className = 'obj wrapping' + (id === 'home' ? ' home' : ''); el.dataset.win = id;
-    el.innerHTML = '<div class="cl">'.repeat(4) + w.html() + '</div>'.repeat(4);   // one clip layer per window in front
+    el.innerHTML = '<div class="cl">'.repeat(4) + w.html() + '</div>'.repeat(4) + '<div class="wtoast" data-b="toast"></div>';   // one clip layer per window in front; the toast sits just under the window
     // each window gets its own 3D layer, so windows stack by focus order instead of cutting through each other
     const root = document.createElement('div'); root.className = 'camroot'; root.appendChild(el); e.vp.appendChild(root); e.roots.push(root); w.els.push(el);
   }
@@ -7274,7 +8253,24 @@ const cls = (key, c, on) => keyed(key).forEach(x => x.classList.toggle(c, on));
 const onFlag = (f, on) => $$(`[data-on="${f}"]`).forEach(x => x.classList.toggle('on', on));
 const fill = (f, pct) => $$(`[data-fill="${f}"]`).forEach(x => x.style.width = pct + '%');
 let toastT;
-function toast(m, ms = 1900) { bind('toast', m); $$('.etoast').forEach(x => x.classList.add('on')); clearTimeout(toastT); toastT = setTimeout(() => $$('.etoast').forEach(x => x.classList.remove('on')), ms); }
+// The window a toast goes under: the one you're using, if you're looking near it. Otherwise it floats in front of you.
+function toastHost() {
+  try { WIN.home; zlist.length; front; } catch { return null; }   // a toast during startup, before the windows exist
+  const ok = w => w && w.open && w.els && w.els[0] && !w.els[0].classList.contains('hidden') && !w.els[0].classList.contains('dim') && angleTo(w) < 40*D2R;
+  if (WIN.home && WIN.home.open && ok(WIN.home)) return WIN.home;
+  if (ok(front)) return front;
+  let best = null, ba = 1e9;
+  for (const w of zlist) if (ok(w)) { const a = angleTo(w); if (a < ba) { ba = a; best = w; } }
+  return best;
+}
+function toast(m, ms = 1900) {
+  bind('toast', m);
+  const host = toastHost();
+  $$('.wtoast.on').forEach(x => x.classList.remove('on'));
+  $$('.etoast').forEach(x => x.classList.toggle('on', !host));
+  if (host) for (const el of host.els) { const t = el.querySelector(':scope > .wtoast'); if (t) t.classList.add('on'); }
+  clearTimeout(toastT); toastT = setTimeout(() => $$('.etoast.on, .wtoast.on').forEach(x => x.classList.remove('on')), ms);
+}
 
 /* ================= window state ================= */
 let front = null;
@@ -7310,12 +8306,14 @@ function openWin(id) {
   if (id === 'draw') DRAW.opened();
   if (id === 'cube') CUBE.opened();
   if (id === 'egg') EGG.opened();
+  if (id === 'gsays') GS.opened();
+  if (id === 'transl') TR.opened();
   if (id === 'envs') refreshEnvs();
   if (id === 'elements') EL.opened();
   if (id === 'pet') PET.opened();
 }
 function showHome() { if (locked() || SU.active || USERS.blocking) return; const h = WIN.home; placeInFront(h, -4*D2R); h.open = true; front = null; }
-function closeWin(id) { WIN[id].open = false; unfocus(WIN[id]); if (id === 'egg') EGG.closed(); if (id === 'uapp') UAPP.closed(); if (id === 'photos') closeViewer(); if (id === 'notes') stopDictation(); if (id === 'states') ST.closed(); if (id === 'theater') TH.closed(); if (id === 'web') WEB.closed(); if (id === 'siri') SIRI.closed(); if (id === 'users') USERS.closed(); if (id === 'solar') SS.closed(); if (id === 'dino') DINO.closed(); if (id === 'focus') FOCUS.closed(); if (id === 'draw') DRAW.closed(); if (id === 'cube') CUBE.closed(); if (id === 'elements' || id === 'elinfo') EL.closed(id); if (id === 'thimm' || id === 'thbar') TH.exitImm(); }
+function closeWin(id) { WIN[id].open = false; unfocus(WIN[id]); if (id === 'egg') EGG.closed(); if (id === 'gsays') GS.closed(); if (id === 'transl') TR.closed(); if (id === 'uapp') UAPP.closed(); if (id === 'photos') closeViewer(); if (id === 'notes') stopDictation(); if (id === 'states') ST.closed(); if (id === 'theater') TH.closed(); if (id === 'web') WEB.closed(); if (id === 'siri') SIRI.closed(); if (id === 'users') USERS.closed(); if (id === 'solar') SS.closed(); if (id === 'dino') DINO.closed(); if (id === 'focus') FOCUS.closed(); if (id === 'draw') DRAW.closed(); if (id === 'cube') CUBE.closed(); if (id === 'elements' || id === 'elinfo') EL.closed(id); if (id === 'thimm' || id === 'thbar') TH.exitImm(); }
 
 /* ================= screen lock (pattern) ================= */
 const LK = { cfg: null, mode: 'off', first: null, path: [], fails: 0, until: 0, fromSettings: false };
@@ -7597,7 +8595,9 @@ const SND = (() => {
   function place(p, m) { if (!m) return; const t = ac.currentTime;
     if (p.positionX) { p.positionX.setTargetAtTime(m[0], t, .03); p.positionY.setTargetAtTime(m[1], t, .03); p.positionZ.setTargetAtTime(m[2], t, .03); } else p.setPosition(...m); }
   // a window's place in metres (windows keep it in millimetres)
-  const winPos = id => () => { const w = WIN[id]; return w && w.pos ? w.pos.map(x => x/1000) : null; };
+  // the cinema screen hangs 14 m away; its sound is placed 4 m out in the same direction so it stays as loud as before
+  const winPos = id => () => { const w = WIN[id]; if (!w || !w.pos) return null; const p = w.pos.map(x => x/1000);
+    if (id !== 'thimm') return p; const k = Math.min(1, 4/(Math.hypot(...p) || 1)); return p.map(x => x*k); };
   // where a one-off sound should go: a fresh panner at m (metres), or the plain output when 3D sound is off
   function at(m) { if (!audio()) return null; if (!on() || !m) return ac.destination; const p = panner(); p.positionX ? (p.positionX.value = m[0], p.positionY.value = m[1], p.positionZ.value = m[2]) : p.setPosition(...m); return p; }
   // a lasting sound that follows something (a window, a pet): one input that's re-placed every frame
@@ -7790,6 +8790,8 @@ function act(a, el) {
     case 'draw': return DRAW.act(v);
     case 'cube': return CUBE.act(v);
     case 'egg': return EGG.act(v);
+    case 'gs': return GS.act(v);
+    case 'tr': return TR.act(v);
     case 'build': return BUILD.act(v);
     case 'rerunsetup': return SU.begin();
     case 'close': return closeWin(v);
@@ -8281,7 +9283,7 @@ const GES = (() => {
 GES.on(ev => {
   if (ev.name !== 'open') return;
   if (CUBE.realOn) return;                                 // open hands drive the puzzle timer
-  if (locked() || MC.active || DD.active || ESC.active || RD.active || BP.active || WAR.active || BUILD.active || DRAW.drawing || BUILD.holding || CUBE.dragging || EGG.playing || TH.imm || (typeof PET !== 'undefined' && PET.active) || (typeof SS !== 'undefined' && SS.active && SS.handsBusy)) return;
+  if (locked() || MC.active || DD.active || ESC.active || RD.active || BP.active || WAR.active || BUILD.active || DRAW.drawing || BUILD.holding || CUBE.dragging || EGG.playing || TH.imm || (typeof PET !== 'undefined' && PET.active) || (typeof SS !== 'undefined' && SS.active && SS.handsBusy) || (typeof GS !== 'undefined' && GS.playing)) return;
   if (!WIN.home.open) { showHome(); toast('Home'); }
 });
 
@@ -9733,7 +10735,7 @@ function loop() {
   const nowT = performance.now(), dt = Math.min(.05, (nowT - lastT)/1000); lastT = nowT;
   updateHead(); pollPad(); track(); trackLap(); bootTick(); TRK.frame(dt); SND.tick();
   if (act0.mode === 'game' && !act0.walking && nowT - act0.gameT > 260) { act0.walking = true; MC.setWalk(1); }
-  MC.frame(dt); DD.frame(dt); TH.frame(dt); SS.frame(dt); PET.frame(dt); ESC.frame(dt); RD.frame(dt); DINO.frame(dt); EL.frame(dt); BP.frame(dt); WAR.frame(dt); FOCUS.frame(dt); DRAW.frame(dt); BUILD.frame(dt); CUBE.frame(dt); EGG.frame(dt); UAPP.tick(dt); ORB.frame(dt);
+  MC.frame(dt); DD.frame(dt); TH.frame(dt); SS.frame(dt); PET.frame(dt); ESC.frame(dt); RD.frame(dt); DINO.frame(dt); EL.frame(dt); BP.frame(dt); WAR.frame(dt); FOCUS.frame(dt); DRAW.frame(dt); BUILD.frame(dt); CUBE.frame(dt); EGG.frame(dt); GS.frame(dt); TR.frame(dt); UAPP.tick(dt); ORB.frame(dt);
   if (!act0.src) aim = computeAim();
   twoHands();
   render();
@@ -9744,6 +10746,7 @@ function loop() {
     e.ret.classList.toggle('pinch', pinching && act0.by !== 'point'); e.ret.classList.toggle('hov', !!hovKey && !pinching && aim.by === 'head');
     e.ret.classList.toggle('dim', aim.by === 'point'); e.ret.classList.toggle('hold', !!holding);
     drawEnv(e, qi); DD.drawEye(e, qi); WAR.drawEye(e, qi); ESC.drawEye(e); RD.drawEye(e, qi); SS.drawEye(e, qi); FOCUS.drawEye(e, qi); SU.drawEye(e, qi); ALIGN.drawEye(e, qi); LENS.drawEye(e); DINO.drawEye(e, qi); BUILD.drawEye(e, qi); PET.drawEye(e, qi); EL.drawEye(e, qi); DRAW.drawEye(e, qi); CUBE.drawEye(e, qi); BP.drawEye(e, qi); TH.overlay(e);
+    TR.drawEye(e, qi);                                     // translations sit on the room, after the other games' drawing
   }
   if (GL.ok) GL.frame(qi, glassWins);
   else for (const e of eyes) if (e.on && S.env !== 'reality') { /* 2D fallback shows env canvas */ e.env.style.display = 'block'; } else e.env.style.display = 'none';
@@ -10118,7 +11121,7 @@ layout(); syncSettings();
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { stopDictation(); if (CAM.rec) stopRecording(); } });
 
 /* test hooks */
-window.__ov = { WEB, SIRI, LLM, SND, VOICE, GES, CUBE, EGG, UAPP, CUBECORE, PYRACORE, LENS, UP, MUS, HW, SU, FOCUS, DRAW, BUILD, get handSrcs() { return handSrcs; }, qRot, WAR, DINO, EL, BP, TRK, ESC, RD, PET, SS, GES, DD, ST, TH, get LAP() { return LAP; }, get lapSrc() { return lapSrc; }, get stream() { return stream; }, MC, zlist, head, WIN, S, eyes, act0, pz, LK, CAM, V, NT, GL, setOrient: (a, b, g) => onOrient({ alpha: a, beta: b, gamma: g }), hands: processHands, recenter, act, showHome, showLock,
+window.__ov = { WEB, SIRI, LLM, SND, VOICE, GES, CUBE, EGG, GS, UAPP, CUBECORE, PYRACORE, LENS, UP, MUS, HW, SU, FOCUS, DRAW, BUILD, get handSrcs() { return handSrcs; }, qRot, WAR, DINO, EL, BP, TRK, ESC, RD, PET, SS, GES, DD, ST, TH, get LAP() { return LAP; }, get lapSrc() { return lapSrc; }, get stream() { return stream; }, MC, zlist, head, WIN, S, eyes, act0, pz, LK, CAM, V, NT, GL, setOrient: (a, b, g) => onOrient({ alpha: a, beta: b, gamma: g }), hands: processHands, recenter, act, showHome, showLock,
   get media() { return media; }, get notes() { return notes; }, get noteSel() { return noteSel; },
   get hover() { return hovKey; }, get aim() { return { by: aim.by, key: aim.el && aim.el.dataset.k }; }, state: () => ({ count, playing, zoom: S.zoom, env: S.env, locked: locked(), lockMode: LK.mode }) };
 }
