@@ -221,6 +221,18 @@ body.gl .win{background:transparent;box-shadow:0 28px 60px rgba(0,0,0,.28)}
 .lockw .msg{min-height:22px;margin-top:6px;color:var(--dim);font-size:15px}
 .lockw .msg.err{color:#ffb3ba}
 .lockw .msg.ok{color:var(--mint)}
+.lkusers{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:12px 0 2px}
+.lkusers:empty{display:none}
+.lku{display:flex;flex-direction:column;align-items:center;gap:3px;width:84px;padding:9px 4px 7px;border-radius:16px;background:rgba(255,255,255,.07);border:2px solid transparent;transition:background .15s,border-color .15s,transform .15s}
+.lku i{font-style:normal;font-size:30px;line-height:1}
+.lku span{font-size:13px;max-width:78px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--dim)}
+.lku.on{border-color:var(--mint);background:rgba(46,233,165,.14)}
+.lku.on span{color:#fff;font-weight:600}
+.lku.add i{color:var(--mint)}
+.lockw.pick .lku{width:84px;padding:14px 4px 10px}
+.lockw.pick .lku i{font-size:40px}
+.lockw.pick .lkusers{margin:18px 0 8px}
+.lockw.pick .pgrid3,.lockw.pick .lockbtns:empty{display:none}
 .pgrid3{position:relative;width:300px;height:300px;margin:14px auto 6px;border-radius:24px}
 .pgrid3 svg.lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .pdot{position:absolute;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;display:grid;place-items:center}
@@ -785,7 +797,7 @@ body.mcplay .ghud{display:block}
 .vubrain{margin-top:10px;font-size:14px;color:#cfc2ff}.vubrain:empty{display:none}
 .vusub{color:var(--dim);font-size:13px;margin:10px 2px 0;line-height:1.4}.vusub.mint{color:var(--mint);margin-top:2px}
 .vuh{margin:2px 0 8px;font:650 20px var(--disp)}
-.vuname{height:50px;font-size:20px}.vuname.ph .ytq{color:var(--dim)}.vuemo1{font-size:24px;margin-right:4px}
+.vuname{height:50px;font-size:20px}.vuname.vuph .ytq{color:var(--dim)}.vuemo1{font-size:24px;margin-right:4px}
 .vuemos{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.vue{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:24px;background:rgba(255,255,255,.07)}.vue.on{background:rgba(46,233,165,.28);box-shadow:inset 0 0 0 2px var(--mint)}.vue.hov{background:rgba(255,255,255,.2)}
 .vubr{display:flex;gap:12px;align-items:flex-start;margin-top:10px;padding:11px 13px;border-radius:14px;background:rgba(123,79,255,.15);font-size:14.5px}.vubr i{font-style:normal;font-size:20px;line-height:1}.vubr small{display:block;color:var(--dim);font-size:12.5px;margin-top:2px}.vubr.on{background:rgba(123,79,255,.3)}.vubr.off{opacity:.55}.vubr.hov{filter:brightness(1.2)}
 .vubtns{display:flex;gap:10px;justify-content:flex-end;margin-top:12px}.vubtns .btnp{min-width:120px;text-align:center}
@@ -911,7 +923,13 @@ body.mcplay .ghud{display:block}
   IDBFactory.prototype.deleteDatabase = function (n) { return rawDel.call(this, DBS.includes(String(n)) ? dbOf(String(n), curId) : n); };
 
   const find = id => reg.users.find(u => u.id === id);
+  // someone who already drew their pattern on the start screen and picked another user: that user's next start skips the lock once
+  let passed = false; try { passed = sessionStorage.getItem('ov-pass') === curId; sessionStorage.removeItem('ov-pass'); } catch {}
   window.OVU = {
+    passed,
+    pass(id) { try { sessionStorage.setItem('ov-pass', id); } catch {} },
+    // any user's screen lock, read without switching to them
+    lockOf(id) { try { return JSON.parse(rget(pre(id) + 'ovision-lock') || 'null'); } catch { return null; } },
     get users() { return reg.users.map(u => ({ ...u })); },
     get cur() { const u = find(reg.cur); return u ? { ...u } : null; },
     get fresh() { return !reg.users.length; },
@@ -8121,6 +8139,7 @@ const WIN = {
     oVision includes GPL-3.0 code, and its full source is available on GitHub. Full notices: THIRD_PARTY_NOTICES.txt</div></div>${WCTL('about')}` },
   lock: { html: () => `<div class="win lockw"><svg class="lg" viewBox="0 0 1024 1024">${LOGO_STATIC}</svg>
     <h2 data-b="locktitle">oVision UnPro</h2><div class="msg" data-b="lockmsg"></div>
+    <div class="lkusers" data-b="lockusers"></div>
     <div class="pgrid3" ${k('lockgrid')} data-lockgrid><svg class="lines" viewBox="0 0 300 300" data-b="locklines"></svg>${PDOTS}</div>
     <div class="lockbtns" data-b="lockbtns"></div></div>` },
 };
@@ -8338,17 +8357,45 @@ function drawPath(bad = false) {
   $$('[data-lockgrid]').forEach(g => g.classList.toggle('bad', bad));
 }
 function clearPath(delay = 0) { setTimeout(() => { LK.path = []; drawPath(); }, delay); }
+/* the start screen lists every user: pinch yours, then draw your own pattern. Each user's pattern is kept with their things. */
+const lkU = () => { const U = window.OVU; return U && !U.fresh && U.cur ? U : null; };
+const lkMe = () => { const U = lkU(); return !U || !LK.who || LK.who === U.cur.id; };
+const lkWho = () => { const U = lkU(); return U && U.users.find(u => u.id === (LK.who || U.cur.id)); };
+const lkCfg = () => lkMe() ? LK.cfg : lkU().lockOf(LK.who);
+function lockUsers() {
+  const U = lkU(), show = U && (LK.mode === 'locked' || LK.mode === 'pick');
+  $$('.lockw').forEach(x => x.classList.toggle('pick', LK.mode === 'pick'));
+  if (!show) return bindHTML('lockusers', '');
+  bindHTML('lockusers', U.users.map(u => `<div class="lku hit ${u.id === LK.who ? 'on' : ''}" ${k('lk:who:' + u.id, `data-act="lk:who:${u.id}"`)}><i>${esc(u.emoji)}</i><span>${esc(u.name)}</span></div>`).join('')
+    + `<div class="lku add hit" ${k('lk:new', 'data-act="lk:new"')}><i>＋</i><span>New user</span></div>`);
+}
 function showLock(mode) {
   LK.mode = mode; LK.path = []; drawPath();
+  if (lkU() && !LK.who) LK.who = lkU().cur.id;
   for (const w of Object.values(WIN)) if (w.id !== 'lock') { if (w.id === 'home') w.open = false; }
   const L = WIN.lock; placeInFront(L); L.open = true; focusWin(L);
-  if (mode === 'setup1') lockUI(SU.lockStep ? 'Last step: set a screen lock' : 'Set a screen lock', 'Connect at least 4 dots', '', [LK.fromSettings ? ['cancel2', 'Cancel'] : ['skip', 'Not now']]);
+  const who = lkWho(), many = lkU() && lkU().users.length > 1;
+  if (mode === 'setup1') lockUI(SU.lockStep ? 'Last step: set a screen lock' : who && many ? `${who.emoji} ${who.name}: set your screen lock` : 'Set a screen lock', 'Connect at least 4 dots', '', [LK.fromSettings ? ['cancel2', 'Cancel'] : ['skip', 'Not now']]);
   if (mode === 'setup2') lockUI('Confirm your pattern', 'Draw the same pattern again', '', [['restart', 'Start over']]);
-  if (mode === 'locked') lockUI('oVision UnPro is locked', 'Draw your pattern to unlock', '', [['forgot', 'Forgot pattern?']]);
+  if (mode === 'locked') lockUI(who && many ? `${who.emoji} ${who.name}` : 'oVision UnPro is locked', 'Draw your pattern to unlock', '', [['forgot', 'Forgot pattern?']]);
+  if (mode === 'pick') lockUI('Who’s using oVision?', 'Pinch your name', '', []);
+  lockUsers();
   stopDictation();
 }
+// a user was picked on the start screen (and drew their pattern, if they have one)
+function lockGo(id) {
+  const U = lkU();
+  if (!U || id === U.cur.id) {
+    if (LK.cfg && (LK.cfg.hash || LK.cfg.off)) return unlock();
+    if (SU.needed()) { LK.mode = 'off'; WIN.lock.open = false; unfocus(WIN.lock); LK.who = null; return SU.begin(); }
+    LK.who = null; return showLock('setup1');
+  }
+  const u = U.users.find(x => x.id === id); if (!u) return;
+  U.pass(id); U.switchTo(id); lockUI(`Hi ${u.name}!`, 'Opening your oVision…', 'ok'); drawPath();
+  setTimeout(() => location.replace(location.pathname + '?vr'), 500);
+}
 function unlock(msg) {
-  LK.mode = 'off'; LK.fromSettings = false; syncSettings(); WIN.lock.open = false; unfocus(WIN.lock); LK.fails = 0;
+  LK.mode = 'off'; LK.fromSettings = false; LK.who = null; syncSettings(); WIN.lock.open = false; unfocus(WIN.lock); LK.fails = 0;
   showHome(); if (msg) toast(msg); SU.lockDone();
   if (SU.needed() && !SU.active) SU.begin();
 }
@@ -8384,19 +8431,31 @@ async function submitPattern() {
   }
   if (LK.mode === 'locked') {
     if (Date.now() < LK.until) { clearPath(); return; }
-    if ((await hashPattern(p, LK.cfg.salt)) === LK.cfg.hash) { lockUI('Unlocked', '', 'ok'); drawPath(); setTimeout(() => unlock(), 350); return; }
+    const cfg = lkCfg(), who = lkWho(), many = lkU() && lkU().users.length > 1;
+    if (!cfg || !cfg.hash) return;
+    if ((await hashPattern(p, cfg.salt)) === cfg.hash) { lockUI('Unlocked', '', 'ok'); drawPath(); const id = LK.who; setTimeout(() => lockGo(id), 350); return; }
     LK.fails++; drawPath(true); clearPath(900);
     if (LK.fails >= 5) { LK.until = Date.now() + 30000; LK.fails = 0; }
-    lockUI('oVision UnPro is locked', LK.until > Date.now() ? 'Too many tries. Wait 30 seconds' : `Wrong pattern (${5 - LK.fails} tries left before a pause)`, 'err', [['forgot', 'Forgot pattern?']]);
+    lockUI(who && many ? `${who.emoji} ${who.name}` : 'oVision UnPro is locked', LK.until > Date.now() ? 'Too many tries. Wait 30 seconds' : `Wrong pattern (${5 - LK.fails} tries left before a pause)`, 'err', [['forgot', 'Forgot pattern?']]);
   }
 }
 function lockAction(v) {
   if (v === 'skip') { LK.cfg = { off: true }; localStorage.setItem('ovision-lock', JSON.stringify(LK.cfg)); unlock('You can set a lock later in Settings'); }
   if (v === 'restart') { LK.first = null; showLock('setup1'); }
-  if (v === 'forgot') lockUI('Forgot your pattern?', 'Resetting erases oVision UnPro photos, videos and notes on this phone, then lets you set a new pattern.', 'err', [['cancel', 'Cancel'], ['erase', 'Erase and reset', 'warn']]);
-  if (v === 'cancel') showLock('locked');
+  if (v === 'forgot') { const who = lkWho(), many = lkU() && lkU().users.length > 1;
+    lockUI('Forgot your pattern?', who && many ? `Resetting erases all of ${who.name}’s oVision things on this phone (photos, videos, music, notes, games, chats), then lets them set a new pattern. Other users are not touched.`
+      : 'Resetting erases oVision UnPro photos, videos and notes on this phone, then lets you set a new pattern.', 'err', [['cancel', 'Cancel'], ['erase', 'Erase and reset', 'warn']]); lockUsers(); }
+  if (v === 'cancel') showLock(lkCfg() && lkCfg().hash ? 'locked' : 'pick');
   if (v === 'cancel2') { LK.fromSettings = false; unlock(); }
-  if (v === 'erase') eraseAll();
+  if (v === 'erase') { if (lkMe()) eraseAll(); else { const id = LK.who; lkU().clear(id); lockGo(id); } }
+  if (v.startsWith('who:')) {     // a name pinched on the start screen
+    const id = v.slice(4), U = lkU(); if (!U || !U.users.some(u => u.id === id)) return;
+    if (Date.now() < LK.until && id !== LK.who) return toast('Too many tries. Wait 30 seconds');
+    LK.who = id; const c = lkCfg();
+    if (c && c.hash) return showLock('locked');
+    lockGo(id);                   // no pattern: straight in
+  }
+  if (v === 'new') USERS.addFromLock();
 }
 async function eraseAll() {
   try { await DB.clear(); } catch {}
@@ -8846,7 +8905,7 @@ function render() {
   }
   glassWins = [];
   for (const w of Object.values(WIN)) {
-    const vis = w.open && angleTo(w) < 100*D2R && (!locked() || w.id === 'lock') && (!MC.active || w.id.startsWith('mc') || w.id === 'lock') && (!DD.active || w.id.startsWith('dd') || w.id === 'lock') && (!TH.imm || w.id === 'thimm' || w.id === 'thbar' || w.id === 'lock') && (!ESC.active || w.id.startsWith('esc') || w.id === 'lock') && (!RD.active || w.id.startsWith('rd') || w.id === 'lock') && (!BP.active || w.id.startsWith('bp') || w.id === 'lock') && (!WAR.active || w.id.startsWith('war') || w.id === 'lock') && (!BUILD.active || w.id.startsWith('bm') || w.id === 'lock');
+    const vis = w.open && angleTo(w) < 100*D2R && (!locked() || w.id === 'lock' || (w.id === 'users' && USERS.overLock)) && (!MC.active || w.id.startsWith('mc') || w.id === 'lock') && (!DD.active || w.id.startsWith('dd') || w.id === 'lock') && (!TH.imm || w.id === 'thimm' || w.id === 'thbar' || w.id === 'lock') && (!ESC.active || w.id.startsWith('esc') || w.id === 'lock') && (!RD.active || w.id.startsWith('rd') || w.id === 'lock') && (!BP.active || w.id.startsWith('bp') || w.id === 'lock') && (!WAR.active || w.id.startsWith('war') || w.id === 'lock') && (!BUILD.active || w.id.startsWith('bm') || w.id === 'lock');
     const dim = WIN.home.open && w.id !== 'home' && !locked();
     for (const el of w.els) { el.classList.toggle('hidden', !vis); el.classList.toggle('dim', dim); }
     if (!vis) continue;
@@ -10801,7 +10860,9 @@ async function start(mode) {
   await Promise.race([hp, new Promise(r => setTimeout(r, 1800))]); say(4);
   await new Promise(r => setTimeout(r, Math.max(400, 3400 - (performance.now() - t0))));
   recenter(false); syncSettings();
-  const carryOn = () => { if (hasLock()) showLock('locked'); else if (SU.needed()) SU.begin(); else if (LK.cfg && LK.cfg.off) showHome(); else showLock('setup1'); };
+  // with more than one user the start screen always asks who it is; a user just picked there (OVU.passed) goes straight in
+  const many = window.OVU && OVU.users.length > 1, passed = window.OVU && OVU.passed;
+  const carryOn = () => { if (hasLock() && !passed) showLock('locked'); else if (many && !passed) showLock('pick'); else if (SU.needed()) SU.begin(); else if (passed && hasLock()) showHome(); else if (LK.cfg && LK.cfg.off) showHome(); else showLock('setup1'); };
   // a brand-new phone: make the first user right here in the headset, then the usual start
   if (window.OVU && OVU.fresh) USERS.firstRun(carryOn); else carryOn();
   eyes.forEach(e => e.boot.classList.add('gone'));
@@ -10933,6 +10994,9 @@ const USERS = (() => {
   const G = { manage: false, pick: EMO[Math.floor(Math.random()*EMO.length)], prog: null, err: '' };
   const U = window.OVU;
   const reload = vr => location.replace(location.pathname + (vr ? '?vr' : ''));
+  // switching to someone without a pattern shouldn't stop at the "who's using oVision?" screen; someone with one still draws it
+  const noLockPass = id => { const c = U && U.lockOf(id); if (!c || !c.hash) U.pass(id); };
+  let overLock = false;          // "New user" pinched on the start screen, before anyone unlocked
   function bar() {
     const box = $('#users'); if (!box) return;
     if (!U || U.fresh) { box.innerHTML = ''; return; }
@@ -10979,7 +11043,7 @@ const USERS = (() => {
     if (a === 'emo') { G.pick = id; $$('#newuser .nuemo button').forEach(x => x.classList.toggle('on', x.dataset.u === v)); return; }
     if (a === 'make') return make();
     if (a === 'manage') { G.manage = !G.manage; return bar(); }
-    if (a === 'go') { if (U.cur && U.cur.id === id) return; U.switchTo(id); return reload(false); }
+    if (a === 'go') { if (U.cur && U.cur.id === id) return; noLockPass(id); U.switchTo(id); return reload(false); }
     if (!who) return;
     if (a === 'ren') { const n = prompt('New name for ' + who.name, who.name); if (n && n.trim()) { U.rename(id, n); bar(); } return; }
     if (a === 'clr') { if (!confirm(`Erase all of ${who.name}’s oVision data on this phone?\n\nPhotos, videos, music, notes, apps, game scores, chats and settings. The headset setup is kept. This can’t be undone.`)) return;
@@ -11009,7 +11073,7 @@ const USERS = (() => {
   function vrender() {
     if (!U) return bindHTML('ubody', '<p class="vusub">Users need this browser’s storage, which isn’t available here.</p>');
     const me = U.cur, form = V.mode !== 'list';
-    bind('uwho', me ? `${me.emoji} ${me.name}` : 'No user yet');
+    bind('uwho', overLock ? 'From the start screen' : me ? `${me.emoji} ${me.name}` : 'No user yet');
     onFlag('ukb', form);
     let h = '';
     if (!form) {
@@ -11026,7 +11090,7 @@ const USERS = (() => {
       const first = V.mode === 'first', ren = V.mode === 'ren' && U.users.find(u => u.id === V.ren), gpu = LLM.supported, have = LLM.has('quick');
       h += `<h3 class="vuh">${first ? 'Welcome! Make your user' : ren ? 'Rename ' + esc(ren.name) : 'Add a user'}</h3>
         ${first && U.legacy ? '<p class="vusub mint">Everything already saved in oVision on this phone will belong to this user.</p>' : ''}
-        <div class="vuform"><div class="ytfield vuname ${V.name ? '' : 'ph'}"><span class="vuemo1">${esc(V.emo)}</span><span class="ytq">${V.name ? esc(V.name) : 'Type a name below'}</span></div>
+        <div class="vuform"><div class="ytfield vuname ${V.name ? '' : 'vuph'}"><span class="vuemo1">${esc(V.emo)}</span><span class="ytq">${V.name ? esc(V.name) : 'Type a name below'}</span></div>
           <div class="vuemos">${EMO.map((e, i) => `<div class="vue hit ${e === V.emo ? 'on' : ''}" ${k('vu:emo:' + i, `data-act="user:emo:${i}"`)}>${e}</div>`).join('')}</div>
           ${ren ? '' : `<div class="vubr hit ${V.brain && gpu ? 'on' : ''} ${gpu ? '' : 'off'}" ${k('vu:brain', 'data-act="user:brain"')}><i>${have ? '✓' : V.brain && gpu ? '☑' : '☐'}</i><div><b>${have ? 'AI brain: already on this phone' : 'Download the AI brain'}</b> for oSiri and oPet<small>${!gpu ? 'This browser can’t run it (it needs WebGPU).' : have ? 'They’ll use it right away.' : 'Qwen 2.5, about 300 MB, once for the whole phone. Runs privately, works offline.'}</small></div></div>`}
           <div class="vubtns">${first ? '' : `<div class="btnp hit" ${k('vu:cancel', 'data-act="user:cancel"')}>Cancel</div>`}<div class="btnp hit pri" ${k('vu:ok', 'data-act="user:ok"')}>${ren ? 'Save' : first ? 'Create my user' : 'Create user'}</div></div></div>`;
@@ -11058,17 +11122,23 @@ const USERS = (() => {
       const go = firstDone; firstDone = null; if (go) go();
       return;
     }
-    U.create(name, V.emo, brain); toast(`Welcome, ${V.emo} ${name}! Switching…`); setTimeout(() => reload(true), 900);
+    const u = U.create(name, V.emo, brain); U.pass(u.id); toast(`Welcome, ${V.emo} ${name}! Switching…`); setTimeout(() => reload(true), 900);
   }
+  function addFromLock() {
+    overLock = true; WIN.lock.open = false; unfocus(WIN.lock);
+    Object.assign(V, { mode: 'new', name: '', emo: EMO[Math.floor(Math.random()*EMO.length)], brain: true, arm: null });
+    const w = WIN.users; placeInFront(w); w.s = 1; w.open = true; focusWin(w); vrender();
+  }
+  function backToLock() { if (!overLock) return; overLock = false; V.mode = 'list'; if (WIN.users.open) { WIN.users.open = false; unfocus(WIN.users); } showLock(LK.mode); }
   function vact(a, b) {
     if (!U) return;
     const who = U.users.find(u => u.id === b), me = U.cur, mine = me && me.id === b;
     switch (a) {
       case 'sw': if (!who) return; if (mine) return toast(`You’re ${who.name}`);
-        toast(`Switching to ${who.emoji} ${who.name}…`); U.switchTo(b); setTimeout(() => reload(true), 700); return;
+        toast(`Switching to ${who.emoji} ${who.name}…`); noLockPass(b); U.switchTo(b); setTimeout(() => reload(true), 700); return;
       case 'add': Object.assign(V, { mode: 'new', name: '', emo: EMO[Math.floor(Math.random()*EMO.length)], brain: true }); return vrender();
       case 'ren': if (!who) return; Object.assign(V, { mode: 'ren', ren: b, name: who.name, emo: who.emoji }); return vrender();
-      case 'cancel': if (V.mode === 'first') return; V.mode = 'list'; return vrender();
+      case 'cancel': if (V.mode === 'first') return; if (overLock) return backToLock(); V.mode = 'list'; return vrender();
       case 'emo': V.emo = EMO[+b] || V.emo; return vrender();
       case 'brain': if (!LLM.supported || LLM.has('quick')) return; V.brain = !V.brain; return vrender();
       case 'k': return key(b);
@@ -11087,7 +11157,8 @@ const USERS = (() => {
     return vact(a, b);
   }
   function opened() { if (V.mode !== 'first') V.mode = 'list'; V.arm = null; vrender(); }
-  function closed() { if (V.mode === 'first') setTimeout(() => { if (V.mode === 'first') openWin('users'); }, 300); }   // the first user has to be made before anything else
+  function closed() { if (overLock) { overLock = false; V.mode = 'list'; return setTimeout(() => showLock(LK.mode), 0); }
+    if (V.mode === 'first') setTimeout(() => { if (V.mode === 'first') openWin('users'); }, 300); }   // the first user has to be made before anything else
   // a brand-new phone that went straight into the headset: make the first user there, then carry on starting up
   function firstRun(then) { firstDone = then; const nu = $('#newuser'); if (nu) nu.hidden = true; document.body.classList.remove('nuopen');
     Object.assign(V, { mode: 'first', name: '', emo: EMO[Math.floor(Math.random()*EMO.length)], brain: true }); openWin('users'); vrender(); }
@@ -11097,7 +11168,7 @@ const USERS = (() => {
     if (!U) return;
     if (U.fresh) form(); else { bar(); rows(); if (U.takeBrain() && LLM.supported) brainNow(); }
   }
-  return { boot, act, rows, form, opened, closed, firstRun, vrender, get blocking() { return V.mode === 'first' && WIN.users.open; }, get G() { return G; }, V };
+  return { boot, act, rows, form, opened, closed, firstRun, vrender, addFromLock, get overLock() { return overLock; }, get blocking() { return V.mode === 'first' && WIN.users.open; }, get G() { return G; }, V };
 })();
 USERS.boot();
 
@@ -11121,7 +11192,7 @@ layout(); syncSettings();
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { stopDictation(); if (CAM.rec) stopRecording(); } });
 
 /* test hooks */
-window.__ov = { WEB, SIRI, LLM, SND, VOICE, GES, CUBE, EGG, GS, UAPP, CUBECORE, PYRACORE, LENS, UP, MUS, HW, SU, FOCUS, DRAW, BUILD, get handSrcs() { return handSrcs; }, qRot, WAR, DINO, EL, BP, TRK, ESC, RD, PET, SS, GES, DD, ST, TH, get LAP() { return LAP; }, get lapSrc() { return lapSrc; }, get stream() { return stream; }, MC, zlist, head, WIN, S, eyes, act0, pz, LK, CAM, V, NT, GL, setOrient: (a, b, g) => onOrient({ alpha: a, beta: b, gamma: g }), hands: processHands, recenter, act, showHome, showLock,
+window.__ov = { WEB, SIRI, LLM, SND, VOICE, GES, CUBE, EGG, GS, UAPP, CUBECORE, PYRACORE, LENS, UP, MUS, HW, SU, FOCUS, DRAW, BUILD, get handSrcs() { return handSrcs; }, qRot, WAR, DINO, EL, BP, TRK, ESC, RD, PET, SS, GES, DD, ST, TH, get LAP() { return LAP; }, get lapSrc() { return lapSrc; }, get stream() { return stream; }, MC, zlist, head, WIN, S, eyes, act0, pz, LK, CAM, V, NT, GL, setOrient: (a, b, g) => onOrient({ alpha: a, beta: b, gamma: g }), hands: processHands, recenter, act, showHome, showLock, lockTry: p => { LK.path = p.slice(); return submitPattern(); }, USERS,
   get media() { return media; }, get notes() { return notes; }, get noteSel() { return noteSel; },
   get hover() { return hovKey; }, get aim() { return { by: aim.by, key: aim.el && aim.el.dataset.k }; }, state: () => ({ count, playing, zoom: S.zoom, env: S.env, locked: locked(), lockMode: LK.mode }) };
 }
