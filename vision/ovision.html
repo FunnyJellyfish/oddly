@@ -771,6 +771,25 @@ body.mcplay .ghud{display:block}
 .nuemo{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px}.nuemo button{width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);font-size:22px}.nuemo button.on{border-color:var(--mint);background:rgba(46,233,165,.22);transform:scale(1.08)}
 .nubrain{display:flex;gap:12px;align-items:flex-start;text-align:left;margin-top:16px;padding:14px;border-radius:16px;background:linear-gradient(135deg,rgba(123,79,255,.2),rgba(46,233,255,.08));border:1px solid rgba(255,255,255,.12);font-size:14.5px}
 .nubrain input{width:22px;height:22px;margin-top:1px;accent-color:#7b4fff;flex:none}.nubrain small{display:block;color:var(--dim);font-size:12.5px;margin-top:4px}.nubrain.off{opacity:.6}
+.nuvr{margin-top:14px;background:none;border:0;color:var(--mint);font:500 14px var(--body);text-decoration:underline;text-underline-offset:3px}
+.vuw{width:780px;padding:14px 16px 16px;font-family:var(--body)}
+.vuhead{display:flex;align-items:baseline;gap:12px;margin-bottom:10px}.vuhead h2{margin:0;font:700 24px var(--disp)}.vuwho{color:var(--mint);font-size:15px}
+.vubody{position:relative;border-radius:18px;background:rgba(10,11,20,.5)}.vubody .scroller{height:330px}.vubody .inner{padding:12px 14px 16px}
+.vulist{display:flex;flex-direction:column;gap:8px}
+.vu{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;background:rgba(255,255,255,.06)}.vu.me{background:rgba(46,233,165,.12);box-shadow:inset 0 0 0 1px rgba(46,233,165,.45)}
+.vu>i{font-style:normal;font-size:28px;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.1);flex:none}
+.vun{flex:1;min-width:0}.vun b{display:block;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vun small{color:var(--dim);font-size:12.5px}
+.vu .pill{height:40px;padding:0 13px;font-size:14px;white-space:nowrap}.vuin{color:var(--mint);font:500 13px var(--mono);padding:0 8px}
+.vu .pill.armed{background:#ff5a5a;color:#fff;animation:ytpulse 1s ease-in-out infinite}.vu .vudel{color:#ff9a9a}
+.vuadd{margin-top:10px;padding:14px;border-radius:16px;text-align:center;font:600 17px var(--body);border:1.5px dashed rgba(46,233,165,.5);color:var(--mint)}.vuadd.hov{background:rgba(46,233,165,.12)}
+.vubrain{margin-top:10px;font-size:14px;color:#cfc2ff}.vubrain:empty{display:none}
+.vusub{color:var(--dim);font-size:13px;margin:10px 2px 0;line-height:1.4}.vusub.mint{color:var(--mint);margin-top:2px}
+.vuh{margin:2px 0 8px;font:650 20px var(--disp)}
+.vuname{height:50px;font-size:20px}.vuname.ph .ytq{color:var(--dim)}.vuemo1{font-size:24px;margin-right:4px}
+.vuemos{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.vue{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:24px;background:rgba(255,255,255,.07)}.vue.on{background:rgba(46,233,165,.28);box-shadow:inset 0 0 0 2px var(--mint)}.vue.hov{background:rgba(255,255,255,.2)}
+.vubr{display:flex;gap:12px;align-items:flex-start;margin-top:10px;padding:11px 13px;border-radius:14px;background:rgba(123,79,255,.15);font-size:14.5px}.vubr i{font-style:normal;font-size:20px;line-height:1}.vubr small{display:block;color:var(--dim);font-size:12.5px;margin-top:2px}.vubr.on{background:rgba(123,79,255,.3)}.vubr.off{opacity:.55}.vubr.hov{filter:brightness(1.2)}
+.vubtns{display:flex;gap:10px;justify-content:flex-end;margin-top:12px}.vubtns .btnp{min-width:120px;text-align:center}
+.vukb{display:none;padding:10px 4px 0}.vukb.on{display:block}
 .nuerr{color:#ffb547;min-height:18px;margin-top:10px;font-size:14px}
 .nubtns{display:flex;gap:10px;justify-content:center;margin-top:6px}.nubtns button{padding:13px 22px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.08);color:#fff;font:600 16px var(--body)}.nubtns button.pri{background:linear-gradient(135deg,#2ee9a5,#1fb38a);border:0;color:#062a1e;min-width:180px}
 #setup .install b{color:var(--mint)}#setup .install span{color:var(--dim);font-size:13px}#setup .install[hidden]{display:none}
@@ -1414,6 +1433,7 @@ const ICON = {
   beat: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="14" r="7"/><circle cx="12" cy="14" r="2.6" fill="#fff"/><path d="M12 2v4M5 4l2 3M19 4l-2 3"/></svg>',
   solar: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><circle cx="12" cy="12" r="3.2" fill="#fff"/><ellipse cx="12" cy="12" rx="9.5" ry="4.2" transform="rotate(-20 12 12)"/><circle cx="20.2" cy="9" r="1.6" fill="#fff"/></svg>',
   theater: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M10 8.5v5l4-2.5z" fill="#fff"/><path d="M8 20h8"/></svg>',
+  users: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="16.5" cy="9.5" r="2.5"/><path d="M15.5 14.2c2.6-.3 4.5 1.3 5 4.3"/></svg>',
   siri: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M6.5 12c1.2-3 2.2-3 3.3 0s2.2 3 3.4 0 2.2-3 3.3 0"/></svg>',
   web: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.7 3.8 5.7 3.8 9s-1.2 6.3-3.8 9c-2.6-2.7-3.8-5.7-3.8-9S9.4 5.7 12 3z"/></svg>',
   defender: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="2" fill="#fff"/></svg>',
@@ -1431,7 +1451,7 @@ const APPS = [['camera', 'Camera', 'linear-gradient(135deg,#5c5f72,#23242e)'], [
   ['music', 'oMusic', 'linear-gradient(135deg,#ff6b7a,#d41a52)'], ['envs', 'Environments', 'linear-gradient(135deg,#5ad1ff,#2f6bff)'],
   ['cal', 'Calibrate', 'linear-gradient(135deg,#9b7bff,#5a2fe0)'], ['settings', 'Settings', 'linear-gradient(135deg,#9aa0ab,#5d636e)'],
   ['about', 'About', 'linear-gradient(135deg,#2a2b48,#1b1c2e)'], ['moneycraft', 'Moneycraft', 'linear-gradient(135deg,#6fd34a,#2d8a2a)'],
-  ['defender', 'Desk Defender', 'linear-gradient(135deg,#ff5a6e,#7b1fa2)'], ['states', 'States', 'linear-gradient(135deg,#3fa9ff,#1d4fb8)'], ['theater', 'oTheater', 'linear-gradient(135deg,#ff9f43,#c0392b)'], ['web', 'oWeb', 'linear-gradient(135deg,#29c5f6,#2a5bd7)'], ['siri', 'oSiri', 'linear-gradient(135deg,#ff4fd8,#7b4fff 50%,#2ee9ff)'],['solar', 'Solar System', 'linear-gradient(135deg,#1b2a6b,#6a3fbf)'], ['pet', 'oPet', 'linear-gradient(135deg,#ffb347,#ff5e7e)'], ['escape', 'Escape', 'linear-gradient(135deg,#2c3e50,#8e44ad)'], ['destroyer', 'Room Destroyer', 'linear-gradient(135deg,#ff512f,#3a1c71)'], ['dino', 'Dinosaurs', 'linear-gradient(135deg,#7bc043,#2e6b30)'], ['elements', 'Element Wall', 'linear-gradient(135deg,#26c6da,#3949ab)'], ['beat', 'Beat Pinch', 'linear-gradient(135deg,#ff3cac,#2b86c5)'], ['war', 'Iron Meridian', 'linear-gradient(135deg,#5b6b3a,#1d2416)'], ['build', 'Build Mode', 'linear-gradient(135deg,#f7971e,#c0392b)'], ['draw', 'Air Draw', 'linear-gradient(135deg,#8e2de2,#4a00e0)'], ['focus', 'Focus Room', 'linear-gradient(135deg,#3a7bd5,#1c3a5e)'], ['upload', 'Upload', 'linear-gradient(135deg,#34d1bf,#1b7f9e)'], ['cube', 'oCube', 'linear-gradient(135deg,#ff7a14,#d8202c 55%,#1f62dc)'], ['egg', 'Egg Hop', 'linear-gradient(135deg,#ffd54a,#ff8a00)'], ['gsays', 'Gesture Says', 'linear-gradient(135deg,#2ee9a5,#7b4fff)'], ['transl', 'Translate', 'linear-gradient(135deg,#29c5f6,#7b4fff)']];
+  ['defender', 'Desk Defender', 'linear-gradient(135deg,#ff5a6e,#7b1fa2)'], ['states', 'States', 'linear-gradient(135deg,#3fa9ff,#1d4fb8)'], ['theater', 'oTheater', 'linear-gradient(135deg,#ff9f43,#c0392b)'], ['web', 'oWeb', 'linear-gradient(135deg,#29c5f6,#2a5bd7)'], ['siri', 'oSiri', 'linear-gradient(135deg,#ff4fd8,#7b4fff 50%,#2ee9ff)'], ['users', 'Users', 'linear-gradient(135deg,#2ee9a5,#1b8f9e)'],['solar', 'Solar System', 'linear-gradient(135deg,#1b2a6b,#6a3fbf)'], ['pet', 'oPet', 'linear-gradient(135deg,#ffb347,#ff5e7e)'], ['escape', 'Escape', 'linear-gradient(135deg,#2c3e50,#8e44ad)'], ['destroyer', 'Room Destroyer', 'linear-gradient(135deg,#ff512f,#3a1c71)'], ['dino', 'Dinosaurs', 'linear-gradient(135deg,#7bc043,#2e6b30)'], ['elements', 'Element Wall', 'linear-gradient(135deg,#26c6da,#3949ab)'], ['beat', 'Beat Pinch', 'linear-gradient(135deg,#ff3cac,#2b86c5)'], ['war', 'Iron Meridian', 'linear-gradient(135deg,#5b6b3a,#1d2416)'], ['build', 'Build Mode', 'linear-gradient(135deg,#f7971e,#c0392b)'], ['draw', 'Air Draw', 'linear-gradient(135deg,#8e2de2,#4a00e0)'], ['focus', 'Focus Room', 'linear-gradient(135deg,#3a7bd5,#1c3a5e)'], ['upload', 'Upload', 'linear-gradient(135deg,#34d1bf,#1b7f9e)'], ['cube', 'oCube', 'linear-gradient(135deg,#ff7a14,#d8202c 55%,#1f62dc)'], ['egg', 'Egg Hop', 'linear-gradient(135deg,#ffd54a,#ff8a00)'], ['gsays', 'Gesture Says', 'linear-gradient(135deg,#2ee9a5,#7b4fff)'], ['transl', 'Translate', 'linear-gradient(135deg,#29c5f6,#7b4fff)']];
 const ENVS = [['reality', 'Reality', 'Your room, live', 'linear-gradient(135deg,#30344a,#0d0e16)'],
   ['dusk', 'Dusk', 'Santa Barbara coast', 'linear-gradient(180deg,#3b2a6b,#ff7a59 70%,#1d3f7a 71%)'],
   ['void', 'Midnight', 'Stars and a quiet floor', 'radial-gradient(circle at 50% 80%,#2a2b48,#07070d 70%)']];
@@ -8158,6 +8178,11 @@ Object.assign(WIN, {
       <div class="webframe" data-on="webframe"><div class="webh" data-webh></div><div class="webshield" data-on="websame" data-webv ${k('web:shield')}></div></div>
       ${WEB.kbHTML()}</div>
   </div>${WCTL('web')}` },
+  users: { html: () => `<div class="win vuw"><div class="vuhead"><h2>Users</h2><span class="vuwho" data-b="uwho"></span></div>
+    <div class="vubody"><div class="scroller" ${k('vu:scroll', 'data-scroll')}><div class="inner" data-b="ubody"></div></div></div>
+    <div class="vukb" data-on="ukb">${['qwertyuiop', 'asdfghjkl', 'zxcvbnm'].map((r, ri) => `<div class="ytkr">${[...r].map(c => `<div class="ytk hit" ${k('vk:' + c, `data-act="user:k:${c}"`)}>${c}</div>`).join('')}${ri === 2 ? `<div class="ytk wide hit" ${k('vk:bs', 'data-act="user:k:bs"')}>⌫</div>` : ''}</div>`).join('')}
+      <div class="ytkr"><div class="ytk wide hit" ${k('vk:cl', 'data-act="user:k:clear"')}>Clear</div><div class="ytk space hit" ${k('vk:sp', 'data-act="user:k:sp"')}>space</div></div></div>
+  </div>${WCTL('users')}` },
   vorb: { noGlass: true, dist: R*.72, html: () => `<div class="win vorbw"><div class="siow vorb hit" data-vorb data-st="idle" ${k('vorb', 'data-act="siri:summon"')}><div class="siorb"></div></div><div class="vorbl" data-b="vorbl"></div></div>` },
   siri: { html: () => `<div class="win siriw">
     <div class="sihead"><div class="siow hit" data-siriorb data-st="idle" ${k('siri:orb', 'data-act="siri:orb"')}><div class="siorb"></div></div>
@@ -8274,6 +8299,7 @@ function openWin(id) {
   if (id === 'theater') TH.opened();
   if (id === 'web') WEB.opened();
   if (id === 'siri') SIRI.opened();
+  if (id === 'users') USERS.opened();
   if (id === 'solar') SS.opened();
   if (id === 'dino') DINO.opened();
   if (id === 'focus') FOCUS.opened();
@@ -8286,8 +8312,8 @@ function openWin(id) {
   if (id === 'elements') EL.opened();
   if (id === 'pet') PET.opened();
 }
-function showHome() { if (locked() || SU.active) return; const h = WIN.home; placeInFront(h, -4*D2R); h.open = true; front = null; }
-function closeWin(id) { WIN[id].open = false; unfocus(WIN[id]); if (id === 'egg') EGG.closed(); if (id === 'gsays') GS.closed(); if (id === 'transl') TR.closed(); if (id === 'uapp') UAPP.closed(); if (id === 'photos') closeViewer(); if (id === 'notes') stopDictation(); if (id === 'states') ST.closed(); if (id === 'theater') TH.closed(); if (id === 'web') WEB.closed(); if (id === 'siri') SIRI.closed(); if (id === 'solar') SS.closed(); if (id === 'dino') DINO.closed(); if (id === 'focus') FOCUS.closed(); if (id === 'draw') DRAW.closed(); if (id === 'cube') CUBE.closed(); if (id === 'elements' || id === 'elinfo') EL.closed(id); if (id === 'thimm' || id === 'thbar') TH.exitImm(); }
+function showHome() { if (locked() || SU.active || USERS.blocking) return; const h = WIN.home; placeInFront(h, -4*D2R); h.open = true; front = null; }
+function closeWin(id) { WIN[id].open = false; unfocus(WIN[id]); if (id === 'egg') EGG.closed(); if (id === 'gsays') GS.closed(); if (id === 'transl') TR.closed(); if (id === 'uapp') UAPP.closed(); if (id === 'photos') closeViewer(); if (id === 'notes') stopDictation(); if (id === 'states') ST.closed(); if (id === 'theater') TH.closed(); if (id === 'web') WEB.closed(); if (id === 'siri') SIRI.closed(); if (id === 'users') USERS.closed(); if (id === 'solar') SS.closed(); if (id === 'dino') DINO.closed(); if (id === 'focus') FOCUS.closed(); if (id === 'draw') DRAW.closed(); if (id === 'cube') CUBE.closed(); if (id === 'elements' || id === 'elinfo') EL.closed(id); if (id === 'thimm' || id === 'thbar') TH.exitImm(); }
 
 /* ================= screen lock (pattern) ================= */
 const LK = { cfg: null, mode: 'off', first: null, path: [], fails: 0, until: 0, fromSettings: false };
@@ -8650,6 +8676,14 @@ const VOICE = (() => {
     if (/^what time is it$|^(whats )?the time$/.test(t)) return ok(new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }));
     if (/^(stop listening|voice off|turn off voice( commands)?)$/.test(t)) { setOn(false); return true; }
     if (/^(help|what can i say|commands)$/.test(t)) { toast(HELP, 5000); return true; }
+    // users
+    if (window.OVU && !OVU.fresh) {
+      if (/^who am i$|^which user( is this| am i)?$/.test(t)) { const me = OVU.cur; return ok(me ? `You’re ${me.emoji} ${me.name}` : 'No user yet'); }
+      if (/^(switch|change) users?$|^(manage |open )?users$/.test(t)) { openWin('users'); return ok('Users'); }
+      const su = t.match(/^(?:switch|change)(?: user)? to (.+)$|^(?:log ?in|sign in|switch) as (.+)$/);
+      if (su) { const n = (su[1] || su[2]).replace(/^user /, ''), u = OVU.users.find(x => norm(x.name) === n) || OVU.users.find(x => norm(x.name).startsWith(n));
+        if (u) { act('user:sw:' + u.id); return true; } return ok(`No user called "${n}"`); }
+    }
     let wq = t.match(/^(?:search the web|search the internet|web search|search wikipedia|look up|wikipedia)(?: for)? (.+)$/);
     if (wq) { if (!WIN.web.open) openWin('web'); else focusWin(WIN.web); WEB.go(wq[1]); return ok('Searching for ' + wq[1]); }
     wq = t.match(/^(?:go to|visit|open|browse to) (?:www )?(.+?) (com|org|net|edu|gov|io|co uk|dev|app)$/);
@@ -10767,7 +10801,9 @@ async function start(mode) {
   await Promise.race([hp, new Promise(r => setTimeout(r, 1800))]); say(4);
   await new Promise(r => setTimeout(r, Math.max(400, 3400 - (performance.now() - t0))));
   recenter(false); syncSettings();
-  if (hasLock()) showLock('locked'); else if (SU.needed()) SU.begin(); else if (LK.cfg && LK.cfg.off) showHome(); else showLock('setup1');
+  const carryOn = () => { if (hasLock()) showLock('locked'); else if (SU.needed()) SU.begin(); else if (LK.cfg && LK.cfg.off) showHome(); else showLock('setup1'); };
+  // a brand-new phone: make the first user right here in the headset, then the usual start
+  if (window.OVU && OVU.fresh) USERS.firstRun(carryOn); else carryOn();
   eyes.forEach(e => e.boot.classList.add('gone'));
 }
 /* =====================================================================
@@ -10924,7 +10960,8 @@ const USERS = (() => {
         <span><b>${have ? 'AI brain: already on this phone ✓' : 'Download the AI brain'}</b> for oSiri and oPet
         <small>${!gpu ? 'This browser can’t run it (it needs WebGPU, which Chrome on most newer Android phones has).' : have ? 'oSiri and oPet will use it right away.' : 'Qwen 2.5 (~300 MB), once for the whole phone. Runs privately on the phone and works offline. Use Wi-Fi.'}</small></span></label>
       <div class="nuerr" id="nuErr"></div>
-      <div class="nubtns">${fresh ? '' : '<button data-u="cancel">Cancel</button>'}<button class="pri" data-u="make">${fresh ? 'Create my user' : 'Create user'}</button></div></div>`;
+      <div class="nubtns">${fresh ? '' : '<button data-u="cancel">Cancel</button>'}<button class="pri" data-u="make">${fresh ? 'Create my user' : 'Create user'}</button></div>
+      ${fresh ? '<button class="nuvr" data-u="cancel">Or make it inside the headset →</button>' : ''}</div>`;
     setTimeout(() => { const i = $('#nuName'); if (i) i.focus(); }, 50);
   }
   function make() {
@@ -10952,29 +10989,115 @@ const USERS = (() => {
   }
   // the brain download picked in the new-user setup starts as soon as that user's first start page opens
   function brainNow() {
-    G.prog = 0; bar();
-    LLM.load('quick', p => { if (G.prog !== 'done') { G.prog = p; const t = $('#users .ubrain b'), w = $('#users .ubar i'); if (t) t.textContent = Math.round(p*100) + '%'; else bar(); if (w) w.style.width = Math.round(p*100) + '%'; } })
-      .then(() => { G.prog = 'done'; bar(); toast('AI brain ready for oSiri and oPet'); })
-      .catch(e => { console.warn(e); G.prog = 'err'; G.err = e && e.message === 'nogpu' ? 'This browser can’t run it.' : 'Check your internet.'; bar(); });
+    G.prog = 0; bar(); if (started) toast('Downloading the AI brain in the background. See it in Users.', 3000);
+    LLM.load('quick', p => { if (G.prog !== 'done') { G.prog = p; const t = $('#users .ubrain b'), w = $('#users .ubar i'); if (t) t.textContent = Math.round(p*100) + '%'; else bar(); if (w) w.style.width = Math.round(p*100) + '%'; bind('ubrain', brainLine()); } })
+      .then(() => { G.prog = 'done'; bar(); bind('ubrain', brainLine()); toast('AI brain ready for oSiri and oPet'); })
+      .catch(e => { console.warn(e); G.prog = 'err'; G.err = e && e.message === 'nogpu' ? 'This browser can’t run it.' : 'Check your internet.'; bar(); bind('ubrain', brainLine()); });
   }
   // Settings → User, in the headset
   function rows() {
     if (!U || U.fresh) return bindHTML('userrows', '');
     const me = U.cur;
-    bindHTML('userrows', U.users.map(u => `<div class="row hit" ${k('user:' + u.id, `data-act="user:${u.id}"`)}><label>${esc(u.emoji)} ${esc(u.name)}</label><span class="valbtn">${me && u.id === me.id ? 'In use' : 'Switch'}</span></div>`).join(''));
+    bindHTML('userrows', U.users.map(u => `<div class="row hit" ${k('user:' + u.id, `data-act="user:sw:${u.id}"`)}><label>${esc(u.emoji)} ${esc(u.name)}</label><span class="valbtn">${me && u.id === me.id ? 'In use' : 'Switch'}</span></div>`).join('')
+      + `<div class="row hit" ${k('user:manage', 'data-act="open:users"')}><label>Add, rename or clear users</label><span class="valbtn">Open</span></div>`);
   }
-  function act(id) {
-    if (!U) return; const me = U.cur, u = U.users.find(x => x.id === id); if (!u) return;
-    if (me && me.id === id) return toast(`You’re ${u.name}`);
-    toast(`Switching to ${u.emoji} ${u.name}…`); U.switchTo(id); setTimeout(() => reload(true), 700);
+
+  /* ---------- the Users app in the headset: everything the start page can do, by pinching ---------- */
+  const V = { mode: 'list', name: '', emo: EMO[0], brain: true, arm: null, armT: 0, ren: null };
+  let firstDone = null;          // what to do once the very first user is made in the headset
+  const brainLine = () => G.prog == null ? '' : G.prog === 'done' ? '🧠 AI brain ready for oSiri and oPet ✓' : G.prog === 'err' ? '🧠 The AI brain couldn’t download. ' + G.err : `🧠 Downloading the AI brain for oSiri and oPet… ${Math.round(G.prog*100)}%`;
+  function vrender() {
+    if (!U) return bindHTML('ubody', '<p class="vusub">Users need this browser’s storage, which isn’t available here.</p>');
+    const me = U.cur, form = V.mode !== 'list';
+    bind('uwho', me ? `${me.emoji} ${me.name}` : 'No user yet');
+    onFlag('ukb', form);
+    let h = '';
+    if (!form) {
+      h += `<div class="vulist">${U.users.map(u => { const mine = me && u.id === me.id, ac = V.arm === 'clr:' + u.id, ad = V.arm === 'del:' + u.id;
+        return `<div class="vu ${mine ? 'me' : ''}"><i>${esc(u.emoji)}</i><div class="vun"><b>${esc(u.name)}</b><small>${mine ? 'Using oVision now' : 'Has their own oVision'}</small></div>
+          ${mine ? '<span class="vuin">In use</span>' : `<div class="pill hit pri" ${k('vu:sw:' + u.id, `data-act="user:sw:${u.id}"`)}>Switch</div>`}
+          <div class="pill hit" ${k('vu:ren:' + u.id, `data-act="user:ren:${u.id}"`)}>Rename</div>
+          <div class="pill hit ${ac ? 'armed' : ''}" ${k('vu:clr:' + u.id, `data-act="user:clr:${u.id}"`)}>${ac ? 'Pinch again to erase' : 'Clear data'}</div>
+          <div class="pill hit vudel ${ad ? 'armed' : ''}" ${k('vu:del:' + u.id, `data-act="user:del:${u.id}"`)}>${ad ? 'Pinch again to delete' : 'Delete'}</div></div>`; }).join('')}</div>
+        <div class="vuadd hit" ${k('vu:add', 'data-act="user:add"')}>＋ Add a user</div>
+        <div class="vubrain" data-b="ubrain">${esc(brainLine())}</div>
+        <p class="vusub">Each user has their own photos, videos, music, notes, apps, game scores, chats, settings and screen lock. Clear data erases them; the headset setup and the AI brain stay.</p>`;
+    } else {
+      const first = V.mode === 'first', ren = V.mode === 'ren' && U.users.find(u => u.id === V.ren), gpu = LLM.supported, have = LLM.has('quick');
+      h += `<h3 class="vuh">${first ? 'Welcome! Make your user' : ren ? 'Rename ' + esc(ren.name) : 'Add a user'}</h3>
+        ${first && U.legacy ? '<p class="vusub mint">Everything already saved in oVision on this phone will belong to this user.</p>' : ''}
+        <div class="vuform"><div class="ytfield vuname ${V.name ? '' : 'ph'}"><span class="vuemo1">${esc(V.emo)}</span><span class="ytq">${V.name ? esc(V.name) : 'Type a name below'}</span></div>
+          <div class="vuemos">${EMO.map((e, i) => `<div class="vue hit ${e === V.emo ? 'on' : ''}" ${k('vu:emo:' + i, `data-act="user:emo:${i}"`)}>${e}</div>`).join('')}</div>
+          ${ren ? '' : `<div class="vubr hit ${V.brain && gpu ? 'on' : ''} ${gpu ? '' : 'off'}" ${k('vu:brain', 'data-act="user:brain"')}><i>${have ? '✓' : V.brain && gpu ? '☑' : '☐'}</i><div><b>${have ? 'AI brain: already on this phone' : 'Download the AI brain'}</b> for oSiri and oPet<small>${!gpu ? 'This browser can’t run it (it needs WebGPU).' : have ? 'They’ll use it right away.' : 'Qwen 2.5, about 300 MB, once for the whole phone. Runs privately, works offline.'}</small></div></div>`}
+          <div class="vubtns">${first ? '' : `<div class="btnp hit" ${k('vu:cancel', 'data-act="user:cancel"')}>Cancel</div>`}<div class="btnp hit pri" ${k('vu:ok', 'data-act="user:ok"')}>${ren ? 'Save' : first ? 'Create my user' : 'Create user'}</div></div></div>`;
+    }
+    bindHTML('ubody', h);
   }
+  function key(c) {
+    if (c === 'bs') V.name = V.name.slice(0, -1);
+    else if (c === 'clear') V.name = '';
+    else if (c === 'sp') { if (V.name && !V.name.endsWith(' ')) V.name += ' '; }
+    else if (V.name.length < 24) V.name += !V.name || V.name.endsWith(' ') ? c.toUpperCase() : c;   // names start with a capital
+    vrender();
+  }
+  function arm(what) {           // dangerous buttons need a second pinch within a few seconds
+    if (V.arm === what) { V.arm = null; return true; }
+    V.arm = what; clearTimeout(V.armT); V.armT = setTimeout(() => { V.arm = null; vrender(); }, 3500); vrender(); return false;
+  }
+  function createVR() {
+    const name = V.name.trim();
+    if (!name) return toast('Type a name with the keyboard first');
+    if (V.mode === 'ren') { if (U.users.some(u => u.id !== V.ren && u.name.toLowerCase() === name.toLowerCase())) return toast('There’s already a user with that name');
+      U.rename(V.ren, name, V.emo); V.mode = 'list'; rows(); vrender(); bar(); return toast('Renamed'); }
+    if (U.users.some(u => u.name.toLowerCase() === name.toLowerCase())) return toast('There’s already a user with that name');
+    const brain = V.brain && LLM.supported && !LLM.has('quick');
+    if (V.mode === 'first') {    // the first user owns what's already here: no reload needed
+      U.create(name, V.emo, false); V.mode = 'list'; rows(); bar();
+      toast(`Welcome, ${name}!`); WIN.users.open = false;
+      if (brain) brainNow();
+      const go = firstDone; firstDone = null; if (go) go();
+      return;
+    }
+    U.create(name, V.emo, brain); toast(`Welcome, ${V.emo} ${name}! Switching…`); setTimeout(() => reload(true), 900);
+  }
+  function vact(a, b) {
+    if (!U) return;
+    const who = U.users.find(u => u.id === b), me = U.cur, mine = me && me.id === b;
+    switch (a) {
+      case 'sw': if (!who) return; if (mine) return toast(`You’re ${who.name}`);
+        toast(`Switching to ${who.emoji} ${who.name}…`); U.switchTo(b); setTimeout(() => reload(true), 700); return;
+      case 'add': Object.assign(V, { mode: 'new', name: '', emo: EMO[Math.floor(Math.random()*EMO.length)], brain: true }); return vrender();
+      case 'ren': if (!who) return; Object.assign(V, { mode: 'ren', ren: b, name: who.name, emo: who.emoji }); return vrender();
+      case 'cancel': if (V.mode === 'first') return; V.mode = 'list'; return vrender();
+      case 'emo': V.emo = EMO[+b] || V.emo; return vrender();
+      case 'brain': if (!LLM.supported || LLM.has('quick')) return; V.brain = !V.brain; return vrender();
+      case 'k': return key(b);
+      case 'ok': return createVR();
+      case 'clr': if (!who || !arm('clr:' + b)) return;
+        if (U.clear(b)) { toast('Erasing your oVision data…'); setTimeout(() => reload(true), 900); return; }
+        toast(`${who.name}’s data erased`); return vrender();
+      case 'del': if (!who || !arm('del:' + b)) return;
+        if (U.remove(b)) { toast('Deleting your user…'); setTimeout(() => reload(true), 900); return; }
+        toast(`${who.name} deleted`); rows(); bar(); return vrender();
+    }
+  }
+  function act(v) {
+    const i = v.indexOf(':'), a = i < 0 ? v : v.slice(0, i), b = i < 0 ? '' : v.slice(i + 1);
+    if (!['sw', 'add', 'ren', 'cancel', 'emo', 'brain', 'k', 'ok', 'clr', 'del'].includes(a)) return vact('sw', v);   // old links: user:<id>
+    return vact(a, b);
+  }
+  function opened() { if (V.mode !== 'first') V.mode = 'list'; V.arm = null; vrender(); }
+  function closed() { if (V.mode === 'first') setTimeout(() => { if (V.mode === 'first') openWin('users'); }, 300); }   // the first user has to be made before anything else
+  // a brand-new phone that went straight into the headset: make the first user there, then carry on starting up
+  function firstRun(then) { firstDone = then; const nu = $('#newuser'); if (nu) nu.hidden = true; document.body.classList.remove('nuopen');
+    Object.assign(V, { mode: 'first', name: '', emo: EMO[Math.floor(Math.random()*EMO.length)], brain: true }); openWin('users'); vrender(); }
   function boot() {
     $('#users') && $('#users').addEventListener('click', onClick); $('#newuser').addEventListener('click', onClick);
     $('#newuser').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'nuName') make(); });
     if (!U) return;
     if (U.fresh) form(); else { bar(); rows(); if (U.takeBrain() && LLM.supported) brainNow(); }
   }
-  return { boot, act, rows, form, get G() { return G; } };
+  return { boot, act, rows, form, opened, closed, firstRun, vrender, get blocking() { return V.mode === 'first' && WIN.users.open; }, get G() { return G; }, V };
 })();
 USERS.boot();
 
@@ -10984,7 +11107,7 @@ $('#hw').addEventListener('click', e => HW.onClick(e)); $('#hw').addEventListene
 $('#goHeadset').onclick = () => start('stereo');
 // opened from the home-screen icon after Hardware Setup: skip the start page and go straight into the headset
 { const app = matchMedia('(display-mode: fullscreen)').matches || matchMedia('(display-mode: standalone)').matches || /[?&]vr\b/.test(location.search);
-  if (app && !(window.OVU && OVU.fresh) && localStorage.getItem('ovision-hw-done') && localStorage.getItem('ovision-autovr') !== '0') addEventListener('load', () => setTimeout(() => { if (!started) start('stereo'); }, 60)); }
+  if (app && localStorage.getItem('ovision-hw-done') && localStorage.getItem('ovision-autovr') !== '0') addEventListener('load', () => setTimeout(() => { if (!started) start('stereo'); }, 60)); }
 /* installable app: offline worker + an Install button when Chrome offers one */
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1'))
   addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(e => console.warn('offline mode unavailable', e)));
