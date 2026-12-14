@@ -691,6 +691,19 @@ body.mcplay .ghud{display:block}
 .tritem:first-child b{font-size:26px}
 .trempty{flex:1;display:grid;place-items:center;padding:0 40px;text-align:center;font-size:18px;color:var(--dim)}
 .trbtns{display:flex;gap:10px;justify-content:center}.trbtns .btnp{min-width:110px}
+/* Friend Masks */
+.fmlogo{font:800 40px var(--body)}.fmlogo i{color:#ffb347;font-style:normal}
+.fmpick{display:flex;gap:10px;justify-content:center;margin:12px 0 2px}
+.fmchip{width:128px;padding:10px 6px 8px;border-radius:18px;background:rgba(255,255,255,.08);text-align:center;box-sizing:border-box}
+.fmchip.on{background:rgba(255,179,71,.2);box-shadow:inset 0 0 0 2px #ffb347}
+.fmface{display:block;position:relative;width:58px;height:66px;margin:0 auto 6px;background:center/contain no-repeat}
+.fmface.mix s{position:absolute;top:10px;width:40px;height:48px;background:center/contain no-repeat}
+.fmface.mix s:nth-child(1){left:-14px;transform:rotate(-12deg)}.fmface.mix s:nth-child(2){left:9px;top:2px;z-index:1}.fmface.mix s:nth-child(3){left:32px;transform:rotate(12deg)}
+.fmchip b{display:block;font-size:16px;font-weight:600}.fmchip small{display:block;font-size:12px;color:var(--dim)}
+.fmlive .fmpick{margin:16px 0 8px}.fmlive .fmchip{width:136px}.fmlive .fmface{width:72px;height:82px}.fmlive .fmface.mix s{width:50px;height:60px;top:12px}
+.fmlive .fmface.mix s:nth-child(1){left:-16px}.fmlive .fmface.mix s:nth-child(2){left:11px;top:3px}.fmlive .fmface.mix s:nth-child(3){left:38px}
+.fmtip{text-align:center;font-size:15px;color:var(--dim);margin:6px 0 14px}
+.fmbest{font:600 13px var(--mono);color:var(--dim)}.fmbest b{color:#fff}
 .cubew{width:560px;padding:22px 24px}.cubew h2{margin:0}
 .cbmenu{text-align:center}.cblogo svg{width:84px;height:84px}.cbmenu p{color:var(--dim);margin:4px 0 12px}
 .cbstats{display:flex;gap:10px;justify-content:center;margin:12px 0}.cbstats div{flex:1;background:rgba(255,255,255,.07);border-radius:16px;padding:10px}.cbstats small{display:block;color:var(--dim);font-size:13px}.cbstats b{font:700 24px var(--mono)}
@@ -875,7 +888,7 @@ body.mcplay .ghud{display:block}
   const REG = 'ov-users';
   const SHARED = /^(ov-users|ollm|ovision-hw-done|ovision-cam-chosen|ovision-autovr)$/;
   // the first user's keys have no prefix, and other pages on this website share the storage: only oVision's own get wiped
-  const MINE = /^(ovision|otheater|oweb-|osiri|ovapp:|opet|states-tut|escape-best|rd-|dino$|bp-|war-vr|focus$|airdraw|build-|ocube|egghop|gesture-says|moneycraft-|otranslate|ovwar:)/;
+  const MINE = /^(ovision|otheater|oweb-|osiri|ovapp:|opet|states-tut|escape-best|rd-|dino$|bp-|war-vr|focus$|airdraw|build-|ocube|egghop|gesture-says|moneycraft-|otranslate|ovwar:|friendmasks)/;
   const DBS = ['ovision', 'otheater', 'omusic'];
   const rget = k => { try { return raw.get.call(ls, k); } catch { return null; } };
   const rset = (k, v) => { try { raw.set.call(ls, k, v); } catch {} };
@@ -1443,6 +1456,7 @@ const ICON = {
   draw: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="M3 17c3-6 6 2 9-4s5-5 9-3"/><circle cx="20" cy="6" r="1.6" fill="#fff"/><path d="M4 21h4"/></svg>',
   upload: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7 9l5-5 5 5"/><path d="M4 15v4h16v-4"/></svg>',
   egg: '<svg viewBox="0 0 24 24"><path d="M12 2.5c3.6 0 6.5 5.2 6.5 9.6a6.5 6.5 0 0 1-13 0C5.5 7.7 8.4 2.5 12 2.5z" fill="#fff"/><path d="M8.2 13.2l1.6 1.4 1.5-1.6 1.6 1.6 1.5-1.4 1.4 1.2" fill="none" stroke="#ff8a00" stroke-width="1.4" stroke-linejoin="round"/></svg>',
+  fmask: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6c5-2.2 11-2.2 16 0 0 7.5-3.4 13-8 13S4 13.5 4 6z"/><path d="M7.4 10.6c1-.9 2.3-.9 3.2 0M13.4 10.6c.9-.9 2.2-.9 3.2 0"/><path d="M9.4 14.8c1.7 1.1 3.5 1.1 5.2 0"/></svg>',
   transl: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h9M7.5 3v2M5 5c.6 3 2.6 5.4 5.5 6.6M10 5c-.7 3.3-3 6-6.5 7.4"/><path d="M12.5 21l4-10 4 10M14 17.5h5"/></svg>',
   gsays: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11M11 11V4a1.5 1.5 0 0 1 3 0v7M14 11V7.5a1.5 1.5 0 0 1 3 0V14a6 6 0 0 1-6 6h-.6a5 5 0 0 1-4.1-2.2L3.7 14a1.5 1.5 0 0 1 2.5-1.7L8 15"/><path d="M19.5 3.5l1.5-1M20.5 6.5h1.8" stroke-width="1.6"/></svg>',
   cube: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linejoin="round"><path d="M12 2.8 20 7.2v9.6L12 21.2 4 16.8V7.2z"/><path d="M4 7.2 12 11.6 20 7.2M12 11.6v9.6"/><path d="M8 5 16 9.4M16 5 8 9.4M4 12l8 4.4 8-4.4" stroke-width="1.1" opacity=".75"/></svg>',
@@ -1469,7 +1483,7 @@ const APPS = [['camera', 'Camera', 'linear-gradient(135deg,#5c5f72,#23242e)'], [
   ['music', 'oMusic', 'linear-gradient(135deg,#ff6b7a,#d41a52)'], ['envs', 'Environments', 'linear-gradient(135deg,#5ad1ff,#2f6bff)'],
   ['cal', 'Calibrate', 'linear-gradient(135deg,#9b7bff,#5a2fe0)'], ['settings', 'Settings', 'linear-gradient(135deg,#9aa0ab,#5d636e)'],
   ['about', 'About', 'linear-gradient(135deg,#2a2b48,#1b1c2e)'], ['moneycraft', 'Moneycraft', 'linear-gradient(135deg,#6fd34a,#2d8a2a)'],
-  ['defender', 'Desk Defender', 'linear-gradient(135deg,#ff5a6e,#7b1fa2)'], ['states', 'States', 'linear-gradient(135deg,#3fa9ff,#1d4fb8)'], ['theater', 'oTheater', 'linear-gradient(135deg,#ff9f43,#c0392b)'], ['web', 'oWeb', 'linear-gradient(135deg,#29c5f6,#2a5bd7)'], ['siri', 'oSiri', 'linear-gradient(135deg,#ff4fd8,#7b4fff 50%,#2ee9ff)'], ['users', 'Users', 'linear-gradient(135deg,#2ee9a5,#1b8f9e)'],['solar', 'Solar System', 'linear-gradient(135deg,#1b2a6b,#6a3fbf)'], ['pet', 'oPet', 'linear-gradient(135deg,#ffb347,#ff5e7e)'], ['escape', 'Escape', 'linear-gradient(135deg,#2c3e50,#8e44ad)'], ['destroyer', 'Room Destroyer', 'linear-gradient(135deg,#ff512f,#3a1c71)'], ['dino', 'Dinosaurs', 'linear-gradient(135deg,#7bc043,#2e6b30)'], ['elements', 'Element Wall', 'linear-gradient(135deg,#26c6da,#3949ab)'], ['beat', 'Beat Pinch', 'linear-gradient(135deg,#ff3cac,#2b86c5)'], ['war', 'Iron Meridian', 'linear-gradient(135deg,#5b6b3a,#1d2416)'], ['build', 'Build Mode', 'linear-gradient(135deg,#f7971e,#c0392b)'], ['draw', 'Air Draw', 'linear-gradient(135deg,#8e2de2,#4a00e0)'], ['focus', 'Focus Room', 'linear-gradient(135deg,#3a7bd5,#1c3a5e)'], ['upload', 'Upload', 'linear-gradient(135deg,#34d1bf,#1b7f9e)'], ['cube', 'oCube', 'linear-gradient(135deg,#ff7a14,#d8202c 55%,#1f62dc)'], ['egg', 'Egg Hop', 'linear-gradient(135deg,#ffd54a,#ff8a00)'], ['gsays', 'Gesture Says', 'linear-gradient(135deg,#2ee9a5,#7b4fff)'], ['transl', 'Translate', 'linear-gradient(135deg,#29c5f6,#7b4fff)']];
+  ['defender', 'Desk Defender', 'linear-gradient(135deg,#ff5a6e,#7b1fa2)'], ['states', 'States', 'linear-gradient(135deg,#3fa9ff,#1d4fb8)'], ['theater', 'oTheater', 'linear-gradient(135deg,#ff9f43,#c0392b)'], ['web', 'oWeb', 'linear-gradient(135deg,#29c5f6,#2a5bd7)'], ['siri', 'oSiri', 'linear-gradient(135deg,#ff4fd8,#7b4fff 50%,#2ee9ff)'], ['users', 'Users', 'linear-gradient(135deg,#2ee9a5,#1b8f9e)'],['solar', 'Solar System', 'linear-gradient(135deg,#1b2a6b,#6a3fbf)'], ['pet', 'oPet', 'linear-gradient(135deg,#ffb347,#ff5e7e)'], ['escape', 'Escape', 'linear-gradient(135deg,#2c3e50,#8e44ad)'], ['destroyer', 'Room Destroyer', 'linear-gradient(135deg,#ff512f,#3a1c71)'], ['dino', 'Dinosaurs', 'linear-gradient(135deg,#7bc043,#2e6b30)'], ['elements', 'Element Wall', 'linear-gradient(135deg,#26c6da,#3949ab)'], ['beat', 'Beat Pinch', 'linear-gradient(135deg,#ff3cac,#2b86c5)'], ['war', 'Iron Meridian', 'linear-gradient(135deg,#5b6b3a,#1d2416)'], ['build', 'Build Mode', 'linear-gradient(135deg,#f7971e,#c0392b)'], ['draw', 'Air Draw', 'linear-gradient(135deg,#8e2de2,#4a00e0)'], ['focus', 'Focus Room', 'linear-gradient(135deg,#3a7bd5,#1c3a5e)'], ['upload', 'Upload', 'linear-gradient(135deg,#34d1bf,#1b7f9e)'], ['cube', 'oCube', 'linear-gradient(135deg,#ff7a14,#d8202c 55%,#1f62dc)'], ['egg', 'Egg Hop', 'linear-gradient(135deg,#ffd54a,#ff8a00)'], ['gsays', 'Gesture Says', 'linear-gradient(135deg,#2ee9a5,#7b4fff)'], ['transl', 'Translate', 'linear-gradient(135deg,#29c5f6,#7b4fff)'], ['fmask', 'Friend Masks', 'linear-gradient(135deg,#ffb347,#7b4fff)']];
 const ENVS = [['reality', 'Reality', 'Your room, live', 'linear-gradient(135deg,#30344a,#0d0e16)'],
   ['dusk', 'Dusk', 'Santa Barbara coast', 'linear-gradient(180deg,#3b2a6b,#ff7a59 70%,#1d3f7a 71%)'],
   ['void', 'Midnight', 'Stars and a quiet floor', 'radial-gradient(circle at 50% 80%,#2a2b48,#07070d 70%)']];
@@ -7688,6 +7702,360 @@ const TR = (() => {
     _t: { units, clean, keyOf, sim, place, pixDir, viewMap, reader, translate, prepWorker } };
 })();
 
+/* =====================================================================
+   FRIEND MASKS — look at your friends and they get Oddly faces: Stephen Stubborn, Stephen Stupid or Vincenzo.
+   Finding faces: MediaPipe Face Landmarker (Apache-2.0) in face-worker.js, on the middle of the camera picture.
+   Each mask is pinned by three points (both eyes and the upper lip), turned into directions with the head pose
+   of that camera picture, so the masks stay on the faces as you turn your head between face checks.
+   The masks are cut from the character photos on the Oddly website (vision/masks/).
+   ===================================================================== */
+const FM = (() => {
+  // the masks, with where each eye and the upper lip sit in the picture (0..1)
+  const CH = [
+    { id: 'stubborn', name: 'Stephen Stubborn', short: 'Stubborn', src: 'masks/stephen-stubborn.webp', le: [.4301, .4875], re: [.7333, .4966], mo: [.5889, .7244], col: '#9b7bff' },
+    { id: 'stupid', name: 'Stephen Stupid', short: 'Stupid', src: 'masks/stephen-stupid.webp', le: [.3105, .538], re: [.6319, .5133], mo: [.5012, .7741], col: '#ff9f43' },
+    { id: 'vincenzo', name: 'Vincenzo', short: 'Vincenzo', src: 'masks/vincenzo.webp', le: [.3247, .551], re: [.5964, .5235], mo: [.4812, .7745], col: '#ffd54a' }];
+  const PRACTICE = { src: 'masks/practice.jpg', w: 480, h: 544, face: [.4033, .3853, .6, .3676, .52, .5544] };   // the practice photo and its face, if the finder misses it
+  const MODEL = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
+  const CROP = { w: .8, h: .86 };                 // faces are looked for in this middle part of your view
+  const PTS = [[33, 133, 159, 145], [263, 362, 386, 374], [13], [10], [152]];
+  const G = { active: false, phase: 'menu', pick: 'mix', best: 0, total: 0, photos: 0, tutDone: false, tut: 0, next: 0 };
+  try { const s = JSON.parse(localStorage.getItem('friendmasks') || '{}');
+    if (s.pick === 'mix' || CH.some(c => c.id === s.pick)) G.pick = s.pick; G.best = s.best | 0; G.total = s.total | 0; G.photos = s.photos | 0; G.tutDone = !!s.tut; } catch {}
+  const store = () => { try { localStorage.setItem('friendmasks', JSON.stringify({ pick: G.pick, best: G.best, total: G.total, photos: G.photos, tut: G.tutDone })); } catch {} };
+  const tone = (f, t = 0, d = .08, g = .04, type = 'sine') => { if (audio()) blip(f, ac.currentTime + t, d, g, type); };
+  const nrm = v => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0]/l, v[1]/l, v[2]/l]; };
+  const angle = (a, b) => Math.acos(clamp(a[0]*b[0] + a[1]*b[1] + a[2]*b[2], -1, 1));
+  const mix = (a, b, k) => nrm([a[0] + (b[0] - a[0])*k, a[1] + (b[1] - a[1])*k, a[2] + (b[2] - a[2])*k]);
+  const eyePt = (e, qi, d) => { const v = qRot(qi, d); return v[2] > -.05 ? null : [e.w/2 + e.persp*v[0]/-v[2], e.h/2 - e.persp*v[1]/-v[2]]; };
+
+  /* ---------- pictures ---------- */
+  const IMG = {};
+  function img(src) {
+    if (!IMG[src]) { const i = new Image(); i.decoding = 'async'; i.src = src; IMG[src] = i; }
+    const i = IMG[src]; return i.complete && i.naturalWidth ? i : null;
+  }
+  const loadPics = () => { CH.forEach(c => img(c.src)); img(PRACTICE.src); };
+
+  /* ---------- the face finder (worker, or this page if workers can't run it) ---------- */
+  const FE = { w: null, main: null, ready: false, loading: null, err: '', delegate: '', lastT: 0, ms: 0 };
+  let pend = null;
+  const pack = list => (list || []).map(lm => { const o = []; for (const ids of PTS) { let x = 0, y = 0; for (const i of ids) { x += lm[i].x; y += lm[i].y; } o.push(x/ids.length, y/ids.length); } return o; });
+  function startWorker() {
+    return new Promise((res, rej) => {
+      let w; try { w = new Worker('face-worker.js', { type: 'module' }); } catch (e) { rej(e); return; }
+      const fail = err => { clearTimeout(to); w.terminate(); rej(err instanceof Error ? err : new Error(String(err))); };
+      const to = setTimeout(() => fail('face worker took too long to start'), 60000);
+      w.onerror = e => { e.preventDefault && e.preventDefault(); fail(e.message || 'face worker error'); };
+      w.onmessage = ({ data: m }) => {
+        if (m.type === 'ready') { clearTimeout(to); FE.w = w; FE.delegate = m.delegate + ' worker'; w.onerror = e => console.warn('face worker', e.message); res(); }
+        else if (m.type === 'fail') fail(m.error);
+        else if (m.type === 'faces') { FE.ms = FE.ms*.8 + m.ms*.2; const p = pend; pend = null; if (p) p(m.faces || []); }
+      };
+      w.postMessage({ type: 'init', mpUrl: MP_URL, wasm: MP_WASM, model: MODEL });
+    });
+  }
+  async function startMain() {
+    const V = await import(MP_URL), files = await V.FilesetResolver.forVisionTasks(MP_WASM);
+    const opts = d => ({ baseOptions: { modelAssetPath: MODEL, delegate: d }, runningMode: 'VIDEO', numFaces: 4, minFaceDetectionConfidence: .45, minFacePresenceConfidence: .5, minTrackingConfidence: .5 });
+    try { FE.main = await V.FaceLandmarker.createFromOptions(files, opts('GPU')); FE.delegate = 'GPU'; }
+    catch { FE.main = await V.FaceLandmarker.createFromOptions(files, opts('CPU')); FE.delegate = 'CPU'; }
+  }
+  function engine() {
+    if (FE.ready) return Promise.resolve();
+    if (FE.loading) return FE.loading;
+    FE.err = '';
+    const p = (async () => {
+      try { await startWorker(); } catch (e) { console.warn('face worker unavailable, finding faces on this page', e); await startMain(); }
+      FE.ready = true;
+      if (!G.active) shutdown();                           // closed while it was loading
+    })();
+    FE.loading = p.catch(e => { FE.err = navigator.onLine === false ? 'offline' : 'load'; console.warn('face finder', e); }).finally(() => { FE.loading = null; });
+    return FE.loading;
+  }
+  function shutdown() {
+    if (FE.w) FE.w.terminate(); if (FE.main) try { FE.main.close(); } catch {}
+    FE.w = FE.main = null; FE.ready = false; if (pend) { pend([]); pend = null; }
+  }
+  function detect(bmp) {
+    const t = Math.max(performance.now(), FE.lastT + 1); FE.lastT = t;
+    if (FE.w) return new Promise(res => {
+      const to = setTimeout(() => { if (pend === done) { pend = null; res([]); } }, 4000);    // never wait forever on a stuck worker
+      const done = f => { clearTimeout(to); res(f); }; pend = done;
+      FE.w.postMessage({ type: 'frame', bmp, t }, [bmp]);
+    });
+    if (FE.main) { const t0 = performance.now(); let f = [];
+      try { f = pack(FE.main.detectForVideo(bmp, t).faceLandmarks); } catch (e) { console.warn('face finder', e); }
+      bmp.close && bmp.close(); FE.ms = FE.ms*.8 + (performance.now() - t0)*.2; return Promise.resolve(f); }
+    bmp.close && bmp.close(); return Promise.resolve([]);
+  }
+
+  /* ---------- faces: one per friend, pinned to where they were seen ---------- */
+  let faces = [], fid = 0, gone = [], puffs = [];
+  // the mask for a new face: the one it had a moment ago, else the one you picked, else (Mix) the least used one
+  function maskFor(c) {
+    const was = gone.find(g => angle(g.c, c) < 8*D2R); if (was) { gone = gone.filter(g => g !== was); return was.mask; }
+    if (G.pick !== 'mix') return Math.max(0, CH.findIndex(x => x.id === G.pick));
+    const used = CH.map((_, i) => faces.filter(f => f.mask === i).length), least = Math.min(...used);
+    for (let k = 0; k < CH.length; k++) { const i = (G.next + k) % CH.length; if (used[i] === least) { G.next = i + 1; return i; } }
+    return 0;
+  }
+  // a mirrored camera picture shows the eyes the other way round: keep the mask's left eye on the eye you see on the left
+  function mirrored(qi, le, re, mo) {
+    const p = d => { const v = qRot(qi, d); return [v[0]/-v[2], v[1]/v[2]]; }, a = p(le), b = p(re), m = p(mo);
+    return (b[0] - a[0])*(m[1] - a[1]) - (b[1] - a[1])*(m[0] - a[0]) < 0;
+  }
+  function place(dets, toDir, q, raw) {
+    const now = performance.now(), qi = qConj(q), seen = new Set();
+    dets.forEach((p, n) => {
+      let le = toDir(p[0], p[1]), re = toDir(p[2], p[3]); const mo = toDir(p[4], p[5]);
+      if (!le || !re || !mo) return;
+      let rw = raw ? raw[n] : null;
+      if (mirrored(qi, le, re, mo)) { [le, re] = [re, le]; if (rw) rw = [rw[1], rw[0], rw[2]]; }
+      const c = nrm([le[0] + re[0] + mo[0], le[1] + re[1] + mo[1], le[2] + re[2] + mo[2]]), size = angle(le, re);
+      if (size < .12*D2R) return;
+      let best = null, ba = 1e9;
+      for (const f of faces) { if (seen.has(f)) continue; const a = angle(f.c, c); if (a < Math.max(f.size*1.7, 1.5*D2R) && a < ba) { ba = a; best = f; } }
+      if (best) {
+        const k = clamp(.4 + 2.5*ba/Math.max(best.size, 1e-4), .4, 1);    // small wobble: smoothed; a real move: followed at once
+        best.le = mix(best.le, le, k); best.re = mix(best.re, re, k); best.mo = mix(best.mo, mo, k);
+        best.c = mix(best.c, c, k); best.size += (size - best.size)*k; best.seen = now; best.hits++; best.raw = rw;
+        if (best.hits === 3 && !best.counted) count(best);
+        seen.add(best);
+      } else {
+        const f = { id: ++fid, le, re, mo, c, size, born: now, seen: now, hits: 1, mask: maskFor(c), raw: rw, counted: false };
+        faces.push(f); seen.add(f);
+        if (G.phase === 'tut') count(f);
+      }
+    });
+  }
+  function count(f) {
+    f.counted = true; if (G.phase === 'live') G.total++;
+    puffs.push({ c: f.c.slice(), size: f.size, t: performance.now(), col: CH[f.mask].col });
+    tone(520, 0, .05, .04, 'triangle'); tone(780, .05, .07, .035, 'triangle'); tone(1170, .1, .1, .03);
+    const n = faces.filter(x => x.counted).length;
+    if (n > G.best && G.phase === 'live') { G.best = n; if (n > 1) toast(`New best: ${n} friends masked at once!`); }
+    store();
+  }
+  const alpha = (f, now) => Math.min(1, (now - f.born)/160)*clamp(1 - (now - f.seen - 450)/250, 0, 1);
+
+  /* ---------- looking for faces in the camera picture ---------- */
+  let busy = false, nextAt = 0, status = '', lastFound = 0;
+  async function scan() {
+    const m = TR._t.viewMap(); if (!m) { status = 'cam'; return; }
+    busy = true;
+    try {
+      const vw = Math.min(m.vw, m.e.w/m.sc), vh = Math.min(m.vh, m.e.h/m.sc), cw = vw*CROP.w, ch = vh*CROP.h, sx = (m.vw - cw)/2, sy = (m.vh - ch)/2;
+      const s = Math.min(1, 640/cw), q = head.q.slice();
+      const bmp = await createImageBitmap(E0.video, sx, sy, cw, ch, { resizeWidth: Math.round(cw*s), resizeHeight: Math.round(ch*s), resizeQuality: 'medium' });
+      const dets = await detect(bmp);
+      if (G.phase !== 'live') return;
+      const px = (x, y) => [sx + x*cw, sy + y*ch];
+      const raw = dets.map(p => [px(p[0], p[1]), px(p[2], p[3]), px(p[4], p[5])].map(([u, v]) => [S.mirror ? m.vw - u : u, v]));   // for photos (saved the way you see them)
+      place(dets, (x, y) => TR._t.pixDir(m, q, ...px(x, y)), q, raw);
+      if (dets.length) lastFound = performance.now();
+    } catch (e) { console.warn('friend masks scan', e); }
+    finally { busy = false; nextAt = performance.now() + 40; }
+  }
+
+  /* ---------- tutorial: a practice friend floating beside you ---------- */
+  let poster = null;
+  function makePoster() {
+    const Y = head.yaw + 24*D2R, ctr = [-Math.sin(Y), 0, -Math.cos(Y)], r = [Math.cos(Y), 0, -Math.sin(Y)], u = [0, 1, 0], W = Math.tan(10*D2R), H = W*PRACTICE.h/PRACTICE.w;
+    const at = (fx, fy) => nrm([0, 1, 2].map(i => ctr[i] + r[i]*(fx - .5)*2*W + u[i]*(.5 - fy)*2*H));
+    poster = { ctr, at, hold: 0, busy: false, tries: 0, done: false };
+  }
+  async function readPoster() {
+    poster.busy = true; poster.tries++;
+    let dets = [];
+    try { await engine(); const im = img(PRACTICE.src); if (FE.ready && im) dets = await detect(await createImageBitmap(im)); } catch (e) { console.warn('practice face', e); }
+    if (!dets.length && poster && poster.tries >= 2) dets = [PRACTICE.face];      // the finder missed it twice: use where the face is, so the lesson goes on
+    if (G.phase === 'tut' && poster) { if (dets.length) place(dets.slice(0, 1), (x, y) => poster.at(x, y), head.q, null); poster.busy = false; poster.hold = 0; }
+  }
+
+  /* ---------- every frame ---------- */
+  let snap = null;
+  function frame(dt) {
+    if (!G.active) return;
+    const now = performance.now();
+    if (G.phase === 'live') {
+      status = FE.err ? (FE.err === 'offline' ? 'offline' : 'load_err') : !FE.ready ? 'load' : !TR._t.viewMap() ? 'cam' : 'look';
+      if (FE.ready && !busy && now > nextAt) scan();
+      if (FE.err && now > nextAt) { nextAt = now + 6000; engine(); }       // try loading again every few seconds
+      if (snap && now >= snap.at) { snap = null; snapPhoto().catch(e => { console.warn(e); toast('Could not save the photo'); }); }
+    }
+    if (G.phase === 'tut' && G.tut === 1 && poster && !poster.done) {
+      const f = head.fwd || qRot(head.q, [0, 0, -1]), a = angle(f, poster.ctr);
+      if (!poster.busy) poster.hold = a < 12*D2R ? poster.hold + dt : 0;
+      if (poster.hold > .5 && !poster.busy && !faces.length) readPoster();
+      if (faces.some(x => now - x.born > 900)) { poster.done = true; tone(784, 0, .1, .05); tone(1175, .1, .16, .05);
+        setTimeout(() => { if (G.phase === 'tut' && G.tut === 1) { G.tut = 2; G.tutDone = true; store(); } }, 1500); }
+    }
+    if (G.phase === 'tut') for (const f of faces) f.seen = now;                 // the practice face stays put
+    for (const f of faces) if (now - f.seen > 700) gone.push({ c: f.c, mask: f.mask, t: now });
+    faces = faces.filter(f => now - f.seen <= 700);
+    gone = gone.filter(g => now - g.t < 10000).slice(-8);
+    puffs = puffs.filter(p => now - p.t < 450);
+    paint();
+  }
+
+  /* ---------- drawing a mask: the picture's eyes and lip go onto the face's eyes and lip ---------- */
+  function drawMask(c, im, ch, P1, P2, P3, k, dpr) {
+    const W = im.naturalWidth || im.width, H = im.naturalHeight || im.height, A1 = [ch.le[0]*W, ch.le[1]*H], A2 = [ch.re[0]*W, ch.re[1]*H], A3 = [ch.mo[0]*W, ch.mo[1]*H];
+    const ux = P2[0] - P1[0], uy = P2[1] - P1[1], L2 = ux*ux + uy*uy; if (L2 < 9) return;
+    const sx = A2[0] - A1[0], sy = A2[1] - A1[1], S2 = sx*sx + sy*sy, avx = A3[0] - (A1[0] + A2[0])/2, avy = A3[1] - (A1[1] + A2[1])/2;
+    const aPar = (avx*sx + avy*sy)/S2, aPerp = (-avx*sy + avy*sx)/S2;
+    // where the lip sits compared with the eyes: kept near the mask's own shape, so one shaky reading can't stretch the mask
+    const mx = (P1[0] + P2[0])/2, my = (P1[1] + P2[1])/2, vx = P3[0] - mx, vy = P3[1] - my;
+    const par = clamp((vx*ux + vy*uy)/L2, aPar - .3, aPar + .3), perp = clamp((-vx*uy + vy*ux)/L2, aPerp*.72, aPerp*1.4);
+    const cx = mx + (ux*par - uy*perp)*.4, cy = my + (uy*par + ux*perp)*.4, sc = (p) => [cx + (p[0] - cx)*k, cy + (p[1] - cy)*k];
+    const D1 = sc(P1), D2 = sc(P2), D3 = sc([mx + ux*par - uy*perp, my + uy*par + ux*perp]);
+    const s1x = A2[0] - A1[0], s1y = A2[1] - A1[1], s2x = A3[0] - A1[0], s2y = A3[1] - A1[1], det = s1x*s2y - s1y*s2x; if (!det) return;
+    const d1x = D2[0] - D1[0], d1y = D2[1] - D1[1], d2x = D3[0] - D1[0], d2y = D3[1] - D1[1];
+    const a = (d1x*s2y - d2x*s1y)/det, cc = (d2x*s1x - d1x*s2x)/det, b = (d1y*s2y - d2y*s1y)/det, d = (d2y*s1x - d1y*s2x)/det;
+    const e = D1[0] - a*A1[0] - cc*A1[1], f = D1[1] - b*A1[0] - d*A1[1];
+    c.setTransform(dpr*a, dpr*b, dpr*cc, dpr*d, dpr*e, dpr*f); c.drawImage(im, 0, 0);
+  }
+  function drawPoster(c, e, qi) {
+    const im = img(PRACTICE.src); if (!im) return;
+    const p0 = eyePt(e, qi, poster.at(0, 0)), p1 = eyePt(e, qi, poster.at(1, 0)), p3 = eyePt(e, qi, poster.at(0, 1));
+    if (!p0 || !p1 || !p3 || Math.min(p0[0], p1[0]) > e.w || Math.max(p0[0], p1[0]) < 0) {    // off to the side: point at it
+      const v = qRot(qi, poster.ctr), left = v[0] < 0, y = e.h/2, x = left ? 18 : e.w - 18;
+      c.fillStyle = 'rgba(46,233,165,.95)'; c.font = '700 18px "Space Grotesk", sans-serif'; c.textBaseline = 'middle'; c.textAlign = left ? 'left' : 'right';
+      c.beginPath(); c.moveTo(x, y); c.lineTo(x + (left ? 16 : -16), y - 12); c.lineTo(x + (left ? 16 : -16), y + 12); c.fill();
+      c.fillText('Practice friend', x + (left ? 24 : -24), y); c.textAlign = 'left'; return;
+    }
+    const dpr = devicePixelRatio;
+    c.save(); c.setTransform(dpr*(p1[0] - p0[0])/PRACTICE.w, dpr*(p1[1] - p0[1])/PRACTICE.w, dpr*(p3[0] - p0[0])/PRACTICE.h, dpr*(p3[1] - p0[1])/PRACTICE.h, dpr*p0[0], dpr*p0[1]);
+    c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = 24; c.beginPath(); c.roundRect(0, 0, PRACTICE.w, PRACTICE.h, 26); c.fillStyle = '#111'; c.fill(); c.shadowBlur = 0;
+    c.clip(); c.drawImage(im, 0, 0, PRACTICE.w, PRACTICE.h); c.restore();
+  }
+  const HINT = { cam: 'Waiting for the camera', offline: 'The face finder needs internet the first time', load_err: 'Couldn’t load the face finder. Trying again…', load: 'Getting the face finder ready…' };
+  function drawEye(e, qi) {
+    if (!G.active || !(G.phase === 'live' || (G.phase === 'tut' && G.tut === 1))) return;
+    const c = e.actx, now = performance.now(), dpr = devicePixelRatio;
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (G.phase === 'tut' && poster) drawPoster(c, e, qi);
+    for (const f of faces) {
+      const im = img(CH[f.mask].src), al = alpha(f, now); if (!im || al <= 0) continue;
+      const P1 = eyePt(e, qi, f.le), P2 = eyePt(e, qi, f.re), P3 = eyePt(e, qi, f.mo); if (!P1 || !P2 || !P3) continue;
+      const pop = Math.min(1, (now - f.born)/220), k = .7 + .3*(1 - Math.pow(1 - pop, 3)) + .06*Math.sin(pop*Math.PI);
+      c.globalAlpha = al; drawMask(c, im, CH[f.mask], P1, P2, P3, k, dpr);
+    }
+    c.globalAlpha = 1; c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    for (const p of puffs) {                               // a little poof when a mask lands
+      const P = eyePt(e, qi, p.c); if (!P) continue; const t = (now - p.t)/450, R = e.persp*Math.tan(p.size)*(1.6 + 1.4*t);
+      c.globalAlpha = 1 - t; c.fillStyle = p.col;
+      for (let i = 0; i < 10; i++) { const a = i/10*Math.PI*2 + p.t; c.beginPath(); c.arc(P[0] + Math.cos(a)*R, P[1] + Math.sin(a)*R, Math.max(2, R*.09*(1 - t)), 0, 7); c.fill(); }
+    }
+    c.globalAlpha = 1;
+    if (G.phase === 'live') {
+      const none = !faces.some(f => alpha(f, now) > 0), txt = HINT[status] || (none && now - lastFound > 1500 ? 'Look at a friend’s face' : '');
+      if (none) {                                          // where faces are looked for
+        const bw = e.w*CROP.w, bh = e.h*CROP.h, x = (e.w - bw)/2, y = (e.h - bh)/2, len = Math.min(bw, bh)*.12;
+        c.strokeStyle = status === 'look' ? 'rgba(46,233,165,.55)' : 'rgba(255,213,74,.6)'; c.lineWidth = 3; c.lineCap = 'round'; c.beginPath();
+        for (const [sx, sy] of [[0, 0], [1, 0], [1, 1], [0, 1]]) { const cx = x + sx*bw, cy = y + sy*bh, dx = sx ? -len : len, dy = sy ? -len : len; c.moveTo(cx + dx, cy); c.lineTo(cx, cy); c.lineTo(cx, cy + dy); }
+        c.stroke();
+      }
+      if (txt) { c.font = '600 15px "Space Grotesk", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; const tw = c.measureText(txt).width + 26, y = e.h*(.5 + CROP.h/2) - 30;
+        c.fillStyle = 'rgba(14,16,28,.72)'; c.beginPath(); c.roundRect(e.w/2 - tw/2, y - 14, tw, 28, 14); c.fill(); c.fillStyle = status === 'look' ? '#2ee9a5' : '#ffd54a'; c.fillText(txt, e.w/2, y); }
+      if (snap) {                                          // photo countdown
+        const n = Math.ceil((snap.at - now)/1000), f = 1 - ((snap.at - now)/1000 % 1);
+        c.font = `800 ${Math.round(64 + 20*f)}px "Space Grotesk", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.lineWidth = 6; c.strokeStyle = 'rgba(0,0,0,.55)'; c.strokeText(String(Math.max(1, n)), e.w/2, e.h*.22); c.fillStyle = '#fff'; c.fillText(String(Math.max(1, n)), e.w/2, e.h*.22);
+      }
+      c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+    }
+  }
+
+  /* ---------- photos: the camera picture with the masks on, saved to oPhotos ---------- */
+  async function snapPhoto() {
+    const cv = grabFrame(); if (!cv) { toast('No camera picture yet'); return; }
+    const x = cv.getContext('2d'), now = performance.now(), sc = cv.width/(E0.video.videoWidth || cv.width); let n = 0;
+    for (const f of faces) { const im = img(CH[f.mask].src); if (!im || !f.raw || now - f.seen > 500) continue;
+      const [a, b, m] = f.raw.map(p => [p[0]*sc, p[1]*sc]); drawMask(x, im, CH[f.mask], a, b, m, 1, 1); n++; }
+    x.setTransform(1, 0, 0, 1, 0, 0);
+    $$('[data-flash]').forEach(el => { el.classList.remove('go'); void el.offsetWidth; el.classList.add('go'); });
+    shutterSound();
+    const item = { id: 'm' + Date.now(), type: 'photo', created: Date.now(), w: cv.width, h: cv.height, thumb: await thumbOf(cv), blob: await toBlob(cv) };
+    try { await DB.put(item); } catch { toast('Could not save the photo'); return; }
+    media.unshift({ ...item, blob: undefined, size: item.blob.size }); renderPhotos(); setLastThumb();
+    G.photos++; store(); toast(n ? `Photo saved to oPhotos with ${n === 1 ? '1 mask' : n + ' masks'}` : 'Photo saved to oPhotos (no faces in it)');
+  }
+
+  /* ---------- the window ---------- */
+  const B = (key, label, cls = '') => `<div class="btnp hit ${cls}" ${k('fm:' + key, `data-act="fm:${key}"`)}>${label}</div>`;
+  const picker = () => `<div class="fmpick">${[['mix', 'Mix', 'Everyone different'], ...CH.map(c => [c.id, c.short, c.id === 'vincenzo' ? 'Stubborn’s friend' : c.id === 'stupid' ? 'CFO' : 'CEO'])].map(([id, name, sub]) =>
+    `<div class="fmchip hit ${G.pick === id ? 'on' : ''}" ${k('fm:p' + id, `data-act="fm:pick:${id}"`)}><i class="fmface ${id === 'mix' ? 'mix' : ''}" ${id === 'mix' ? '' : `style="background-image:url('${CH.find(c => c.id === id).src}')"`}>${id === 'mix' ? CH.map(c => `<s style="background-image:url('${c.src}')"></s>`).join('') : ''}</i><b>${name}</b><small>${sub}</small></div>`).join('')}</div>`;
+  const TUT = [
+    ['Pick the faces', 'Choose one face for everyone, or <b>Mix</b> so each friend gets a different one. You can change this any time.'],
+    ['Try it', 'A practice friend is floating to your <b>left</b>. Turn and look at their face.'],
+    ['You’re ready!', 'Look at your friends and their masks appear. Look at a face and <b>pinch</b> to swap just that mask. Look down at this panel to change everyone’s mask or take a photo.']];
+  function body() {
+    if (G.phase === 'menu') return startHTML({ logo: '<div class="fmlogo">Friend <i>Masks</i></div>', tag: 'Give your friends an Oddly face',
+      about: 'Look at people and they turn into Stephen Stubborn, Stephen Stupid or Vincenzo. Faces are found on your phone; nothing is sent anywhere.', extra: picker(),
+      best: (G.best ? `Most friends masked at once: <b>${G.best}</b>` : 'No friends masked yet') + (G.total ? ` · Masks handed out: <b>${G.total.toLocaleString()}</b>` : ''),
+      buttons: [{ key: 'fm:start', act: 'fm:start', label: 'Start', pri: G.tutDone }, { key: 'fm:tut', act: 'fm:tut', label: 'Tutorial', pri: !G.tutDone }] });
+    if (G.phase === 'tut') {
+      const [t, p] = TUT[G.tut], extra = G.tut === 0 ? picker() : G.tut === 1 ? '<div class="trwait" data-b="fmtutstat">Looking for your practice friend…</div>' : '';
+      const btns = G.tut === 2 ? B('start', 'Start', 'pri') + B('menu', 'Main menu') : G.tut === 1 ? B('skip', 'Skip') + B('menu', 'Main menu') : B('next', 'Next', 'pri') + B('menu', 'Main menu');
+      return `<div class="trtut"><div class="trstep">Tutorial · ${G.tut + 1} of ${TUT.length}</div><h2>${t}</h2><p>${p}</p>${extra}<div class="gs-btns">${btns}</div></div>`;
+    }
+    return `<div class="trlive fmlive"><div class="trtop"><i class="trdot"></i><span data-b="fmstat">Starting…</span><span class="sp"></span><span class="fmbest">Best <b>${G.best}</b></span></div>
+      ${picker()}<div class="fmtip">Look at a face and pinch to swap just that one</div>
+      <div class="trbtns">${B('photo', '📸 Photo', 'pri')}${B('swap', '🔀 Shuffle')}${B('menu', 'Done')}</div></div>`;
+  }
+  const memo = { body: null, stat: null };
+  function paint() {
+    const h = body(); if (h !== memo.body) { memo.body = h; bindHTML('fmbody', h); }
+    if (G.phase === 'live') {
+      const n = faces.filter(f => f.counted && alpha(f, performance.now()) > 0).length;
+      bind('fmstat', snap ? 'Smile! Taking a photo…' : status === 'look' ? (n ? `${n === 1 ? '1 friend' : n + ' friends'} masked` : 'Looking for faces') : HINT[status] || '');
+      const st = status === 'look' ? 'on' : 'amber'; if (st !== memo.stat) { memo.stat = st; $$('.fmlive .trdot').forEach(x => x.dataset.s = st); }
+    }
+    if (G.phase === 'tut' && G.tut === 1) bind('fmtutstat', poster && poster.done ? 'Got it! ✓' : !FE.ready && poster && (poster.busy || poster.hold > 0) ? 'Getting the face finder ready…' : poster && poster.hold > 0 ? 'Hold still…' : 'Looking for your practice friend…');
+  }
+  function toLive() {
+    G.phase = 'live'; faces = []; gone = []; snap = null; lastFound = performance.now(); nextAt = performance.now() + 300;
+    const w = WIN.fmask; placeInFront(w); w.pitch = clamp(head.pitch - 34*D2R, -70*D2R, 10*D2R);    // tuck the panel below your view, so your friends stay clear
+    toast('Look down to see this panel'); engine();
+  }
+  function toMenu() { G.phase = 'menu'; faces = []; poster = null; snap = null; const w = WIN.fmask; if (w.open) placeInFront(w); }
+  // pinch while looking at a masked face: that face gets the next mask
+  function pinch() {
+    if (!G.active || G.phase !== 'live') return false;
+    const f0 = head.fwd || qRot(head.q, [0, 0, -1]), now = performance.now();
+    let best = null, ba = 1e9; for (const f of faces) { if (alpha(f, now) <= 0) continue; const a = angle(f0, f.c); if (a < Math.max(f.size*2.2, 5*D2R) && a < ba) { ba = a; best = f; } }
+    if (!best) return false;
+    best.mask = (best.mask + 1) % CH.length; best.born = now - 60; puffs.push({ c: best.c.slice(), size: best.size, t: now, col: CH[best.mask].col });
+    tone(660, 0, .05, .04, 'triangle'); tone(990, .05, .08, .035, 'triangle'); return true;
+  }
+  function act(v) {
+    audio();
+    const [a, b] = [v.split(':')[0], v.split(':').slice(1).join(':')];
+    switch (a) {
+      case 'start': tone(660, 0, .06); tone(990, .06, .08); return toLive();
+      case 'tut': G.phase = 'tut'; G.tut = 0; faces = []; poster = null; return;
+      case 'next': G.tut = Math.min(2, G.tut + 1); if (G.tut === 1) { faces = []; makePoster(); const w = WIN.fmask; w.pitch = clamp(head.pitch - 30*D2R, -70*D2R, 10*D2R); engine(); } return;
+      case 'skip': G.tut = 2; G.tutDone = true; store(); faces = []; poster = null; return;
+      case 'menu': return toMenu();
+      case 'pick': if (b !== 'mix' && !CH.some(c => c.id === b)) return;
+        G.pick = b; store(); tone(880, 0, .05, .03);
+        faces.forEach((f, i) => { f.mask = b === 'mix' ? (G.next + i) % CH.length : CH.findIndex(c => c.id === b); f.born = performance.now() - 60; });
+        if (b === 'mix') G.next += faces.length; gone = []; return;
+      case 'swap': { if (!faces.length) { toast('No faces to shuffle yet'); return; } const sh = Math.random() < .5 ? 1 : 2;
+        faces.forEach(f => { f.mask = (f.mask + sh) % CH.length; f.born = performance.now() - 60; puffs.push({ c: f.c.slice(), size: f.size, t: performance.now(), col: CH[f.mask].col }); });
+        tone(523, 0, .05, .04, 'triangle'); tone(659, .05, .05, .04, 'triangle'); tone(784, .1, .08, .04, 'triangle'); return; }
+      case 'photo': if (snap) return; snap = { at: performance.now() + 3000 }; toast('Look at your friends: photo in 3 seconds'); tone(880, 0, .06, .03); tone(880, 1, .06, .03); tone(880, 2, .06, .03); return;
+    }
+  }
+  function opened() { G.active = true; memo.body = memo.stat = null; loadPics(); if (G.phase !== 'menu') toMenu(); engine(); }    // start loading the face finder while you look at the menu
+  function closed() { G.active = false; faces = []; gone = []; puffs = []; poster = null; snap = null; G.phase = 'menu'; shutdown();
+    for (const e of eyes) { const c = e.actx; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, e.ar.width, e.ar.height); } }
+  const html = () => `<div class="win trw fmw"><div class="trbody" data-b="fmbody"></div></div>${WCTL('fmask')}`;
+  return { html, act, opened, closed, frame, drawEye, pinch, G, CH, get faces() { return faces; }, get live() { return G.active && G.phase === 'live'; },
+    _t: { place, drawMask, mirrored, pack, alpha, get FE() { return FE; } } };
+})();
 const ALIGN = (() => {
   let m = null;
   return { get pinned() { return !!m; }, pin() { m = { d: (head.fwd || qRot(head.q, [0, 0, -1])).slice(), o: head.pos.slice() }; toast('Marker pinned. Turn your head left and right.'); }, clear() { m = null; },
@@ -8129,7 +8497,8 @@ const WIN = {
     <div><span>Screen lock</span><span data-b="ab:lock">–</span></div></div>
     <div class="credits"><b>Open-source credits</b><br>
     Room tracking: AlvaAR by Alan Ross, GPL-3.0 (github.com/alanross/AlvaAR)<br>
-    Hand tracking: MediaPipe by Google, Apache-2.0<br>
+    Hand and face tracking: MediaPipe by Google, Apache-2.0<br>
+    Friend Masks faces: the Oddly, Inc. character photos from the Oddly website<br>
     Smart brain: WebLLM by MLC AI, Apache-2.0, running Qwen2.5-0.5B by Alibaba Cloud, Apache-2.0<br>
     oCube solver: cubejs by Petri Lehtinen and Ludovic Fernandez, MIT<br>
     Text reading in Live Translate: Tesseract.js and Tesseract OCR, Apache-2.0<br>
@@ -8182,6 +8551,7 @@ Object.assign(WIN, {
   egg: { html: () => EGG.html() },
   gsays: { html: () => GS.html() },
   transl: { html: () => TR.html() },
+  fmask: { html: () => FM.html() },
   uapp: { html: () => `<div class="win uappw"><div class="uapp" data-b="uapp"></div><div class="uerr" data-b="uerr"></div></div>${WCTL('uapp')}` },
   bmmenu: { html: () => `<div class="win gsw"><div data-b="bmmenu"></div></div>` },
   bmbar: { html: () => BUILD.barHTML() },
@@ -8327,12 +8697,13 @@ function openWin(id) {
   if (id === 'egg') EGG.opened();
   if (id === 'gsays') GS.opened();
   if (id === 'transl') TR.opened();
+  if (id === 'fmask') FM.opened();
   if (id === 'envs') refreshEnvs();
   if (id === 'elements') EL.opened();
   if (id === 'pet') PET.opened();
 }
 function showHome() { if (locked() || SU.active || USERS.blocking) return; const h = WIN.home; placeInFront(h, -4*D2R); h.open = true; front = null; }
-function closeWin(id) { WIN[id].open = false; unfocus(WIN[id]); if (id === 'egg') EGG.closed(); if (id === 'gsays') GS.closed(); if (id === 'transl') TR.closed(); if (id === 'uapp') UAPP.closed(); if (id === 'photos') closeViewer(); if (id === 'notes') stopDictation(); if (id === 'states') ST.closed(); if (id === 'theater') TH.closed(); if (id === 'web') WEB.closed(); if (id === 'siri') SIRI.closed(); if (id === 'users') USERS.closed(); if (id === 'solar') SS.closed(); if (id === 'dino') DINO.closed(); if (id === 'focus') FOCUS.closed(); if (id === 'draw') DRAW.closed(); if (id === 'cube') CUBE.closed(); if (id === 'elements' || id === 'elinfo') EL.closed(id); if (id === 'thimm' || id === 'thbar') TH.exitImm(); }
+function closeWin(id) { WIN[id].open = false; unfocus(WIN[id]); if (id === 'egg') EGG.closed(); if (id === 'gsays') GS.closed(); if (id === 'transl') TR.closed(); if (id === 'fmask') FM.closed(); if (id === 'uapp') UAPP.closed(); if (id === 'photos') closeViewer(); if (id === 'notes') stopDictation(); if (id === 'states') ST.closed(); if (id === 'theater') TH.closed(); if (id === 'web') WEB.closed(); if (id === 'siri') SIRI.closed(); if (id === 'users') USERS.closed(); if (id === 'solar') SS.closed(); if (id === 'dino') DINO.closed(); if (id === 'focus') FOCUS.closed(); if (id === 'draw') DRAW.closed(); if (id === 'cube') CUBE.closed(); if (id === 'elements' || id === 'elinfo') EL.closed(id); if (id === 'thimm' || id === 'thbar') TH.exitImm(); }
 
 /* ================= screen lock (pattern) ================= */
 const LK = { cfg: null, mode: 'off', first: null, path: [], fails: 0, until: 0, fromSettings: false };
@@ -8851,6 +9222,7 @@ function act(a, el) {
     case 'egg': return EGG.act(v);
     case 'gs': return GS.act(v);
     case 'tr': return TR.act(v);
+    case 'fm': return FM.act(v);
     case 'build': return BUILD.act(v);
     case 'rerunsetup': return SU.begin();
     case 'close': return closeWin(v);
@@ -9056,6 +9428,7 @@ function pinchStart(src) {
   if (!el && WAR.active && WAR.down(src)) return;
   if (!el && BUILD.active && BUILD.down(src)) return;
   if (!el && DRAW.active && DRAW.down(src)) return;
+  if (!el && FM.live && FM.pinch(src)) { act0.mode = 'picked'; return; }   // pinch while looking at a masked face: swap that mask
   if (EGG.playing && (!el || el.dataset.egg != null)) { act0.mode = 'egg'; EGG.down(); return; }
   if (UAPP.down(el)) { act0.mode = 'uapp'; return; }        // an added app's drawing surface (or anywhere, if it asked for presses)   // hold anywhere (or on the game) to jump and spin
   if (!el && CUBE.active && CUBE.down(src)) return;
@@ -10794,7 +11167,7 @@ function loop() {
   const nowT = performance.now(), dt = Math.min(.05, (nowT - lastT)/1000); lastT = nowT;
   updateHead(); pollPad(); track(); trackLap(); bootTick(); TRK.frame(dt); SND.tick();
   if (act0.mode === 'game' && !act0.walking && nowT - act0.gameT > 260) { act0.walking = true; MC.setWalk(1); }
-  MC.frame(dt); DD.frame(dt); TH.frame(dt); SS.frame(dt); PET.frame(dt); ESC.frame(dt); RD.frame(dt); DINO.frame(dt); EL.frame(dt); BP.frame(dt); WAR.frame(dt); FOCUS.frame(dt); DRAW.frame(dt); BUILD.frame(dt); CUBE.frame(dt); EGG.frame(dt); GS.frame(dt); TR.frame(dt); UAPP.tick(dt); ORB.frame(dt);
+  MC.frame(dt); DD.frame(dt); TH.frame(dt); SS.frame(dt); PET.frame(dt); ESC.frame(dt); RD.frame(dt); DINO.frame(dt); EL.frame(dt); BP.frame(dt); WAR.frame(dt); FOCUS.frame(dt); DRAW.frame(dt); BUILD.frame(dt); CUBE.frame(dt); EGG.frame(dt); GS.frame(dt); TR.frame(dt); FM.frame(dt); UAPP.tick(dt); ORB.frame(dt);
   if (!act0.src) aim = computeAim();
   twoHands();
   render();
@@ -10806,6 +11179,7 @@ function loop() {
     e.ret.classList.toggle('dim', aim.by === 'point'); e.ret.classList.toggle('hold', !!holding);
     drawEnv(e, qi); DD.drawEye(e, qi); WAR.drawEye(e, qi); ESC.drawEye(e); RD.drawEye(e, qi); SS.drawEye(e, qi); FOCUS.drawEye(e, qi); SU.drawEye(e, qi); ALIGN.drawEye(e, qi); LENS.drawEye(e); DINO.drawEye(e, qi); BUILD.drawEye(e, qi); PET.drawEye(e, qi); EL.drawEye(e, qi); DRAW.drawEye(e, qi); CUBE.drawEye(e, qi); BP.drawEye(e, qi); TH.overlay(e);
     TR.drawEye(e, qi);                                     // translations sit on the room, after the other games' drawing
+    FM.drawEye(e, qi);                                     // friends' masks too
   }
   if (GL.ok) GL.frame(qi, glassWins);
   else for (const e of eyes) if (e.on && S.env !== 'reality') { /* 2D fallback shows env canvas */ e.env.style.display = 'block'; } else e.env.style.display = 'none';
