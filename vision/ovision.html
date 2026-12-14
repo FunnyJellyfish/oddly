@@ -303,16 +303,43 @@ body.gl .win{background:transparent;box-shadow:0 28px 60px rgba(0,0,0,.28)}
 .thbarw{width:1000px;padding:14px 16px;background:rgba(18,19,28,.9);border-radius:26px;font-family:var(--body)}
 
 .siriw{width:780px;padding:14px 16px 16px;font-family:var(--body)}
-.sihead{display:flex;align-items:center;gap:12px;margin-bottom:12px}.sihead h2{margin:0;font:700 24px var(--disp)}.siti .sub{display:block;margin-top:2px}
-.sihead .pill{height:42px;min-width:44px;font-size:15px;padding:0 14px}.sispk{opacity:.45}.sispk.on{opacity:1}
+.sihead{display:flex;align-items:center;gap:10px;margin-bottom:12px}.sihead h2{margin:0;font:700 24px var(--disp)}.siti{flex:1;min-width:0}.siti .sub{display:block;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sihead .pill{height:42px;min-width:44px;font-size:15px;padding:0 13px;flex:none}.sispk{opacity:.45}.sispk.on{opacity:1}
 .siow{width:66px;height:66px;border-radius:50%;display:grid;place-items:center;transition:transform .25s}
-.siorb{width:58px;height:58px;border-radius:50%;position:relative;background:conic-gradient(from 0deg,#ff4fd8,#7b4fff,#2ee9ff,#3dffa8,#ffd54a,#ff4fd8);box-shadow:0 0 22px rgba(123,79,255,.55);animation:sispin 7s linear infinite}
-.siorb::after{content:'';position:absolute;inset:6px;border-radius:50%;background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.9),rgba(255,255,255,.12) 42%,rgba(12,10,28,.72) 78%)}
+/* the oSiri orb (also its logo): a dark glass ball with three colour waves of its voice inside. Only transform and opacity move, so it stays cheap to draw */
+.siorb{position:relative;width:58px;height:58px;border-radius:50%;flex:none}
+.siorb>i{position:absolute;border-radius:50%;pointer-events:none}
+.siorb .sgl{inset:-34%;background:radial-gradient(circle,rgba(123,79,255,.6),rgba(255,79,216,.17) 42%,rgba(123,79,255,0) 68%);opacity:.5;transition:opacity .35s}
+.siorb .sbl,.silogo{background:radial-gradient(circle at 50% 42%,#2b1f6e,#110d2f 62%,#05040e)}
+.siorb .sbl{inset:0;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.2)}
+.siorb svg,.silogo svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;isolation:isolate}
+.siorb path,.silogo path{mix-blend-mode:screen}
+.siorb .sgs,.silogo::after{inset:0;background:radial-gradient(27% 17% at 50% 50%,rgba(255,255,255,.78),rgba(217,200,255,.28) 38%,rgba(255,255,255,0)),radial-gradient(circle at 36% 20%,rgba(255,255,255,.5),rgba(255,255,255,.08) 24%,rgba(255,255,255,0) 48%)}
+.silogo{position:relative;display:block;width:100%;height:100%;border-radius:50%}.silogo::after{content:'';position:absolute;border-radius:50%}
+.ico .silogo svg{width:100%;height:100%}
+.siorb .sa{animation:siwa 6s ease-in-out infinite}.siorb .sb{animation:siwb 7.6s ease-in-out infinite}
+@keyframes siwa{0%,100%{transform:rotate(0) scaleY(1)}33%{transform:rotate(-7deg) scaleY(.62)}66%{transform:rotate(6deg) scaleY(1.3)}}
+@keyframes siwb{0%,100%{transform:rotate(0) scaleY(1)}40%{transform:rotate(9deg) scaleY(1.3)}75%{transform:rotate(-5deg) scaleY(.58)}}
+@keyframes siglow{50%{opacity:1;transform:scale(1.14)}}
 .siow.hov{transform:scale(1.08)}.siow.press{transform:scale(.94)}
-.siow[data-st=listen]{animation:sipulse 1s ease-in-out infinite}.siow[data-st=listen] .siorb{animation-duration:2s}
-.siow[data-st=think] .siorb,.siow[data-st=write] .siorb{animation-duration:.8s}
-.siow[data-st=speak]{animation:siwave .45s ease-in-out infinite alternate}.siow[data-st=speak] .siorb{animation-duration:3s}
-@keyframes sispin{to{transform:rotate(360deg)}}@keyframes sipulse{50%{box-shadow:0 0 0 10px rgba(255,79,216,.22);transform:scale(1.06)}}@keyframes siwave{to{transform:scale(1.12)}}
+.siow[data-st=ready] .sgl{opacity:.7}
+.siow[data-st=listen] .sgl{animation:siglow 1s ease-in-out infinite}.siow[data-st=listen] .sa{animation-duration:1.7s}.siow[data-st=listen] .sb{animation-duration:2.1s}
+.siow[data-st=think] .sgl,.siow[data-st=write] .sgl{opacity:.85}.siow[data-st=think] .sa,.siow[data-st=write] .sa{animation-duration:1.2s}.siow[data-st=think] .sb,.siow[data-st=write] .sb{animation-duration:1.5s}
+.siow[data-st=speak]{animation:siwave .45s ease-in-out infinite alternate}.siow[data-st=speak] .sgl{opacity:.95}.siow[data-st=speak] .sa{animation-duration:.9s}.siow[data-st=speak] .sb{animation-duration:1.15s}
+@keyframes siwave{to{transform:scale(1.1)}}
+.obj.hidden .siorb *,.obj.hidden .siow{animation-play-state:paused}
+/* Orb mode: the whole window becomes one orb you pinch to talk to */
+.siov{display:none}
+.siodot{display:block;flex:none;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff,rgba(255,255,255,0) 45%),conic-gradient(#ff4fd8,#7b4fff,#2ee9ff,#3dffa8,#ff4fd8);box-shadow:0 0 8px rgba(123,79,255,.8)}
+.win.siriw.orbm{width:auto;padding:0;background:none!important;box-shadow:none!important;overflow:visible;text-shadow:0 1px 4px rgba(0,0,0,.8)}
+.siriw.orbm .sifull{display:none}
+.siriw.orbm .siov{display:flex;flex-direction:column;align-items:center;gap:8px;width:480px;padding:6px 0 2px;position:relative}
+.sibig{width:178px;height:178px}.sibig .siorb{width:150px;height:150px}.sibig.hov{transform:scale(1.06)}
+.siol{font:600 16px var(--body);color:#fff;min-height:22px}
+.siexp{height:42px;font-size:15px;padding:0 16px;background:rgba(20,18,40,.7)}
+.sitip{position:absolute;z-index:2;left:0;right:0;bottom:100%;margin-bottom:2px;display:flex;justify-content:center;pointer-events:none;opacity:0;transform:translateY(8px);transition:opacity .25s,transform .25s}
+.sitip.on{opacity:1;transform:none}
+.sitip span{max-width:460px;padding:12px 17px;border-radius:20px;background:rgba(18,16,38,.86);border:1px solid rgba(255,255,255,.15);box-shadow:0 10px 30px rgba(0,0,0,.35);font-size:18px;line-height:1.4;text-shadow:none;white-space:pre-wrap;overflow-wrap:anywhere}
 .sibox{position:relative;height:380px;border-radius:18px;background:rgba(10,11,20,.55);overflow:hidden}.sibox .scroller{height:380px}.sibox .inner{padding:14px 16px 18px}
 .sihead .sp{flex:1}
 .sb{width:fit-content;max-width:78%;margin:8px 0;padding:10px 14px;border-radius:18px;font-size:17px;line-height:1.42;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -331,7 +358,7 @@ body.gl .win{background:transparent;box-shadow:0 28px 60px rgba(0,0,0,.28)}
 .sikb .sigo{background:linear-gradient(135deg,#7b4fff,#4a6bff)}
 .win.vorbw{background:none;box-shadow:none;border:0;padding:6px;display:flex;flex-direction:column;align-items:center;gap:4px;animation:vbob 3.2s ease-in-out infinite}
 @keyframes vbob{50%{transform:translateY(-7px)}}
-.vorb{width:54px;height:54px;opacity:.55;transition:opacity .3s,transform .25s}.vorb .siorb{width:44px;height:44px}
+.vorb{width:54px;height:54px;opacity:.6;transition:opacity .3s,transform .25s}.vorb .siorb{width:44px;height:44px}
 .vorb[data-st=ready]{opacity:.9}.vorb[data-st=listen],.vorb[data-st=think],.vorb[data-st=write],.vorb[data-st=speak],.vorb.hov{opacity:1}
 .vorb.hov{transform:scale(1.15)}.vorbl{font:600 12px var(--body);color:#fff;text-shadow:0 1px 4px #000;min-height:14px}
 .webw{width:900px;padding:12px 14px 14px;font-family:var(--body)}
@@ -1456,6 +1483,10 @@ const saveNotes = () => { try { localStorage.setItem('ovision-notes', JSON.strin
 let noteSel = notes[0] ? notes[0].id : null;
 
 /* ================= content ================= */
+/* oSiri's logo and orb: three colour waves (made to stay inside the ball when they sway) */
+const SIWAVES = ['<svg class="sa" viewBox="0 0 100 100"><path fill="#ff4fd8" fill-opacity=".85" d="M8 50L11.5 49.8L15 51.1L18.5 52.8L22 54.5L25.5 55.8L29 56.2L32.5 55.7L36 54L39.5 51.3L43 47.7L46.5 43.5L50 39L53.5 34.7L57 31L60.5 28.2L64 26.6L67.5 26.4L71 27.7L74.5 30.2L78 33.7L81.5 37.9L85 42.4L88.5 46.7L92 50L92 50L88.5 50.2L85 48.9L81.5 47.2L78 45.5L74.5 44.2L71 43.8L67.5 44.3L64 46L60.5 48.7L57 52.3L53.5 56.5L50 61L46.5 65.3L43 69L39.5 71.8L36 73.4L32.5 73.6L29 72.3L25.5 69.8L22 66.3L18.5 62.1L15 57.6L11.5 53.3L8 50Z"/><path fill="#2ee9ff" fill-opacity=".85" d="M8 50L11.5 51.4L15 49.4L18.5 46.3L22 42.5L25.5 38.3L29 34.3L32.5 30.7L36 28L39.5 26.3L43 25.9L46.5 26.7L50 28.8L53.5 31.9L57 35.7L60.5 39.9L64 44.1L67.5 47.9L71 51.1L74.5 53.4L78 54.7L81.5 55.1L85 54.5L88.5 53.2L92 50L92 50L88.5 56.4L85 60.4L81.5 63.5L78 65.4L74.5 66.2L71 65.7L67.5 64.1L64 61.6L60.5 58.5L57 55.1L53.5 51.7L50 48.8L46.5 46.6L43 45.3L39.5 44.9L36 45.5L32.5 46.9L29 48.9L25.5 51.1L22 53.2L18.5 54.7L15 55.3L11.5 54.6L8 50Z"/></svg>',
+  '<svg class="sb" viewBox="0 0 100 100"><path fill="#7b4fff" fill-opacity=".8" d="M8 50L11.5 43.4L15 39.5L18.5 37L22 36L25.5 36.4L29 38.1L32.5 40.7L36 43.7L39.5 46.5L43 48.7L46.5 49.9L50 49.8L53.5 48.5L57 46L60.5 42.9L64 39.7L67.5 36.7L71 34.6L74.5 33.8L78 34.4L81.5 36.5L85 39.8L88.5 44.1L92 50L92 50L88.5 48.3L85 47.5L81.5 47.4L78 48.3L74.5 50.4L71 53.7L67.5 57.8L64 62.5L60.5 67.2L57 71.2L53.5 74.3L50 75.8L46.5 75.7L43 73.9L39.5 70.7L36 66.5L32.5 61.8L29 57.1L25.5 53L22 49.9L18.5 48L15 47.2L11.5 47.6L8 50Z"/><path fill="#3dffa8" fill-opacity=".7" d="M16 50L18.8 52.8L21.7 53.4L24.5 52.9L27.3 51.1L30.2 48.4L33 45.2L35.8 42L38.7 39.5L41.5 38.1L44.3 38.2L47.2 39.7L50 42.4L52.8 45.8L55.7 49.4L58.5 52.4L61.3 54.4L64.2 55.2L67 54.7L69.8 53.2L72.7 51.1L75.5 49.1L78.3 47.7L81.2 47.4L84 50L84 50L81.2 48.3L78.3 49.5L75.5 51.8L72.7 54.6L69.8 57.5L67 59.7L64.2 60.8L61.3 60.5L58.5 58.9L55.7 56.1L52.8 52.8L50 49.4L47.2 46.7L44.3 45L41.5 44.6L38.7 45.6L35.8 47.6L33 50.1L30.2 52.7L27.3 54.6L24.5 55.6L21.7 55.3L18.8 53.7L16 50Z"/></svg>'];
+const SIORB = () => '<div class="siorb"><i class="sgl"></i><i class="sbl"></i>' + SIWAVES.join('') + '<i class="sgs"></i></div>';
 const ICON = {
   camera: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
   photos: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="7.5" r="3.2"/><circle cx="7.5" cy="14.5" r="3.2"/><circle cx="16.5" cy="14.5" r="3.2"/></svg>',
@@ -1487,7 +1518,7 @@ const ICON = {
   solar: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><circle cx="12" cy="12" r="3.2" fill="#fff"/><ellipse cx="12" cy="12" rx="9.5" ry="4.2" transform="rotate(-20 12 12)"/><circle cx="20.2" cy="9" r="1.6" fill="#fff"/></svg>',
   theater: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M10 8.5v5l4-2.5z" fill="#fff"/><path d="M8 20h8"/></svg>',
   users: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="16.5" cy="9.5" r="2.5"/><path d="M15.5 14.2c2.6-.3 4.5 1.3 5 4.3"/></svg>',
-  siri: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M6.5 12c1.2-3 2.2-3 3.3 0s2.2 3 3.4 0 2.2-3 3.3 0"/></svg>',
+  siri: '<span class="silogo">' + SIWAVES.join('') + '</span>',
   web: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.7 3.8 5.7 3.8 9s-1.2 6.3-3.8 9c-2.6-2.7-3.8-5.7-3.8-9S9.4 5.7 12 3z"/></svg>',
   defender: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="2" fill="#fff"/></svg>',
   states: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg>',
@@ -1504,7 +1535,7 @@ const APPS = [['camera', 'Camera', 'linear-gradient(135deg,#5c5f72,#23242e)'], [
   ['music', 'oMusic', 'linear-gradient(135deg,#ff6b7a,#d41a52)'], ['envs', 'Environments', 'linear-gradient(135deg,#5ad1ff,#2f6bff)'],
   ['cal', 'Calibrate', 'linear-gradient(135deg,#9b7bff,#5a2fe0)'], ['settings', 'Settings', 'linear-gradient(135deg,#9aa0ab,#5d636e)'],
   ['about', 'About', 'linear-gradient(135deg,#2a2b48,#1b1c2e)'], ['moneycraft', 'Moneycraft', 'linear-gradient(135deg,#6fd34a,#2d8a2a)'],
-  ['defender', 'Desk Defender', 'linear-gradient(135deg,#ff5a6e,#7b1fa2)'], ['states', 'States', 'linear-gradient(135deg,#3fa9ff,#1d4fb8)'], ['theater', 'oTheater', 'linear-gradient(135deg,#ff9f43,#c0392b)'], ['web', 'oWeb', 'linear-gradient(135deg,#29c5f6,#2a5bd7)'], ['siri', 'oSiri', 'linear-gradient(135deg,#ff4fd8,#7b4fff 50%,#2ee9ff)'], ['users', 'Users', 'linear-gradient(135deg,#2ee9a5,#1b8f9e)'],['solar', 'Solar System', 'linear-gradient(135deg,#1b2a6b,#6a3fbf)'], ['pet', 'oPet', 'linear-gradient(135deg,#ffb347,#ff5e7e)'], ['escape', 'Escape', 'linear-gradient(135deg,#2c3e50,#8e44ad)'], ['destroyer', 'Room Destroyer', 'linear-gradient(135deg,#ff512f,#3a1c71)'], ['dino', 'Dinosaurs', 'linear-gradient(135deg,#7bc043,#2e6b30)'], ['elements', 'Element Wall', 'linear-gradient(135deg,#26c6da,#3949ab)'], ['beat', 'Beat Pinch', 'linear-gradient(135deg,#ff3cac,#2b86c5)'], ['war', 'Iron Meridian', 'linear-gradient(135deg,#5b6b3a,#1d2416)'], ['build', 'Build Mode', 'linear-gradient(135deg,#f7971e,#c0392b)'], ['draw', 'Air Draw', 'linear-gradient(135deg,#8e2de2,#4a00e0)'], ['focus', 'Focus Room', 'linear-gradient(135deg,#3a7bd5,#1c3a5e)'], ['upload', 'Upload', 'linear-gradient(135deg,#34d1bf,#1b7f9e)'], ['cube', 'oCube', 'linear-gradient(135deg,#ff7a14,#d8202c 55%,#1f62dc)'], ['egg', 'Egg Hop', 'linear-gradient(135deg,#ffd54a,#ff8a00)'], ['gsays', 'Gesture Says', 'linear-gradient(135deg,#2ee9a5,#7b4fff)'], ['transl', 'Translate', 'linear-gradient(135deg,#29c5f6,#7b4fff)'], ['fmask', 'Friend Masks', 'linear-gradient(135deg,#ffb347,#7b4fff)'], ['sticky', 'Sticky Notes', 'linear-gradient(135deg,#ffe066,#ff6fa3)']];
+  ['defender', 'Desk Defender', 'linear-gradient(135deg,#ff5a6e,#7b1fa2)'], ['states', 'States', 'linear-gradient(135deg,#3fa9ff,#1d4fb8)'], ['theater', 'oTheater', 'linear-gradient(135deg,#ff9f43,#c0392b)'], ['web', 'oWeb', 'linear-gradient(135deg,#29c5f6,#2a5bd7)'], ['siri', 'oSiri', '#110d2f'], ['users', 'Users', 'linear-gradient(135deg,#2ee9a5,#1b8f9e)'],['solar', 'Solar System', 'linear-gradient(135deg,#1b2a6b,#6a3fbf)'], ['pet', 'oPet', 'linear-gradient(135deg,#ffb347,#ff5e7e)'], ['escape', 'Escape', 'linear-gradient(135deg,#2c3e50,#8e44ad)'], ['destroyer', 'Room Destroyer', 'linear-gradient(135deg,#ff512f,#3a1c71)'], ['dino', 'Dinosaurs', 'linear-gradient(135deg,#7bc043,#2e6b30)'], ['elements', 'Element Wall', 'linear-gradient(135deg,#26c6da,#3949ab)'], ['beat', 'Beat Pinch', 'linear-gradient(135deg,#ff3cac,#2b86c5)'], ['war', 'Iron Meridian', 'linear-gradient(135deg,#5b6b3a,#1d2416)'], ['build', 'Build Mode', 'linear-gradient(135deg,#f7971e,#c0392b)'], ['draw', 'Air Draw', 'linear-gradient(135deg,#8e2de2,#4a00e0)'], ['focus', 'Focus Room', 'linear-gradient(135deg,#3a7bd5,#1c3a5e)'], ['upload', 'Upload', 'linear-gradient(135deg,#34d1bf,#1b7f9e)'], ['cube', 'oCube', 'linear-gradient(135deg,#ff7a14,#d8202c 55%,#1f62dc)'], ['egg', 'Egg Hop', 'linear-gradient(135deg,#ffd54a,#ff8a00)'], ['gsays', 'Gesture Says', 'linear-gradient(135deg,#2ee9a5,#7b4fff)'], ['transl', 'Translate', 'linear-gradient(135deg,#29c5f6,#7b4fff)'], ['fmask', 'Friend Masks', 'linear-gradient(135deg,#ffb347,#7b4fff)'], ['sticky', 'Sticky Notes', 'linear-gradient(135deg,#ffe066,#ff6fa3)']];
 const ENVS = [['reality', 'Reality', 'Your room, live', 'linear-gradient(135deg,#30344a,#0d0e16)'],
   ['dusk', 'Dusk', 'Santa Barbara coast', 'linear-gradient(180deg,#3b2a6b,#ff7a59 70%,#1d3f7a 71%)'],
   ['void', 'Midnight', 'Stars and a quiet floor', 'radial-gradient(circle at 50% 80%,#2a2b48,#07070d 70%)']];
@@ -2698,14 +2729,16 @@ const LLM = (() => {
    oSIRI — a voice assistant. Say "Hey oSiri…" anywhere, or open it and pinch the orb.
    Headset commands ("open oMusic", "search YouTube for cats") run straight away; everything else
    goes to the on-phone language model, and the answer is read out loud as it's written.
+   The Orb button shrinks the window to just the orb: pinch it to talk, and the answer shows in a
+   bubble above it. Opening oSiri from Home always gives the full window again.
    ===================================================================== */
 const SIRI = (() => {
-  const G = { msgs: [], q: '', kb: false, fresh: false, st: 'idle', mic: null, live: null, gen: 0, prog: 0, err: '' };
-  try { const d = JSON.parse(localStorage.getItem('osiri') || '{}'); G.msgs = Array.isArray(d.msgs) ? d.msgs.slice(-30) : []; G.speak = d.speak !== false; } catch { G.speak = true; }
-  const store = () => { if (INSIDE) return; try { localStorage.setItem('osiri', JSON.stringify({ msgs: G.msgs.slice(-30), speak: G.speak })); } catch {} };
+  const G = { msgs: [], q: '', kb: false, fresh: false, st: 'idle', mic: null, live: null, gen: 0, prog: 0, err: '', orb: false, orbTold: false };
+  try { const d = JSON.parse(localStorage.getItem('osiri') || '{}'); G.msgs = Array.isArray(d.msgs) ? d.msgs.slice(-30) : []; G.speak = d.speak !== false; G.orbTold = !!d.orbTold; } catch { G.speak = true; }
+  const store = () => { if (INSIDE) return; try { localStorage.setItem('osiri', JSON.stringify({ msgs: G.msgs.slice(-30), speak: G.speak, orbTold: G.orbTold })); } catch {} };
   // the answer being written is shown at most once per frame (each update makes the page measure itself)
   let liveT = 0;
-  function showLive() { if (liveT) return; liveT = requestAnimationFrame(() => { liveT = 0; if (G.live == null) return; bind('sirilive', G.live); followBottom(); }); }
+  function showLive() { if (liveT) return; liveT = requestAnimationFrame(() => { liveT = 0; if (G.live == null) return; if (G.orb) return tip(); bind('sirilive', G.live); followBottom(); }); }
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const CHIPS = ['Tell me a fun fact', 'Explain black holes simply', 'Write a haiku about pizza', 'Give me a riddle', 'Open oMusic', 'What can you do?'];
   const KR = ['1234567890', 'qwertyuiop', "asdfghjkl'", 'zxcvbnm,.?'];
@@ -2754,7 +2787,7 @@ const SIRI = (() => {
 
   /* ---------- asking ---------- */
   // oSiri's own canned lines ("note"): shown and spoken like answers, but not sent to the model as if it had said them
-  function reply(text) { G.msgs.push({ role: 'note', content: text }); store(); render(); spoken = 0; speakNew(text, true); }
+  function reply(text) { G.msgs.push({ role: 'note', content: text }); store(); keepTip(); render(); spoken = 0; speakNew(text, true); }
   // the conversation so far, for the model: only real questions and its own answers, word for word as it wrote them
   // (so the model can carry on from what it already read). It keeps the last 4 to 9 messages, and only moves the start
   // every third question, for the same reason.
@@ -2772,7 +2805,7 @@ const SIRI = (() => {
     const cmd = text.replace(/^(hey |ok |okay )?(o ?siri|oh siri)[, ]*/i, '').replace(/^(can|could|would|will) you (please )?|^please |^i (want|would like|d like) to |^lets /i, '').replace(/ for me\??$| please\??$|\?$/i, '');
     if (/^(what can you do|help|what do you do)\b/i.test(cmd)) return reply(CAN);
     let said = null;
-    if (VOICE.run(cmd, m => { said = m; })) { G.msgs.push({ role: 'cmd', content: '✓ ' + (said || 'Done') }); store(); render(); return; }
+    if (VOICE.run(cmd, m => { said = m; })) { G.msgs.push({ role: 'cmd', content: '✓ ' + (said || 'Done') }); store(); keepTip(); render(); return; }
     if (!LLM.loaded) {
       if (!LLM.supported) return reply("I can't think on this browser: my brain needs a newer browser, like Chrome. I can still run commands like open oMusic.");
       if (LLM.loadingKey) return reply("Give me a moment, I'm still loading my brain.");
@@ -2793,7 +2826,7 @@ const SIRI = (() => {
       });
       if (my !== G.gen) return;
       const out = tidy(full) || "Sorry, I'm not sure what to say.";
-      G.live = null; G.msgs.push(full && out !== full ? { role: 'assistant', content: out, raw: full } : { role: 'assistant', content: out }); store();
+      G.live = null; G.msgs.push(full && out !== full ? { role: 'assistant', content: out, raw: full } : { role: 'assistant', content: out }); store(); keepTip();
       speakNew(out, true);
       if (G.st === 'think' || G.st === 'write') G.st = 'idle';
       render();
@@ -2820,7 +2853,7 @@ const SIRI = (() => {
     hush();
     const wait = VOICE.pause('siri-mic') ? 350 : 0, r = new SR(); r.lang = navigator.language || 'en-US'; r.interimResults = true; r.continuous = false;
     let heard = '';
-    r.onresult = ev => { heard = [...ev.results].map(x => x[0].transcript).join(' '); G.q = heard; bar(); };
+    r.onresult = ev => { heard = [...ev.results].map(x => x[0].transcript).join(' '); G.q = heard; bar(); tip(); };
     r.onerror = ev => { if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') toast('Allow the microphone in Chrome site settings'); else if (ev.error === 'network') toast('Speech recognition needs internet'); };
     r.onend = () => { if (G.mic !== r) return; G.mic = null; if (G.st === 'listen') G.st = 'idle'; VOICE.resume('siri-mic'); render(); if (heard.trim()) ask(heard); };
     G.mic = r; G.st = 'listen'; G.kb = false; G.q = ''; render();
@@ -2830,7 +2863,29 @@ const SIRI = (() => {
 
   /* ---------- drawing ---------- */
   const STAT = { idle: 'Pinch the orb and talk', listen: 'Listening…', think: 'Thinking…', write: 'Writing…', speak: 'Speaking · pinch the orb to stop' };
-  function orb() { $$('[data-siriorb]').forEach(e => e.dataset.st = G.st); bind('siristat', STAT[G.st] || ''); onFlag('sirimic', G.st === 'listen'); }
+  function orb() { $$('[data-siriorb]').forEach(e => { if (e.dataset.st !== G.st) e.dataset.st = G.st; }); bind('siristat', STAT[G.st] || ''); onFlag('sirimic', G.st === 'listen'); tip(); }
+
+  /* ---------- Orb mode ---------- */
+  // the bubble above the orb: what you're saying, then the answer as it's written, kept up a little while after
+  let tipUntil = 0, tipT = 0;
+  function keepTip() { tipUntil = Date.now() + 14000; clearTimeout(tipT); tipT = setTimeout(tip, 14050); }
+  const tail = t => { t = String(t).trim(); if (t.length <= 260) return t; const c = t.slice(-258), sp = c.indexOf(' '); return '…' + (sp > 0 && sp < 30 ? c.slice(sp + 1) : c); };
+  function tipText() {
+    if (G.st === 'listen') return G.q ? '“' + tail(G.q) + '”' : '';
+    if (G.live != null) return G.live ? tail(G.live) : '…';
+    if (G.st === 'speak' || Date.now() < tipUntil) { const m = G.msgs[G.msgs.length - 1]; if (m && m.role !== 'user') return tail(m.content); }
+    return '';
+  }
+  function tip() { if (!G.orb) return; const t = tipText(); bind('siritip', t); onFlag('siritip', !!t); }
+  function setOrb(on) {
+    on = !!on; if (G.orb === on) return; G.orb = on;
+    const w = WIN.siri; w.noGlass = on; w.box = null; w.wsize = null; w.layers = [];   // a different size and no glass pane behind it
+    for (const el of w.els) { const g = el.querySelector('.siriw'); if (g) g.classList.toggle('orbm', on); }
+    if (on) {
+      G.kb = false; bar(); tip();
+      if (!G.orbTold) { G.orbTold = true; store(); toast('Pinch the orb to talk. ⤢ Full window brings the rest back.', 3200); }
+    } else { onFlag('siritip', false); render(); }
+  }
   function bar() {
     bind('siriq', G.q || (G.st === 'listen' ? 'Listening…' : 'Pinch here to type'));
     cls('siri:kb', 'ph', !G.q); cls('siri:kb', 'ytsel', !!(G.kb && G.fresh && G.q));
@@ -2894,15 +2949,18 @@ const SIRI = (() => {
         return render(); }
       case 'speak': G.speak = !G.speak; store(); if (!G.speak && G.st === 'speak') { try { speechSynthesis.cancel(); } catch {} doneTalking(); } return bar();
       case 'clear': hush(); G.msgs = []; store(); return render();
+      case 'orbmode': return setOrb(true);
+      case 'full': return setOrb(false);
     }
   }
-  function opened() { render(); if (!LLM.loaded && !LLM.loadingKey && LLM.supported && LLM.has(LLM.pick)) loadBrain(LLM.pick); }
-  function closed() { hush(); if (G.mic) try { G.mic.abort(); } catch {} G.mic = null; G.st = 'idle'; VOICE.resume('siri-mic'); }
+  // opening oSiri always gives the full window
+  function opened() { setOrb(false); render(); if (!LLM.loaded && !LLM.loadingKey && LLM.supported && LLM.has(LLM.pick)) loadBrain(LLM.pick); }
+  function closed() { hush(); if (G.mic) try { G.mic.abort(); } catch {} G.mic = null; G.st = 'idle'; VOICE.resume('siri-mic'); orb(); }
   // "Hey oSiri, …" from anywhere
   function summon(rest) { if (!WIN.siri.open) openWin('siri'); else focusWin(WIN.siri); if (rest && rest.trim()) ask(rest); else setTimeout(listen, 250); }
   // after you've been talking to oSiri, things you say that aren't commands go to it
   const wants = () => WIN.siri.open && zlist.filter(w => w.open && w.id !== 'home' && w.id !== 'lock' && w.id !== 'vorb').pop() === WIN.siri && !G.mic;
-  return { act, opened, closed, kbHTML, ask, summon, wants, G, render };
+  return { act, opened, closed, kbHTML, ask, summon, wants, G, render, setOrb };
 })();
 
 /* ---------- the voice orb: while voice commands are on, a little orb floats low on your left.
@@ -2911,7 +2969,7 @@ const SIRI = (() => {
 const ORB = (() => {
   const SIDE = 26*D2R, DOWN = 17*D2R;
   let placed = false, going = false, lastSt = '';
-  const want = () => started && S.voice && VOICE.supported && !TH.imm && !locked() && !SU.active;
+  const want = () => started && S.voice && VOICE.supported && !TH.imm && !locked() && !SU.active && !(SIRI.G.orb && WIN.siri.open);
   function spot() { return [head.yaw + SIDE, clamp(head.pitch - DOWN, -55*D2R, 20*D2R)]; }
   function frame(dt) {
     const w = WIN.vorb;
@@ -9183,10 +9241,11 @@ Object.assign(WIN, {
     <div class="vukb" data-on="ukb">${['qwertyuiop', 'asdfghjkl', 'zxcvbnm'].map((r, ri) => `<div class="ytkr">${[...r].map(c => `<div class="ytk hit" ${k('vk:' + c, `data-act="user:k:${c}"`)}>${c}</div>`).join('')}${ri === 2 ? `<div class="ytk wide hit" ${k('vk:bs', 'data-act="user:k:bs"')}>⌫</div>` : ''}</div>`).join('')}
       <div class="ytkr"><div class="ytk wide hit" ${k('vk:cl', 'data-act="user:k:clear"')}>Clear</div><div class="ytk space hit" ${k('vk:sp', 'data-act="user:k:sp"')}>space</div></div></div>
   </div>${WCTL('users')}` },
-  vorb: { noGlass: true, dist: R*.72, html: () => `<div class="win vorbw"><div class="siow vorb hit" data-vorb data-st="idle" ${k('vorb', 'data-act="siri:summon"')}><div class="siorb"></div></div><div class="vorbl" data-b="vorbl"></div></div>` },
-  siri: { html: () => `<div class="win siriw">
-    <div class="sihead"><div class="siow hit" data-siriorb data-st="idle" ${k('siri:orb', 'data-act="siri:orb"')}><div class="siorb"></div></div>
-      <div class="siti"><h2>oSiri</h2><span class="sub" data-b="siristat">Pinch the orb and talk</span></div><span class="sp"></span>
+  vorb: { noGlass: true, dist: R*.72, html: () => `<div class="win vorbw"><div class="siow vorb hit" data-vorb data-st="idle" ${k('vorb', 'data-act="siri:summon"')}>${SIORB()}</div><div class="vorbl" data-b="vorbl"></div></div>` },
+  siri: { html: () => `<div class="win siriw"><div class="sifull">
+    <div class="sihead"><div class="siow hit" data-siriorb data-st="idle" ${k('siri:orb', 'data-act="siri:orb"')}>${SIORB()}</div>
+      <div class="siti"><h2>oSiri</h2><span class="sub" data-b="siristat">Pinch the orb and talk</span></div>
+      <div class="pill hit sipill" ${k('siri:orbm', 'data-act="siri:orbmode"')}><i class="siodot"></i>Orb</div>
       <div class="pill hit sipill" ${k('siri:model', 'data-act="siri:model"')} data-b="sirimodel">🧠 Quick</div>
       <div class="pill hit sipill" ${k('siri:where', 'data-act="siri:where"')} data-b="sirichip">🐢 Smooth</div>
       <div class="pill hit sispk" data-on="sirispk" ${k('siri:speak', 'data-act="siri:speak"')}>🔊</div>
@@ -9194,7 +9253,11 @@ Object.assign(WIN, {
     <div class="sibox"><div class="scroller" ${k('siri:scroll', 'data-scroll')}><div class="inner" data-b="siribody"></div></div>${SIRI.kbHTML()}</div>
     <div class="sibar"><div class="simic hit" data-on="sirimic" ${k('siri:mic', 'data-act="siri:mic"')}>🎤</div>
       <div class="ytfield hit sifield" ${k('siri:kb', 'data-act="siri:kb"')}><span class="ytq" data-b="siriq">Pinch here to type</span></div>
-      <div class="btnp hit pri" ${k('siri:send', 'data-act="siri:send"')}>Ask</div></div>
+      <div class="btnp hit pri" ${k('siri:send', 'data-act="siri:send"')}>Ask</div></div></div>
+    <div class="siov"><div class="sitip" data-on="siritip"><span data-b="siritip"></span></div>
+      <div class="siow sibig hit" data-siriorb data-st="idle" ${k('siri:borb', 'data-act="siri:orb"')}>${SIORB()}</div>
+      <div class="siol" data-b="siristat">Pinch the orb and talk</div>
+      <div class="pill hit siexp" ${k('siri:full', 'data-act="siri:full"')}>⤢ Full window</div></div>
   </div>${WCTL('siri')}` },
   theater: { html: () => `<div class="win thw">
     <div class="thhead"><h2>oTheater</h2><span class="sub" data-b="thsub"></span><span class="sp"></span>
