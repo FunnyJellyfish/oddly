@@ -2473,17 +2473,61 @@ const WEB = (() => {
 /* =====================================================================
    LLM — one small open-source language model that runs on the phone's GPU (WebLLM).
    Downloaded once, then cached by the browser and usable offline. oSiri and oPet share it.
+   It runs in its own worker (llm-worker.js), so loading it and writing answers never stops the
+   headset from drawing. Answers come one piece at a time, with a couple of headset frames drawn
+   between pieces, because the model and the headset view share the phone's graphics chip.
+   A browser that can't run it in a worker runs it here instead (slower to look at, but it works).
    ===================================================================== */
 const LLM = (() => {
   const MODELS = {
     quick: { name: 'Quick', base: 'Qwen2.5-0.5B-Instruct', mb: 300, note: 'Fast, simple answers' },
     smart: { name: 'Smart', base: 'Llama-3.2-1B-Instruct', mb: 700, note: 'Better answers, a bit slower' },
   };
+  const LIB = 'https://esm.run/@mlc-ai/web-llm@0.2';
   const P = (() => { try { return JSON.parse(localStorage.getItem('ollm') || '{}'); } catch { return {}; } })();
   P.have = P.have || {};
   const store = () => { if (INSIDE) return; try { localStorage.setItem('ollm', JSON.stringify(P)); } catch {} };
   let lib = null, engine = null, loaded = null, loading = null, loadingKey = null, busy = Promise.resolve(), progs = new Set();
   const pickOk = k => MODELS[k] ? k : 'quick';
+
+  /* ---------- the worker ---------- */
+  const WORKER = { worker: true };          // stands in for the engine while the worker holds it
+  let W = null, wStart = null, wSeq = 0, noWorker = false, wGen = null;
+  const wWait = new Map();
+  function dropWorker(why) {
+    const w = W; W = null; wStart = null; wGen = null;
+    if (w) try { w.terminate(); } catch {}
+    for (const f of wWait.values()) f.rej(new Error(why)); wWait.clear();
+    if (engine === WORKER) { engine = null; loaded = null; }
+  }
+  // the worker, once it has said hello; null if this browser can't run the brain in one
+  function worker() {
+    if (noWorker || typeof Worker === 'undefined') return Promise.resolve(null);
+    if (W) return Promise.resolve(W);
+    return wStart = wStart || new Promise(res => {
+      let w, said = false;
+      const fail = why => { if (said) return; said = true; clearTimeout(t); console.warn('oSiri brain worker:', why); try { w && w.terminate(); } catch {} noWorker = true; wStart = null; res(null); };
+      const t = setTimeout(() => fail('no hello'), 12000);
+      try { w = new Worker('llm-worker.js', { type: 'module' }); } catch (e) { return fail(e); }
+      w.onmessage = ev => {
+        const m = ev.data || {};
+        if (m.type === 'hello') { if (said) return; if (!m.gpu) return fail('no WebGPU in workers'); said = true; clearTimeout(t); W = w; return res(w); }
+        const f = wWait.get(m.id); if (!f) return;
+        if (m.type === 'prog') { if (f.prog) try { f.prog(m.p); } catch {} return; }
+        wWait.delete(m.id); m.type === 'err' ? f.rej(new Error(m.error)) : f.res(m);
+      };
+      w.onerror = e => { if (e && e.preventDefault) e.preventDefault(); if (!said) return fail('could not start'); if (W === w) dropWorker('The brain stopped. Ask again.'); };
+    });
+  }
+  const call = (type, extra, prog) => new Promise((res, rej) => {
+    if (!W) return rej(new Error('The brain stopped. Ask again.'));
+    const id = ++wSeq; wWait.set(id, { res, rej, prog }); W.postMessage({ id, type, ...(extra || {}) });
+  });
+
+  // let the headset draw a few frames between pieces of an answer (it shares the graphics chip with the model)
+  const frame = () => new Promise(r => { let d = false; const f = () => { if (!d) { d = true; r(); } }; try { requestAnimationFrame(f); } catch {} setTimeout(f, 120); });
+  async function breathe(ms) { for (let i = ms > 60 ? 3 : 2; i--;) await frame(); }
+
   async function load(key, onProg) {
     key = pickOk(key || P.pick);
     if (onProg) progs.add(onProg);
@@ -2493,12 +2537,26 @@ const LLM = (() => {
       loadingKey = key;
       loading = (async () => {
         if (!navigator.gpu) throw new Error('nogpu');
+        const cb = p => { for (const f of progs) try { f(p) } catch {} };
+        const w = engine && engine !== WORKER ? null : await worker();
+        if (w) {
+          try {
+            loaded = null; await call('load', { lib: LIB, base: MODELS[key].base }, cb);
+            engine = WORKER; loaded = key; P.pick = key; P.have[key] = true; store();
+            return engine;
+          } catch (e) {
+            if (!W) throw e;                      // the worker itself stopped: ask again to start a new one
+            console.warn('oSiri brain worker could not load the model, trying here instead', e);
+            dropWorker('moved'); noWorker = true;
+          }
+        }
+        // no worker: run it on this page, as before
         const adapter = await navigator.gpu.requestAdapter(); if (!adapter) throw new Error('nogpu');
         const id = `${MODELS[key].base}-${adapter.features.has('shader-f16') ? 'q4f16_1' : 'q4f32_1'}-MLC`;
-        lib = lib || await import('https://esm.run/@mlc-ai/web-llm@0.2');
-        const cb = p => { for (const f of progs) try { f(p.progress || 0); } catch {} };
-        if (engine) { loaded = null; engine.setInitProgressCallback(cb); await engine.reload(id); }
-        else engine = await lib.CreateMLCEngine(id, { initProgressCallback: cb });
+        lib = lib || await import(LIB);
+        const cb2 = p => cb((p && p.progress) || 0);
+        if (engine && engine !== WORKER) { loaded = null; engine.setInitProgressCallback(cb2); await engine.reload(id); }
+        else engine = await lib.CreateMLCEngine(id, { initProgressCallback: cb2 });
         loaded = key; P.pick = key; P.have[key] = true; store();
         return engine;
       })();
@@ -2507,18 +2565,47 @@ const LLM = (() => {
   }
   // one answer at a time: oSiri and the pet take turns
   // if the phone takes the graphics chip away (low memory, tab in the background), forget the engine: the next question reloads it from the phone
-  const lost = e => { if (/Instance|lost|destroyed|GPUBuffer|mapAsync|DeviceLost/i.test(String(e && (e.message || e)))) { try { engine && engine.unload(); } catch {} engine = null; loaded = null; } throw e; };
+  const lost = e => {
+    if (/Instance|lost|destroyed|GPUBuffer|mapAsync|DeviceLost|brain stopped/i.test(String(e && (e.message || e)))) {
+      if (engine === WORKER) dropWorker('lost'); else { try { engine && engine.unload(); } catch {} engine = null; loaded = null; }
+    }
+    throw e;
+  };
   const locked = fn => { const r = busy.then(fn, fn).catch(lost); busy = r.catch(() => {}); return r; };
   const need = () => { if (!engine || !loaded) throw new Error('not loaded'); return engine; };
-  const chat = (messages, o = {}) => locked(async () => { const r = await need().chat.completions.create({ messages, ...o }); return r.choices[0].message.content || ''; });
-  const stream = (messages, o, onText) => locked(async () => {
-    const it = await need().chat.completions.create({ messages, stream: true, ...o });
-    let s = ''; for await (const c of it) { const d = (c.choices[0] && c.choices[0].delta && c.choices[0].delta.content) || ''; if (d) { s += d; onText(s); } }
+  async function write(messages, o, onText) {
+    const e = need();
+    let s = '';
+    if (e === WORKER) {
+      const { sid } = await call('gen', { messages, opts: o || {} });
+      wGen = sid; let done = false;
+      try {
+        for (;;) {
+          const t0 = performance.now(), r = await call('next', { sid });
+          if (r.done) { done = true; break; }
+          if (r.d) { s += r.d; if (onText) onText(s); }
+          await breathe(performance.now() - t0);
+        }
+      } finally { if (wGen === sid) wGen = null; if (!done && W) call('end', { sid }).catch(() => {}); }
+      return s;
+    }
+    const it = await e.chat.completions.create({ ...(o || {}), messages, stream: true });
+    for await (const c of it) {
+      const t0 = performance.now(), d = (c.choices[0] && c.choices[0].delta && c.choices[0].delta.content) || '';
+      if (d) { s += d; if (onText) onText(s); }
+      await breathe(performance.now() - t0);
+    }
     return s;
-  });
-  const stop = () => { try { engine && engine.interruptGenerate(); } catch {} };
+  }
+  const chat = (messages, o = {}) => locked(() => write(messages, o, null));
+  const stream = (messages, o, onText) => locked(() => write(messages, o, onText));
+  const stop = () => {
+    if (engine === WORKER) { if (W) W.postMessage({ type: 'stop' }); return; }
+    try { engine && engine.interruptGenerate(); } catch {}
+  };
   return { MODELS, load, chat, stream, stop, supported: !!navigator.gpu,
     get loaded() { return loaded; }, get loadingKey() { return loadingKey; }, get pick() { return pickOk(P.pick); }, set pick(k) { P.pick = pickOk(k); store(); },
+    get inWorker() { return engine === WORKER; },
     has: k => !!P.have[pickOk(k)],
     useEngine(e, key = 'quick') { engine = e; loaded = key; } };   // tests put a stand-in model here
 })();
@@ -2532,6 +2619,9 @@ const SIRI = (() => {
   const G = { msgs: [], q: '', kb: false, fresh: false, st: 'idle', mic: null, live: null, gen: 0, prog: 0, err: '' };
   try { const d = JSON.parse(localStorage.getItem('osiri') || '{}'); G.msgs = Array.isArray(d.msgs) ? d.msgs.slice(-30) : []; G.speak = d.speak !== false; } catch { G.speak = true; }
   const store = () => { if (INSIDE) return; try { localStorage.setItem('osiri', JSON.stringify({ msgs: G.msgs.slice(-30), speak: G.speak })); } catch {} };
+  // the answer being written is shown at most once per frame (each update makes the page measure itself)
+  let liveT = 0;
+  function showLive() { if (liveT) return; liveT = requestAnimationFrame(() => { liveT = 0; if (G.live == null) return; bind('sirilive', G.live); followBottom(); }); }
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const CHIPS = ['Tell me a fun fact', 'Explain black holes simply', 'Write a haiku about pizza', 'Give me a riddle', 'Open oMusic', 'What can you do?'];
   const KR = ['1234567890', 'qwertyuiop', "asdfghjkl'", 'zxcvbnm,.?'];
@@ -2539,12 +2629,14 @@ const SIRI = (() => {
   const CAN = "I can answer questions, explain things, tell jokes and stories, and help you write. I also run the headset: say things like open oMusic, search YouTube for cats, search the web for volcanoes, take a photo, or go home.";
 
   function prompt() {
-    const now = new Date().toLocaleString([], { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+    // the date only (not the minute), so the start of the conversation stays the same and the model can pick up where it left off
+    // instead of rereading everything for each question ("what time is it" is a headset command that answers straight away)
+    const now = new Date().toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
     return 'You are oSiri, the friendly, upbeat voice assistant inside oVision UnPro, a headset that turns a phone into mixed-reality glasses. ' +
       'You run entirely on the phone with no internet, so you cannot check news, weather, prices or anything live: say so briefly, and suggest saying "search the web for ..." instead. ' +
       'Your words are read out loud: answer in 1 to 3 short, clear sentences unless asked for more. No markdown, no emoji, no lists unless asked. ' +
       'Keep everything kind and family-friendly. If you are not sure of a fact, say so rather than guessing. ' +
-      `Right now it is ${now}. ` +
+      `Today is ${now}. ` +
       `The headset's apps are: ${APPS.map(a => a[1]).join(', ')}. ` +
       'If the user wants the headset to do something, tell them the exact words to say, such as "open oMusic", "search YouTube for cats", "search the web for volcanoes", "take a photo", "play music" or "go home".';
   }
@@ -2579,12 +2671,14 @@ const SIRI = (() => {
   /* ---------- asking ---------- */
   // oSiri's own canned lines ("note"): shown and spoken like answers, but not sent to the model as if it had said them
   function reply(text) { G.msgs.push({ role: 'note', content: text }); store(); render(); spoken = 0; speakNew(text, true); }
-  // the conversation so far, for the model: only real questions and its own answers
+  // the conversation so far, for the model: only real questions and its own answers, word for word as it wrote them
+  // (so the model can carry on from what it already read). It keeps the last 4 to 9 messages, and only moves the start
+  // every third question, for the same reason.
   function history() {
     const out = [];
     G.msgs.forEach((m, i) => { const nx = G.msgs[i + 1];
-      if (m.role === 'assistant' || (m.role === 'user' && (!nx || nx.role === 'assistant'))) out.push({ role: m.role, content: m.content.replace(/ …$/, '') }); });
-    return out.slice(-9);
+      if (m.role === 'assistant' || (m.role === 'user' && (!nx || nx.role === 'assistant'))) out.push({ role: m.role, content: m.raw || m.content.replace(/ …$/, '') }); });
+    return out.slice(Math.max(0, Math.floor((out.length - 4)/6)*6));
   }
   async function ask(text) {
     text = String(text || '').trim(); if (!text) return;
@@ -2611,11 +2705,11 @@ const SIRI = (() => {
       const full = await LLM.stream([{ role: 'system', content: prompt() }, ...hist], { max_tokens: LLM.loaded === 'smart' ? 220 : 160, temperature: .7 }, s => {
         if (my !== G.gen) return;
         G.live = tidy(s); if (G.st === 'think' && !G.speak) { G.st = 'write'; orb(); }
-        bind('sirilive', G.live); followBottom(); speakNew(G.live, false);
+        showLive(); speakNew(G.live, false);
       });
       if (my !== G.gen) return;
       const out = tidy(full) || "Sorry, I'm not sure what to say.";
-      G.live = null; G.msgs.push({ role: 'assistant', content: out }); store();
+      G.live = null; G.msgs.push(full && out !== full ? { role: 'assistant', content: out, raw: full } : { role: 'assistant', content: out }); store();
       speakNew(out, true);
       if (G.st === 'think' || G.st === 'write') G.st = 'idle';
       render();
