@@ -121,3 +121,25 @@ oVision source code is published on GitHub.
    when it has one, otherwise from the free MyMemory service
    (https://mymemory.translated.net). The words being translated are sent
    to that service.
+
+
+12. wllama 4.0.0, with llama.cpp inside it (oSiri and oPet "Smooth" brain,
+    which thinks on the phone's processor)
+   Loaded from: cdn.jsdelivr.net (@wllama/wllama 4.0.0) the first time the
+                brain is used, then kept on the phone
+   Authors:  Xuan Son Nguyen and wllama contributors; llama.cpp by
+             Georgi Gerganov and the ggml authors
+   Source:   https://github.com/ngxson/wllama
+             https://github.com/ggml-org/llama.cpp
+   License:  MIT License (same text as above, with these copyright holders)
+
+
+13. Brain model files (optional downloads, from huggingface.co)
+   Qwen2.5-0.5B-Instruct ("Quick"), by Alibaba Cloud (Qwen team),
+     Apache License 2.0 (see item 4)
+   Llama-3.2-1B-Instruct ("Smart"), by Meta, under the Llama 3.2 Community
+     License: https://www.llama.com/llama3_2/license/
+     Built with Llama.
+   The "Smooth" brain uses GGUF copies of these models made by bartowski:
+     https://huggingface.co/bartowski/Qwen2.5-0.5B-Instruct-GGUF
+     https://huggingface.co/bartowski/Llama-3.2-1B-Instruct-GGUF

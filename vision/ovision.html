@@ -2471,24 +2471,62 @@ const WEB = (() => {
 })();
 
 /* =====================================================================
-   LLM — one small open-source language model that runs on the phone's GPU (WebLLM).
-   Downloaded once, then cached by the browser and usable offline. oSiri and oPet share it.
-   It runs in its own worker (llm-worker.js), so loading it and writing answers never stops the
-   headset from drawing. Answers come one piece at a time, with a couple of headset frames drawn
-   between pieces, because the model and the headset view share the phone's graphics chip.
-   A browser that can't run it in a worker runs it here instead (slower to look at, but it works).
+   LLM — one small open-source language model that runs on the phone. oSiri and oPet share it.
+   Downloaded once, then kept by the browser and usable offline.
+   Two places it can think:
+   - "Smooth" (the default): the phone's processor (wllama, llama.cpp built for the web), in its own
+     worker. It never touches the graphics chip, so the headset view, the camera and hand tracking
+     keep their frames while it writes. A model running on the graphics chip holds it for tens of
+     milliseconds at a time, and a phone can't draw the headset view in that time: the view stutters.
+   - "Fast": the graphics chip (WebLLM), in its own worker (llm-worker.js). Answers come quicker, but
+     the view can stutter while it writes. Answers come one piece at a time, with a couple of headset
+     frames drawn between pieces. A browser that can't run it in a worker runs it here instead.
    ===================================================================== */
 const LLM = (() => {
   const MODELS = {
-    quick: { name: 'Quick', base: 'Qwen2.5-0.5B-Instruct', mb: 300, note: 'Fast, simple answers' },
-    smart: { name: 'Smart', base: 'Llama-3.2-1B-Instruct', mb: 700, note: 'Better answers, a bit slower' },
+    quick: { name: 'Quick', base: 'Qwen2.5-0.5B-Instruct', mb: 300, cpuMb: 350, note: 'Fast, simple answers',
+      gguf: { repo: 'bartowski/Qwen2.5-0.5B-Instruct-GGUF', files: ['Qwen2.5-0.5B-Instruct-Q4_0.gguf', 'Qwen2.5-0.5B-Instruct-Q4_K_M.gguf'] } },
+    smart: { name: 'Smart', base: 'Llama-3.2-1B-Instruct', mb: 700, cpuMb: 770, note: 'Better answers, a bit slower',
+      gguf: { repo: 'bartowski/Llama-3.2-1B-Instruct-GGUF', files: ['Llama-3.2-1B-Instruct-Q4_0.gguf', 'Llama-3.2-1B-Instruct-Q4_K_M.gguf'] } },
   };
   const LIB = 'https://esm.run/@mlc-ai/web-llm@0.2';
+  const WL = 'https://cdn.jsdelivr.net/npm/@wllama/wllama@4.0.0/esm';   // the processor brain (MIT)
   const P = (() => { try { return JSON.parse(localStorage.getItem('ollm') || '{}'); } catch { return {}; } })();
   P.have = P.have || {};
   const store = () => { if (INSIDE) return; try { localStorage.setItem('ollm', JSON.stringify(P)); } catch {} };
   let lib = null, engine = null, loaded = null, loading = null, loadingKey = null, busy = Promise.resolve(), progs = new Set();
   const pickOk = k => MODELS[k] ? k : 'quick';
+  const gpuOk = !!navigator.gpu, cpuOk = typeof WebAssembly === 'object';
+  // where it thinks: 'cpu' (Smooth, the default) or 'gpu' (Fast); the graphics chip only where the browser has one
+  const chip = () => (P.chip === 'gpu' && gpuOk) || !cpuOk ? 'gpu' : 'cpu';
+  const haveKey = (k, c = chip()) => (c === 'cpu' ? 'cpu:' : '') + pickOk(k);
+  let loadedChip = null;
+
+  /* ---------- the processor brain (wllama runs it in a worker of its own) ---------- */
+  const CPU = { cpu: true };                // stands in for the engine while wllama holds the model
+  let wlLib = null, wl = null, cpuStop = null;
+  async function dropCpu() { const w = wl; wl = null; if (cpuStop) try { cpuStop.abort(); } catch {} if (w) try { await w.exit(); } catch {} if (engine === CPU) { engine = null; loaded = null; } }
+  async function loadCpu(key, cb) {
+    wlLib = wlLib || await import(`${WL}/index.js`);
+    await dropCpu();
+    const m = MODELS[key].gguf, quiet = { debug() {}, log() {}, warn: (...a) => console.warn(...a), error: (...a) => console.error(...a) };
+    let last = null;
+    for (const file of m.files) {          // the usual file first; a second one in case it ever moves
+      const w = new wlLib.Wllama({ default: `${WL}/wasm/wllama.wasm` }, { suppressNativeLog: true, allowOffline: true, logger: quiet });
+      try {
+        // n_gpu_layers 0: everything on the processor, and the worker never even opens the graphics chip
+        await w.loadModelFromUrl(`https://huggingface.co/${m.repo}/resolve/main/${file}`, { n_ctx: 2048, n_gpu_layers: 0,
+          progressCallback: ({ loaded: a, total: b }) => cb(b ? Math.min(1, a / b) : 0) });
+        wl = w; return;
+      } catch (e) { last = e; console.warn('oSiri brain:', file, e); try { await w.exit(); } catch {} }
+    }
+    throw last || new Error('load failed');
+  }
+  // give the graphics chip back before the processor brain takes over (and the other way round)
+  async function dropGpu() {
+    if (engine === WORKER) dropWorker('moved');
+    else if (engine && engine !== CPU) { try { await engine.unload(); } catch {} engine = null; loaded = null; }
+  }
 
   /* ---------- the worker ---------- */
   const WORKER = { worker: true };          // stands in for the engine while the worker holds it
@@ -2533,16 +2571,25 @@ const LLM = (() => {
     if (onProg) progs.add(onProg);
     try {
       while (loading) { await loading.catch(() => {}); }
-      if (loaded === key && engine) return engine;
+      const where = chip();
+      if (loaded === key && engine && loadedChip === where) return engine;
       loadingKey = key;
       loading = (async () => {
-        if (!navigator.gpu) throw new Error('nogpu');
         const cb = p => { for (const f of progs) try { f(p) } catch {} };
+        await busy;                               // let an answer being written finish (or be stopped) first
+        if (where === 'cpu') {
+          await dropGpu(); loaded = null;
+          await loadCpu(key, cb);
+          engine = CPU; loaded = key; loadedChip = 'cpu'; P.pick = key; P.have[haveKey(key, 'cpu')] = true; store();
+          return engine;
+        }
+        if (!gpuOk) throw new Error('nogpu');
+        if (engine === CPU || wl) await dropCpu();
         const w = engine && engine !== WORKER ? null : await worker();
         if (w) {
           try {
             loaded = null; await call('load', { lib: LIB, base: MODELS[key].base }, cb);
-            engine = WORKER; loaded = key; P.pick = key; P.have[key] = true; store();
+            engine = WORKER; loaded = key; loadedChip = 'gpu'; P.pick = key; P.have[key] = true; store();
             return engine;
           } catch (e) {
             if (!W) throw e;                      // the worker itself stopped: ask again to start a new one
@@ -2557,7 +2604,7 @@ const LLM = (() => {
         const cb2 = p => cb((p && p.progress) || 0);
         if (engine && engine !== WORKER) { loaded = null; engine.setInitProgressCallback(cb2); await engine.reload(id); }
         else engine = await lib.CreateMLCEngine(id, { initProgressCallback: cb2 });
-        loaded = key; P.pick = key; P.have[key] = true; store();
+        loaded = key; loadedChip = 'gpu'; P.pick = key; P.have[key] = true; store();
         return engine;
       })();
       return await loading;
@@ -2566,7 +2613,9 @@ const LLM = (() => {
   // one answer at a time: oSiri and the pet take turns
   // if the phone takes the graphics chip away (low memory, tab in the background), forget the engine: the next question reloads it from the phone
   const lost = e => {
-    if (/Instance|lost|destroyed|GPUBuffer|mapAsync|DeviceLost|brain stopped/i.test(String(e && (e.message || e)))) {
+    const t = String(e && (e.message || e));
+    if (engine === CPU) { if (/not loaded|exit|RuntimeError|unreachable|memory|worker/i.test(t)) dropCpu(); }
+    else if (/Instance|lost|destroyed|GPUBuffer|mapAsync|DeviceLost|brain stopped/i.test(t)) {
       if (engine === WORKER) dropWorker('lost'); else { try { engine && engine.unload(); } catch {} engine = null; loaded = null; }
     }
     throw e;
@@ -2576,6 +2625,17 @@ const LLM = (() => {
   async function write(messages, o, onText) {
     const e = need();
     let s = '';
+    if (e === CPU) {
+      // the processor brain sends each piece as it's written; it thinks in its own worker on the processor,
+      // so nothing here has to wait for the headset (the answer on screen is still updated once a frame at most)
+      const ac = new AbortController(); cpuStop = ac;
+      try {
+        await wl.createChatCompletion({ ...(o || {}), messages, stream: true, cache_prompt: true, abortSignal: ac.signal,
+          onData: c => { const d = c && c.choices && c.choices[0] && c.choices[0].delta && c.choices[0].delta.content; if (d) { s += d; if (onText) onText(s); } } });
+      } catch (err) { if (!ac.signal.aborted) throw err; }   // stopped on purpose: keep what it wrote
+      finally { if (cpuStop === ac) cpuStop = null; }
+      return s;
+    }
     if (e === WORKER) {
       const { sid } = await call('gen', { messages, opts: o || {} });
       wGen = sid; let done = false;
@@ -2600,13 +2660,16 @@ const LLM = (() => {
   const chat = (messages, o = {}) => locked(() => write(messages, o, null));
   const stream = (messages, o, onText) => locked(() => write(messages, o, onText));
   const stop = () => {
+    if (engine === CPU) { if (cpuStop) cpuStop.abort(); return; }
     if (engine === WORKER) { if (W) W.postMessage({ type: 'stop' }); return; }
     try { engine && engine.interruptGenerate(); } catch {}
   };
-  return { MODELS, load, chat, stream, stop, supported: !!navigator.gpu,
+  return { MODELS, load, chat, stream, stop, supported: cpuOk || gpuOk, gpuOk,
     get loaded() { return loaded; }, get loadingKey() { return loadingKey; }, get pick() { return pickOk(P.pick); }, set pick(k) { P.pick = pickOk(k); store(); },
-    get inWorker() { return engine === WORKER; },
-    has: k => !!P.have[pickOk(k)],
+    get chip() { return chip(); }, set chip(c) { P.chip = c === 'gpu' ? 'gpu' : 'cpu'; store(); },
+    get inWorker() { return engine === WORKER; }, get onCpu() { return engine === CPU; },
+    has: k => !!P.have[haveKey(k)],
+    mb: k => MODELS[pickOk(k)][chip() === 'cpu' ? 'cpuMb' : 'mb'],
     useEngine(e, key = 'quick') { engine = e; loaded = key; } };   // tests put a stand-in model here
 })();
 
@@ -2690,7 +2753,7 @@ const SIRI = (() => {
     let said = null;
     if (VOICE.run(cmd, m => { said = m; })) { G.msgs.push({ role: 'cmd', content: '✓ ' + (said || 'Done') }); store(); render(); return; }
     if (!LLM.loaded) {
-      if (!LLM.supported) return reply("I can't think on this browser: my brain needs WebGPU, which Chrome on most newer phones has. I can still run commands like open oMusic.");
+      if (!LLM.supported) return reply("I can't think on this browser: my brain needs a newer browser, like Chrome. I can still run commands like open oMusic.");
       if (LLM.loadingKey) return reply("Give me a moment, I'm still loading my brain.");
       if (LLM.has(LLM.pick)) {       // downloaded before: load it from the phone, then answer
         const q = G.msgs[G.msgs.length - 1]; reply('Waking up my brain, one moment…'); const w = G.msgs[G.msgs.length - 1];
@@ -2752,16 +2815,17 @@ const SIRI = (() => {
     cls('siri:kb', 'ph', !G.q); cls('siri:kb', 'ytsel', !!(G.kb && G.fresh && G.q));
     onFlag('sirikb', G.kb); onFlag('sirispk', G.speak);
     bind('sirimodel', '🧠 ' + LLM.MODELS[LLM.loadingKey || LLM.loaded || LLM.pick].name);
+    bind('sirichip', LLM.chip === 'cpu' ? '🐢 Smooth' : '⚡ Fast');
   }
   function followBottom() { const sc = $$('[data-k="siri:scroll"]')[0]; if (sc) scrollTo(sc, 1e9); }
   function setupCard() {
     if (LLM.loaded) return '';
-    if (G.err === 'nogpu' || !LLM.supported) return `<div class="sicard"><b>🧠 No brain on this browser</b><p>oSiri's thinking runs on the phone's graphics chip (WebGPU), which this browser doesn't offer. Chrome on most newer Android phones has it. Headset commands like "open oMusic" still work.</p></div>`;
+    if (G.err === 'nogpu' || !LLM.supported) return `<div class="sicard"><b>🧠 No brain on this browser</b><p>oSiri's thinking needs a newer browser, like Chrome. Headset commands like "open oMusic" still work.</p></div>`;
     if (LLM.loadingKey) return `<div class="sicard"><b>🧠 ${LLM.has(LLM.loadingKey) ? 'Waking up' : 'Downloading'} the ${LLM.MODELS[LLM.loadingKey].name} brain… <span data-b="siriprog">${Math.round(G.prog*100)}%</span></b>
       <div class="siprog"><i data-siribar style="width:${Math.round(G.prog*100)}%"></i></div><p>${LLM.has(LLM.loadingKey) ? 'Loading from this phone.' : 'Only the first time. After this, it works offline.'}</p></div>`;
     return `<div class="sicard"><b>🧠 ${G.err === 'error' ? "Couldn't load the brain. Check your internet and try again." : 'Give oSiri a brain'}</b>
       <p>It's a small AI model that runs privately on your phone. ${Object.values(LLM.MODELS).some((m, i) => LLM.has(Object.keys(LLM.MODELS)[i])) ? '' : 'It downloads once, then works offline. '}Commands like "open oMusic" already work.</p>
-      <div class="sibtns">${Object.entries(LLM.MODELS).map(([id, m]) => `<div class="sibtn hit" ${k('siri:get:' + id, `data-act="siri:get:${id}"`)}><b>${m.name}</b><small>${LLM.has(id) ? 'Downloaded' : '~' + m.mb + ' MB'} · ${m.note}</small></div>`).join('')}</div></div>`;
+      <div class="sibtns">${Object.entries(LLM.MODELS).map(([id, m]) => `<div class="sibtn hit" ${k('siri:get:' + id, `data-act="siri:get:${id}"`)}><b>${m.name}</b><small>${LLM.has(id) ? 'Downloaded' : '~' + LLM.mb(id) + ' MB'} · ${m.note}</small></div>`).join('')}</div></div>`;
   }
   function render() {
     let h = setupCard();
@@ -2797,8 +2861,16 @@ const SIRI = (() => {
       case 'get': return loadBrain(b);
       case 'model': { const ids = Object.keys(LLM.MODELS), nx = ids[(ids.indexOf(LLM.loaded || LLM.pick) + 1) % ids.length];
         if (LLM.loadingKey) return;
-        if (LLM.loaded || LLM.has(nx)) { if (!LLM.has(nx)) toast(`Downloading the ${LLM.MODELS[nx].name} brain (~${LLM.MODELS[nx].mb} MB)`); return loadBrain(nx); }
+        if (LLM.loaded || LLM.has(nx)) { if (!LLM.has(nx)) toast(`Downloading the ${LLM.MODELS[nx].name} brain (~${LLM.mb(nx)} MB)`); return loadBrain(nx); }
         LLM.pick = nx; return render(); }
+      case 'where': {        // Smooth (phone's processor) or Fast (graphics chip)
+        if (LLM.loadingKey) return;
+        if (!LLM.gpuOk && LLM.chip === 'cpu') return toast("This browser has no graphics-chip brain, so oSiri stays on Smooth");
+        hush(); LLM.chip = LLM.chip === 'cpu' ? 'gpu' : 'cpu';
+        const key = LLM.loaded || LLM.pick, get = LLM.has(key) ? '' : ` Downloading it once (~${LLM.mb(key)} MB).`;
+        toast((LLM.chip === 'cpu' ? 'Smooth: oSiri thinks on the phone’s processor, so the view keeps moving.' : 'Fast: oSiri thinks on the graphics chip. Quicker answers, but the view can stutter.') + (LLM.loaded ? get : ''));
+        if (LLM.loaded || LLM.has(key)) return loadBrain(key);
+        return render(); }
       case 'speak': G.speak = !G.speak; store(); if (!G.speak && G.st === 'speak') { try { speechSynthesis.cancel(); } catch {} doneTalking(); } return bar();
       case 'clear': hush(); G.msgs = []; store(); return render();
     }
@@ -3263,7 +3335,7 @@ const PET = (() => {
   /* ---------- the smart brain: a small open-source model that runs on the phone ---------- */
   async function loadBrain(confirmFirst = true) {
     if (brainState === 'on' || brainState === 'loading') return;
-    if (!navigator.gpu) { brainState = 'nogpu'; render(); toast("This phone's browser can't run the smart brain. Your pet still talks and learns tricks."); return; }
+    if (!LLM.supported) { brainState = 'nogpu'; render(); toast("This phone's browser can't run the smart brain. Your pet still talks and learns tricks."); return; }
     if (confirmFirst && brainState !== 'confirm') { brainState = 'confirm'; render(); return; }
     brainState = 'loading'; render();
     try {
@@ -8671,6 +8743,7 @@ Object.assign(WIN, {
     <div class="sihead"><div class="siow hit" data-siriorb data-st="idle" ${k('siri:orb', 'data-act="siri:orb"')}><div class="siorb"></div></div>
       <div class="siti"><h2>oSiri</h2><span class="sub" data-b="siristat">Pinch the orb and talk</span></div><span class="sp"></span>
       <div class="pill hit sipill" ${k('siri:model', 'data-act="siri:model"')} data-b="sirimodel">🧠 Quick</div>
+      <div class="pill hit sipill" ${k('siri:where', 'data-act="siri:where"')} data-b="sirichip">🐢 Smooth</div>
       <div class="pill hit sispk" data-on="sirispk" ${k('siri:speak', 'data-act="siri:speak"')}>🔊</div>
       <div class="pill hit sipill" ${k('siri:clear', 'data-act="siri:clear"')}>Clear</div></div>
     <div class="sibox"><div class="scroller" ${k('siri:scroll', 'data-scroll')}><div class="inner" data-b="siribody"></div></div>${SIRI.kbHTML()}</div>
@@ -11480,7 +11553,7 @@ const USERS = (() => {
   }
   function form() {
     const box = $('#newuser'); if (!U) return;
-    const fresh = U.fresh, gpu = !!navigator.gpu, have = LLM.has('quick');
+    const fresh = U.fresh, gpu = LLM.supported, have = LLM.has('quick');
     box.hidden = false; document.body.classList.add('nuopen');
     box.innerHTML = `<div class="nucard"><svg class="logo" viewBox="0 0 1024 1024">${LOGO_STATIC}</svg>
       <h1>${fresh ? 'Welcome to oVision UnPro' : 'Add a user'}</h1>
@@ -11490,7 +11563,7 @@ const USERS = (() => {
       <div class="nuemo">${EMO.map(e => `<button data-u="emo:${e}" class="${e === G.pick ? 'on' : ''}">${e}</button>`).join('')}</div>
       <label class="nubrain ${gpu ? '' : 'off'}"><input type="checkbox" id="nuBrain" ${gpu ? 'checked' : 'disabled'} ${have ? 'checked disabled' : ''}>
         <span><b>${have ? 'AI brain: already on this phone ✓' : 'Download the AI brain'}</b> for oSiri and oPet
-        <small>${!gpu ? 'This browser can’t run it (it needs WebGPU, which Chrome on most newer Android phones has).' : have ? 'oSiri and oPet will use it right away.' : 'Qwen 2.5 (~300 MB), once for the whole phone. Runs privately on the phone and works offline. Use Wi-Fi.'}</small></span></label>
+        <small>${!gpu ? 'This browser can’t run it (it needs a newer browser, like Chrome).' : have ? 'oSiri and oPet will use it right away.' : `Qwen 2.5 (~${LLM.mb('quick')} MB), once for the whole phone. Runs privately on the phone and works offline. Use Wi-Fi.`}</small></span></label>
       <div class="nuerr" id="nuErr"></div>
       <div class="nubtns">${fresh ? '' : '<button data-u="cancel">Cancel</button>'}<button class="pri" data-u="make">${fresh ? 'Create my user' : 'Create user'}</button></div>
       ${fresh ? '<button class="nuvr" data-u="cancel">Or make it inside the headset →</button>' : ''}</div>`;
@@ -11560,7 +11633,7 @@ const USERS = (() => {
         ${first && U.legacy ? '<p class="vusub mint">Everything already saved in oVision on this phone will belong to this user.</p>' : ''}
         <div class="vuform"><div class="ytfield vuname ${V.name ? '' : 'vuph'}"><span class="vuemo1">${esc(V.emo)}</span><span class="ytq">${V.name ? esc(V.name) : 'Type a name below'}</span></div>
           <div class="vuemos">${EMO.map((e, i) => `<div class="vue hit ${e === V.emo ? 'on' : ''}" ${k('vu:emo:' + i, `data-act="user:emo:${i}"`)}>${e}</div>`).join('')}</div>
-          ${ren ? '' : `<div class="vubr hit ${V.brain && gpu ? 'on' : ''} ${gpu ? '' : 'off'}" ${k('vu:brain', 'data-act="user:brain"')}><i>${have ? '✓' : V.brain && gpu ? '☑' : '☐'}</i><div><b>${have ? 'AI brain: already on this phone' : 'Download the AI brain'}</b> for oSiri and oPet<small>${!gpu ? 'This browser can’t run it (it needs WebGPU).' : have ? 'They’ll use it right away.' : 'Qwen 2.5, about 300 MB, once for the whole phone. Runs privately, works offline.'}</small></div></div>`}
+          ${ren ? '' : `<div class="vubr hit ${V.brain && gpu ? 'on' : ''} ${gpu ? '' : 'off'}" ${k('vu:brain', 'data-act="user:brain"')}><i>${have ? '✓' : V.brain && gpu ? '☑' : '☐'}</i><div><b>${have ? 'AI brain: already on this phone' : 'Download the AI brain'}</b> for oSiri and oPet<small>${!gpu ? 'This browser can’t run it (it needs a newer browser, like Chrome).' : have ? 'They’ll use it right away.' : `Qwen 2.5, about ${LLM.mb('quick')} MB, once for the whole phone. Runs privately, works offline.`}</small></div></div>`}
           <div class="vubtns">${first ? '' : `<div class="btnp hit" ${k('vu:cancel', 'data-act="user:cancel"')}>Cancel</div>`}<div class="btnp hit pri" ${k('vu:ok', 'data-act="user:ok"')}>${ren ? 'Save' : first ? 'Create my user' : 'Create user'}</div></div></div>`;
     }
     bindHTML('ubody', h);
