@@ -110,7 +110,20 @@ The site is hosted on [Vercel](https://vercel.com) as a static site and deploys 
 
 ## Saved data
 
-Several pages remember things in your browser's `localStorage`: oSiri's one prompt, the oPhone passcode and setup, Oddly OS users and high scores, the Roadster's paint color, and app settings. Nothing is sent to a server. To start fresh, open a private window or clear the site data for oddly-inc.com.
+Several pages remember things in your browser's `localStorage`: oSiri's one prompt, the oPhone passcode and setup, Oddly OS users and high scores, the Roadster's paint color, and app settings. Nothing is sent to a server, except the "Message Stephen Stubborn, Literally" form (below). To start fresh, open a private window or clear the site data for oddly-inc.com.
+
+## Message Stephen Stubborn email
+
+The contact form on the home page sends each idea to a Google Form. If the person also leaves an email address, the page posts the idea to `/api/stephen-idea`, a Vercel function that copies it to Stephen's Zoho inbox with the subject `New idea: <product> (ODL-#####)` and Reply-To set to the person. When the idea is live, reply to that email as Stephen. Nothing is ever emailed to the person automatically.
+
+Set these in Vercel (Project → Settings → Environment Variables, Production), then redeploy:
+
+- `ZOHO_USER`: the Zoho address, e.g. `sstubborn@oddly-inc.com`
+- `ZOHO_APP_PASSWORD`: an app-specific password made in Zoho Mail (Settings → Security → App Passwords), not the account password
+- `ZOHO_SMTP_HOST` (optional): defaults to `smtp.zoho.com`; use `smtp.zoho.eu`, `smtp.zoho.in` and so on for other Zoho regions
+- `STEPHEN_INBOX` (optional): where idea copies go; defaults to `ZOHO_USER`
+
+Without them the form still works and the idea still reaches the Google Form; the page just says the email was not saved.
 
 ---
 
