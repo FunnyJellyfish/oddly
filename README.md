@@ -118,7 +118,7 @@ The contact form on the home page sends each idea to a Google Form. If the perso
 
 Set these in Vercel (Project → Settings → Environment Variables, Production), then redeploy:
 
-- `ZOHO_USER`: the Zoho address, e.g. `stephen@oddly-inc.com`
+- `ZOHO_USER`: the Zoho address, e.g. `sstubborn@oddly-inc.com`
 - `ZOHO_APP_PASSWORD`: an app-specific password made in Zoho Mail (Settings → Security → App Passwords), not the account password
 - `ZOHO_SMTP_HOST` (optional): defaults to `smtp.zoho.com`; use `smtp.zoho.eu`, `smtp.zoho.in` and so on for other Zoho regions
 - `STEPHEN_INBOX` (optional): where idea copies go; defaults to `ZOHO_USER`

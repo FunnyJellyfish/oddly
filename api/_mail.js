@@ -4,7 +4,7 @@
 // not exposed as endpoints by Vercel.
 //
 // Vercel environment variables (Project → Settings → Environment Variables):
-//   ZOHO_USER          the Zoho address that sends, e.g. stephen@oddly-inc.com
+//   ZOHO_USER          the Zoho address that sends, e.g. sstubborn@oddly-inc.com
 //   ZOHO_APP_PASSWORD  an app-specific password made in Zoho (never the real password)
 //   ZOHO_SMTP_HOST     optional, default smtp.zoho.com (smtp.zoho.eu, .in, … for other regions)
 //   STEPHEN_INBOX      optional, where new ideas with an email address are copied
