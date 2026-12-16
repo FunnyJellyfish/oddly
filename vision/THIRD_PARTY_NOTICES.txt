@@ -24,11 +24,12 @@ oVision source code is published on GitHub.
    and OpenCV (Apache-2.0). See the AlvaAR repository for its own notices.
 
 
-2. MediaPipe Tasks Vision, the Hand Landmarker model (hand tracking) and
-   the Face Landmarker model (Friend Masks)
+2. MediaPipe Tasks Vision, the Hand Landmarker model (hand tracking),
+   the Face Landmarker model (Friend Masks) and the Object Detector with
+   the EfficientDet-Lite2 model (Find My Keys quick finder)
    Loaded from: cdn.jsdelivr.net (@mediapipe/tasks-vision 0.10.14) and
                 storage.googleapis.com (hand_landmarker.task,
-                face_landmarker.task)
+                face_landmarker.task, efficientdet_lite2.tflite)
    Author:   Google LLC
    Source:   https://github.com/google-ai-edge/mediapipe
    License:  Apache License 2.0
@@ -143,3 +144,16 @@ oVision source code is published on GitHub.
    The "Smooth" brain uses GGUF copies of these models made by bartowski:
      https://huggingface.co/bartowski/Qwen2.5-0.5B-Instruct-GGUF
      https://huggingface.co/bartowski/Llama-3.2-1B-Instruct-GGUF
+
+
+14. Find My Keys deep finder (optional one-time download)
+   Transformers.js 3.8.1, by Hugging Face, Apache License 2.0
+     Loaded from: cdn.jsdelivr.net (@huggingface/transformers 3.8.1)
+     Source:   https://github.com/huggingface/transformers.js
+   ONNX Runtime Web (inside Transformers.js), by Microsoft, MIT License
+     Source:   https://github.com/microsoft/onnxruntime
+   OWL-ViT base patch32, by Google Research, Apache License 2.0, as the
+     ONNX copy Xenova/owlvit-base-patch32 from huggingface.co
+     Source:   https://huggingface.co/google/owlvit-base-patch32
+   License:  Apache License 2.0
+             https://www.apache.org/licenses/LICENSE-2.0

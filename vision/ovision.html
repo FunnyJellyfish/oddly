@@ -742,6 +742,33 @@ body.mcplay .ghud{display:block}
 .fmlive .fmface.mix s:nth-child(1){left:-16px}.fmlive .fmface.mix s:nth-child(2){left:11px;top:3px}.fmlive .fmface.mix s:nth-child(3){left:38px}
 .fmtip{text-align:center;font-size:15px;color:var(--dim);margin:6px 0 14px}
 .fmbest{font:600 13px var(--mono);color:var(--dim)}.fmbest b{color:#fff}
+/* Find My Keys */
+.fklogo{font:800 40px var(--body)}.fklogo i{color:#35e06f;font-style:normal}
+.fkg{color:#35e06f}.fky{color:#ffd54a}
+.fkask{display:flex;flex-direction:column;align-items:center;height:100%;padding:16px 22px 14px;box-sizing:border-box}
+.fkask h2{margin:0 0 8px;font:700 26px var(--body)}
+.fkmic{display:flex;align-items:center;gap:10px;min-height:30px;margin:0 0 10px;font-size:17px;color:var(--body,#fff);max-width:580px;text-align:center}
+.fkmic i{flex:none;width:14px;height:14px;border-radius:50%;background:rgba(255,255,255,.25)}
+.fkmic.on i{background:#ff4d5e;animation:fkpulse 1.1s ease-in-out infinite}
+@keyframes fkpulse{50%{transform:scale(1.35);opacity:.55}}
+.fkgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%;margin:0 0 12px}
+.fkchip{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:14px;background:rgba(255,255,255,.08);min-width:0}
+.fkchip span{font-size:24px;line-height:1}.fkchip b{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fklegend{display:flex;justify-content:center;gap:16px;margin:10px 0 4px;font-size:15px}
+.fkl{display:flex;align-items:center;gap:6px;color:var(--dim)}.fkl i{width:18px;height:13px;border-radius:3px;border:3px solid}
+.fkl.g i{border-color:#35e06f}.fkl.y i{border-color:#ffd54a}.fkl.r i{border-color:#ff4d5e;border-style:dashed}
+.fkitem{display:flex;align-items:center;justify-content:center;gap:12px;margin:14px 0 2px}
+.fkitem span{font-size:46px;line-height:1}.fkitem b{font:700 32px var(--body)}.fkitem small{font:600 13px var(--mono);color:var(--dim);padding:3px 8px;border-radius:8px;background:rgba(255,255,255,.08)}
+.fktime{font:600 15px var(--mono);color:var(--dim)}
+.fkbig{font-size:64px;line-height:1;margin-bottom:4px}
+.fknew{display:inline-block;margin:4px 0 2px;padding:4px 12px;border-radius:12px;background:rgba(53,224,111,.18);color:#35e06f;font-weight:700}
+.fkdemo{display:flex;justify-content:center;gap:16px;margin:32px 0 6px}
+.fkd{width:170px;text-align:center}.fkd small{display:block;margin-top:6px;font-size:13px;line-height:1.3;color:var(--dim)}
+.fkdbox{position:relative;height:84px;border-radius:6px;display:grid;place-items:center;background:rgba(255,255,255,.05);border:4px solid}
+.fkdbox span{font-size:38px}.fkdbox i{position:absolute;left:-4px;top:-26px;padding:2px 9px;border-radius:10px;font:700 13px var(--body);font-style:normal;color:#10131c}
+.fkdbox.l3{border-color:#35e06f}.fkdbox.l3 i{background:#35e06f}.fkdbox.l2{border-color:#ffd54a}.fkdbox.l2 i{background:#ffd54a}
+.fkdbox.l1{border-color:#ff4d5e;border-style:dashed}.fkdbox.l1 i{background:#ff4d5e;color:#fff}
+.fktut .fkmic{margin:4px auto 10px;justify-content:center}
 /* Sticky Notes */
 .snlogo{font:800 40px var(--body)}.snlogo i{color:#ffc94a;font-style:normal}
 .sntogs{display:flex;gap:10px;justify-content:center;margin:12px 0 0}
@@ -946,7 +973,7 @@ body.mcplay .ghud{display:block}
   const REG = 'ov-users';
   const SHARED = /^(ov-users|ollm|ovision-hw-done|ovision-cam-chosen|ovision-autovr)$/;
   // the first user's keys have no prefix, and other pages on this website share the storage: only oVision's own get wiped
-  const MINE = /^(ovision|otheater|oweb-|osiri|ovapp:|opet|states-tut|escape-best|rd-|dino$|bp-|war-vr|focus$|airdraw|build-|ocube|egghop|gesture-says|couchcannon|moneycraft-|otranslate|ovwar:|friendmasks|stickynotes$)/;
+  const MINE = /^(ovision|otheater|oweb-|osiri|ovapp:|opet|states-tut|escape-best|rd-|dino$|bp-|war-vr|focus$|airdraw|build-|ocube|egghop|gesture-says|couchcannon|moneycraft-|otranslate|ovwar:|friendmasks|stickynotes$|findkeys)/;
   const DBS = ['ovision', 'otheater', 'omusic'];
   const rget = k => { try { return raw.get.call(ls, k); } catch { return null; } };
   const rset = (k, v) => { try { raw.set.call(ls, k, v); } catch {} };
@@ -1521,6 +1548,7 @@ const ICON = {
   upload: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7 9l5-5 5 5"/><path d="M4 15v4h16v-4"/></svg>',
   egg: '<svg viewBox="0 0 24 24"><path d="M12 2.5c3.6 0 6.5 5.2 6.5 9.6a6.5 6.5 0 0 1-13 0C5.5 7.7 8.4 2.5 12 2.5z" fill="#fff"/><path d="M8.2 13.2l1.6 1.4 1.5-1.6 1.6 1.6 1.5-1.4 1.4 1.2" fill="none" stroke="#ff8a00" stroke-width="1.4" stroke-linejoin="round"/></svg>',
   sticky: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14v10l-6 6H5z"/><path d="M13 20v-6h6"/><path d="M8.5 8.5h7M8.5 11.5h4"/></svg>',
+  fkeys: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3L21 21"/><circle cx="8.6" cy="10.5" r="1.7"/><path d="M10.3 10.5h3.6M12.6 10.5v1.6"/></svg>',
   fmask: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6c5-2.2 11-2.2 16 0 0 7.5-3.4 13-8 13S4 13.5 4 6z"/><path d="M7.4 10.6c1-.9 2.3-.9 3.2 0M13.4 10.6c.9-.9 2.2-.9 3.2 0"/><path d="M9.4 14.8c1.7 1.1 3.5 1.1 5.2 0"/></svg>',
   transl: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h9M7.5 3v2M5 5c.6 3 2.6 5.4 5.5 6.6M10 5c-.7 3.3-3 6-6.5 7.4"/><path d="M12.5 21l4-10 4 10M14 17.5h5"/></svg>',
   gsays: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11M11 11V4a1.5 1.5 0 0 1 3 0v7M14 11V7.5a1.5 1.5 0 0 1 3 0V14a6 6 0 0 1-6 6h-.6a5 5 0 0 1-4.1-2.2L3.7 14a1.5 1.5 0 0 1 2.5-1.7L8 15"/><path d="M19.5 3.5l1.5-1M20.5 6.5h1.8" stroke-width="1.6"/></svg>',
@@ -1548,7 +1576,7 @@ const APPS = [['camera', 'Camera', 'linear-gradient(135deg,#5c5f72,#23242e)'], [
   ['music', 'oMusic', 'linear-gradient(135deg,#ff6b7a,#d41a52)'], ['envs', 'Environments', 'linear-gradient(135deg,#5ad1ff,#2f6bff)'],
   ['cal', 'Calibrate', 'linear-gradient(135deg,#9b7bff,#5a2fe0)'], ['settings', 'Settings', 'linear-gradient(135deg,#9aa0ab,#5d636e)'],
   ['about', 'About', 'linear-gradient(135deg,#2a2b48,#1b1c2e)'], ['moneycraft', 'Moneycraft', 'linear-gradient(135deg,#6fd34a,#2d8a2a)'],
-  ['defender', 'Desk Defender', 'linear-gradient(135deg,#ff5a6e,#7b1fa2)'], ['states', 'States', 'linear-gradient(135deg,#3fa9ff,#1d4fb8)'], ['theater', 'oTheater', 'linear-gradient(135deg,#ff9f43,#c0392b)'], ['web', 'oWeb', 'linear-gradient(135deg,#29c5f6,#2a5bd7)'], ['siri', 'oSiri', '#110d2f'], ['users', 'Users', 'linear-gradient(135deg,#2ee9a5,#1b8f9e)'],['solar', 'Solar System', 'linear-gradient(135deg,#1b2a6b,#6a3fbf)'], ['pet', 'oPet', 'linear-gradient(135deg,#ffb347,#ff5e7e)'], ['escape', 'Escape', 'linear-gradient(135deg,#2c3e50,#8e44ad)'], ['destroyer', 'Room Destroyer', 'linear-gradient(135deg,#ff512f,#3a1c71)'], ['dino', 'Dinosaurs', 'linear-gradient(135deg,#7bc043,#2e6b30)'], ['elements', 'Element Wall', 'linear-gradient(135deg,#26c6da,#3949ab)'], ['beat', 'Beat Pinch', 'linear-gradient(135deg,#ff3cac,#2b86c5)'], ['war', 'Iron Meridian', 'linear-gradient(135deg,#5b6b3a,#1d2416)'], ['build', 'Build Mode', 'linear-gradient(135deg,#f7971e,#c0392b)'], ['draw', 'Air Draw', 'linear-gradient(135deg,#8e2de2,#4a00e0)'], ['focus', 'Focus Room', 'linear-gradient(135deg,#3a7bd5,#1c3a5e)'], ['upload', 'Upload', 'linear-gradient(135deg,#34d1bf,#1b7f9e)'], ['cube', 'oCube', 'linear-gradient(135deg,#ff7a14,#d8202c 55%,#1f62dc)'], ['egg', 'Egg Hop', 'linear-gradient(135deg,#ffd54a,#ff8a00)'], ['gsays', 'Gesture Says', 'linear-gradient(135deg,#2ee9a5,#7b4fff)'], ['transl', 'Translate', 'linear-gradient(135deg,#29c5f6,#7b4fff)'], ['fmask', 'Friend Masks', 'linear-gradient(135deg,#ffb347,#7b4fff)'], ['sticky', 'Sticky Notes', 'linear-gradient(135deg,#ffe066,#ff6fa3)'], ['cannon', 'Couch Cannon', 'linear-gradient(135deg,#ffd54a,#ff5e7e 60%,#7b4fff)']];
+  ['defender', 'Desk Defender', 'linear-gradient(135deg,#ff5a6e,#7b1fa2)'], ['states', 'States', 'linear-gradient(135deg,#3fa9ff,#1d4fb8)'], ['theater', 'oTheater', 'linear-gradient(135deg,#ff9f43,#c0392b)'], ['web', 'oWeb', 'linear-gradient(135deg,#29c5f6,#2a5bd7)'], ['siri', 'oSiri', '#110d2f'], ['users', 'Users', 'linear-gradient(135deg,#2ee9a5,#1b8f9e)'],['solar', 'Solar System', 'linear-gradient(135deg,#1b2a6b,#6a3fbf)'], ['pet', 'oPet', 'linear-gradient(135deg,#ffb347,#ff5e7e)'], ['escape', 'Escape', 'linear-gradient(135deg,#2c3e50,#8e44ad)'], ['destroyer', 'Room Destroyer', 'linear-gradient(135deg,#ff512f,#3a1c71)'], ['dino', 'Dinosaurs', 'linear-gradient(135deg,#7bc043,#2e6b30)'], ['elements', 'Element Wall', 'linear-gradient(135deg,#26c6da,#3949ab)'], ['beat', 'Beat Pinch', 'linear-gradient(135deg,#ff3cac,#2b86c5)'], ['war', 'Iron Meridian', 'linear-gradient(135deg,#5b6b3a,#1d2416)'], ['build', 'Build Mode', 'linear-gradient(135deg,#f7971e,#c0392b)'], ['draw', 'Air Draw', 'linear-gradient(135deg,#8e2de2,#4a00e0)'], ['focus', 'Focus Room', 'linear-gradient(135deg,#3a7bd5,#1c3a5e)'], ['upload', 'Upload', 'linear-gradient(135deg,#34d1bf,#1b7f9e)'], ['cube', 'oCube', 'linear-gradient(135deg,#ff7a14,#d8202c 55%,#1f62dc)'], ['egg', 'Egg Hop', 'linear-gradient(135deg,#ffd54a,#ff8a00)'], ['gsays', 'Gesture Says', 'linear-gradient(135deg,#2ee9a5,#7b4fff)'], ['transl', 'Translate', 'linear-gradient(135deg,#29c5f6,#7b4fff)'], ['fmask', 'Friend Masks', 'linear-gradient(135deg,#ffb347,#7b4fff)'], ['sticky', 'Sticky Notes', 'linear-gradient(135deg,#ffe066,#ff6fa3)'], ['cannon', 'Couch Cannon', 'linear-gradient(135deg,#ffd54a,#ff5e7e 60%,#7b4fff)'], ['fkeys', 'Find My Keys', 'linear-gradient(135deg,#35e06f,#ffd54a 55%,#ff4d5e)']];
 const ENVS = [['reality', 'Reality', 'Your room, live', 'linear-gradient(135deg,#30344a,#0d0e16)'],
   ['dusk', 'Dusk', 'Santa Barbara coast', 'linear-gradient(180deg,#3b2a6b,#ff7a59 70%,#1d3f7a 71%)'],
   ['void', 'Midnight', 'Stars and a quiet floor', 'radial-gradient(circle at 50% 80%,#2a2b48,#07070d 70%)']];
@@ -8314,6 +8342,464 @@ const FM = (() => {
   return { html, act, opened, closed, frame, drawEye, pinch, G, CH, get faces() { return faces; }, get live() { return G.active && G.phase === 'live'; },
     _t: { place, drawMask, mirrored, pack, alpha, get FE() { return FE; } } };
 })();
+/* =====================================================================
+   FIND MY KEYS — say what you lost, look around, and it gets a box the moment it comes into view.
+   Green: very sure. Yellow: maybe. Red: a long shot, shown only after a minute of searching with nothing better.
+   Finding things: find-worker.js, off the main thread. The quick finder (MediaPipe Object Detector, EfficientDet-Lite2,
+   Apache-2.0) knows 80 everyday things and runs several times a second. The deep finder (OWL-ViT through
+   Transformers.js, Apache-2.0) finds things by name (keys, wallet, glasses …): a one-time download, about once a second.
+   Boxes are pinned by their four corners, turned into directions with the head pose of the camera picture they came
+   from, so they stay on the thing as you turn your head.
+   ===================================================================== */
+const FK = (() => {
+  const QUICK_MODEL = 'https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite2/float16/1/efficientdet_lite2.tflite';
+  const TF_URL = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/transformers.min.js';
+  const DEEP_MODEL = 'Xenova/owlvit-base-patch32';
+  const CROP = { w: .92, h: .92 };                // the part of your view that is searched
+  // How sure a box has to be for each colour. The two finders score differently: the deep finder's scores run much lower.
+  const TH = { quick: { g: .58, y: .36, r: .18 }, deep: { g: .24, y: .13, r: .07 } };
+  const RED_AFTER = 60000;                        // red boxes only after a minute of searching with no green or yellow box in view
+  const STALE = { quick: 900, deep: 2600 };       // a box not seen again for this long fades (the deep finder looks less often)
+  const GHOST = 45000;                            // the last good sighting stays marked this long
+  const COL = { 3: '#35e06f', 2: '#ffd54a', 1: '#ff4d5e' }, WORD = { 3: 'Very sure', 2: 'Maybe', 1: 'Long shot' };
+  // things you can name. coco: the quick finder's name for it. deep: what the deep finder is asked to look for.
+  const ITEMS = [
+    { id: 'keys', name: 'Keys', em: '🔑', ref: 'your keys', deep: ['keys', 'a set of keys', 'a key ring'], say: ['keys', 'key', 'car keys', 'car key', 'house keys', 'keychain', 'key chain', 'key ring', 'keyring', 'my keys'] },
+    { id: 'wallet', name: 'Wallet', em: '👛', ref: 'your wallet', deep: ['a wallet', 'a leather wallet'], say: ['wallet', 'billfold', 'card holder', 'cardholder'] },
+    { id: 'glasses', name: 'Glasses', em: '👓', ref: 'your glasses', deep: ['eyeglasses', 'a pair of glasses', 'sunglasses'], say: ['glasses', 'eyeglasses', 'eye glasses', 'spectacles', 'sunglasses', 'reading glasses', 'specs', 'shades'] },
+    { id: 'remote', name: 'TV remote', em: '📺', ref: 'the remote', coco: 'remote', say: ['remote', 'tv remote', 'remote control', 'the remote', 'clicker', 'controller'] },
+    { id: 'earbuds', name: 'Earbuds', em: '🎧', ref: 'your earbuds', deep: ['earbuds', 'a wireless earbuds case', 'headphones'], say: ['earbuds', 'earbud', 'airpods', 'air pods', 'headphones', 'earphones', 'ear buds', 'buds', 'pods', 'headset case'] },
+    { id: 'watch', name: 'Watch', em: '⌚', ref: 'your watch', deep: ['a wristwatch', 'a watch'], say: ['watch', 'wristwatch', 'wrist watch', 'smartwatch', 'smart watch', 'apple watch'] },
+    { id: 'backpack', name: 'Backpack', em: '🎒', ref: 'your backpack', coco: 'backpack', say: ['backpack', 'school bag', 'schoolbag', 'book bag', 'bookbag', 'rucksack', 'back pack'] },
+    { id: 'bottle', name: 'Water bottle', em: '🥤', ref: 'your bottle', coco: 'bottle', say: ['bottle', 'water bottle', 'drink bottle', 'flask'] },
+    { id: 'cup', name: 'Mug', em: '☕', ref: 'your mug', coco: 'cup', say: ['mug', 'cup', 'coffee cup', 'coffee mug', 'tea cup', 'teacup', 'coffee'] },
+    { id: 'book', name: 'Book', em: '📖', ref: 'your book', coco: 'book', say: ['book', 'novel', 'textbook', 'library book'] },
+    { id: 'scissors', name: 'Scissors', em: '✂️', ref: 'the scissors', coco: 'scissors', say: ['scissors', 'pair of scissors'] },
+    { id: 'cat', name: 'Cat', em: '🐱', ref: 'the cat', coco: 'cat', say: ['cat', 'kitty', 'kitten'] },
+    // by voice only (not in the list you pinch from)
+    { id: 'dog', name: 'Dog', em: '🐶', ref: 'the dog', coco: 'dog', say: ['dog', 'puppy', 'doggy', 'pup'] },
+    { id: 'phone', name: 'Phone', em: '📱', ref: 'the phone', coco: 'cell phone', say: ['phone', 'cell phone', 'cellphone', 'mobile', 'mobile phone', 'iphone', 'smartphone'] },
+    { id: 'bag', name: 'Bag', em: '👜', ref: 'your bag', coco: 'handbag', say: ['bag', 'handbag', 'hand bag', 'purse', 'tote', 'tote bag'] },
+    { id: 'laptop', name: 'Laptop', em: '💻', ref: 'your laptop', coco: 'laptop', say: ['laptop', 'computer', 'macbook', 'chromebook', 'notebook computer'] },
+    { id: 'mouse', name: 'Mouse', em: '🖱️', ref: 'your mouse', coco: 'mouse', say: ['mouse', 'computer mouse'] },
+    { id: 'keyboard', name: 'Keyboard', em: '⌨️', ref: 'your keyboard', coco: 'keyboard', say: ['keyboard'] },
+    { id: 'umbrella', name: 'Umbrella', em: '☂️', ref: 'your umbrella', coco: 'umbrella', say: ['umbrella', 'brolly'] },
+    { id: 'ball', name: 'Ball', em: '⚽', ref: 'the ball', coco: 'sports ball', say: ['ball', 'soccer ball', 'basketball', 'football', 'tennis ball', 'baseball'] },
+    { id: 'teddy', name: 'Teddy bear', em: '🧸', ref: 'the teddy bear', coco: 'teddy bear', say: ['teddy', 'teddy bear', 'stuffed animal', 'plushie', 'stuffy', 'plush'] },
+    { id: 'toothbrush', name: 'Toothbrush', em: '🪥', ref: 'your toothbrush', coco: 'toothbrush', say: ['toothbrush', 'tooth brush'] },
+    { id: 'clock', name: 'Clock', em: '⏰', ref: 'the clock', coco: 'clock', say: ['clock', 'alarm clock'] },
+    { id: 'suitcase', name: 'Suitcase', em: '🧳', ref: 'your suitcase', coco: 'suitcase', say: ['suitcase', 'luggage', 'carry on', 'carryon'] },
+    { id: 'spoon', name: 'Spoon', em: '🥄', ref: 'the spoon', coco: 'spoon', say: ['spoon'] },
+    { id: 'bowl', name: 'Bowl', em: '🥣', ref: 'the bowl', coco: 'bowl', say: ['bowl'] }];
+  const PICK = 12;                                // the first 12 are in the list you pinch from
+  const G = { active: false, phase: 'menu', tut: 0, tutDone: false, item: null, t0: 0, best: 0, found: 0, deepOK: false, recent: [],
+    heard: '', interim: '', msg: '', last: null, sawGreen: false, sawYellow: false, tutHeard: null };
+  try { const s = JSON.parse(localStorage.getItem('findkeys') || '{}');
+    G.best = s.best | 0; G.found = s.found | 0; G.deepOK = !!s.deep; G.tutDone = !!s.tut; } catch {}
+  const store = () => { try { localStorage.setItem('findkeys', JSON.stringify({ best: G.best, found: G.found, deep: G.deepOK, tut: G.tutDone })); } catch {} };
+  const tone = (f, t = 0, d = .08, g = .04, type = 'sine') => { if (audio()) blip(f, ac.currentTime + t, d, g, type); };
+  const nrm = v => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0]/l, v[1]/l, v[2]/l]; };
+  const angle = (a, b) => Math.acos(clamp(a[0]*b[0] + a[1]*b[1] + a[2]*b[2], -1, 1));
+  const mix = (a, b, k) => nrm([a[0] + (b[0] - a[0])*k, a[1] + (b[1] - a[1])*k, a[2] + (b[2] - a[2])*k]);
+  const eyePt = (e, qi, d) => { const v = qRot(qi, d); return v[2] > -.05 ? null : [e.w/2 + e.persp*v[0]/-v[2], e.h/2 - e.persp*v[1]/-v[2]]; };
+  const mmss = ms => { const s = Math.max(0, Math.floor(ms/1000)); return Math.floor(s/60) + ':' + String(s % 60).padStart(2, '0'); };
+  const kindOf = it => it && it.coco ? 'quick' : 'deep';
+
+  /* ---------- what did you say? ---------- */
+  function norm(t) { return String(t || '').toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim(); }
+  function parse(said) {
+    let t = norm(said).replace(/^(?:hey |ok |okay )?(?:o ?vision|oh vision) /, '');
+    for (let i = 0; i < 3; i++) t = t.replace(/^(?:please|can you|could you|help me|i need to|i want to|lets|let us|ok|okay|um|uh|so) /, '');
+    t = t.replace(/^(?:find|look for|search for|locate|where (?:are|is|s|did i put|did i leave)|wheres|i (?:lost|cant find|cannot find|misplaced)|ive lost|i have lost|have you seen|seen) ?/, '');
+    t = t.replace(/ (?:please|again|for me|now|at|is|are)$/, '').replace(/^(?:my|the|a|an|our|some|his|her|their|your) /, '').trim();
+    if (!t || t.length > 40) return null;
+    let best = null, bl = 0;
+    for (const it of ITEMS) for (const w of it.say) {
+      if (t === w || t === w + 's' || t + 's' === w) return it;
+      if (w.length > bl && (' ' + t + ' ').includes(' ' + w + ' ')) { best = it; bl = w.length; }   // "my red car keys": keys
+    }
+    if (best) return best;
+    if (/^(?:it|that|this|them|something|stuff|things?|nothing|notes?|help|cancel|never ?mind|back|stop)$/.test(t)) return null;
+    const name = t.split(' ').slice(0, 4).join(' ');
+    return { id: 'any:' + name, name: name[0].toUpperCase() + name.slice(1), em: '🔍', ref: 'your ' + name, deep: ['a photo of ' + name.replace(/^(?:a|an|the) /, ''), name] };
+  }
+
+  /* ---------- the finders (one worker, each finder loaded only when needed) ---------- */
+  const FE = { w: null, ready: { quick: false, deep: false }, loading: {}, err: { quick: '', deep: '' }, delegate: {}, ms: { quick: 0, deep: 0 }, prog: -1, mb: 0, got: 0, wait: {}, pend: null, lastProg: 0 };
+  function worker() {
+    if (FE.w) return FE.w;
+    const w = new Worker('find-worker.js', { type: 'module' });
+    w.onerror = e => { e.preventDefault && e.preventDefault(); console.warn('find worker', e.message); for (const k of ['quick', 'deep']) if (FE.wait[k]) FE.wait[k].rej(new Error(e.message || 'find worker error')); };
+    w.onmessage = ({ data: m }) => {
+      if (m.type === 'ready') { FE.ready[m.kind] = true; FE.delegate[m.kind] = m.delegate; if (m.kind === 'deep' && !G.deepOK) { G.deepOK = true; store(); } if (FE.wait[m.kind]) FE.wait[m.kind].res(); }
+      else if (m.type === 'fail') { if (FE.wait[m.kind]) FE.wait[m.kind].rej(new Error(m.error)); }
+      else if (m.type === 'progress') { FE.prog = m.p; FE.mb = m.mb; FE.got = m.got || 0; FE.lastProg = performance.now(); }
+      else if (m.type === 'dets') { FE.ms[m.kind] = FE.ms[m.kind] ? FE.ms[m.kind]*.8 + m.ms*.2 : m.ms; const p = FE.pend; FE.pend = null; if (p) p(m.dets || []); }
+    };
+    FE.w = w; return w;
+  }
+  function engine(kind) {
+    if (FE.ready[kind]) return Promise.resolve();
+    if (FE.loading[kind]) return FE.loading[kind];
+    FE.err[kind] = ''; if (kind === 'deep') { FE.prog = -1; FE.lastProg = performance.now(); }
+    const p = new Promise((res, rej) => {
+      let w; try { w = worker(); } catch (e) { rej(e); return; }
+      // the deep finder is a big download: only give up if it stops moving for a while
+      const lim = kind === 'quick' ? 60000 : 120000, iv = setInterval(() => { if (performance.now() - (kind === 'deep' ? FE.lastProg : t0) > lim) { clearInterval(iv); rej(new Error(kind + ' finder took too long')); } }, 2000), t0 = performance.now();
+      FE.wait[kind] = { res: () => { clearInterval(iv); res(); }, rej: e => { clearInterval(iv); rej(e); } };
+      w.postMessage(kind === 'quick' ? { type: 'init', kind, mpUrl: MP_URL, wasm: MP_WASM, model: QUICK_MODEL } : { type: 'init', kind, tfUrl: TF_URL, model: DEEP_MODEL });
+    });
+    FE.loading[kind] = p.then(() => { if (!G.active) shutdown(); })
+      .catch(e => { FE.err[kind] = navigator.onLine === false ? 'offline' : 'load'; console.warn('find my keys: ' + kind + ' finder', e); if (FE.w && !FE.ready.quick && !FE.ready.deep) shutdown(); })
+      .finally(() => { FE.loading[kind] = null; FE.wait[kind] = null; });
+    return FE.loading[kind];
+  }
+  function shutdown() {
+    if (FE.w) FE.w.terminate(); FE.w = null; FE.ready = { quick: false, deep: false }; FE.prog = -1;
+    for (const k of ['quick', 'deep']) if (FE.wait[k]) FE.wait[k].rej(new Error('closed'));
+    if (FE.pend) { FE.pend([]); FE.pend = null; }
+  }
+  function query(it) {
+    if (!FE.w || !it) return;
+    FE.w.postMessage(it.coco ? { type: 'query', coco: it.coco } : { type: 'query', prompts: it.deep });
+  }
+  function detect(kind, bmp) {
+    if (!FE.w || !FE.ready[kind]) { bmp.close && bmp.close(); return Promise.resolve([]); }
+    return new Promise(res => {
+      const to = setTimeout(() => { if (FE.pend === done) { FE.pend = null; res([]); } }, kind === 'quick' ? 4000 : 25000);    // never wait forever on a stuck worker
+      const done = d => { clearTimeout(to); res(d); }; FE.pend = done;
+      FE.w.postMessage({ type: 'frame', kind, bmp, t: performance.now() }, [bmp]);
+    });
+  }
+
+  /* ---------- boxes, pinned where they were seen ---------- */
+  let boxes = [], bid = 0, ghost = null, rings = [];
+  const kindNow = () => kindOf(G.item);
+  function level(b) {
+    const t = TH[b.kind];
+    if (b.s >= t.g*(b.lvl === 3 ? .85 : 1) && b.hits >= 2) return 3;        // green needs two sightings, and stays green unless it drops well below
+    const n = b.kind === 'quick' ? 2 : 1;                                     // the quick finder looks often, so one stray look isn't enough
+    if (b.s >= t.y*(b.lvl >= 2 ? .85 : 1) && b.hits >= n) return 2;
+    if (b.s >= t.r && b.hits >= n) return 1;
+    return 0;
+  }
+  function place(dets, toDir, inView, kind) {
+    const now = performance.now(), seen = new Set(), k0 = kind === 'quick' ? .45 : .6;
+    for (const d of dets) {
+      const [x0, y0, x1, y1, s] = d, corners = [toDir(x0, y0), toDir(x1, y0), toDir(x1, y1), toDir(x0, y1)], c = toDir((x0 + x1)/2, (y0 + y1)/2);
+      if (corners.some(x => !x) || !c) continue;
+      const size = angle(corners[0], corners[2]); if (size < .3*D2R) continue;
+      let best = null, ba = 1e9;
+      for (const b of boxes) { if (seen.has(b) || b.kind !== kind) continue; const a = angle(b.c, c), r = size/b.size;
+        if (a < Math.max(b.size*.6, 2.5*D2R) && r > .4 && r < 2.5 && a < ba) { ba = a; best = b; } }
+      if (best) {
+        const k = clamp(k0 + 2*ba/Math.max(best.size, 1e-4), k0, 1);       // small wobble: smoothed; a real move: followed at once
+        best.corners = best.corners.map((o, i) => mix(o, corners[i], k)); best.c = mix(best.c, c, k); best.size += (size - best.size)*k;
+        best.s = best.s*.55 + s*.45; best.peak = Math.max(best.peak, s); best.hits++; best.miss = 0; best.seen = now; seen.add(best);
+      } else { const b = { id: ++bid, kind, corners, c, size, s, peak: s, hits: 1, miss: 0, born: now, seen: now, lvl: 0, lvlAt: now }; boxes.push(b); seen.add(b); }
+    }
+    // looked right at a box and it wasn't there: it was probably a mistake
+    for (const b of boxes) if (!seen.has(b) && b.kind === kind && inView(b.c)) { b.miss++; b.s *= kind === 'quick' ? .8 : .7; }
+    boxes = boxes.filter(b => b.miss < (kind === 'quick' ? 4 : 3) && b.s >= TH[b.kind].r*.6);
+    for (const b of boxes) {
+      const l = level(b);
+      if (l !== b.lvl) { const up = l > b.lvl; b.lvl = l; b.lvlAt = now; if (up && l >= 2) rings.push({ c: b.c.slice(), size: b.size, t: now, lvl: l }); }
+      if (l === 3 && !G.sawGreen && G.phase === 'live') { G.sawGreen = true; spotted(b); }
+      else if (l === 2 && !G.sawYellow && !G.sawGreen && G.phase === 'live') { G.sawYellow = true; tone(660, 0, .06, .035, 'triangle'); tone(880, .07, .08, .03, 'triangle'); }
+    }
+    if (boxes.length > 24) boxes = boxes.sort((a, b) => b.s - a.s).slice(0, 24);
+  }
+  function spotted(b) {
+    tone(784, 0, .09, .05); tone(988, .09, .09, .05); tone(1319, .18, .18, .05);
+    toast(`${G.item.em} That looks like ${G.item.ref}! Pinch the green box when you have it`, 3200);
+    try { if (window.speechSynthesis) { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance('Found ' + G.item.ref); u.lang = navigator.language || 'en-US'; u.rate = 1.05; speechSynthesis.speak(u); } } catch {}
+  }
+  const stale = kind => kind === 'quick' ? STALE.quick : Math.max(STALE.deep, FE.ms.deep*2.5 + 400);   // a slow phone looks less often, so boxes wait longer
+  const liveB = (now = performance.now()) => boxes.filter(b => b.lvl > 0 && now - b.seen < stale(b.kind));
+  // which boxes show: every green one, the 3 best yellow ones, and red ones only after a long search with nothing better in view
+  function shown(now = performance.now()) {
+    const L = liveB(now), good = L.some(b => b.lvl >= 2), out = L.filter(b => b.lvl === 3);
+    out.push(...L.filter(b => b.lvl === 2).sort((a, b) => b.s - a.s).slice(0, 3));
+    if (!good && redOn(now)) out.push(...L.filter(b => b.lvl === 1).sort((a, b) => b.s - a.s).slice(0, 3));
+    return out;
+  }
+  const redOn = (now = performance.now()) => G.phase === 'live' && now - G.t0 >= RED_AFTER;
+  // the best thing seen lately, kept as "last seen here" after it goes out of view
+  function keepGhost(now) {
+    for (const b of boxes) if (b.lvl >= 2 && now - b.seen < stale(b.kind) && (!ghost || b.lvl >= ghost.lvl || now - ghost.seen > 4000)) ghost = { corners: b.corners, c: b.c, size: b.size, lvl: b.lvl, seen: b.seen, id: b.id };
+    if (ghost && now - ghost.seen > GHOST) ghost = null;
+  }
+
+  /* ---------- looking at the camera picture ---------- */
+  let busy = false, nextAt = 0, status = '';
+  async function scan() {
+    const m = TR._t.viewMap(); if (!m) { status = 'cam'; return; }
+    const kind = kindNow(); busy = true;
+    try {
+      const vw = Math.min(m.vw, m.e.w/m.sc), vh = Math.min(m.vh, m.e.h/m.sc), cw = vw*CROP.w, ch = vh*CROP.h, sx = (m.vw - cw)/2, sy = (m.vh - ch)/2;
+      const s = Math.min(1, (kind === 'quick' ? 640 : 768)/Math.max(cw, ch)), q = head.q.slice(), qi = qConj(q);
+      const bmp = await createImageBitmap(E0.video, sx, sy, cw, ch, { resizeWidth: Math.round(cw*s), resizeHeight: Math.round(ch*s), resizeQuality: 'medium' });
+      const dets = await detect(kind, bmp);
+      if (G.phase !== 'live' || kindNow() !== kind) return;
+      const toDir = (x, y) => TR._t.pixDir(m, q, sx + x*cw, sy + y*ch);
+      const tl = toDir(.04, .04), br = toDir(.96, .96), half = angle(tl, br)/2, mid = toDir(.5, .5);
+      place(dets, toDir, d => angle(d, mid) < half*.8 && qRot(qi, d)[2] < 0, kind);
+    } catch (e) { console.warn('find my keys scan', e); }
+    finally { busy = false; nextAt = performance.now() + (kind === 'quick' ? 60 : 200); }
+  }
+
+  /* ---------- every frame ---------- */
+  function frame(dt) {
+    if (!G.active) return;
+    const now = performance.now();
+    if (G.phase === 'live') {
+      const kind = kindNow();
+      status = FE.err[kind] ? (FE.err[kind] === 'offline' ? 'offline' : 'load_err') : !FE.ready[kind] ? (kind === 'deep' && FE.prog >= 0 && FE.got < FE.mb ? 'download' : 'load') : !TR._t.viewMap() ? 'cam' : 'look';
+      if (FE.ready[kind] && !busy && now > nextAt) scan();
+      if (FE.err[kind] && now > nextAt) { nextAt = now + 8000; engine(kind).then(() => query(G.item)); }    // try loading again every few seconds
+      keepGhost(now);
+    }
+    rings = rings.filter(r => now - r.t < 600);
+    paint(now);
+  }
+
+  /* ---------- drawing ---------- */
+  function quad(e, qi, corners) { const P = corners.map(d => eyePt(e, qi, d)); return P.some(p => !p) ? null : P; }
+  function pill(c, x, y, txt, col, dark) {
+    c.font = '700 15px "Space Grotesk", sans-serif'; const tw = c.measureText(txt).width + 20;
+    c.fillStyle = col; c.beginPath(); c.roundRect(x, y - 24, tw, 24, 12); c.fill();
+    c.fillStyle = dark ? '#10131c' : '#fff'; c.textBaseline = 'middle'; c.textAlign = 'left'; c.fillText(txt, x + 10, y - 12);
+  }
+  function drawBox(c, e, qi, b, now, isGhost) {
+    const P = quad(e, qi, b.corners); if (!P) return;
+    const xs = P.map(p => p[0]), ys = P.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    if (x1 < 0 || x0 > e.w || y1 < 0 || y0 > e.h) return;
+    const col = COL[b.lvl], age = isGhost ? 0 : now - b.seen, fade = isGhost ? .75 : clamp(1 - (age - stale(b.kind)*.6)/(stale(b.kind)*.4), 0, 1);
+    const pop = isGhost ? 1 : Math.min(1, (now - b.lvlAt)/260), grow = 1 + .12*(1 - pop);
+    const cx = (x0 + x1)/2, cy = (y0 + y1)/2, sc = p => [cx + (p[0] - cx)*grow, cy + (p[1] - cy)*grow], Q = P.map(sc);
+    c.globalAlpha = fade; c.lineJoin = 'round'; c.lineCap = 'round';
+    // a soft dark edge first, so the colour reads on bright and busy backgrounds
+    const path = () => { c.beginPath(); c.moveTo(...Q[0]); for (let i = 1; i < 4; i++) c.lineTo(...Q[i]); c.closePath(); };
+    c.setLineDash(isGhost ? [10, 8] : b.lvl === 1 ? [7, 7] : []);
+    c.strokeStyle = 'rgba(0,0,0,.45)'; c.lineWidth = b.lvl === 3 ? 8 : 6; path(); c.stroke();
+    c.strokeStyle = col; c.lineWidth = b.lvl === 3 ? 4.5 : b.lvl === 2 ? 3.5 : 3; path(); c.stroke();
+    c.setLineDash([]);
+    if (b.lvl === 3 && !isGhost) {                       // green: bold corners that breathe a little
+      const br = .5 + .5*Math.sin(now/220), L = Math.max(12, Math.min(x1 - x0, y1 - y0)*.22);
+      c.strokeStyle = col; c.lineWidth = 6 + 2*br; c.beginPath();
+      for (let i = 0; i < 4; i++) { const p = Q[i], a = Q[(i + 1) % 4], z = Q[(i + 3) % 4], u = (v, w) => { const l = Math.hypot(w[0] - v[0], w[1] - v[1]) || 1; return [v[0] + (w[0] - v[0])/l*L, v[1] + (w[1] - v[1])/l*L]; };
+        c.moveTo(...u(p, a)); c.lineTo(...p); c.lineTo(...u(p, z)); }
+      c.stroke();
+    }
+    const txt = isGhost ? `${G.item.name}: seen ${mmss(now - b.seen)} ago` : b.lvl === 3 ? `${G.item.em} ${G.item.name} · ${WORD[3]}` : b.lvl === 2 ? `${G.item.name}? · ${WORD[2]}` : WORD[1];
+    pill(c, clamp(Math.min(...Q.map(p => p[0])), 6, e.w - 200), clamp(Math.min(...Q.map(p => p[1])) - 6, 30, e.h - 10), txt, isGhost ? 'rgba(14,16,28,.82)' : col, !isGhost && b.lvl !== 1);
+    c.globalAlpha = 1;
+  }
+  function drawArrow(c, e, qi, d, lvl, label) {           // at the edge of your view, pointing the way
+    const v = qRot(qi, d), p = eyePt(e, qi, d);
+    if (p && p[0] > 30 && p[0] < e.w - 30 && p[1] > 30 && p[1] < e.h - 30) return;
+    let ax = v[0], ay = v[1]; if (v[2] > 0 && Math.hypot(ax, ay) < .2) ax = ax < 0 ? -1 : 1;   // straight behind: pick a side
+    const l = Math.hypot(ax, ay) || 1, ux = ax/l, uy = -ay/l, cx = e.w/2, cy = e.h/2;
+    const k = Math.min((e.w/2 - 46)/Math.max(.001, Math.abs(ux)), (e.h/2 - 46)/Math.max(.001, Math.abs(uy))), x = cx + ux*k, y = cy + uy*k;
+    const pulse = .7 + .3*Math.sin(performance.now()/160);
+    c.save(); c.translate(x, y); c.rotate(Math.atan2(uy, ux)); c.globalAlpha = pulse;
+    c.fillStyle = COL[lvl]; c.strokeStyle = 'rgba(0,0,0,.55)'; c.lineWidth = 2; c.beginPath(); c.moveTo(24, 0); c.lineTo(-12, -18); c.lineTo(-5, 0); c.lineTo(-12, 18); c.closePath(); c.fill(); c.stroke();
+    c.restore();
+    c.font = '700 14px "Space Grotesk", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; const tw = c.measureText(label).width + 18;
+    const lx = clamp(x - ux*(tw/2 + 30), tw/2 + 4, e.w - tw/2 - 4), ly = clamp(y - uy*30, 16, e.h - 16);
+    c.fillStyle = 'rgba(14,16,28,.8)'; c.beginPath(); c.roundRect(lx - tw/2, ly - 12, tw, 24, 12); c.fill(); c.fillStyle = COL[lvl]; c.fillText(label, lx, ly); c.textAlign = 'left';
+  }
+  const dl = () => FE.mb > 20 ? `${FE.got} of ${FE.mb} MB` : 'starting';     // the files arrive one by one, so MB reads better than a percent that jumps back
+  const HINT = { cam: 'Waiting for the camera', offline: 'The finder needs internet the first time', load_err: 'Couldn’t load the finder. Trying again…', load: 'Getting the finder ready…' };
+  function hint(now) {
+    if (status === 'download') return `Downloading the deep finder… ${dl()}`;
+    if (status !== 'look') return HINT[status] || '';
+    const t = now - G.t0;
+    if (t < 4000) return `Look around for ${G.item.ref}`;
+    if (t > 150000 && !liveB(now).length) return 'Try another room, or turn on more lights';
+    return '';
+  }
+  function drawEye(e, qi) {
+    if (!G.active || G.phase !== 'live') return;
+    const c = e.actx, now = performance.now(), dpr = devicePixelRatio, list = shown(now);
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    for (const r of rings) {                               // a ring that pops out when something turns yellow or green
+      const P = eyePt(e, qi, r.c); if (!P) continue; const t = (now - r.t)/600, R = e.persp*Math.tan(r.size/2)*(1 + 1.2*t);
+      c.globalAlpha = (1 - t)*.8; c.strokeStyle = COL[r.lvl]; c.lineWidth = 3; c.beginPath(); c.arc(P[0], P[1], R, 0, 7); c.stroke();
+    }
+    c.globalAlpha = 1;
+    const liveIds = new Set(list.map(b => b.id));
+    if (ghost && !liveIds.has(ghost.id) && !list.some(b => b.lvl >= 2 && angle(b.c, ghost.c) < Math.max(ghost.size, 4*D2R))) drawBox(c, e, qi, ghost, now, true);
+    for (const b of list.sort((a, b) => a.lvl - b.lvl)) drawBox(c, e, qi, b, now, false);    // green drawn last, on top
+    const top = list.filter(b => b.lvl >= 2).sort((a, b) => b.lvl - a.lvl || b.s - a.s)[0];
+    if (top) drawArrow(c, e, qi, top.c, top.lvl, `${G.item.name}`);
+    else if (ghost) drawArrow(c, e, qi, ghost.c, ghost.lvl, `${G.item.name}: last seen`);
+    const txt = hint(now);
+    const bw = e.w*CROP.w, bh = e.h*CROP.h, x = (e.w - bw)/2, y = (e.h - bh)/2;
+    if (!list.length) {                                    // where it looks
+      const len = Math.min(bw, bh)*.08, on = status === 'look';
+      c.strokeStyle = on ? 'rgba(255,255,255,.35)' : 'rgba(255,213,74,.6)'; c.lineWidth = 3; c.lineCap = 'round'; c.beginPath();
+      for (const [sx, sy] of [[0, 0], [1, 0], [1, 1], [0, 1]]) { const cx = x + sx*bw, cy = y + sy*bh, dx = sx ? -len : len, dy = sy ? -len : len; c.moveTo(cx + dx, cy); c.lineTo(cx, cy); c.lineTo(cx, cy + dy); }
+      c.stroke();
+    }
+    if (txt) { c.font = '600 15px "Space Grotesk", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; const tw = c.measureText(txt).width + 26, ty = y + bh - 26;
+      c.fillStyle = 'rgba(14,16,28,.72)'; c.beginPath(); c.roundRect(e.w/2 - tw/2, ty - 14, tw, 28, 14); c.fill(); c.fillStyle = status === 'look' ? '#fff' : '#ffd54a'; c.fillText(txt, e.w/2, ty); }
+    c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+  }
+
+  /* ---------- talking ---------- */
+  const REC = { r: null, on: false, restarts: 0, paused: false };
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  function listen() {
+    stopListen(); G.heard = ''; G.interim = ''; G.msg = '';
+    if (!SR) { G.msg = 'nosr'; return; }
+    const wait = VOICE.pause('fkeys') ? 350 : 0; REC.paused = true;
+    const r = new SR(); r.continuous = true; r.interimResults = true; r.lang = navigator.language || 'en-US'; r.maxAlternatives = 3;
+    r.onresult = ev => { if (REC.r !== r) return; let interim = '';
+      for (let i = ev.resultIndex; i < ev.results.length; i++) { const res = ev.results[i];
+        if (res.isFinal) { let it = null; for (let j = 0; j < res.length && !it; j++) it = parse(res[j].transcript); G.heard = res[0].transcript.trim(); heard(it, G.heard); if (REC.r !== r) return; }
+        else interim += res[0].transcript; }
+      G.interim = interim.trim(); };
+    r.onerror = ev => { if (REC.r !== r) return;
+      if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') { G.msg = 'mic'; stopListen(); }
+      else if (ev.error === 'network') { G.msg = 'net'; stopListen(); } };
+    r.onend = () => { if (REC.r === r && REC.on && REC.restarts++ < 30) setTimeout(() => { if (REC.r === r && REC.on) try { r.start(); } catch {} }, 120); };   // Chrome stops after a pause: keep going
+    REC.r = r; REC.on = true; REC.restarts = 0;
+    const go = () => { if (REC.r === r) try { r.start(); } catch { G.msg = 'start'; stopListen(); } };
+    wait ? setTimeout(go, wait) : go();
+    tone(880, 0, .07); tone(1320, .07, .09);
+  }
+  function stopListen() {
+    const r = REC.r; REC.r = null; REC.on = false; try { r && r.abort(); } catch {}
+    if (REC.paused) { REC.paused = false; VOICE.resume('fkeys'); }
+  }
+  function heard(it, raw) {
+    if (G.phase === 'tut') { G.tutHeard = it ? { it, raw } : { it: null, raw }; if (it) tone(988, 0, .08, .04); return; }
+    if (G.phase !== 'ask') return;
+    if (!it) { G.msg = 'what'; tone(330, 0, .1, .04, 'triangle'); return; }
+    stopListen(); choose(it);
+  }
+  const MSG = { nosr: 'This browser can’t listen. Pinch what you lost below.', mic: 'The microphone is blocked. Allow it in Chrome site settings, or pinch below.',
+    net: 'Listening needs internet. Pinch what you lost below.', start: 'Couldn’t start listening. Pinch what you lost below.', what: 'Didn’t catch a thing’s name. Try “my keys”, or pinch below.' };
+
+  /* ---------- a search ---------- */
+  function choose(it) {
+    G.item = it; G.recent = [it.id, ...G.recent.filter(x => x !== it.id)].slice(0, 4);
+    if (!it.coco && !G.deepOK && !FE.ready.deep) { G.phase = 'need'; tone(523, 0, .06); return; }
+    go();
+  }
+  function go() {
+    stopListen(); boxes = []; ghost = null; rings = []; busy = false;
+    G.phase = 'live'; G.t0 = performance.now(); G.sawGreen = G.sawYellow = false; nextAt = performance.now() + 250;
+    const w = WIN.fkeys; placeInFront(w); w.pitch = clamp(head.pitch - 34*D2R, -70*D2R, 10*D2R);    // tuck the panel below your view, so the room stays clear
+    tone(660, 0, .06); tone(990, .06, .08);
+    toast(`Looking for ${G.item.ref}. Look down to see this panel`, 2600);
+    const kind = kindNow(); engine(kind).then(() => query(G.item)); query(G.item);
+  }
+  function gotIt() {
+    if (G.phase !== 'live') return;
+    const ms = performance.now() - G.t0, nb = !G.best || ms < G.best;
+    G.found++; if (nb) G.best = Math.round(ms); store();
+    G.last = { it: G.item, ms, nb }; G.phase = 'found'; boxes = []; ghost = null; rings = [];
+    [523, 659, 784, 1047].forEach((f, i) => tone(f, i*.08, .12, .05, 'triangle'));
+    try { speechSynthesis.cancel(); } catch {}
+    const w = WIN.fkeys; placeInFront(w);
+  }
+  // pinch while looking at a box: that's it, you've got it
+  function pinch() {
+    if (!G.active || G.phase !== 'live') return false;
+    const f0 = head.fwd || qRot(head.q, [0, 0, -1]), now = performance.now();
+    const cands = shown(now); if (ghost) cands.push(ghost);
+    let best = null, ba = 1e9; for (const b of cands) { const a = angle(f0, b.c); if (a < Math.max(b.size*.8, 6*D2R) && a < ba) { ba = a; best = b; } }
+    if (!best) return false;
+    gotIt(); return true;
+  }
+
+  /* ---------- the window ---------- */
+  const B = (key, label, cls = '') => `<div class="btnp hit ${cls}" ${k('fk:' + key, `data-act="fk:${key}"`)}>${label}</div>`;
+  const chips = () => `<div class="fkgrid">${ITEMS.slice(0, PICK).map(it => `<div class="fkchip hit" ${k('fk:i' + it.id, `data-act="fk:item:${it.id}"`)}><span>${it.em}</span><b>${it.name}</b></div>`).join('')}</div>`;
+  const legend = () => `<div class="fklegend"><span class="fkl g"><i></i>${WORD[3]}</span><span class="fkl y"><i></i>${WORD[2]}</span><span class="fkl r"><i></i><span data-b="fkred">${WORD[1]}</span></span></div>`;
+  const demo = () => `<div class="fkdemo">${[[3, '🔑', 'Very sure. That’s it.'], [2, '👛', 'Maybe. Take a closer look.'], [1, '📺', 'Long shot. Only after a minute with nothing better.']]
+    .map(([l, em, t]) => `<div class="fkd"><div class="fkdbox l${l}"><span>${em}</span><i>${WORD[l]}</i></div><small>${t}</small></div>`).join('')}</div>`;
+  const TUT = [
+    ['Say what you lost', 'After you pinch <b>Start</b>, say it out loud, like <b>“my keys”</b> or <b>“the TV remote”</b>. No microphone? Pinch it in the list instead.'],
+    ['Read the boxes', 'When it comes into view, it gets a box. The color shows how sure oVision is:'],
+    ['Look, then pinch', 'Look around slowly. Boxes stay put as you turn, and an arrow points back to where it was last seen. When you have it, look at its box and <b>pinch</b>. Your fastest find is saved.']];
+  function body() {
+    if (G.phase === 'menu') return startHTML({ logo: '<div class="fklogo">Find My <i>Keys</i></div>', tag: 'Say it · look around · spot it',
+      about: 'Say what you lost and oVision boxes it the moment it comes into view: <b class="fkg">green</b> when it’s sure, <b class="fky">yellow</b> when it’s not so sure. Everything is found on your phone; nothing is sent anywhere.',
+      best: G.found ? `Fastest find: <b>${mmss(G.best)}</b> · Things found: <b>${G.found}</b>` : 'Nothing found yet',
+      buttons: [{ key: 'fk:start', act: 'fk:start', label: 'Start', pri: G.tutDone }, { key: 'fk:tut', act: 'fk:tut', label: 'Tutorial', pri: !G.tutDone }] });
+    if (G.phase === 'ask') return `<div class="fkask"><h2>What did you lose?</h2>
+      <div class="fkmic ${REC.on ? 'on' : ''}"><i></i><span data-b="fkheard"></span></div>${chips()}<div class="gs-btns">${B('menu', 'Back')}</div></div>`;
+    if (G.phase === 'need') return `<div class="trtut"><div class="trstep">One-time download</div><h2>${G.item.em} ${G.item.name}: needs the deep finder</h2>
+      <p>The quick finder knows everyday things like remotes and mugs. The deep finder can look for anything by name, like keys, wallets and glasses. It’s a one-time download of about <b>150 MB</b> (up to 300 MB on phones with a strong graphics chip), then it works without internet.</p>
+      <div class="gs-btns">${B('dl', 'Download', 'pri')}${B('ask', 'Pick something else')}</div></div>`;
+    if (G.phase === 'found') { const L = G.last;
+      return `<div class="gs"><div class="fkbig">${L.it.em}</div><div class="fklogo">Found!</div><div class="gs-tag">${L.it.name} in ${mmss(L.ms)}</div>${L.nb && G.found > 1 ? '<div class="fknew">New fastest find</div>' : ''}
+        <div class="gs-best">Fastest find: <b>${mmss(G.best)}</b> · Things found: <b>${G.found}</b></div><div class="gs-btns">${B('ask', 'Find something else', 'pri')}${B('menu', 'Main menu')}</div></div>`; }
+    if (G.phase === 'tut') {
+      const [t, p] = TUT[G.tut];
+      const extra = G.tut === 0 ? `<div class="fkmic fktry ${REC.on ? 'on' : ''}"><i></i><span data-b="fktutheard"></span></div>` : G.tut === 1 ? demo() : '';
+      const btns = G.tut === 2 ? B('start', 'Start', 'pri') + B('menu', 'Main menu') : B('next', 'Next', 'pri') + B('menu', 'Main menu');
+      return `<div class="trtut fktut"><div class="trstep">Tutorial · ${G.tut + 1} of ${TUT.length}</div><h2>${t}</h2><p>${p}</p>${extra}<div class="gs-btns">${btns}</div></div>`;
+    }
+    const it = G.item;
+    return `<div class="trlive fklive"><div class="trtop"><i class="trdot"></i><span data-b="fkstat">Starting…</span><span class="sp"></span><span class="fktime" data-b="fktime">0:00</span></div>
+      <div class="fkitem"><span>${it.em}</span><b>${it.name}</b><small>${it.coco ? 'Quick finder' : 'Deep finder'}</small></div>${legend()}
+      <div class="fmtip">Look around slowly. Pinch its box when you’ve got it.</div>
+      <div class="trbtns">${B('ask', '🎤 Something else')}${B('got', '✓ Found it', 'pri')}${B('menu', 'Done')}</div></div>`;
+  }
+  const memo = { body: null, stat: null };
+  function paint(now) {
+    const h = body(); if (h !== memo.body) { memo.body = h; bindHTML('fkbody', h); }
+    if (G.phase === 'ask') bind('fkheard', G.interim ? `“${G.interim}”` : G.msg ? MSG[G.msg] : REC.on ? 'Listening… say it, like “my keys”' : 'Pinch what you lost');
+    if (G.phase === 'tut' && G.tut === 0) { const T = G.tutHeard;
+      bind('fktutheard', G.interim ? `“${G.interim}”` : T ? (T.it ? `Heard “${T.raw}” → ${T.it.em} ${T.it.name} ✓` : `Heard “${T.raw}”. Try naming a thing, like “my wallet”.`) : G.msg && G.msg !== 'what' ? MSG[G.msg] : REC.on ? 'Try it now: say something you might lose' : ''); }
+    if (G.phase === 'live') {
+      const kind = kindNow(), n = shown(now), g = n.filter(b => b.lvl === 3).length, y = n.filter(b => b.lvl === 2).length;
+      bind('fkstat', status === 'download' ? `Downloading the deep finder… ${dl()}` : status !== 'look' ? HINT[status] || '' :
+        g ? `${G.item.em} Found ${g === 1 ? 'a match' : g + ' matches'}: pinch it` : y ? `Maybe${y > 1 ? ` (${y})` : ''}: take a closer look` : `Looking for ${G.item.name.toLowerCase()}…`);
+      bind('fktime', mmss(now - G.t0));
+      const left = RED_AFTER - (now - G.t0); bind('fkred', left > 0 ? `${WORD[1]} after ${mmss(left + 999)}` : WORD[1]);
+      const st = status === 'look' ? 'on' : 'amber'; if (st !== memo.stat) { memo.stat = st; $$('.fklive .trdot').forEach(x => x.dataset.s = st); }
+      void kind;
+    }
+  }
+  function toMenu() { stopListen(); G.phase = 'menu'; boxes = []; ghost = null; const w = WIN.fkeys; if (w.open) placeInFront(w); }
+  function ask() { boxes = []; ghost = null; G.phase = 'ask'; const w = WIN.fkeys; placeInFront(w); listen(); engine('quick'); }
+  function act(v) {
+    audio();
+    const [a, b] = [v.split(':')[0], v.split(':').slice(1).join(':')];
+    switch (a) {
+      case 'start': tone(660, 0, .06); tone(990, .06, .08); if (G.phase === 'tut') { G.tutDone = true; store(); } return ask();
+      case 'tut': G.phase = 'tut'; G.tut = 0; G.tutHeard = null; listen(); return;
+      case 'next': G.tut = Math.min(TUT.length - 1, G.tut + 1); tone(880, 0, .05, .03); if (G.tut !== 0) stopListen(); if (G.tut === TUT.length - 1) { G.tutDone = true; store(); } return;
+      case 'menu': return toMenu();
+      case 'ask': return ask();
+      case 'item': { const it = ITEMS.find(x => x.id === b); if (!it) return; tone(880, 0, .05, .03); return choose(it); }
+      case 'dl': tone(660, 0, .06); return go();
+      case 'got': return gotIt();
+    }
+  }
+  // "find my keys", "where are my glasses", "I lost my wallet": open and start looking
+  function voice(said) {
+    const t = norm(said).replace(/^(?:hey |ok |okay )?(?:o ?vision|oh vision) /, '');
+    if (!/^(?:(?:please |can you |could you |help me )*(?:find|look for|search for|locate)|where (?:are|is|did i put|did i leave)|wheres|i (?:lost|cant find|cannot find|misplaced)|ive lost|i have lost) (?:my|the|our) /.test(t)) return null;
+    if (/\bnotes?\b|\byou ?tube\b/.test(t)) return null;                 // notes and videos have their own "find"
+    const it = parse(said); if (!it) return null;
+    if (locked()) return null;
+    if (!WIN.fkeys.open) openWin('fkeys'); else focusWin(WIN.fkeys);
+    stopListen(); choose(it); return it.coco || G.deepOK ? `Looking for ${it.ref}` : `${it.name} needs the deep finder`;
+  }
+  function opened() { G.active = true; memo.body = memo.stat = null; if (G.phase !== 'menu') toMenu(); engine('quick'); }    // start loading the quick finder while you look at the menu
+  function closed() { G.active = false; stopListen(); boxes = []; ghost = null; rings = []; G.phase = 'menu'; shutdown(); try { speechSynthesis.cancel(); } catch {}
+    for (const e of eyes) { const c = e.actx; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, e.ar.width, e.ar.height); } }
+  const html = () => `<div class="win trw fkw"><div class="trbody" data-b="fkbody"></div></div>${WCTL('fkeys')}`;
+  return { html, act, opened, closed, frame, drawEye, pinch, voice, G, ITEMS, get boxes() { return boxes; }, get live() { return G.active && G.phase === 'live'; },
+    _t: { parse, place, level, shown, redOn, keepGhost, TH, RED_AFTER, get ghost() { return ghost; }, get FE() { return FE; }, get status() { return status; } } };
+})();
+
 const ALIGN = (() => {
   let m = null;
   return { get pinned() { return !!m; }, pin() { m = { d: (head.fwd || qRot(head.q, [0, 0, -1])).slice(), o: head.pos.slice() }; toast('Marker pinned. Turn your head left and right.'); }, clear() { m = null; },
@@ -9660,6 +10146,7 @@ const WIN = {
     Room tracking: AlvaAR by Alan Ross, GPL-3.0 (github.com/alanross/AlvaAR)<br>
     Hand and face tracking: MediaPipe by Google, Apache-2.0<br>
     Friend Masks faces: the Oddly, Inc. character photos from the Oddly website<br>
+    Find My Keys: MediaPipe Object Detector with EfficientDet-Lite2 by Google, Apache-2.0; OWL-ViT by Google through Transformers.js by Hugging Face, Apache-2.0<br>
     Smart brain: WebLLM by MLC AI, Apache-2.0, running Qwen2.5-0.5B by Alibaba Cloud, Apache-2.0<br>
     oCube solver: cubejs by Petri Lehtinen and Ludovic Fernandez, MIT<br>
     Text reading in Live Translate: Tesseract.js and Tesseract OCR, Apache-2.0<br>
@@ -9713,6 +10200,7 @@ Object.assign(WIN, {
   gsays: { html: () => GS.html() },
   transl: { html: () => TR.html() },
   fmask: { html: () => FM.html() },
+  fkeys: { html: () => FK.html() },
   sticky: { html: () => SN.html() },
   uapp: { html: () => `<div class="win uappw"><div class="uapp" data-b="uapp"></div><div class="uerr" data-b="uerr"></div></div>${WCTL('uapp')}` },
   bmmenu: { html: () => `<div class="win gsw"><div data-b="bmmenu"></div></div>` },
@@ -9869,13 +10357,14 @@ function openWin(id) {
   if (id === 'gsays') GS.opened();
   if (id === 'transl') TR.opened();
   if (id === 'fmask') FM.opened();
+  if (id === 'fkeys') FK.opened();
   if (id === 'sticky') SN.opened();
   if (id === 'envs') refreshEnvs();
   if (id === 'elements') EL.opened();
   if (id === 'pet') PET.opened();
 }
 function showHome() { if (locked() || SU.active || USERS.blocking) return; const h = WIN.home; placeInFront(h, -4*D2R); h.open = true; front = null; }
-function closeWin(id) { WIN[id].open = false; unfocus(WIN[id]); if (id === 'sticky') SN.closed(); if (id === 'egg') EGG.closed(); if (id === 'gsays') GS.closed(); if (id === 'transl') TR.closed(); if (id === 'fmask') FM.closed(); if (id === 'uapp') UAPP.closed(); if (id === 'photos') closeViewer(); if (id === 'notes') stopDictation(); if (id === 'states') ST.closed(); if (id === 'theater') TH.closed(); if (id === 'web') WEB.closed(); if (id === 'siri') SIRI.closed(); if (id === 'users') USERS.closed(); if (id === 'solar') SS.closed(); if (id === 'dino') DINO.closed(); if (id === 'focus') FOCUS.closed(); if (id === 'draw') DRAW.closed(); if (id === 'cube') CUBE.closed(); if (id === 'elements' || id === 'elinfo') EL.closed(id); if (id === 'thimm' || id === 'thbar') TH.exitImm(); }
+function closeWin(id) { WIN[id].open = false; unfocus(WIN[id]); if (id === 'sticky') SN.closed(); if (id === 'egg') EGG.closed(); if (id === 'gsays') GS.closed(); if (id === 'transl') TR.closed(); if (id === 'fmask') FM.closed(); if (id === 'fkeys') FK.closed(); if (id === 'uapp') UAPP.closed(); if (id === 'photos') closeViewer(); if (id === 'notes') stopDictation(); if (id === 'states') ST.closed(); if (id === 'theater') TH.closed(); if (id === 'web') WEB.closed(); if (id === 'siri') SIRI.closed(); if (id === 'users') USERS.closed(); if (id === 'solar') SS.closed(); if (id === 'dino') DINO.closed(); if (id === 'focus') FOCUS.closed(); if (id === 'draw') DRAW.closed(); if (id === 'cube') CUBE.closed(); if (id === 'elements' || id === 'elinfo') EL.closed(id); if (id === 'thimm' || id === 'thbar') TH.exitImm(); }
 
 /* ================= screen lock (pattern) ================= */
 const LK = { cfg: null, mode: 'off', first: null, path: [], fails: 0, until: 0, fromSettings: false };
@@ -10298,6 +10787,7 @@ const VOICE = (() => {
     y = t.match(/^(?:search |find |look up )?(?:on )?(?:youtube|you tube)(?: search)?(?: for)? (.+)$/) || t.match(/^(?:search|find|look up) (.+?) on (?:youtube|you tube)$/);
     if (y) { TH.youtube(y[1]); return ok('Searching YouTube for ' + y[1]); }
     if (/^(open )?(youtube|you tube)$/.test(t)) { if (!WIN.theater.open) openWin('theater'); TH.act('yt'); return ok('YouTube'); }
+    { const r = FK.voice(said); if (r) return ok(r); }      // "find my keys", "where are my glasses"
     const m = t.match(/^(open|launch|start|show|run|go to) (.+)$/);
     if (m) { const id = findApp(m[2]); if (id) { act('open:' + id); const a = [...APPS, ...UAPP.homeApps()].find(x => x[0] === id); return ok('Opening ' + (a ? a[1] : id)); }
       return ok(`No app called "${m[2]}"`); }
@@ -10397,6 +10887,7 @@ function act(a, el) {
     case 'gs': return GS.act(v);
     case 'tr': return TR.act(v);
     case 'fm': return FM.act(v);
+    case 'fk': return FK.act(v);
     case 'sn': return SN.act(v);
     case 'build': return BUILD.act(v);
     case 'rerunsetup': return SU.begin();
@@ -10605,6 +11096,7 @@ function pinchStart(src) {
   if (!el && BUILD.active && BUILD.down(src)) return;
   if (!el && DRAW.active && DRAW.down(src)) return;
   if (!el && FM.live && FM.pinch(src)) { act0.mode = 'picked'; return; }
+  if (!el && FK.live && FK.pinch(src)) { act0.mode = 'picked'; return; }   // pinch the box around the thing you were looking for: found it
   if (!el && SN.pinch(src)) { act0.mode = 'picked'; return; }   // sticky notes in the room: open one, press its buttons, pin a new one   // pinch while looking at a masked face: swap that mask
   if (EGG.playing && (!el || el.dataset.egg != null)) { act0.mode = 'egg'; EGG.down(); return; }
   if (UAPP.down(el)) { act0.mode = 'uapp'; return; }        // an added app's drawing surface (or anywhere, if it asked for presses)   // hold anywhere (or on the game) to jump and spin
@@ -12344,7 +12836,7 @@ function loop() {
   const nowT = performance.now(), dt = Math.min(.05, (nowT - lastT)/1000); lastT = nowT;
   updateHead(); pollPad(); track(); trackLap(); bootTick(); TRK.frame(dt); SND.tick();
   if (act0.mode === 'game' && !act0.walking && nowT - act0.gameT > 260) { act0.walking = true; MC.setWalk(1); }
-  MC.frame(dt); DD.frame(dt); TH.frame(dt); SS.frame(dt); PET.frame(dt); ESC.frame(dt); RD.frame(dt); CC.frame(dt); DINO.frame(dt); EL.frame(dt); BP.frame(dt); WAR.frame(dt); FOCUS.frame(dt); DRAW.frame(dt); BUILD.frame(dt); CUBE.frame(dt); EGG.frame(dt); GS.frame(dt); TR.frame(dt); FM.frame(dt); SN.frame(dt); UAPP.tick(dt); ORB.frame(dt);
+  MC.frame(dt); DD.frame(dt); TH.frame(dt); SS.frame(dt); PET.frame(dt); ESC.frame(dt); RD.frame(dt); CC.frame(dt); DINO.frame(dt); EL.frame(dt); BP.frame(dt); WAR.frame(dt); FOCUS.frame(dt); DRAW.frame(dt); BUILD.frame(dt); CUBE.frame(dt); EGG.frame(dt); GS.frame(dt); TR.frame(dt); FM.frame(dt); FK.frame(dt); SN.frame(dt); UAPP.tick(dt); ORB.frame(dt);
   if (!act0.src) aim = computeAim();
   twoHands();
   render();
@@ -12357,6 +12849,7 @@ function loop() {
     drawEnv(e, qi); DD.drawEye(e, qi); WAR.drawEye(e, qi); ESC.drawEye(e); RD.drawEye(e, qi); SS.drawEye(e, qi); FOCUS.drawEye(e, qi); SU.drawEye(e, qi); ALIGN.drawEye(e, qi); LENS.drawEye(e); DINO.drawEye(e, qi); BUILD.drawEye(e, qi); PET.drawEye(e, qi); EL.drawEye(e, qi); DRAW.drawEye(e, qi); CUBE.drawEye(e, qi); BP.drawEye(e, qi); CC.drawEye(e, qi); TH.overlay(e);
     TR.drawEye(e, qi);                                     // translations sit on the room, after the other games' drawing
     FM.drawEye(e, qi);                                     // friends' masks too
+    FK.drawEye(e, qi);                                     // boxes around the thing you're looking for
     SN.drawEye(e, qi);                                     // sticky notes pinned around the room
   }
   if (GL.ok) GL.frame(qi, glassWins);
