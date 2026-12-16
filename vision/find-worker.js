@@ -8,9 +8,9 @@
         { type: 'init', kind: 'deep', tfUrl, model }
         { type: 'query', coco }        what the quick finder looks for (one of its 80 names)
         { type: 'query', prompts }     what the deep finder looks for ("a photo of keys", …)
-        { type: 'frame', kind, bmp, t }
+        { type: 'frame', kind, bmp, id, t }   id: the frame's number, sent back with its answer
    Out: { type: 'ready', kind, delegate }   { type: 'fail', kind, error }   { type: 'progress', kind, p, mb, got }
-        { type: 'dets', kind, t, ms, dets }   dets: [x0, y0, x1, y1, score] each, 0..1 across the picture sent */
+        { type: 'dets', kind, id, t, ms, dets }   dets: [x0, y0, x1, y1, score] each, 0..1 across the picture sent */
 
 // MediaPipe loads its wasm glue with importScripts, which module workers don't have,
 // so load it with a plain synchronous request instead (allowed in workers). Same as hand-worker.js.
@@ -103,5 +103,5 @@ onmessage = async ({ data: m }) => {
   const t0 = performance.now(); let dets = [];
   try { dets = m.kind === 'quick' ? await runQuick(m.bmp) : await runDeep(m.bmp); } catch (e) { console.warn('find worker', e); }
   m.bmp.close && m.bmp.close();
-  postMessage({ type: 'dets', kind: m.kind, t: m.t, ms: performance.now() - t0, dets });
+  postMessage({ type: 'dets', kind: m.kind, id: m.id, t: m.t, ms: performance.now() - t0, dets });
 };

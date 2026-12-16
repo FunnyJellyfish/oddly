@@ -8392,7 +8392,7 @@ const FK = (() => {
     { id: 'spoon', name: 'Spoon', em: '🥄', ref: 'the spoon', coco: 'spoon', say: ['spoon'] },
     { id: 'bowl', name: 'Bowl', em: '🥣', ref: 'the bowl', coco: 'bowl', say: ['bowl'] }];
   const PICK = 12;                                // the first 12 are in the list you pinch from
-  const G = { active: false, phase: 'menu', tut: 0, tutDone: false, item: null, t0: 0, best: 0, found: 0, deepOK: false, recent: [],
+  const G = { active: false, run: 0, phase: 'menu', tut: 0, tutDone: false, item: null, t0: 0, best: 0, found: 0, deepOK: false, recent: [],
     heard: '', interim: '', msg: '', last: null, sawGreen: false, sawYellow: false, tutHeard: null };
   try { const s = JSON.parse(localStorage.getItem('findkeys') || '{}');
     G.best = s.best | 0; G.found = s.found | 0; G.deepOK = !!s.deep; G.tutDone = !!s.tut; } catch {}
@@ -8425,7 +8425,7 @@ const FK = (() => {
   }
 
   /* ---------- the finders (one worker, each finder loaded only when needed) ---------- */
-  const FE = { w: null, ready: { quick: false, deep: false }, loading: {}, err: { quick: '', deep: '' }, delegate: {}, ms: { quick: 0, deep: 0 }, prog: -1, mb: 0, got: 0, wait: {}, pend: null, lastProg: 0 };
+  const FE = { w: null, ready: { quick: false, deep: false }, loading: {}, err: { quick: '', deep: '' }, delegate: {}, ms: { quick: 0, deep: 0 }, prog: -1, mb: 0, got: 0, wait: {}, reqs: new Map(), seq: 0, lastProg: 0 };
   function worker() {
     if (FE.w) return FE.w;
     const w = new Worker('find-worker.js', { type: 'module' });
@@ -8434,7 +8434,11 @@ const FK = (() => {
       if (m.type === 'ready') { FE.ready[m.kind] = true; FE.delegate[m.kind] = m.delegate; if (m.kind === 'deep' && !G.deepOK) { G.deepOK = true; store(); } if (FE.wait[m.kind]) FE.wait[m.kind].res(); }
       else if (m.type === 'fail') { if (FE.wait[m.kind]) FE.wait[m.kind].rej(new Error(m.error)); }
       else if (m.type === 'progress') { FE.prog = m.p; FE.mb = m.mb; FE.got = m.got || 0; FE.lastProg = performance.now(); }
-      else if (m.type === 'dets') { FE.ms[m.kind] = FE.ms[m.kind] ? FE.ms[m.kind]*.8 + m.ms*.2 : m.ms; const p = FE.pend; FE.pend = null; if (p) p(m.dets || []); }
+      else if (m.type === 'dets') {
+        FE.ms[m.kind] = FE.ms[m.kind] ? FE.ms[m.kind]*.8 + m.ms*.2 : m.ms;
+        // each answer goes back to the frame it was asked about (and so to that frame's head position), never to a newer one
+        const r = FE.reqs.get(m.id); if (r) { FE.reqs.delete(m.id); r(m.dets || []); }
+      }
     };
     FE.w = w; return w;
   }
@@ -8457,7 +8461,7 @@ const FK = (() => {
   function shutdown() {
     if (FE.w) FE.w.terminate(); FE.w = null; FE.ready = { quick: false, deep: false }; FE.prog = -1;
     for (const k of ['quick', 'deep']) if (FE.wait[k]) FE.wait[k].rej(new Error('closed'));
-    if (FE.pend) { FE.pend([]); FE.pend = null; }
+    for (const r of FE.reqs.values()) r([]); FE.reqs.clear();
   }
   function query(it) {
     if (!FE.w || !it) return;
@@ -8466,9 +8470,13 @@ const FK = (() => {
   function detect(kind, bmp) {
     if (!FE.w || !FE.ready[kind]) { bmp.close && bmp.close(); return Promise.resolve([]); }
     return new Promise(res => {
-      const to = setTimeout(() => { if (FE.pend === done) { FE.pend = null; res([]); } }, kind === 'quick' ? 4000 : 25000);    // never wait forever on a stuck worker
-      const done = d => { clearTimeout(to); res(d); }; FE.pend = done;
-      FE.w.postMessage({ type: 'frame', kind, bmp, t: performance.now() }, [bmp]);
+      // every frame gets its own number, so a slow answer can only ever land on the frame it belongs to.
+      // A first look with the deep finder can take a long while on a phone, so wait for it rather than send more frames
+      // into a busy finder; only give up if the finder looks stuck (and then drop its answer if it turns up after all).
+      const id = ++FE.seq, lim = kind === 'quick' ? 4000 : Math.max(90000, FE.ms.deep*4);
+      const to = setTimeout(() => { if (FE.reqs.get(id) === done) { FE.reqs.delete(id); res([]); } }, lim);
+      const done = d => { clearTimeout(to); res(d); }; FE.reqs.set(id, done);
+      FE.w.postMessage({ type: 'frame', kind, bmp, id, t: performance.now() }, [bmp]);
     });
   }
 
@@ -8534,18 +8542,18 @@ const FK = (() => {
   let busy = false, nextAt = 0, status = '';
   async function scan() {
     const m = TR._t.viewMap(); if (!m) { status = 'cam'; return; }
-    const kind = kindNow(); busy = true;
+    const kind = kindNow(), run = G.run; busy = true;
     try {
       const vw = Math.min(m.vw, m.e.w/m.sc), vh = Math.min(m.vh, m.e.h/m.sc), cw = vw*CROP.w, ch = vh*CROP.h, sx = (m.vw - cw)/2, sy = (m.vh - ch)/2;
       const s = Math.min(1, (kind === 'quick' ? 640 : 768)/Math.max(cw, ch)), q = head.q.slice(), qi = qConj(q);
       const bmp = await createImageBitmap(E0.video, sx, sy, cw, ch, { resizeWidth: Math.round(cw*s), resizeHeight: Math.round(ch*s), resizeQuality: 'medium' });
       const dets = await detect(kind, bmp);
-      if (G.phase !== 'live' || kindNow() !== kind) return;
+      if (G.phase !== 'live' || G.run !== run || kindNow() !== kind) return;      // a new search started while this frame was being looked at
       const toDir = (x, y) => TR._t.pixDir(m, q, sx + x*cw, sy + y*ch);
       const tl = toDir(.04, .04), br = toDir(.96, .96), half = angle(tl, br)/2, mid = toDir(.5, .5);
       place(dets, toDir, d => angle(d, mid) < half*.8 && qRot(qi, d)[2] < 0, kind);
     } catch (e) { console.warn('find my keys scan', e); }
-    finally { busy = false; nextAt = performance.now() + (kind === 'quick' ? 60 : 200); }
+    finally { if (G.run === run) { busy = false; nextAt = performance.now() + (kind === 'quick' ? 60 : 200); } }
   }
 
   /* ---------- every frame ---------- */
@@ -8689,7 +8697,7 @@ const FK = (() => {
     go();
   }
   function go() {
-    stopListen(); boxes = []; ghost = null; rings = []; busy = false;
+    stopListen(); boxes = []; ghost = null; rings = []; busy = false; G.run++;
     G.phase = 'live'; G.t0 = performance.now(); G.sawGreen = G.sawYellow = false; nextAt = performance.now() + 250;
     const w = WIN.fkeys; placeInFront(w); w.pitch = clamp(head.pitch - 34*D2R, -70*D2R, 10*D2R);    // tuck the panel below your view, so the room stays clear
     tone(660, 0, .06); tone(990, .06, .08);
