@@ -1,0 +1,107 @@
+/* oVision UnPro thing finder worker (Find My Keys).
+   Two finders, each loaded only when it's needed, both off the main thread so the headset view keeps drawing:
+   - quick: MediaPipe Object Detector (Apache-2.0) with EfficientDet-Lite2, about 12 MB. Knows 80 everyday things
+     (remote, cup, bottle, book, backpack, cat …) and runs several times a second.
+   - deep:  OWL-ViT (Apache-2.0) through Transformers.js (Apache-2.0). Finds things by name, so it can look for keys,
+     a wallet or glasses, which the quick finder doesn't know. A one-time download of about 150-300 MB, slower.
+   In:  { type: 'init', kind: 'quick', mpUrl, wasm, model }
+        { type: 'init', kind: 'deep', tfUrl, model }
+        { type: 'query', coco }        what the quick finder looks for (one of its 80 names)
+        { type: 'query', prompts }     what the deep finder looks for ("a photo of keys", …)
+        { type: 'frame', kind, bmp, t }
+   Out: { type: 'ready', kind, delegate }   { type: 'fail', kind, error }   { type: 'progress', kind, p, mb, got }
+        { type: 'dets', kind, t, ms, dets }   dets: [x0, y0, x1, y1, score] each, 0..1 across the picture sent */
+
+// MediaPipe loads its wasm glue with importScripts, which module workers don't have,
+// so load it with a plain synchronous request instead (allowed in workers). Same as hand-worker.js.
+self.importScripts = (...urls) => {
+  for (const u of urls) {
+    const x = new XMLHttpRequest(); x.open('GET', String(u), false); x.send();
+    if (x.status !== 200) throw new Error('could not load ' + u);
+    (0, eval)(x.responseText);
+  }
+};
+
+const Q = { det: null, delegate: '', coco: null, applied: null };
+const D = { det: null, RawImage: null, delegate: '', prompts: null };
+
+/* ---------- boxes ---------- */
+const iou = (a, b) => {
+  const w = Math.min(a[2], b[2]) - Math.max(a[0], b[0]), h = Math.min(a[3], b[3]) - Math.max(a[1], b[1]);
+  if (w <= 0 || h <= 0) return 0;
+  const i = w*h; return i/((a[2] - a[0])*(a[3] - a[1]) + (b[2] - b[0])*(b[3] - b[1]) - i);
+};
+// keep the best box where several overlap (the deep finder gives one box per patch of the picture, so neighbours repeat)
+function nms(list, max = 8, over = .45) {
+  const out = [];
+  for (const d of list.slice().sort((a, b) => b[4] - a[4])) { if (out.length >= max) break; if (!out.some(o => iou(o, d) > over)) out.push(d); }
+  return out;
+}
+// no box covering most of the picture: that's a guess about the whole room, not a thing
+const sane = d => d[2] - d[0] > .008 && d[3] - d[1] > .008 && (d[2] - d[0])*(d[3] - d[1]) < .6;
+
+/* ---------- quick finder ---------- */
+async function initQuick(m) {
+  const V = await import(m.mpUrl), files = await V.FilesetResolver.forVisionTasks(m.wasm);
+  const opts = d => ({ baseOptions: { modelAssetPath: m.model, delegate: d }, runningMode: 'IMAGE', scoreThreshold: .15, maxResults: 12 });
+  try { Q.det = await V.ObjectDetector.createFromOptions(files, opts('GPU')); Q.delegate = 'GPU'; }
+  catch (e) { console.warn('find worker: GPU delegate failed, using CPU', e); Q.det = await V.ObjectDetector.createFromOptions(files, opts('CPU')); Q.delegate = 'CPU'; }
+}
+async function runQuick(bmp) {
+  if (!Q.det || !Q.coco) return [];
+  if (Q.applied !== Q.coco) { await Q.det.setOptions({ categoryAllowlist: [Q.coco] }); Q.applied = Q.coco; }
+  const W = bmp.width, H = bmp.height, r = Q.det.detect(bmp), out = [];
+  for (const d of (r && r.detections) || []) {
+    const c = (d.categories || []).find(x => x.categoryName === Q.coco); if (!c) continue;
+    const b = d.boundingBox; out.push([b.originX/W, b.originY/H, (b.originX + b.width)/W, (b.originY + b.height)/H, c.score]);
+  }
+  return nms(out.filter(sane));
+}
+
+/* ---------- deep finder ---------- */
+async function initDeep(m) {
+  const T = await import(m.tfUrl);
+  T.env.allowLocalModels = false; T.env.useBrowserCache = true;          // kept on the phone after the first download
+  D.RawImage = T.RawImage;
+  const seen = {}; let lastP = -1;
+  const progress_callback = p => {
+    if (p.status !== 'progress' || !p.file || !p.total) return;
+    seen[p.file] = [p.loaded || 0, p.total];
+    let a = 0, b = 0; for (const [x, y] of Object.values(seen)) { a += x; b += y; }
+    const pc = Math.floor(a/b*100); if (pc !== lastP) { lastP = pc; postMessage({ type: 'progress', kind: 'deep', p: pc, mb: Math.round(b/1048576), got: Math.round(a/1048576) }); }
+  };
+  // the phone's graphics chip when it can (much faster), otherwise its processor
+  let gpu = false;
+  try { const ad = self.navigator && navigator.gpu && await navigator.gpu.requestAdapter(); gpu = !!(ad && ad.features && ad.features.has('shader-f16')); } catch {}
+  if (gpu) {
+    try { D.det = await T.pipeline('zero-shot-object-detection', m.model, { device: 'webgpu', dtype: 'fp16', progress_callback }); D.delegate = 'GPU'; return; }
+    catch (e) { console.warn('find worker: deep finder on the GPU failed, using the processor', e); }
+  }
+  D.det = await T.pipeline('zero-shot-object-detection', m.model, { device: 'wasm', dtype: 'q8', progress_callback }); D.delegate = 'CPU';
+}
+let cv = null;
+async function runDeep(bmp) {
+  if (!D.det || !D.prompts || !D.prompts.length) return [];
+  const W = bmp.width, H = bmp.height;
+  if (!cv || cv.width !== W || cv.height !== H) cv = new OffscreenCanvas(W, H);
+  const x = cv.getContext('2d', { willReadFrequently: true }); x.drawImage(bmp, 0, 0);
+  const img = new D.RawImage(x.getImageData(0, 0, W, H).data, W, H, 4).rgb();
+  const r = await D.det(img, D.prompts, { threshold: .06, percentage: true });
+  return nms((r || []).map(o => [o.box.xmin, o.box.ymin, o.box.xmax, o.box.ymax, o.score]).filter(sane));
+}
+
+/* ---------- messages ---------- */
+const box = { quick: Q, deep: D };
+onmessage = async ({ data: m }) => {
+  if (m.type === 'init') {
+    try { if (m.kind === 'quick') await initQuick(m); else await initDeep(m); postMessage({ type: 'ready', kind: m.kind, delegate: box[m.kind].delegate }); }
+    catch (e) { postMessage({ type: 'fail', kind: m.kind, error: String((e && e.message) || e) }); }
+    return;
+  }
+  if (m.type === 'query') { if ('coco' in m) Q.coco = m.coco; if ('prompts' in m) D.prompts = m.prompts; return; }
+  if (m.type !== 'frame') return;
+  const t0 = performance.now(); let dets = [];
+  try { dets = m.kind === 'quick' ? await runQuick(m.bmp) : await runDeep(m.bmp); } catch (e) { console.warn('find worker', e); }
+  m.bmp.close && m.bmp.close();
+  postMessage({ type: 'dets', kind: m.kind, t: m.t, ms: performance.now() - t0, dets });
+};
