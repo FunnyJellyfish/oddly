@@ -333,6 +333,11 @@ a.pending:hover{transform:none!important;box-shadow:none!important}
 .field input:focus,.field textarea:focus{outline:none;border-color:var(--mint);box-shadow:0 0 0 3px rgba(46,233,165,.15)}
 .field input[aria-invalid="true"],.field textarea[aria-invalid="true"]{border-color:#FF5A6E}
 .count{font-family:var(--mono);font-size:.66rem;color:var(--dim);justify-self:end}
+.mailnote{border:1px dashed var(--line2);border-radius:12px;padding:12px 14px;display:grid;gap:4px}
+.mailnote-k{font-family:var(--mono);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.mailnote p{margin:0;font-size:.92rem;color:var(--muted);line-height:1.5}
+.mailnote a,.steps a{color:var(--mint);text-decoration:none;border-bottom:1px dashed currentColor;overflow-wrap:anywhere}
+.mailnote a:hover,.steps a:hover{color:var(--text)}
 .field .hint{font-size:.8rem;color:var(--dim);line-height:1.45}
 .agree{display:flex;gap:12px;align-items:flex-start;font-size:.92rem;color:var(--muted);cursor:pointer}
 .agree input{margin-top:3px;width:18px;height:18px;accent-color:var(--mint);flex:none}
@@ -638,10 +643,9 @@ a.pending:hover{transform:none!important;box-shadow:none!important}
             <textarea id="ideaText" name="idea" maxlength="2000" required placeholder="Describe the one thing you would change. Stephen Stubborn will take it from there."></textarea>
             <span class="count" id="ideaCount">0 / 2000</span>
           </div>
-          <div class="field">
-            <label for="ideaEmail">Your email <i>(optional)</i></label>
-            <input id="ideaEmail" name="email" type="email" maxlength="254" autocomplete="email" inputmode="email" placeholder="you@example.com" aria-describedby="ideaEmailHint">
-            <span class="hint" id="ideaEmailHint">Stephen Stubborn will email you once, when Oddly, Inc. has independently invented it and it is live. That is the only email.</span>
+          <div class="mailnote">
+            <span class="mailnote-k">Want to know when it is live?</span>
+            <p>Email <a href="mailto:sstubborn@oddly-inc.com">sstubborn@oddly-inc.com</a> and Stephen Stubborn will email you when it is live. Once. That is the only email.</p>
           </div>
           <div class="hp" aria-hidden="true"><label for="ideaWebsite">Leave this empty</label><input id="ideaWebsite" name="website" type="text" tabindex="-1" autocomplete="off"></div>
           <label class="agree" for="ideaAgree"><input id="ideaAgree" type="checkbox" required> <span>I understand that Oddly, Inc. may independently invent this.</span></label>
@@ -663,9 +667,9 @@ a.pending:hover{transform:none!important;box-shadow:none!important}
           <li><span><b>Stephen Stubborn reads your idea.</b> Literally. That is the name of the form.</span></li>
           <li><span><b>He says: this can be improved.</b> He says this about everything. It is a compliment.</span></li>
           <li><span><b>Oddly, Inc. independently invents it.</b> Any resemblance to your message is a coincidence.</span></li>
-          <li><span><b>Stephen Stubborn tells you it is live.</b> If you left an email. Once. He does not reply. He announces.</span></li>
+          <li><span><b>Stephen Stubborn tells you it is live.</b> If you emailed <a href="mailto:sstubborn@oddly-inc.com">sstubborn@oddly-inc.com</a>. Once. He does not reply. He announces.</span></li>
         </ol>
-        <p class="side-note">Please do not put phone numbers or addresses in your idea. Your email goes in the email box, or nowhere. Stephen Stubborn does not reply. He decides. Ideas are not credited, compensated, or returned. This is not a bug. — Oddly, Inc.</p>
+        <p class="side-note">Please do not put phone numbers or addresses in your idea. Your email goes to sstubborn@oddly-inc.com, or nowhere. Stephen Stubborn does not reply. He decides. Ideas are not credited, compensated, or returned. This is not a bug. — Oddly, Inc.</p>
       </aside>
     </div>
   </div>
@@ -1031,19 +1035,17 @@ const IDEA_FORM = {
     product:  'entry.881279534',    // Short answer: Product name
     improves: 'entry.2046235762',   // Short answer: What does it improve?
     idea:     'entry.505003852',    // Paragraph: Your idea
-    email:    '',                   // Optional: add a short-answer "Email" question to the form and paste its entry ID here
   },
 };
-// The email address also goes to /api/stephen-idea, which copies the idea to
-// Stephen's Zoho inbox so he can reply when it is live (see api/_mail.js).
-const IDEA_INBOX_API = '/api/stephen-idea';
+// The form takes no email address. To hear when an idea is live, people email
+// Stephen Stubborn directly at this address (shown in the form and after sending).
+const STEPHEN_EMAIL = 'sstubborn@oddly-inc.com';
 (function(){
   const form=document.getElementById('ideaForm'), sent=document.getElementById('ideaSent');
   const msg=document.getElementById('ideaMsg'), btn=document.getElementById('ideaSend');
   const text=document.getElementById('ideaText'), count=document.getElementById('ideaCount');
   const connected = /^https:\/\/docs\.google\.com\/forms\/d\/e\/[\w-]+\/formResponse$/.test(IDEA_FORM.action)
-    && Object.entries(IDEA_FORM.fields).every(([k,v])=>/^entry\.\d+$/.test(v) || (k==='email' && v===''));
-  const emailOk = s => /^[^\s@<>()",;:\\\[\]]{1,64}@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$/.test(s) && s.length<=254;
+    && Object.values(IDEA_FORM.fields).every(v=>/^entry\.\d+$/.test(v));
   const say=(t,err)=>{ msg.textContent=t; msg.classList.toggle('err',!!err); };
   text.addEventListener('input',()=>{ count.textContent=text.value.length+' / 2000'; });
   form.addEventListener('input',e=>{ if(e.target.value.trim()) e.target.removeAttribute('aria-invalid'); });
@@ -1051,33 +1053,22 @@ const IDEA_INBOX_API = '/api/stephen-idea';
   form.addEventListener('submit', async e=>{
     e.preventDefault();
     if(document.getElementById('ideaWebsite').value) return;          // filled by a bot, not a person
-    const f=form.elements, v={ name:f.name.value.trim(), product:f.product.value.trim(), improves:f.improves.value.trim(), idea:text.value.trim(), email:f.email.value.trim() };
+    const f=form.elements, v={ name:f.name.value.trim(), product:f.product.value.trim(), improves:f.improves.value.trim(), idea:text.value.trim() };
     const missing=[['product','ideaProduct','the product name'],['improves','ideaImproves','what it improves'],['idea','ideaText','your idea']].filter(([k])=>!v[k]);
     missing.forEach(([,id])=>document.getElementById(id).setAttribute('aria-invalid','true'));
     if(missing.length){ say('Please add '+missing.map(m=>m[2]).join(', ')+'.',true); document.getElementById(missing[0][1]).focus(); return; }
-    if(v.email && !emailOk(v.email)){ say('That email address does not look right. Fix it, or leave it empty.',true); const em=document.getElementById('ideaEmail'); em.setAttribute('aria-invalid','true'); em.focus(); return; }
     if(!document.getElementById('ideaAgree').checked){ say('Please confirm that Oddly, Inc. may independently invent this.',true); document.getElementById('ideaAgree').focus(); return; }
     if(!connected){ say('Delivery: Pending. The inbox has not been connected yet. Your idea was not sent.',true); return; }
 
     btn.disabled=true; btn.textContent='Delivering…'; say('');
     const body=new URLSearchParams();
-    for(const k of Object.keys(IDEA_FORM.fields)) if(IDEA_FORM.fields[k]) body.append(IDEA_FORM.fields[k], v[k]);
+    for(const k of Object.keys(IDEA_FORM.fields)) body.append(IDEA_FORM.fields[k], v[k]);
     const ref='ODL-'+String(Math.floor(10000+Math.random()*89999));
     try{
       // Google Forms does not send CORS headers, so the reply is opaque: a
       // network failure still throws, which is the case worth reporting.
       await fetch(IDEA_FORM.action,{ method:'POST', mode:'no-cors', body });
-      let note='';
-      if(v.email){
-        let saved=false;
-        try{
-          const r=await fetch(IDEA_INBOX_API,{ method:'POST', headers:{'Content-Type':'application/json'},
-            body:JSON.stringify({ ...v, ref, website:document.getElementById('ideaWebsite').value }) });
-          saved=r.ok;
-        }catch(_){}
-        note = saved ? ' He will email '+v.email+' when it is live. Once.'
-                     : ' Your email was not saved, so he cannot tell you when it is live. The idea itself arrived.';
-      }
+      const note=' Want to know when it is live? Email '+STEPHEN_EMAIL+'. He will email you when it is live. Once.';
       document.getElementById('ideaRef').textContent='Idea '+ref+' · Office of the Chief Executive';
       document.getElementById('ideaSentBody').textContent='Stephen Stubborn has read “'+v.product+'.” He looked at it and said: this can be improved.'+note;
       form.hidden=true; sent.hidden=false; sent.focus();
