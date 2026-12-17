@@ -5,7 +5,7 @@
    - deep:  OWL-ViT (Apache-2.0) through Transformers.js (Apache-2.0). Finds things by name, so it can look for keys,
      a wallet or glasses, which the quick finder doesn't know. A one-time download of about 150-300 MB, slower.
    In:  { type: 'init', kind: 'quick', mpUrl, wasm, model }
-        { type: 'init', kind: 'deep', tfUrl, model }
+        { type: 'init', kind: 'deep', tfUrl, model, warm }   warm: false skips the first practice look (a download only)
         { type: 'query', coco }        what the quick finder looks for (one of its 80 names)
         { type: 'query', prompts }     what the deep finder looks for ("a photo of keys", …)
         { type: 'frame', kind, bmp, id, t }   id: the frame's number, sent back with its answer
@@ -44,8 +44,10 @@ const sane = d => d[2] - d[0] > .008 && d[3] - d[1] > .008 && (d[2] - d[0])*(d[3
 async function initQuick(m) {
   const V = await import(m.mpUrl), files = await V.FilesetResolver.forVisionTasks(m.wasm);
   const opts = d => ({ baseOptions: { modelAssetPath: m.model, delegate: d }, runningMode: 'IMAGE', scoreThreshold: .15, maxResults: 12 });
-  try { Q.det = await V.ObjectDetector.createFromOptions(files, opts('GPU')); Q.delegate = 'GPU'; }
-  catch (e) { console.warn('find worker: GPU delegate failed, using CPU', e); Q.det = await V.ObjectDetector.createFromOptions(files, opts('CPU')); Q.delegate = 'CPU'; }
+  // the phone's processor, not its graphics chip: the graphics chip is busy drawing the headset view and tracking hands,
+  // and sharing it with a detector that runs several times a second made the whole screen stall now and then
+  try { Q.det = await V.ObjectDetector.createFromOptions(files, opts('CPU')); Q.delegate = 'CPU'; }
+  catch (e) { console.warn('find worker: CPU delegate failed, using GPU', e); Q.det = await V.ObjectDetector.createFromOptions(files, opts('GPU')); Q.delegate = 'GPU'; }
 }
 async function runQuick(bmp) {
   if (!Q.det || !Q.coco) return [];
@@ -74,8 +76,17 @@ async function initDeep(m) {
   let gpu = false;
   try { const ad = self.navigator && navigator.gpu && await navigator.gpu.requestAdapter(); gpu = !!(ad && ad.features && ad.features.has('shader-f16')); } catch {}
   if (gpu) {
-    try { D.det = await T.pipeline('zero-shot-object-detection', m.model, { device: 'webgpu', dtype: 'fp16', progress_callback }); D.delegate = 'GPU'; return; }
-    catch (e) { console.warn('find worker: deep finder on the GPU failed, using the processor', e); }
+    try {
+      D.det = await T.pipeline('zero-shot-object-detection', m.model, { device: 'webgpu', dtype: 'fp16', progress_callback }); D.delegate = 'GPU';
+      // the first look builds all of the graphics chip's programs at once, which holds up the whole screen for a moment.
+      // Do it now, while the app says it's getting ready, not in the middle of looking around
+      if (m.warm !== false) {
+        postMessage({ type: 'progress', kind: 'deep', p: 100, mb: 0, got: 0, warm: true });
+        try { const W = 768; await D.det(new T.RawImage(new Uint8ClampedArray(W*W*3).fill(128), W, W, 3), ['a photo of keys'], { threshold: .9 }); }
+        catch (e) { console.warn('find worker: warm-up', e); }
+      }
+      return;
+    } catch (e) { console.warn('find worker: deep finder on the GPU failed, using the processor', e); }
   }
   D.det = await T.pipeline('zero-shot-object-detection', m.model, { device: 'wasm', dtype: 'q8', progress_callback }); D.delegate = 'CPU';
 }
