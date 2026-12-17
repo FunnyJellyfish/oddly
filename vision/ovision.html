@@ -971,7 +971,7 @@ body.mcplay .ghud{display:block}
   if (!ls) { window.OVU = null; return; }
   const P = Storage.prototype, raw = { get: P.getItem, set: P.setItem, rm: P.removeItem, key: P.key };
   const REG = 'ov-users';
-  const SHARED = /^(ov-users|ollm|ovision-hw-done|ovision-cam-chosen|ovision-autovr)$/;
+  const SHARED = /^(ov-users|ollm|ovision-hw-done|ovision-cam-chosen|ovision-autovr|ovision-finder)$/;
   // the first user's keys have no prefix, and other pages on this website share the storage: only oVision's own get wiped
   const MINE = /^(ovision|otheater|oweb-|osiri|ovapp:|opet|states-tut|escape-best|rd-|dino$|bp-|war-vr|focus$|airdraw|build-|ocube|egghop|gesture-says|couchcannon|moneycraft-|otranslate|ovwar:|friendmasks|stickynotes$|findkeys)/;
   const DBS = ['ovision', 'otheater', 'omusic'];
@@ -8396,7 +8396,16 @@ const FK = (() => {
     heard: '', interim: '', msg: '', last: null, sawGreen: false, sawYellow: false, tutHeard: null };
   try { const s = JSON.parse(localStorage.getItem('findkeys') || '{}');
     G.best = s.best | 0; G.found = s.found | 0; G.deepOK = !!s.deep; G.tutDone = !!s.tut; } catch {}
-  const store = () => { try { localStorage.setItem('findkeys', JSON.stringify({ best: G.best, found: G.found, deep: G.deepOK, tut: G.tutDone })); } catch {} };
+  // the deep finder is downloaded once for the whole phone, so every user can use it (and new users don't download it again)
+  const SHARE = 'ovision-finder';
+  const phoneHas = () => { try { return localStorage.getItem(SHARE) === '1'; } catch { return false; } };
+  const markPhone = () => { try { localStorage.setItem(SHARE, '1'); } catch {} };
+  if (G.deepOK) markPhone(); else G.deepOK = phoneHas();
+  // downloaded before this was shared: look for it in the phone's saved model files
+  if (!G.deepOK && window.caches) caches.open('transformers-cache').then(c => c.keys()).then(ks => {
+    if (ks.some(r => /owlvit-base-patch32\/resolve\/[^/]+\/onnx\/.+\.onnx/.test(r.url))) { markPhone(); G.deepOK = true; }
+  }).catch(() => {});
+  const store = () => { if (G.deepOK) markPhone(); try { localStorage.setItem('findkeys', JSON.stringify({ best: G.best, found: G.found, deep: G.deepOK, tut: G.tutDone })); } catch {} };
   const tone = (f, t = 0, d = .08, g = .04, type = 'sine') => { if (audio()) blip(f, ac.currentTime + t, d, g, type); };
   const nrm = v => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0]/l, v[1]/l, v[2]/l]; };
   const angle = (a, b) => Math.acos(clamp(a[0]*b[0] + a[1]*b[1] + a[2]*b[2], -1, 1));
@@ -8463,6 +8472,25 @@ const FK = (() => {
     for (const k of ['quick', 'deep']) if (FE.wait[k]) FE.wait[k].rej(new Error('closed'));
     for (const r of FE.reqs.values()) r([]); FE.reqs.clear();
   }
+  // new-user setup: download both finders once for the whole phone, alongside the AI brain, then let them go.
+  // onP gets how far the deep finder's download is (0..1)
+  function prefetch(onP) {
+    return new Promise((res, rej) => {
+      let w; try { w = new Worker('find-worker.js', { type: 'module' }); } catch (e) { rej(e); return; }
+      let last = performance.now();
+      const end = e => { clearInterval(iv); try { w.terminate(); } catch {} e ? rej(e) : res(); };
+      const iv = setInterval(() => { if (performance.now() - last > 120000) end(new Error('the finder download stopped')); }, 2000);
+      w.onerror = e => { e.preventDefault && e.preventDefault(); end(new Error(e.message || 'find worker error')); };
+      w.onmessage = ({ data: m }) => {
+        last = performance.now();
+        if (m.type === 'progress' && m.mb) onP && onP(Math.min(1, m.got/m.mb));
+        else if (m.type === 'fail') end(new Error(m.error));
+        else if (m.type === 'ready' && m.kind === 'quick') w.postMessage({ type: 'init', kind: 'deep', tfUrl: TF_URL, model: DEEP_MODEL, warm: false });
+        else if (m.type === 'ready') { G.deepOK = true; store(); onP && onP(1); end(); }
+      };
+      w.postMessage({ type: 'init', kind: 'quick', mpUrl: MP_URL, wasm: MP_WASM, model: QUICK_MODEL });
+    });
+  }
   function query(it) {
     if (!FE.w || !it) return;
     FE.w.postMessage(it.coco ? { type: 'query', coco: it.coco } : { type: 'query', prompts: it.deep });
@@ -8522,7 +8550,7 @@ const FK = (() => {
     toast(`${G.item.em} That looks like ${G.item.ref}! Pinch the green box when you have it`, 3200);
     try { if (window.speechSynthesis) { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance('Found ' + G.item.ref); u.lang = navigator.language || 'en-US'; u.rate = 1.05; speechSynthesis.speak(u); } } catch {}
   }
-  const stale = kind => kind === 'quick' ? STALE.quick : Math.max(STALE.deep, FE.ms.deep*2.5 + 400);   // a slow phone looks less often, so boxes wait longer
+  const stale = kind => kind === 'quick' ? Math.max(STALE.quick, FE.ms.quick*3 + 300) : Math.max(STALE.deep, FE.ms.deep*2.5 + 400);   // a slow phone looks less often, so boxes wait longer
   const liveB = (now = performance.now()) => boxes.filter(b => b.lvl > 0 && now - b.seen < stale(b.kind));
   // which boxes show: every green one, the 3 best yellow ones, and red ones only after a long search with nothing better in view
   function shown(now = performance.now()) {
@@ -8546,14 +8574,16 @@ const FK = (() => {
     try {
       const vw = Math.min(m.vw, m.e.w/m.sc), vh = Math.min(m.vh, m.e.h/m.sc), cw = vw*CROP.w, ch = vh*CROP.h, sx = (m.vw - cw)/2, sy = (m.vh - ch)/2;
       const s = Math.min(1, (kind === 'quick' ? 640 : 768)/Math.max(cw, ch)), q = head.q.slice(), qi = qConj(q);
-      const bmp = await createImageBitmap(E0.video, sx, sy, cw, ch, { resizeWidth: Math.round(cw*s), resizeHeight: Math.round(ch*s), resizeQuality: 'medium' });
+      // 'low' keeps the shrinking on the graphics chip; the smoother settings copy the picture back and shrink it here, which stalls the view
+      const bmp = await createImageBitmap(E0.video, sx, sy, cw, ch, { resizeWidth: Math.round(cw*s), resizeHeight: Math.round(ch*s), resizeQuality: 'low' });
       const dets = await detect(kind, bmp);
       if (G.phase !== 'live' || G.run !== run || kindNow() !== kind) return;      // a new search started while this frame was being looked at
       const toDir = (x, y) => TR._t.pixDir(m, q, sx + x*cw, sy + y*ch);
       const tl = toDir(.04, .04), br = toDir(.96, .96), half = angle(tl, br)/2, mid = toDir(.5, .5);
       place(dets, toDir, d => angle(d, mid) < half*.8 && qRot(qi, d)[2] < 0, kind);
     } catch (e) { console.warn('find my keys scan', e); }
-    finally { if (G.run === run) { busy = false; nextAt = performance.now() + (kind === 'quick' ? 60 : 200); } }
+    // the deep finder on the graphics chip gets a breather between looks, so the headset view always has room to draw
+    finally { if (G.run === run) { busy = false; nextAt = performance.now() + (kind === 'quick' ? 60 : FE.delegate.deep === 'GPU' ? Math.max(250, FE.ms.deep*.6) : 200); } }
   }
 
   /* ---------- every frame ---------- */
@@ -8804,7 +8834,7 @@ const FK = (() => {
   function closed() { G.active = false; stopListen(); boxes = []; ghost = null; rings = []; G.phase = 'menu'; shutdown(); try { speechSynthesis.cancel(); } catch {}
     for (const e of eyes) { const c = e.actx; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, e.ar.width, e.ar.height); } }
   const html = () => `<div class="win trw fkw"><div class="trbody" data-b="fkbody"></div></div>${WCTL('fkeys')}`;
-  return { html, act, opened, closed, frame, drawEye, pinch, voice, G, ITEMS, get boxes() { return boxes; }, get live() { return G.active && G.phase === 'live'; },
+  return { html, act, opened, closed, frame, drawEye, pinch, voice, G, ITEMS, prefetch, get has() { return G.deepOK; }, get boxes() { return boxes; }, get live() { return G.active && G.phase === 'live'; },
     _t: { parse, place, level, shown, redOn, keepGhost, TH, RED_AFTER, get ghost() { return ghost; }, get FE() { return FE; }, get status() { return status; } } };
 })();
 
@@ -13050,22 +13080,32 @@ const USERS = (() => {
   // switching to someone without a pattern shouldn't stop at the "who's using oVision?" screen; someone with one still draws it
   const noLockPass = id => { const c = U && U.lockOf(id); if (!c || !c.hash) U.pass(id); };
   let overLock = false;          // "New user" pinched on the start screen, before anyone unlocked
+  // the AI downloads offered when a user is made: Qwen for oSiri and oPet, and the Find My Keys finder. Both once for the whole phone
+  const needLLM = () => LLM.supported && !LLM.has('quick'), needFind = () => !FK.has, needAny = () => needLLM() || needFind();
+  const FIND_MB = 150, WHO = 'oSiri, oPet and Find My Keys';
+  function dlText() {
+    const l = needLLM(), f = needFind();
+    if (!l && !f) return { title: 'AI models: already on this phone ✓', for: '', small: LLM.supported ? 'oSiri, oPet and Find My Keys will use them right away.' : 'Find My Keys will use it right away.' };
+    const what = [l && `Qwen 2.5 (~${LLM.mb('quick')} MB)`, f && `the Find My Keys finder (~${FIND_MB} MB)`].filter(Boolean).join(' and ');
+    return { title: l && f ? 'Download the AI models' : 'Download the AI model', for: ' for ' + (l && f ? WHO : l ? 'oSiri and oPet' : 'Find My Keys'),
+      small: `${what}, once for the whole phone. ${l && f ? 'They run' : 'It runs'} privately on the phone and ${l && f ? 'work' : 'works'} offline. Use Wi-Fi.` };
+  }
   function bar() {
     const box = $('#users'); if (!box) return;
     if (!U || U.fresh) { box.innerHTML = ''; return; }
     const us = U.users, me = U.cur;
-    const brain = G.prog == null ? '' : G.prog === 'done' ? '<div class="ubrain ok">🧠 AI brain ready for oSiri and oPet ✓</div>'
-      : G.prog === 'err' ? `<div class="ubrain bad">🧠 The AI brain couldn’t download. ${esc(G.err)} You can try again in oSiri.</div>`
-      : `<div class="ubrain">🧠 Downloading the AI brain for oSiri and oPet… <b>${Math.round(G.prog*100)}%</b><span class="ubar"><i style="width:${Math.round(G.prog*100)}%"></i></span><small>You can start now. It keeps going in the headset.</small></div>`;
+    const brain = G.prog == null ? '' : G.prog === 'done' ? `<div class="ubrain ok">🧠 AI models ready for ${WHO} ✓</div>`
+      : G.prog === 'err' ? `<div class="ubrain bad">🧠 ${esc(G.err)}</div>`
+      : `<div class="ubrain">🧠 Downloading the AI models for ${WHO}… <b>${Math.round(G.prog*100)}%</b><span class="ubar"><i style="width:${Math.round(G.prog*100)}%"></i></span><small>You can start now. It keeps going in the headset.</small></div>`;
     box.innerHTML = `<div class="urow">${us.map(u => `<button class="uchip ${me && u.id === me.id ? 'me' : ''}" data-u="go:${u.id}" title="${esc(u.name)}"><i>${esc(u.emoji)}</i><span>${esc(u.name)}</span></button>`).join('')}
       <button class="uchip add" data-u="new"><i>＋</i><span>Add</span></button><button class="uchip man" data-u="manage"><i>${G.manage ? '✓' : '⚙'}</i><span>${G.manage ? 'Done' : 'Manage'}</span></button></div>
       ${G.manage ? `<div class="uman">${us.map(u => `<div><i>${esc(u.emoji)}</i><b>${esc(u.name)}${me && u.id === me.id ? ' <small>in use</small>' : ''}</b>
         <button data-u="ren:${u.id}">Rename</button><button data-u="clr:${u.id}">Clear data</button><button class="warn" data-u="del:${u.id}">Delete</button></div>`).join('')}
-        <p>Clear data erases that user’s photos, videos, music, notes, apps, game scores, chats and settings on this phone. The headset setup and the AI brain stay.</p></div>` : ''}${brain}`;
+        <p>Clear data erases that user’s photos, videos, music, notes, apps, game scores, chats and settings on this phone. The headset setup and the AI models stay.</p></div>` : ''}${brain}`;
   }
   function form() {
     const box = $('#newuser'); if (!U) return;
-    const fresh = U.fresh, gpu = LLM.supported, have = LLM.has('quick');
+    const fresh = U.fresh, can = needAny(), T = dlText();
     box.hidden = false; document.body.classList.add('nuopen');
     box.innerHTML = `<div class="nucard"><svg class="logo" viewBox="0 0 1024 1024">${LOGO_STATIC}</svg>
       <h1>${fresh ? 'Welcome to oVision UnPro' : 'Add a user'}</h1>
@@ -13073,9 +13113,9 @@ const USERS = (() => {
       ${U.legacy ? '<p class="nunote">Everything already saved in oVision on this phone will belong to this user.</p>' : ''}
       <label class="nuname">Name<input id="nuName" maxlength="24" placeholder="Your name" autocomplete="off"></label>
       <div class="nuemo">${EMO.map(e => `<button data-u="emo:${e}" class="${e === G.pick ? 'on' : ''}">${e}</button>`).join('')}</div>
-      <label class="nubrain ${gpu ? '' : 'off'}"><input type="checkbox" id="nuBrain" ${gpu ? 'checked' : 'disabled'} ${have ? 'checked disabled' : ''}>
-        <span><b>${have ? 'AI brain: already on this phone ✓' : 'Download the AI brain'}</b> for oSiri and oPet
-        <small>${!gpu ? 'This browser can’t run it (it needs a newer browser, like Chrome).' : have ? 'oSiri and oPet will use it right away.' : `Qwen 2.5 (~${LLM.mb('quick')} MB), once for the whole phone. Runs privately on the phone and works offline. Use Wi-Fi.`}</small></span></label>
+      <label class="nubrain"><input type="checkbox" id="nuBrain" checked ${can ? '' : 'disabled'}>
+        <span><b>${T.title}</b>${T.for}
+        <small>${T.small}</small></span></label>
       <div class="nuerr" id="nuErr"></div>
       <div class="nubtns">${fresh ? '' : '<button data-u="cancel">Cancel</button>'}<button class="pri" data-u="make">${fresh ? 'Create my user' : 'Create user'}</button></div>
       ${fresh ? '<button class="nuvr" data-u="cancel">Or make it inside the headset →</button>' : ''}</div>`;
@@ -13106,10 +13146,22 @@ const USERS = (() => {
   }
   // the brain download picked in the new-user setup starts as soon as that user's first start page opens
   function brainNow() {
-    G.prog = 0; bar(); if (started) toast('Downloading the AI brain in the background. See it in Users.', 3000);
-    LLM.load('quick', p => { if (G.prog !== 'done') { G.prog = p; const t = $('#users .ubrain b'), w = $('#users .ubar i'); if (t) t.textContent = Math.round(p*100) + '%'; else bar(); if (w) w.style.width = Math.round(p*100) + '%'; bind('ubrain', brainLine()); } })
-      .then(() => { G.prog = 'done'; bar(); bind('ubrain', brainLine()); toast('AI brain ready for oSiri and oPet'); })
-      .catch(e => { console.warn(e); G.prog = 'err'; G.err = e && e.message === 'nogpu' ? 'This browser can’t run it.' : 'Check your internet.'; bar(); bind('ubrain', brainLine()); });
+    const l = needLLM(), f = needFind(); if (!l && !f) return;
+    const lmb = l ? LLM.mb('quick') : 0, fmb = f ? FIND_MB : 0, tot = lmb + fmb, fails = [];
+    let lp = 0, fp = 0;
+    const show = () => { if (G.prog === 'done' || G.prog === 'err') return; G.prog = (lp*lmb + fp*fmb)/tot;
+      const t = $('#users .ubrain b'), w = $('#users .ubar i'); if (t) t.textContent = Math.round(G.prog*100) + '%'; else bar(); if (w) w.style.width = Math.round(G.prog*100) + '%'; bind('ubrain', brainLine()); };
+    G.prog = 0; bar(); if (started) toast('Downloading the AI models in the background. See it in Users.', 3000);
+    // one after the other, so each gets the whole connection and the phone never holds both while they unpack
+    const llm = !l ? Promise.resolve() : LLM.load('quick', p => { lp = p; show(); })
+      .catch(e => { console.warn(e); fails.push(e && e.message === 'nogpu' ? 'oSiri’s brain can’t run on this browser.' : 'oSiri’s brain couldn’t download. You can try again in oSiri.'); });
+    llm.then(() => { lp = 1; show(); return !f ? null : FK.prefetch(p => { fp = p; show(); })
+      .catch(e => { console.warn(e); fails.push('The Find My Keys finder couldn’t download. It will ask again in Find My Keys.'); }); })
+      .then(() => {
+        if (fails.length) { G.prog = 'err'; G.err = (navigator.onLine === false ? 'Check your internet. ' : '') + fails.join(' '); }
+        else { G.prog = 'done'; toast(`AI models ready for ${WHO}`); }
+        bar(); bind('ubrain', brainLine());
+      });
   }
   // Settings → User, in the headset
   function rows() {
@@ -13122,7 +13174,7 @@ const USERS = (() => {
   /* ---------- the Users app in the headset: everything the start page can do, by pinching ---------- */
   const V = { mode: 'list', name: '', emo: EMO[0], brain: true, arm: null, armT: 0, ren: null };
   let firstDone = null;          // what to do once the very first user is made in the headset
-  const brainLine = () => G.prog == null ? '' : G.prog === 'done' ? '🧠 AI brain ready for oSiri and oPet ✓' : G.prog === 'err' ? '🧠 The AI brain couldn’t download. ' + G.err : `🧠 Downloading the AI brain for oSiri and oPet… ${Math.round(G.prog*100)}%`;
+  const brainLine = () => G.prog == null ? '' : G.prog === 'done' ? `🧠 AI models ready for ${WHO} ✓` : G.prog === 'err' ? '🧠 ' + G.err : `🧠 Downloading the AI models for ${WHO}… ${Math.round(G.prog*100)}%`;
   function vrender() {
     if (!U) return bindHTML('ubody', '<p class="vusub">Users need this browser’s storage, which isn’t available here.</p>');
     const me = U.cur, form = V.mode !== 'list';
@@ -13138,14 +13190,14 @@ const USERS = (() => {
           <div class="pill hit vudel ${ad ? 'armed' : ''}" ${k('vu:del:' + u.id, `data-act="user:del:${u.id}"`)}>${ad ? 'Pinch again to delete' : 'Delete'}</div></div>`; }).join('')}</div>
         <div class="vuadd hit" ${k('vu:add', 'data-act="user:add"')}>＋ Add a user</div>
         <div class="vubrain" data-b="ubrain">${esc(brainLine())}</div>
-        <p class="vusub">Each user has their own photos, videos, music, notes, apps, game scores, chats, settings and screen lock. Clear data erases them; the headset setup and the AI brain stay.</p>`;
+        <p class="vusub">Each user has their own photos, videos, music, notes, apps, game scores, chats, settings and screen lock. Clear data erases them; the headset setup and the AI models stay.</p>`;
     } else {
-      const first = V.mode === 'first', ren = V.mode === 'ren' && U.users.find(u => u.id === V.ren), gpu = LLM.supported, have = LLM.has('quick');
+      const first = V.mode === 'first', ren = V.mode === 'ren' && U.users.find(u => u.id === V.ren), can = needAny(), T = dlText();
       h += `<h3 class="vuh">${first ? 'Welcome! Make your user' : ren ? 'Rename ' + esc(ren.name) : 'Add a user'}</h3>
         ${first && U.legacy ? '<p class="vusub mint">Everything already saved in oVision on this phone will belong to this user.</p>' : ''}
         <div class="vuform"><div class="ytfield vuname ${V.name ? '' : 'vuph'}"><span class="vuemo1">${esc(V.emo)}</span><span class="ytq">${V.name ? esc(V.name) : 'Type a name below'}</span></div>
           <div class="vuemos">${EMO.map((e, i) => `<div class="vue hit ${e === V.emo ? 'on' : ''}" ${k('vu:emo:' + i, `data-act="user:emo:${i}"`)}>${e}</div>`).join('')}</div>
-          ${ren ? '' : `<div class="vubr hit ${V.brain && gpu ? 'on' : ''} ${gpu ? '' : 'off'}" ${k('vu:brain', 'data-act="user:brain"')}><i>${have ? '✓' : V.brain && gpu ? '☑' : '☐'}</i><div><b>${have ? 'AI brain: already on this phone' : 'Download the AI brain'}</b> for oSiri and oPet<small>${!gpu ? 'This browser can’t run it (it needs a newer browser, like Chrome).' : have ? 'They’ll use it right away.' : `Qwen 2.5, about ${LLM.mb('quick')} MB, once for the whole phone. Runs privately, works offline.`}</small></div></div>`}
+          ${ren ? '' : `<div class="vubr hit ${V.brain && can ? 'on' : ''} ${can ? '' : 'off'}" ${k('vu:brain', 'data-act="user:brain"')}><i>${!can ? '✓' : V.brain ? '☑' : '☐'}</i><div><b>${T.title}</b>${T.for}<small>${T.small}</small></div></div>`}
           <div class="vubtns">${first ? '' : `<div class="btnp hit" ${k('vu:cancel', 'data-act="user:cancel"')}>Cancel</div>`}<div class="btnp hit pri" ${k('vu:ok', 'data-act="user:ok"')}>${ren ? 'Save' : first ? 'Create my user' : 'Create user'}</div></div></div>`;
     }
     bindHTML('ubody', h);
@@ -13167,7 +13219,7 @@ const USERS = (() => {
     if (V.mode === 'ren') { if (U.users.some(u => u.id !== V.ren && u.name.toLowerCase() === name.toLowerCase())) return toast('There’s already a user with that name');
       U.rename(V.ren, name, V.emo); V.mode = 'list'; rows(); vrender(); bar(); return toast('Renamed'); }
     if (U.users.some(u => u.name.toLowerCase() === name.toLowerCase())) return toast('There’s already a user with that name');
-    const brain = V.brain && LLM.supported && !LLM.has('quick');
+    const brain = V.brain && needAny();
     if (V.mode === 'first') {    // the first user owns what's already here: no reload needed
       U.create(name, V.emo, false); V.mode = 'list'; rows(); bar();
       toast(`Welcome, ${name}!`); WIN.users.open = false;
@@ -13193,7 +13245,7 @@ const USERS = (() => {
       case 'ren': if (!who) return; Object.assign(V, { mode: 'ren', ren: b, name: who.name, emo: who.emoji }); return vrender();
       case 'cancel': if (V.mode === 'first') return; if (overLock) return backToLock(); V.mode = 'list'; return vrender();
       case 'emo': V.emo = EMO[+b] || V.emo; return vrender();
-      case 'brain': if (!LLM.supported || LLM.has('quick')) return; V.brain = !V.brain; return vrender();
+      case 'brain': if (!needAny()) return; V.brain = !V.brain; return vrender();
       case 'k': return key(b);
       case 'ok': return createVR();
       case 'clr': if (!who || !arm('clr:' + b)) return;
@@ -13219,7 +13271,7 @@ const USERS = (() => {
     $('#users') && $('#users').addEventListener('click', onClick); $('#newuser').addEventListener('click', onClick);
     $('#newuser').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'nuName') make(); });
     if (!U) return;
-    if (U.fresh) form(); else { bar(); rows(); if (U.takeBrain() && LLM.supported) brainNow(); }
+    if (U.fresh) form(); else { bar(); rows(); if (U.takeBrain()) brainNow(); }
   }
   return { boot, act, rows, form, opened, closed, firstRun, vrender, addFromLock, get overLock() { return overLock; }, get blocking() { return V.mode === 'first' && WIN.users.open; }, get G() { return G; }, V };
 })();
