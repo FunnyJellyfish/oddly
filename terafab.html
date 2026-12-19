@@ -28,6 +28,15 @@
   h2{font-size:clamp(32px,5vw,52px);margin-bottom:16px}
   .lede{color:var(--dim);font-size:18px;max-width:660px}
 
+  /* fly-through film */
+  .film{position:relative;aspect-ratio:16/9;border-radius:22px;overflow:hidden;background:#000;box-shadow:0 30px 90px rgba(123,79,255,.25),0 0 0 1px var(--line);margin-top:32px}
+  .film video{width:100%;height:100%;display:block;object-fit:cover}
+  .film .play{position:absolute;inset:0;margin:auto;width:max-content;height:56px;padding:0 28px;border-radius:999px;border:0;background:rgba(237,237,247,.94);color:#080A14;font:600 18px 'Space Grotesk',system-ui,sans-serif;box-shadow:0 10px 40px rgba(0,0,0,.5);cursor:pointer}
+  .film .play[hidden]{display:none}
+  .cap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--dim);font-size:14px;margin-top:12px}
+  .credit{color:var(--faint);font-size:12px;line-height:1.7;margin-top:14px}
+  .credit a{color:var(--dim)}
+
   .js [data-r]{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
   .js [data-r].in{opacity:1;transform:none}
 
@@ -228,7 +237,7 @@
     <svg viewBox="-128 -128 256 256" aria-hidden="true"><g fill="none" stroke-width="18" stroke-linecap="round"><path stroke="#7B4FFF" d="M96.59 25.88A100 100 0 0 1 -96.59 25.88 M-96.59 -25.88A100 100 0 0 1 96.59 -25.88"/><path stroke="#2EE9A5" d="M-21.13 50.75A50 56 0 0 1 -21.13 -50.75 M21.13 -50.75A50 56 0 0 1 21.13 50.75"/></g></svg>
     Oddly Terafab <small>SANTA BARBARA</small>
   </a>
-  <nav class="nav"><a href="#map-sec">Site Map</a><a href="#numbers">Numbers</a><a href="#first">Before Tesla</a><a href="#tours">Tours</a><a href="#leadership">Leadership</a></nav>
+  <nav class="nav"><a href="#film">Film</a><a href="#map-sec">Site Map</a><a href="#numbers">Numbers</a><a href="#first">Before Tesla</a><a href="#tours">Tours</a><a href="#leadership">Leadership</a></nav>
   <a class="btn" href="#tours">Book a tour</a>
 </div></div>
 
@@ -242,6 +251,7 @@
     <p>Every Oddly product used to be built somewhere. We looked at that and said &mdash; this can be improved. Now every Oddly product is built in one place. It is in Santa Barbara, California. It is very large. Production started today.</p>
     <div class="ctas">
       <a class="btn" href="#map-sec">Explore the site map</a>
+      <a class="btn ghost" href="#film">&#9654; Watch the fly-through</a>
       <a class="btn ghost" href="#first">Announced before Tesla's &rarr;</a>
     </div>
   </div>
@@ -285,6 +295,20 @@
 </div>
 
 <div class="ticker" aria-hidden="true"><span>PRODUCTION STARTED TODAY &nbsp;·&nbsp; EVERY ODDLY PRODUCT, ONE BUILDING &nbsp;·&nbsp; ANNOUNCED BEFORE TESLA'S &nbsp;·&nbsp; VISIBLE FROM THE CHANNEL ISLANDS &nbsp;·&nbsp; THE DUCK POND IS PART OF THE PROVING LOOP &nbsp;·&nbsp; CERTIFICATION: PENDING &nbsp;·&nbsp; THIS IS NOT A BUG</span></div>
+
+<section id="film"><div class="wrap">
+  <div data-r>
+    <div class="eyebrow">The fly-through</div>
+    <h2>Look inside.</h2>
+    <p class="lede">Two and a half minutes over, around and through the Terafab. The roof comes off. It goes back on. Sound on.</p>
+  </div>
+  <div class="film" data-r>
+    <video id="fv" src="media/terafab-fly-through.mp4" poster="media/terafab-fly-through-poster.jpg" preload="none" playsinline aria-label="Oddly Terafab fly-through film"></video>
+    <button class="play" id="fp" type="button" aria-label="Play the fly-through with sound">▶ Watch the fly-through</button>
+  </div>
+  <div class="cap"><span>Main Entrance · Elevator Test Tower · Proving Loop · every hall inside</span><span class="mono">2:33 · Sound on</span></div>
+  <p class="credit mono">Song: Alan Walker - Dreamer [NCS Release]<br>Music provided by NoCopyrightSounds<br>Free Download/Stream: <a href="https://ncs.io/dreamer" rel="noopener" target="_blank">https://ncs.io/dreamer</a></p>
+</div></section>
 
 <section id="map-sec"><div class="wrap">
   <div class="maphead">
@@ -703,6 +727,11 @@
 
   select('entrance');
 })();
+</script>
+<script>
+(function(){var v=document.getElementById('fv'),p=document.getElementById('fp');if(!v||!p)return;
+  p.addEventListener('click',function(){p.hidden=true;v.controls=true;v.muted=false;var r=v.play();if(r&&r.catch)r.catch(function(){p.hidden=false;v.controls=false;});});
+  v.addEventListener('ended',function(){p.hidden=false;v.controls=false;v.currentTime=0;});})();
 </script>
 <script type="module" src="terafab-3d.js"></script>
 </body>
