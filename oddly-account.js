@@ -25,9 +25,9 @@
   // security in supabase/schema.sql is what keeps each person's rows private.
   // Never put the service_role or secret key here.
   const CONFIG = {
-    url: '',      // e.g. 'https://abcdefghijklmnop.supabase.co'
-    key: '',      // the publishable / anon key
-    google: true, // set to false if Google sign-in isn't switched on in Supabase
+    url: 'https://xpcxdqvnnuqcocjjyjor.supabase.co', // the "Oddly" project
+    key: 'sb_publishable_8eC--O-eSe-N6PJk99IKrQ_uF8FWTQJ', // publishable key (public by design)
+    google: false, // switch to true once Google is turned on in Supabase (Authentication → Sign In / Providers)
   };
   const LIB = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js';
   const ACCOUNT_PAGE = '/account.html';
