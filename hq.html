@@ -308,7 +308,7 @@
         <li data-n="8"><span class="n">8</span><span><b>The Mustache Station.</b> He is French. It is necessary.</span></li>
         <li data-n="9"><span class="n">9</span><span><b>The Space.</b> About 17,950 square feet of it. Room to think. He has used all of it.</span></li>
       </ol>
-      <p class="quote">"I asked for an office. They asked how big. I said, 'The floor.' They asked which part. I said yes."<small>— Stephen Stubborn, pronounced Stefen Stu-Born</small></p>
+      <p class="quote">"I asked for an office. They asked how big. I said, 'The floor.' They asked which part. I said yes."<small>— Stephen Stubborn, pronounced stū-born</small></p>
     </div>
   </div>
 </div></section>
@@ -509,7 +509,7 @@ async function go(){
   }else{
     const ok=(r.allow||[]).includes(badge);
     if(ok){say(`Going ${fnum(r.f)>fnum(here.f)?'up':'down'} to ${label(r)}…`);await ride(sel);
-      const W={75:badge==='stubborn'?'Welcome back, Mr. Stu-Born. The floor is exactly as you left it. All of it.':'Welcome to Level 75. Your appointment is a monthly subscription. It has renewed.',
+      const W={75:badge==='stubborn'?'Welcome back, Mr. Stubborn (stū-born). The floor is exactly as you left it. All of it.':'Welcome to Level 75. Your appointment is a monthly subscription. It has renewed.',
         74:'Ding. A-flat. A butler has noticed you.',73:'The butlers do not look up. They are standing very still on purpose.',72:'Bienvenue à Soixante-Douze. Lukewarm food has been discontinued.',
         R:'The Roadster is fueled. All thirteen rockets. Please hold onto your mustache.',71:'Stephen Stupid has reclassified your visit as revenue.',5:'The skybridge is heated. The Terafab is ahead. Decisions go across.',1:'You are in the Lobby. The Oddly Human 1 welcomes you again, firmly.'};
       say(`Arrived: ${label(r)} · ${esc(r.name)}.`,W[r.f]||esc(r.d));}

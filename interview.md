@@ -6,13 +6,13 @@
 Hello everyone! Today I’m joined by *Steven Stub-burn*, CEO of Oddly—
 
 **Stephen Stubborn:**  
-Stefen Stu born.
+Stephen Stubborn (stū-born).
 
 **Claire:**  
 Right. Steven—
 
 **Stephen:**  
-Stefen Stu born.
+Stephen Stubborn (stū-born).
 
 ---
 
@@ -155,7 +155,7 @@ We copy efficiently.
 Well thank you, Steven Stu—
 
 **Stephen:**  
-Stefen Stu born.
+Stephen Stubborn (stū-born).
 
 ---
 

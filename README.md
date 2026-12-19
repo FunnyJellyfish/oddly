@@ -2,7 +2,7 @@
 
 > We looked at that and said: this can be improved.
 
-The website of Oddly, Inc., a fictional and extremely confident technology company run by CEO Stephen Stubborn (pronounced "Stefen Stu-Born") and CFO Stephen Stupid (no relation). Every product has its own page, most of them do something when you click on them, and every one of them is Certification: Pending.
+The website of Oddly, Inc., a fictional and extremely confident technology company run by CEO Stephen Stubborn (pronounced stū-born) and CFO Stephen Stupid (no relation). Every product has its own page, most of them do something when you click on them, and every one of them is Certification: Pending.
 
 Live at **[oddly-inc.com](https://www.oddly-inc.com)**.
 
