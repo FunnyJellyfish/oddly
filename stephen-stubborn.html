@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>About Stephen Stubborn — Oddly, Inc.</title>
-<meta name="description" content="Stephen Stubborn (pronounced Stefen Stu-Born), founder and Chief Executive Officer of Oddly, Inc. Age, height, résumé and frequently asked questions. All answers are final.">
+<meta name="description" content="Stephen Stubborn (pronounced stū-born), founder and Chief Executive Officer of Oddly, Inc. Age, height, résumé and frequently asked questions. All answers are final.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -153,7 +153,7 @@
   <div data-r>
     <div class="badge">Leadership · Office of the Chief Executive</div>
     <h1>Stephen <em>Stubborn.</em></h1>
-    <div class="say">/ˈstɛ.fən stuː.ˈbɔːrn/ · Stefen Stu-Born</div>
+    <div class="say">/ˈstɛ.fən stuː.ˈbɔːrn/ · stū-born</div>
     <a class="mail" href="mailto:sstubborn@oddly-inc.com">sstubborn@oddly-inc.com</a>
     <p class="intro">Founder and Chief Executive Officer of Oddly, Inc. He looked at the car, the phone, the elevator, the CAPTCHA, the lawn and the jacket, and said: this can be improved. He was right every time. He has checked.</p>
   </div>
@@ -188,7 +188,7 @@
     </div>
     <div class="pbox" data-r>
       <label>The official guide</label>
-      <p style="font-size:30px;font-family:'Fraunces',serif;font-weight:800">Stefen Stu-Born</p>
+      <p style="font-size:30px;font-family:'Fraunces',serif;font-weight:800">Stephen Stubborn (stū-born)</p>
       <p style="color:var(--dim);margin-top:8px">Spelled Stephen. Pronounced Stefen. "Stu," as in stew. "Born," as in born stubborn. Emphasis on the second syllable of the surname, and on the fact that he was correct.</p>
       <p style="color:var(--faint);margin-top:12px;font-size:14px">He will correct you even if you said it right. That is not an error. That is a reminder.</p>
     </div>
@@ -262,7 +262,7 @@
 <section id="faq"><div class="wrap">
   <div data-r><div class="eyebrow">Frequently asked questions</div><h2>Asked. Answered. Closed.</h2></div>
   <div class="faq" data-r>
-    <details><summary>How do you pronounce his name?</summary><p>Stefen Stu-Born. If you said it correctly, he will still say it back to you. That is how you know it was correct.</p></details>
+    <details><summary>How do you pronounce his name?</summary><p>Stephen Stubborn (stū-born). If you said it correctly, he will still say it back to you. That is how you know it was correct.</p></details>
     <details><summary>Is he related to Stephen Stupid?</summary><p>No relation. Despite the name. Despite the resemblance. Despite the fact that they are frequently confused for each other at industry dinners and have stopped correcting people about that one.</p></details>
     <details><summary>Where did he go to school?</summary><p>Fredrick's University for the Exceptionally Clever, Intelligent, and Creative (and stubborn). The "(and stubborn)" was added to the name after he enrolled. The university says this is unrelated. He says it was the first thing he ever improved.</p></details>
     <details><summary>What was Katana AI?</summary><p>A startup for giving katanas brains. It worked. The swords became very thoughtful and somewhat talkative. He left to found Oddly, Inc. because, in his words, "a sword can only hold so many products."</p></details>
@@ -275,7 +275,7 @@
 </div></section>
 
 <section><div class="wrap">
-  <p class="closer" data-r>"People ask what makes me different. Simple. Other people change their minds. I change everything else."<small>— Stephen Stubborn, pronounced Stefen Stu-Born</small></p>
+  <p class="closer" data-r>"People ask what makes me different. Simple. Other people change their minds. I change everything else."<small>— Stephen Stubborn, pronounced stū-born</small></p>
 </div></section>
 
 <footer><div class="wrap">
@@ -298,17 +298,17 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 // ---- pronunciation ----
 let n=0;
 $('#pForm').addEventListener('submit',e=>{e.preventDefault();const v=$('#pIn').value.trim();if(!v)return;n++;
-  const norm=v.toLowerCase().replace(/[^a-z]/g,'');let b,sm;
-  if(norm==='stefenstuborn'){b='Stefen Stu-Born.';sm='Correct. He has corrected it anyway, as a courtesy.';}
+  const norm=v.toLowerCase().normalize('NFD').replace(/[^a-z]/g,'');let b,sm;
+  if(norm==='stefenstuborn'||norm==='stephenstuborn'){b='Stephen Stubborn (stū-born).';sm='Correct. He has corrected it anyway, as a courtesy.';}
   else if(norm.includes('stupid')){b='No relation.';sm='That is the CFO. He is also available for comment. He is not this page.';}
-  else if(norm==='stephenstubborn'){b='Stefen Stu-Born.';sm='Close. Spelled right, said wrong. It is a common mistake. It is still a mistake.';}
-  else if(!norm.includes('st')){b='Stefen Stu-Born.';sm='That was not his name. He has corrected it to his name.';}
-  else{b='Stefen Stu-Born.';sm='You said "'+esc(v)+'". He has improved it.';}
+  else if(norm==='stephenstubborn'){b='Stephen Stubborn (stū-born).';sm='Close. Spelled right, said wrong. It is a common mistake. It is still a mistake.';}
+  else if(!norm.includes('st')){b='Stephen Stubborn (stū-born).';sm='That was not his name. He has corrected it to his name.';}
+  else{b='Stephen Stubborn (stū-born).';sm='You said "'+esc(v)+'". He has improved it.';}
   $('#pRes').innerHTML='<b>'+b+'</b><small>'+sm+'</small>';$('#pCount').textContent='Corrections issued on this page: '+n;$('#pIn').value='';});
 
 // ---- K-1 katana ----
 const Q={'What are you?':'I am a katana with a brain. Before Katana AI, I was just a katana. I did not know what I was missing. Now I know. It was opinions.',
-  'Who made you?':'Stephen Stubborn. Pronounced Stefen Stu-Born. He told me to say that. I would have said it anyway.',
+  'Who made you?':'Stephen Stubborn. Pronounced stū-born. He told me to say that. I would have said it anyway.',
   'Why did Katana AI end?':'It did not end. It was completed. He moved on to Oddly, Inc. I stayed. Someone has to guard the office plant.',
   'Can I put you away?':'No. Sheathing me mid-conversation is considered rude. I will finish my sentence first. I am never finished.',
   'Is he ever wrong?':'I have known him since before Oddly, Inc. existed. I have never seen him wrong. I have seen him reclassify things.',

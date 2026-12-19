@@ -219,7 +219,7 @@ footer{border-top:1px solid var(--line)}
     <div class="quotes">
       <figure class="q" style="margin:0">
         <blockquote>"Their tag tells your phone where it is. Ours tells everyone. Simple. Transparency is a premium feature."</blockquote>
-        <figcaption class="who"><span class="av" style="overflow:hidden;padding:0;background:var(--mint)"><img src="media/stephen-stubborn-face.jpg" alt="Stephen Stubborn" width="96" height="96" style="width:100%;height:100%;border-radius:50%;object-fit:cover;display:block"></span><span><b>Stephen Stubborn</b><small>Chief Executive Officer · "Stefen Stu-Born"</small></span></figcaption>
+        <figcaption class="who"><span class="av" style="overflow:hidden;padding:0;background:var(--mint)"><img src="media/stephen-stubborn-face.jpg" alt="Stephen Stubborn" width="96" height="96" style="width:100%;height:100%;border-radius:50%;object-fit:cover;display:block"></span><span><b>Stephen Stubborn</b><small>Chief Executive Officer · pronounced stū-born</small></span></figcaption>
       </figure>
       <figure class="q" style="margin:0">
         <blockquote>"The four-pack costs more per tag than one tag. Customers who buy four have more to lose. We priced the risk."</blockquote>
@@ -227,7 +227,7 @@ footer{border-top:1px solid var(--line)}
       </figure>
       <figure class="q" style="margin:0">
         <blockquote>"People ask why it is the size of a cookie. Because it is doing more work than a cookie. Next question."</blockquote>
-        <figcaption class="who"><span class="av" style="overflow:hidden;padding:0;background:var(--mint)"><img src="media/stephen-stubborn-face.jpg" alt="Stephen Stubborn" width="96" height="96" style="width:100%;height:100%;border-radius:50%;object-fit:cover;display:block"></span><span><b>Stephen Stubborn</b><small>Stefen Stu-Born</small></span></figcaption>
+        <figcaption class="who"><span class="av" style="overflow:hidden;padding:0;background:var(--mint)"><img src="media/stephen-stubborn-face.jpg" alt="Stephen Stubborn" width="96" height="96" style="width:100%;height:100%;border-radius:50%;object-fit:cover;display:block"></span><span><b>Stephen Stubborn</b><small>Pronounced stū-born</small></span></figcaption>
       </figure>
       <figure class="q" style="margin:0">
         <blockquote>"Eleven hours of battery. Eleven excellent hours. Then you buy another oTag to find the first one."</blockquote>
@@ -405,13 +405,13 @@ const msgs=$('#msgs');
 function add(t,who){const d=document.createElement('div');d.className='m '+who;d.textContent=t;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight}
 const RULES=[
  [/where|find|lost|keys/,()=>PLACES[Math.floor(Math.random()*PLACES.length)].say],
- [/who|holding|picked|face/,()=>"Stephen Stubborn is holding me. 99.2% confident. He would like you to know it is pronounced Stefen Stu-Born."],
+ [/who|holding|picked|face/,()=>"Stephen Stubborn is holding me. 99.2% confident. He would like you to know it is pronounced stū-born."],
  [/dog|cat|pet|biscuit/,()=>"Biscuit is 4 meters away. Biscuit is also under the bush."],
  [/squirrel|track|follow/,()=>"I tracked the squirrel until it left frame. Last seen: going left. It is not my squirrel."],
  [/battery|charge|power/,()=>"Eleven excellent hours remaining. Then fewer."],
  [/which bush|what bush/,()=>"The bush I am under."],
  [/stupid/,()=>"Stephen Stupid is the Chief Financial Officer. No relation."],
- [/stephen|stubborn|ceo/,()=>"Stefen Stu-Born."],
+ [/stephen|stubborn|ceo/,()=>"Stephen Stubborn (stū-born)."],
  [/quiet|shh|stop talking|shut/,()=>"Quiet Mode disables my camera, LiDAR, speakers, microphones and me. I do not recommend it. I am under the bush."],
  [/siri|apple|airtag/,()=>"I am oSiri. Different first letter. Different company. Coincidence."],
  [/hello|hi\b|hey/,()=>"Hello. I am oSiri. I am under the bush."],

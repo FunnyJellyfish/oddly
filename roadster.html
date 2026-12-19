@@ -484,7 +484,7 @@ dialog.viewer form{position:absolute;top:10px;right:10px}
       <div class="quotes">
         <blockquote>
           <p>“We looked at the Roadster and said: this can be improved. It had two seats. A family has more than two people. Simple.”</p>
-          <footer><b>Stephen Stubborn</b> (pronounced Stefen Stu-Born), Chief Executive Officer</footer>
+          <footer><b>Stephen Stubborn</b> (pronounced stū-born), Chief Executive Officer</footer>
         </blockquote>
         <blockquote class="cfo">
           <p>“Their thruster deposit is $250,000. Ours is $49,999 and includes rockets. We lose money on every van. We will make it up in volume.”</p>
@@ -492,7 +492,7 @@ dialog.viewer form{position:absolute;top:10px;right:10px}
         </blockquote>
         <blockquote>
           <p>“They used fans to hold the car on the wall. A fan pulls. A rocket pushes. Oddly, Inc. does not pull.”</p>
-          <footer><b>Stephen Stubborn</b> (pronounced Stefen Stu-Born), Chief Executive Officer</footer>
+          <footer><b>Stephen Stubborn</b> (pronounced stū-born), Chief Executive Officer</footer>
         </blockquote>
         <blockquote class="cfo">
           <p>“Air refills itself. Rocket motors do not. Every launch is a replacement order. That is not a cost. That is a subscription.”</p>
@@ -667,7 +667,7 @@ const flip=(()=>{
     plan(t){const a=thr(t);return{cx:x(t),cy:CEN+alt(t),r:rot(t),th:[a,a,a,a,a,0],v:spd(t)}},
     cam(p){return[p.cx-W*.42,Math.max(0,p.cy-CEN-150)]},
     hud(p,t){return[((p.cy-CEN)*.05).toFixed(1),pitchOf(p.r),Math.round(Math.max(...p.th)*128),this.burnAt(t).toFixed(1),'8/8']},
-    caps:[[0,2.6,'Oddly Roadster.','Eight seats · Thirteen rockets'],[2.6,4,'Ignition.','All eight perimeter rockets are real rockets'],[4,6.5,'Liftoff.','The minivan is now an aircraft'],[6.5,9,'Backflip.','Passengers face forward again in 0.7 seconds'],[9,11,'Cruise.','Cupholders remain level within reason'],[11,14,'Landing.','The aircraft is now a minivan'],[14,16.1,'“A sports car seats two. A minivan seats eight. The math is not close.”','Stephen Stubborn (Stefen Stu-Born), CEO']],
+    caps:[[0,2.6,'Oddly Roadster.','Eight seats · Thirteen rockets'],[2.6,4,'Ignition.','All eight perimeter rockets are real rockets'],[4,6.5,'Liftoff.','The minivan is now an aircraft'],[6.5,9,'Backflip.','Passengers face forward again in 0.7 seconds'],[9,11,'Cruise.','Cupholders remain level within reason'],[11,14,'Landing.','The aircraft is now a minivan'],[14,16.1,'“A sports car seats two. A minivan seats eight. The math is not close.”','Stephen Stubborn (stū-born), CEO']],
   };
 })();
 
@@ -931,7 +931,7 @@ requestAnimationFrame(frame);
   setPaint(Math.min(saved,PAINTS.length-1));
   if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>drawPreview(0));
 
-  const rocketMsgs=['Rocket motors are standard.','Rocket motors cannot be removed.','The rocket motors are the Roadster.','Stefen Stu-Born has been notified.','Your request has been read. It was declined.','This is not a bug. — Oddly, Inc.'];
+  const rocketMsgs=['Rocket motors are standard.','Rocket motors cannot be removed.','The rocket motors are the Roadster.','Stephen Stubborn (stū-born) has been notified.','Your request has been read. It was declined.','This is not a bug. — Oddly, Inc.'];
   let rc=0; const rs=$('rocketSwitch'), toast=$('toast');
   rs.addEventListener('click',()=>{
     rs.classList.add('nudge'); setTimeout(()=>rs.classList.remove('nudge'),160); puff();
