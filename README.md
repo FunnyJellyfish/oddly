@@ -35,6 +35,7 @@ The site is plain static HTML. Each page is a single self-contained file with it
 | `ojacket.html` | oJacket | Apparel |
 | `ophone2.html` | oPhone 2: eight cameras, oThink Pro, Neural Core (with its own launch film) | Phones |
 | `ofountain.html` | oFountain: a 10,000 PSI supersonic soda fountain, with the Fire Control game | Kitchen |
+| `tv-pro.html` | Oddly TV Pro: a "smart" TV with no remote; Oddly Autonomous™ picks what it shows and when, with a working TV, a predicted daily schedule and an ignored request box | Home |
 | `journey.html` | The Journey of Oddly: essay and timeline | Corporate |
 | `stephen-stubborn.html` | About Stephen Stubborn: age, height, résumé, Katana AI, FAQ (linked from Leadership) | Corporate |
 | `stephen-stupid.html` | About Stephen Stupid, CFO (no relation): law and finance degrees, résumé, Deferred Win Calculator, FAQ | Corporate |
