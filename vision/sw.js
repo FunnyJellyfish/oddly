@@ -1,9 +1,9 @@
 /* oVision UnPro offline worker.
    The app itself: fetched fresh when you're online (so updates arrive), served from storage when you're not.
    Hand tracking, fonts and everything else: kept after the first download and served from storage after that. */
-const VERSION = 'ovision-2.8s';
+const VERSION = 'ovision-2.8t';
 const KEEP = 'ovmodels';                // the new-user download's small AI models (hands, faces, objects): never cleared by an update
-const SHELL = ['./ovision.html', './war.html', './APP_MAKER_GUIDE.txt', './app/', './cannon-es.js', './cube-worker.js', './hand-worker.js', './track-worker.js', './face-worker.js', './find-worker.js', './llm-worker.js', './recap-worker.js', './recap-worklet.js', './masks/stephen-stubborn.webp', './masks/stephen-stupid.webp', './masks/vincenzo.webp', './masks/practice.jpg', './alva_ar.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
+const SHELL = ['./ovision.html', './war.html', './APP_MAKER_GUIDE.txt', './app/', './cannon-es.js', './balloons-assets.js', './cube-worker.js', './hand-worker.js', './track-worker.js', './face-worker.js', './find-worker.js', './llm-worker.js', './recap-worker.js', './recap-worklet.js', './masks/stephen-stubborn.webp', './masks/stephen-stupid.webp', './masks/vincenzo.webp', './masks/practice.jpg', './alva_ar.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 const MP = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
 const HEAVY = [
   `${MP}/vision_bundle.mjs`,

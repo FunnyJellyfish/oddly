@@ -42,7 +42,7 @@
   const APPS = {
     ovision: {
       label: 'oVision UnPro', page: '/vision/',
-      keys: ['airdraw', 'bp-best', 'bp-tut', 'build-best', 'build-desk', 'build-tut', 'couchcannon', 'dino', 'egghop',
+      keys: ['airdraw', 'bp-best', 'bp-tut', 'build-best', 'build-desk', 'balloonstd', 'build-tut', 'couchcannon', 'dino', 'egghop',
         'escape-best', 'findkeys', 'focus', 'gesture-says', 'moneycraft-best', 'moneycraft-tut', 'ocube', 'ocube-real',
         'ocube-tut', 'opet', 'osiri', 'otheater', 'otheater-pos', 'otheater-recent', 'otranslate', 'ovision-apps',
         'ovision-dd-best', 'ovision-dd-tut', 'ovision-notes', 'ovision-states', 'oweb-bk', 'rd-best', 'rd-tut',
