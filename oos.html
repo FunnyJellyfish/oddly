@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>oOS 2.0 — oPhone 1</title>
+<script src="/oddly-account.js" data-app="oos"></script>
 <style>
 *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 :root {
@@ -5435,10 +5436,27 @@ const ACCOUNT = (() => {
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } };
   let a = load();
   const save = () => { try { a ? localStorage.setItem(KEY, JSON.stringify(a)) : localStorage.removeItem(KEY); } catch (e) {} paintCard(); };
+  // Once Oddly ID is switched on (oddly-account.js), this is a real account and oCloud is the real Oddly Cloud.
+  const OID = window.OddlyAccount && window.OddlyAccount.configured ? window.OddlyAccount : null;
+  const real = () => !!(OID && a && a.real);
+  let codeFor = '', lastSig = '';
+  if (OID) {
+    if (a && !a.real) { a = null; try { localStorage.removeItem(KEY); } catch (e) {} } // a pretend account from before
+    OID.onChange(s => {
+      if (!s.ready) return;
+      const sig = [s.signedIn, s.name, s.email, s.avatar, s.color, s.since].join('|');
+      if (sig === lastSig) return; lastSig = sig;
+      if (s.signedIn) a = Object.assign({ musicPlus: false, twoFactor: true }, a || {}, { name: s.name, email: s.email, avatar: s.avatar, color: s.color, since: s.since || (a && a.since) || new Date().toISOString().slice(0, 10), real: true });
+      else if (a) a = null;
+      save(); render();
+    });
+  }
+  const oidErr = e => showDI((e && e.message) || 'Oddly ID had a problem', 2600);
   const AVATARS = ['🙂', '😎', '🤖', '🦆', '🚗', '🚀', '🐙', '🌀', '👽', '🧠'];
   const COLORS = ['#7B4FFF', '#2EE9A5', '#FF375F', '#FF9F0A', '#0A84FF', '#E9B949'];
   function signIn(email, name) {
     email = String(email || '').trim(); if (!email) return false;
+    if (OID) { codeFor = ''; setTimeout(() => showDI('Sign in from Settings to back up to oCloud', 2600), 1200); try { sessionStorage.setItem('oos-oid-email', email); } catch (e) {} return false; }
     const n = (name || email.split('@')[0]).replace(/[._-]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase()).trim();
     a = { name: n, email: email.includes('@') ? email : email + '@oddly.id', avatar: '🙂', color: '#7B4FFF', since: new Date().toISOString().slice(0, 10), musicPlus: false, twoFactor: true };
     save(); return true;
@@ -5454,21 +5472,27 @@ const ACCOUNT = (() => {
   const oosKeys = () => Object.keys(localStorage).filter(k => k.startsWith('oOS_') && k !== 'oOS_cloud');
   const usedBytes = () => oosKeys().reduce((n, k) => n + (localStorage.getItem(k) || '').length * 2, 0);
   const fmtBytes = b => b < 1024 ? b + ' B' : b < 1048576 ? (b / 1024).toFixed(1) + ' KB' : (b / 1048576).toFixed(2) + ' MB';
+  const localSnap = () => { const data = {}; oosKeys().forEach(k => { if (k !== 'oOS_account' && k !== 'oOS_passcode') data[k] = localStorage.getItem(k); }); return { at: (real() && OID.lastSync('oos')) || new Date().toISOString(), data }; };
   function backup() {
+    if (real()) { showDI('☁️ Backing up to oCloud…', 1200); OID.syncNow('oos').then(() => { showDI('☁️ Backed up to oCloud', 2000); render(); }, oidErr); return; }
     const snap = { at: new Date().toISOString(), data: {} };
     oosKeys().forEach(k => { if (k !== 'oOS_account') snap.data[k] = localStorage.getItem(k); });
     try { localStorage.setItem('oOS_cloud', JSON.stringify(snap)); } catch (e) { showDI('oCloud is full. It is 5 GB. You used 5 GB of fonts.', 2600); return; }
     showDI('☁️ Backed up to oCloud', 2000); render();
   }
-  function lastBackup() { try { return JSON.parse(localStorage.getItem('oOS_cloud') || 'null'); } catch (e) { return null; } }
+  function lastBackup() { if (real()) { const at = OID.lastSync('oos'); return at ? { at, data: localSnap().data } : null; } try { return JSON.parse(localStorage.getItem('oOS_cloud') || 'null'); } catch (e) { return null; } }
   function restore() {
+    if (real()) {
+      if (!confirm('Restore this oPhone from your Oddly Cloud? Current settings, notes, messages and widgets will be replaced.')) return;
+      showDI('Restoring from oCloud…', 1500); OID.restore('oos').then(changed => { if (!changed) showDI('This oPhone already matches oCloud', 2000); }, oidErr); return;
+    }
     const b = lastBackup(); if (!b) { showDI('No oCloud backup yet', 1800); return; }
     if (!confirm('Restore this oPhone from the backup made ' + new Date(b.at).toLocaleString() + '? Current settings, notes, messages and widgets will be replaced.')) return;
     for (const k in b.data) try { localStorage.setItem(k, b.data[k]); } catch (e) {}
     showDI('Restoring from oCloud…', 1500); setTimeout(() => location.reload(), 1200);
   }
   function download() {
-    const b = lastBackup() || { at: new Date().toISOString(), data: {} };
+    const b = real() ? localSnap() : lastBackup() || { at: new Date().toISOString(), data: {} };
     const lines = ['oOS 2.0 · oCloud backup', 'Account: ' + (a ? a.name + ' <' + a.email + '>' : 'not signed in'), 'Made: ' + b.at, ''];
     for (const k in b.data) lines.push(k + ' = ' + b.data[k]);
     const blob = new Blob([lines.join('\n')], { type: 'text/plain' }), u = URL.createObjectURL(blob), l = document.createElement('a');
@@ -5489,6 +5513,28 @@ const ACCOUNT = (() => {
   const row = (lbl, val, act, extra) => `<div class="row"${act ? ` style="cursor:pointer" data-act="${act}"` : ''}><span class="row-lbl"${extra || ''}>${lbl}</span>${val != null ? `<span class="row-val">${val}</span>` : ''}${act ? '<span class="row-chev">›</span>' : ''}</div>`;
   function render() {
     const body = document.getElementById('accountBody'); if (!body) return;
+    if (!a && OID) {
+      const s = OID.state(), pre = codeFor || (() => { try { return sessionStorage.getItem('oos-oid-email') || ''; } catch (e) { return ''; } })();
+      const inp = 'width:100%;border:none;padding:12px 2px;font-size:17px;background:none;color:var(--t1);outline:none';
+      body.innerHTML = `<div style="text-align:center;padding:24px 8px 8px"><div style="font-size:56px">👤</div><div style="font-size:22px;font-weight:700;margin-top:8px;color:var(--t1)">Sign in with Oddly ID</div><div style="font-size:14px;color:var(--t3);margin:6px 0 18px">Back up this oPhone to the Oddly Cloud, and keep your oVision, Oddly OS and Pending Victory saves on every device.</div></div>
+        <div class="card-list" style="padding:12px 14px"><input id="accEmail" type="email" autocomplete="email" placeholder="Email" value="${esc(pre)}" style="${inp};border-bottom:${codeFor ? '1px solid var(--sep)' : 'none'}">${codeFor ? `<input id="accCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="Code from the email" style="${inp};letter-spacing:.2em">` : ''}</div>
+        <button id="accSignIn" style="width:100%;background:var(--blue);color:#fff;border:none;border-radius:14px;padding:15px;font-size:17px;font-weight:600;cursor:pointer">${codeFor ? 'Sign In' : 'Email Me a Code'}</button>
+        ${codeFor ? '<button id="accResend" style="width:100%;background:none;border:none;color:var(--blue);padding:12px;font-size:15px;cursor:pointer">Send a new code</button>' : ''}
+        ${OID.googleEnabled && !codeFor ? '<button id="accGoogle" style="width:100%;margin-top:10px;background:var(--card);color:var(--t1);border:1px solid var(--sep);border-radius:14px;padding:14px;font-size:16px;font-weight:600;cursor:pointer">Continue with Google</button>' : ''}
+        <p style="font-size:12px;color:var(--t3);text-align:center;margin-top:12px">${s.error ? esc(s.error) : 'We email you a code. No passwords. Stephen Stubborn tried passwords once.'}</p>`;
+      const em = body.querySelector('#accEmail'), cd = body.querySelector('#accCode'), go = body.querySelector('#accSignIn');
+      const send = () => { const e = em.value.trim(); if (!e) { showDI('Enter your email', 1800); return; } go.disabled = true; OID.sendCode(e).then(() => { codeFor = e; render(); showDI('Code sent to ' + e, 2200); setTimeout(() => { const c = document.getElementById('accCode'); if (c) c.focus(); }, 60); }, err => { go.disabled = false; oidErr(err); }); };
+      go.onclick = () => {
+        if (!codeFor || em.value.trim() !== codeFor) return send();
+        go.disabled = true;
+        OID.verifyCode(codeFor, cd.value).then(() => { codeFor = ''; try { sessionStorage.removeItem('oos-oid-email'); } catch (e) {} showDI('Welcome, ' + OID.state().name.split(' ')[0] + '!', 2000); }, err => { go.disabled = false; oidErr(err); });
+      };
+      if (cd) cd.addEventListener('keydown', ev => { if (ev.key === 'Enter') go.click(); });
+      em.addEventListener('keydown', ev => { if (ev.key === 'Enter') go.click(); });
+      const rs = body.querySelector('#accResend'); if (rs) rs.onclick = send;
+      const gg = body.querySelector('#accGoogle'); if (gg) gg.onclick = () => OID.signInWithGoogle().catch(oidErr);
+      return;
+    }
     if (!a) {
       body.innerHTML = `<div style="text-align:center;padding:24px 8px 8px"><div style="font-size:56px">👤</div><div style="font-size:22px;font-weight:700;margin-top:8px;color:var(--t1)">Sign in with Oddly ID</div><div style="font-size:14px;color:var(--t3);margin:6px 0 18px">One account for oCloud, the oStore, oMusic and every Oddly product you own.</div></div>
         <div class="card-list" style="padding:12px 14px"><input id="accEmail" type="email" placeholder="Email or Oddly ID" style="width:100%;border:none;border-bottom:1px solid var(--sep);padding:12px 2px;font-size:17px;background:none;color:var(--t1);outline:none"><input id="accPass" type="password" placeholder="Password" style="width:100%;border:none;padding:12px 2px;font-size:17px;background:none;color:var(--t1);outline:none"></div>
@@ -5506,11 +5552,11 @@ const ACCOUNT = (() => {
         <div style="font-size:15px;color:var(--t3)">${esc(a.email)}</div>
         <div style="font-size:12px;color:var(--t3);margin-top:4px">Oddly ID since ${esc(a.since)} · tap the photo to change it</div>
       </div>
-      <div class="card-list">${row('Name', esc(a.name), 'name')}${row('Email', esc(a.email), 'email')}${row('Password &amp; Security', a.twoFactor ? 'Two-factor on' : 'Two-factor off', 'security')}${row('Payment', 'Oddly Pay •••• 0000', 'pay')}</div>
+      <div class="card-list">${row('Name', esc(a.name), 'name')}${row('Email', esc(a.email), 'email')}${real() ? row('Sign-In', 'Code by email', 'security') : row('Password &amp; Security', a.twoFactor ? 'Two-factor on' : 'Two-factor off', 'security')}${row('Payment', 'Oddly Pay •••• 0000', 'pay')}</div>
       <p class="sec-label">oCloud</p>
       <div class="card-list"><div class="row" style="flex-direction:column;align-items:stretch;gap:8px"><div style="display:flex;justify-content:space-between"><span class="row-lbl">Storage</span><span class="row-val">${fmtBytes(used)} of 5 GB</span></div>
         <div style="height:8px;border-radius:4px;background:rgba(128,128,128,.2);overflow:hidden"><div style="height:100%;width:${Math.max(1.5, used / quota * 100)}%;background:linear-gradient(90deg,var(--purple),var(--mint))"></div></div>
-        <div style="font-size:12px;color:var(--t3)">Notes, messages, widgets, settings and installed apps on this oPhone.</div></div>
+        <div style="font-size:12px;color:var(--t3)">Notes, messages, widgets, settings and installed apps on this oPhone.${real() ? ' Backs up to the Oddly Cloud by itself while you are signed in.' : ''}</div></div>
         ${row('Back Up Now', b ? 'Last: ' + new Date(b.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : 'Never', 'backup', ' style="color:var(--blue)"')}
         ${row('Restore from Backup', null, 'restore', ' style="color:var(--blue)"')}${row('Download Backup (.txt)', null, 'download', ' style="color:var(--blue)"')}</div>
       <p class="sec-label">Subscriptions</p>
@@ -5525,6 +5571,13 @@ const ACCOUNT = (() => {
     body.querySelectorAll('[data-sub]').forEach(el => el.addEventListener('change', () => { a[el.dataset.sub] = el.checked; save(); showDI(el.checked ? 'Subscribed to oMusic Plus · both songs, ad-free' : 'oMusic Plus cancelled · ads return to both songs', 2400); }));
   }
   function act(k) {
+    if (real()) {
+      if (k === 'avatar') { OID.updateProfile({ avatar: AVATARS[(AVATARS.indexOf(a.avatar) + 1) % AVATARS.length], color: COLORS[(COLORS.indexOf(a.color) + 1) % COLORS.length] }).catch(oidErr); return; }
+      if (k === 'name') { const v = prompt('Your name', a.name); if (v && v.trim()) OID.updateProfile({ name: v.trim().slice(0, 40) }).then(() => showDI('Name updated', 1400), oidErr); return; }
+      if (k === 'email') { showDI('Your email is your Oddly ID. To use another, sign out and sign in with it.', 2800); return; }
+      if (k === 'security') { showDI('Oddly ID has no password. We email you a code. Stephen Stubborn approves.', 2800); return; }
+      if (k === 'signout') { if (confirm('Sign out of your Oddly ID? Your data stays on this oPhone.')) OID.signOut().then(() => showDI('Signed out', 1600)); return; }
+    }
     if (k === 'avatar') { a.avatar = AVATARS[(AVATARS.indexOf(a.avatar) + 1) % AVATARS.length]; a.color = COLORS[(COLORS.indexOf(a.color) + 1) % COLORS.length]; save(); render(); return; }
     if (k === 'name') { const v = prompt('Your name', a.name); if (v && v.trim()) { a.name = v.trim().slice(0, 40); save(); render(); showDI('Name updated', 1400); } return; }
     if (k === 'email') { const v = prompt('Email', a.email); if (v && /.+@.+/.test(v)) { a.email = v.trim(); save(); render(); showDI('Email updated', 1400); } else if (v) showDI('That is not an email. It is a feeling.', 2000); return; }
@@ -5550,7 +5603,35 @@ window.oosAccount = () => ACCOUNT.get();
 })();
 // setup's "Sign in with Oddly ID" creates the account
 const _confirmOddlyID = confirmOddlyID;
-confirmOddlyID = function () { const e = document.getElementById('oddlyEmail').value.trim(); if (e) ACCOUNT.signIn(e); return _confirmOddlyID.apply(this, arguments); };
+// With Oddly ID switched on, this step signs in for real: email → code. Signing in here
+// also brings back this oPhone's saves from the Oddly Cloud if you used oOS before.
+let setupCodeFor = '';
+(() => {
+  const OID = window.OddlyAccount && window.OddlyAccount.configured ? window.OddlyAccount : null;
+  const code = document.getElementById('oddlyPass'), btn = document.querySelector('[onclick="confirmOddlyID()"]');
+  if (!OID || !code || !btn) return;
+  code.type = 'text'; code.inputMode = 'numeric'; code.autocomplete = 'one-time-code'; code.maxLength = 10; code.placeholder = 'Code from the email'; code.hidden = true;
+  btn.textContent = 'Email Me a Code';
+  const p = code.parentElement.querySelector('.setup-body'); if (p) p.textContent = 'One account for oCloud, the oStore and every Oddly app. We email you a code. No passwords.';
+  code.addEventListener('keydown', ev => { if (ev.key === 'Enter') confirmOddlyID(); });
+  OID.onChange(s => { if (s.signedIn) { const em = document.getElementById('oddlyEmail'); if (em && !em.value) em.value = s.email || ''; code.hidden = true; btn.textContent = 'Continue'; } });
+})();
+confirmOddlyID = function () {
+  const OID = window.OddlyAccount && window.OddlyAccount.configured ? window.OddlyAccount : null;
+  const em = document.getElementById('oddlyEmail'), e = em.value.trim();
+  if (!OID) { if (e) ACCOUNT.signIn(e); return _confirmOddlyID.apply(this, arguments); }
+  if (OID.state().signedIn) { if (!e) em.value = OID.state().email || ''; return _confirmOddlyID.apply(this, arguments); }
+  if (!e) { showDI('Enter your email, or tap Skip for Now', 2000); return; }
+  const code = document.getElementById('oddlyPass'), btn = document.querySelector('[onclick="confirmOddlyID()"]');
+  btn.disabled = true;
+  if (setupCodeFor !== e) {
+    OID.sendCode(e).then(() => { setupCodeFor = e; code.hidden = false; code.value = ''; code.focus(); btn.textContent = 'Sign In'; btn.disabled = false; showDI('Code sent to ' + e, 2200); },
+      err => { btn.disabled = false; showDI(err.message, 2600); });
+    return;
+  }
+  OID.verifyCode(e, code.value).then(() => { btn.disabled = false; setupCodeFor = ''; showDI('Welcome, ' + OID.state().name.split(' ')[0] + '!', 2000); _confirmOddlyID(); },
+    err => { btn.disabled = false; showDI(err.message, 2600); });
+};
 // the oStore needs an Oddly ID
 const _storeInstall2 = storeInstall;
 storeInstall = function (btn) {

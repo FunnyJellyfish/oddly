@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Oddly ID — One Sign-In for Everything Oddly</title>
+<meta name="description" content="Oddly ID keeps your oVision scores, oOS notes, Oddly OS high scores and Pending Victory record in the Oddly Cloud.">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="/oddly-account.js" data-app="ovision oos oddlyos war"></script>
+<style>
+:root{
+  --bg:#080A14;--bg2:#0D1020;--panel:#12152B;--panel2:#181C38;--line:#242849;--line2:#323865;
+  --text:#EDEDF7;--muted:#9A9EC0;--dim:#666B92;--purple:#7B4FFF;--mint:#2EE9A5;--amber:#F5A623;--red:#FF5470;
+  --display:'Fraunces','Iowan Old Style','Georgia',serif;
+  --mono:'JetBrains Mono',ui-monospace,'SF Mono','Menlo',monospace;
+  --body:'Space Grotesk','Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--text);font-family:var(--body);line-height:1.55;-webkit-font-smoothing:antialiased;min-height:100vh;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(900px 500px at 12% -5%,rgba(123,79,255,.22),transparent 60%),radial-gradient(800px 500px at 100% 8%,rgba(46,233,165,.10),transparent 60%)}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--mint);outline-offset:3px;border-radius:6px}
+.wrap{width:min(760px,100% - 40px);margin-inline:auto;position:relative;z-index:1}
+.eyebrow{font-family:var(--mono);font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--amber)}
+
+.topbar{position:sticky;top:0;z-index:50;background:rgba(8,10,20,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.topbar .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;gap:16px;width:min(1180px,100% - 40px)}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:700;font-size:1.28rem;text-decoration:none}
+.logo svg{width:30px;height:30px;flex:none}
+.logo small{font-family:var(--mono);font-weight:500;font-size:.62rem;letter-spacing:.14em;color:var(--dim);margin-left:1px}
+.pill{font-family:var(--mono);font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;color:var(--amber);border:1px solid rgba(245,166,35,.4);padding:6px 11px;border-radius:999px;white-space:nowrap;background:rgba(245,166,35,.07)}
+
+.hero{padding:64px 0 28px}
+.hero h1{font-family:var(--display);font-weight:700;font-size:clamp(2.2rem,6vw,3.4rem);line-height:1.05;letter-spacing:-.01em;margin:14px 0 14px}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--purple),var(--mint));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--muted);font-size:1.08rem;max-width:58ch}
+
+.card{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:22px;padding:26px;margin:18px 0}
+.card h2{font-family:var(--display);font-weight:600;font-size:1.4rem;margin-bottom:6px}
+.card .sub{color:var(--muted);font-size:.95rem;margin-bottom:18px}
+.field{display:block;width:100%;background:var(--bg);border:1px solid var(--line2);border-radius:14px;padding:14px 16px;font:500 1.05rem var(--body);color:var(--text);outline:none}
+.field:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(123,79,255,.25)}
+.code{font-family:var(--mono);letter-spacing:.35em;text-align:center;font-size:1.4rem}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:13px 20px;border-radius:999px;font-weight:600;font-size:.98rem;transition:transform .12s,background .15s,opacity .15s;white-space:nowrap}
+.btn:active{transform:translateY(1px) scale(.99)}
+.btn[disabled]{opacity:.5;cursor:default}
+.btn-primary{background:var(--mint);color:#04140D;box-shadow:0 8px 28px -10px rgba(46,233,165,.7)}
+.btn-ghost{border:1px solid var(--line2);color:var(--text)}
+.btn-ghost:hover{background:rgba(255,255,255,.05)}
+.btn-danger{border:1px solid rgba(255,84,112,.45);color:var(--red)}
+.btn-danger:hover{background:rgba(255,84,112,.08)}
+.btn-wide{width:100%}
+.or{display:flex;align-items:center;gap:12px;color:var(--dim);font-family:var(--mono);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;margin:16px 0}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.fine{color:var(--dim);font-size:.82rem;margin-top:14px}
+.msg{min-height:1.4em;margin-top:12px;font-size:.92rem;color:var(--muted)}
+.msg.err{color:var(--red)}
+.msg.ok{color:var(--mint)}
+.stack>*+*{margin-top:12px}
+.link{color:var(--muted);text-decoration:underline;text-underline-offset:3px;font-size:.9rem}
+
+.me{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.avatar{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;font-size:42px;flex:none;box-shadow:0 10px 30px rgba(0,0,0,.35);transition:transform .15s}
+.avatar:hover{transform:scale(1.04)}
+.me .who{flex:1;min-width:200px}
+.me .name{font-family:var(--display);font-weight:700;font-size:1.7rem;line-height:1.1}
+.me .email{color:var(--muted);font-size:.95rem;word-break:break-all}
+.me .since{font-family:var(--mono);font-size:.68rem;letter-spacing:.1em;color:var(--dim);text-transform:uppercase;margin-top:4px}
+.swatches{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.swatches button{width:30px;height:30px;border-radius:50%;border:2px solid transparent}
+.swatches button[aria-pressed="true"]{border-color:var(--text)}
+.emojis{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.emojis button{width:40px;height:40px;border-radius:12px;font-size:22px;border:1px solid var(--line)}
+.emojis button[aria-pressed="true"]{border-color:var(--mint);background:rgba(46,233,165,.08)}
+
+.saves{list-style:none;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.saves li{display:grid;grid-template-columns:1fr auto;gap:2px 14px;padding:14px 16px;border-top:1px solid var(--line)}
+.saves li:first-child{border-top:0}
+.saves b{font-weight:600}
+.saves .when{color:var(--muted);font-size:.86rem;grid-column:1}
+.saves .size{font-family:var(--mono);font-size:.78rem;color:var(--dim);grid-row:1/3;grid-column:2;align-self:center;text-align:right}
+.saves a{color:var(--mint);text-decoration:none;font-size:.86rem}
+
+.off{border-color:rgba(245,166,35,.35)}
+.off h2{color:var(--amber)}
+details{margin-top:6px}
+summary{cursor:pointer;color:var(--muted);font-size:.92rem}
+footer{color:var(--dim);font-size:.82rem;padding:30px 0 60px;text-align:center}
+footer a{color:var(--muted)}
+[hidden]{display:none!important}
+@media(max-width:520px){.card{padding:20px;border-radius:18px}.pill{display:none}.hero{padding-top:40px}}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a href="/" class="logo" aria-label="Oddly, Inc. home">
+      <svg viewBox="-128 -128 256 256" aria-hidden="true"><g fill="none" stroke-width="18" stroke-linecap="round"><path stroke="#7B4FFF" d="M96.59 25.88A100 100 0 0 1 -96.59 25.88 M-96.59 -25.88A100 100 0 0 1 96.59 -25.88"/><path stroke="#2EE9A5" d="M-21.13 50.75A50 56 0 0 1 -21.13 -50.75 M21.13 -50.75A50 56 0 0 1 21.13 50.75"/></g></svg>
+      <span>Oddly<small>, INC.</small></span>
+    </a>
+    <span class="pill">Certification: Pending</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="eyebrow">Oddly ID · Oddly Cloud</div>
+    <h1>One sign-in for <em>everything Oddly.</em></h1>
+    <p>Your oVision UnPro scores, oOS notes, Oddly OS high scores and Pending Victory record, kept in the Oddly Cloud and waiting on every device you sign in on. It is a real cloud this time. We checked.</p>
+  </section>
+
+  <!-- Not switched on yet -->
+  <section class="card off" id="viewOff" hidden>
+    <h2>Oddly ID is not switched on yet.</h2>
+    <p class="sub">Stephen Stubborn is still approving the servers personally. Until then, everything you save stays right here in this browser, exactly like before.</p>
+  </section>
+
+  <!-- Loading -->
+  <section class="card" id="viewLoading">
+    <p class="sub" style="margin:0">Finding your Oddly ID…</p>
+  </section>
+
+  <!-- Signed out: email → code -->
+  <section class="card" id="viewIn" hidden>
+    <div id="stepEmail" class="stack">
+      <h2>Sign in or make an Oddly ID</h2>
+      <p class="sub">We email you a code. No passwords. Stephen Stubborn tried passwords once and has not recovered.</p>
+      <form id="formEmail" class="stack" novalidate>
+        <label for="email" class="eyebrow" style="color:var(--muted)">Email</label>
+        <input id="email" class="field" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" required>
+        <button class="btn btn-primary btn-wide" id="sendBtn" type="submit">Email me a code</button>
+      </form>
+      <div id="googleWrap">
+        <div class="or">or</div>
+        <button class="btn btn-ghost btn-wide" id="googleBtn" type="button">
+          <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+          Continue with Google
+        </button>
+      </div>
+    </div>
+    <div id="stepCode" class="stack" hidden>
+      <h2>Check your email</h2>
+      <p class="sub">We sent a code to <b id="sentTo"></b>. Type it here, or tap the link in the email on this device.</p>
+      <form id="formCode" class="stack" novalidate>
+        <input id="code" class="field code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="••••••" required>
+        <button class="btn btn-primary btn-wide" id="verifyBtn" type="submit">Sign in</button>
+      </form>
+      <div class="row" style="justify-content:space-between">
+        <button class="link" id="backBtn" type="button">Use a different email</button>
+        <button class="link" id="resendBtn" type="button">Send a new code</button>
+      </div>
+    </div>
+    <p class="msg" id="msgIn" role="status" aria-live="polite"></p>
+  </section>
+
+  <!-- Signed in -->
+  <section id="viewMe" hidden>
+    <div class="card">
+      <div class="me">
+        <button class="avatar" id="avatar" type="button" aria-label="Change your avatar"></button>
+        <div class="who">
+          <div class="name" id="meName"></div>
+          <div class="email" id="meEmail"></div>
+          <div class="since" id="meSince"></div>
+        </div>
+      </div>
+      <details id="editMe">
+        <summary>Change your name, avatar or color</summary>
+        <form id="formName" class="row" style="margin-top:14px" novalidate>
+          <input id="nameIn" class="field" style="flex:1;min-width:180px" maxlength="40" placeholder="Your name" autocomplete="nickname">
+          <button class="btn btn-ghost" type="submit">Save name</button>
+        </form>
+        <div class="emojis" id="emojis" role="group" aria-label="Avatar"></div>
+        <div class="swatches" id="swatches" role="group" aria-label="Color"></div>
+      </details>
+      <p class="msg" id="msgMe" role="status" aria-live="polite"></p>
+    </div>
+
+    <div class="card">
+      <h2>Your saves in the Oddly Cloud</h2>
+      <p class="sub">Apps back up by themselves a few seconds after you save, whenever you are signed in and online.</p>
+      <ul class="saves" id="savesList"></ul>
+      <div class="row" style="margin-top:16px">
+        <button class="btn btn-primary" id="syncBtn" type="button">Back up now</button>
+        <button class="btn btn-ghost" id="dlBtn" type="button">Download my data (.txt)</button>
+        <button class="btn btn-ghost" id="outBtn" type="button">Sign out</button>
+      </div>
+      <p class="msg" id="msgSaves" role="status" aria-live="polite"></p>
+    </div>
+
+    <div class="card">
+      <h2>Delete things</h2>
+      <p class="sub">Nothing here can be undone, not even by Stephen Stupid, who has a law degree.</p>
+      <div class="row">
+        <button class="btn btn-danger" id="delSavesBtn" type="button">Delete my cloud saves</button>
+        <button class="btn btn-danger" id="delAcctBtn" type="button">Delete my Oddly ID</button>
+      </div>
+      <p class="fine">Deleting signs you out on this device. Saves already on this device stay on it, and would back up again if you signed in here.</p>
+      <p class="msg" id="msgDel" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>What Oddly ID keeps</h2>
+    <p class="sub" style="margin-bottom:10px">Your email, the name, avatar and color you pick, and the saves from Oddly apps: scores, notes, settings and progress.</p>
+    <p class="sub" style="margin-bottom:10px">It never keeps passwords, passcodes, screen locks, API keys or photos, and headset setup like cameras and calibration stays on each device.</p>
+    <p class="sub" style="margin:0">Your data is stored with Supabase. You can download it or delete it on this page any time.</p>
+  </section>
+</main>
+
+<footer class="wrap">This is not a bug. — Oddly, Inc. · <a href="/">Back to oddly-inc.com</a></footer>
+
+<script>
+(() => {
+  const A = window.OddlyAccount;
+  A.reloadOnRestore = false; // nothing is running on this page
+  const $ = id => document.getElementById(id);
+  const show = (id, on) => { $(id).hidden = !on; };
+  const say = (id, text, kind) => { const el = $(id); el.textContent = text || ''; el.className = 'msg' + (kind ? ' ' + kind : ''); };
+  const busy = (btn, on, label) => { if (on) { btn.dataset.label = btn.textContent; btn.textContent = label || 'One moment…'; btn.disabled = true; } else { if (btn.dataset.label) btn.innerHTML = btn.dataset.label; btn.disabled = false; } };
+  const AVATARS = ['🙂', '😎', '🤖', '🦆', '🚗', '🚀', '🐙', '🌀', '👽', '🧠', '🎩', '🃏'];
+  const COLORS = ['#7B4FFF', '#2EE9A5', '#FF375F', '#F5A623', '#0A84FF', '#E9B949', '#666B92'];
+  const when = iso => iso ? new Date(iso).toLocaleString([], { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : null;
+  const kb = n => n < 1024 ? n + ' B' : (n / 1024).toFixed(1) + ' KB';
+  let email = '';
+  try { email = sessionStorage.getItem('oddly-id-email') || ''; } catch (e) {}
+
+  if (!A.googleEnabled) show('googleWrap', false);
+
+  function paint(s) {
+    show('viewOff', !s.configured);
+    show('viewLoading', s.configured && !s.ready);
+    show('viewIn', s.configured && s.ready && !s.signedIn);
+    show('viewMe', s.configured && s.ready && s.signedIn);
+    if (!s.signedIn) return;
+    $('avatar').textContent = s.avatar; $('avatar').style.background = s.color;
+    $('meName').textContent = s.name; $('meEmail').textContent = s.email || '';
+    $('meSince').textContent = s.since ? 'Oddly ID since ' + s.since : '';
+    if (document.activeElement !== $('nameIn')) $('nameIn').value = s.name || '';
+    $('emojis').innerHTML = ''; AVATARS.forEach(e => { const b = document.createElement('button'); b.type = 'button'; b.textContent = e; b.setAttribute('aria-pressed', String(e === s.avatar)); b.onclick = () => saveProfile({ avatar: e }); $('emojis').appendChild(b); });
+    $('swatches').innerHTML = ''; COLORS.forEach(c => { const b = document.createElement('button'); b.type = 'button'; b.style.background = c; b.setAttribute('aria-label', 'Color ' + c); b.setAttribute('aria-pressed', String(c.toLowerCase() === String(s.color).toLowerCase())); b.onclick = () => saveProfile({ color: c }); $('swatches').appendChild(b); });
+    if (s.error) say('msgSaves', s.error, 'err');
+    if (!s.busy && (wasBusy || Date.now() - listedAt > 1500)) listSaves(wasBusy);
+    wasBusy = s.busy;
+  }
+
+  let listing = null, listedAt = 0, again = false, wasBusy = false;
+  async function listSaves(fresh) {
+    if (listing) { if (fresh) again = true; return listing; }
+    listedAt = Date.now();
+    listing = (async () => {
+      const ul = $('savesList');
+      try {
+        const rows = await A.listSaves(), byApp = Object.fromEntries(rows.map(r => [r.app, r]));
+        ul.innerHTML = '';
+        Object.entries(A.apps).forEach(([id, info]) => {
+          const r = byApp[id], local = A.localSize(id), li = document.createElement('li');
+          const b = document.createElement('b'); b.textContent = info.label;
+          const w = document.createElement('span'); w.className = 'when';
+          w.textContent = r ? 'Backed up ' + when(r.updated_at) : (local > 2 ? 'On this device, not backed up yet' : 'Nothing saved yet');
+          const z = document.createElement('span'); z.className = 'size'; z.textContent = r ? kb(r.size) : '—';
+          li.append(b, z, w);
+          const skipped = A.skipped(id);
+          if (skipped.length) { const n = document.createElement('span'); n.className = 'when'; n.textContent = skipped.length + ' save' + (skipped.length > 1 ? 's are' : ' is') + ' too big to back up and stay' + (skipped.length > 1 ? '' : 's') + ' on this device.'; li.append(n); }
+          if (!r && local <= 2) { const a = document.createElement('a'); a.href = info.page; a.textContent = 'Open ' + info.label + ' →'; a.className = 'when'; li.append(a); }
+          ul.appendChild(li);
+        });
+      } catch (e) { say('msgSaves', e.message, 'err'); }
+    })().finally(() => { listing = null; if (again) { again = false; listSaves(); } });
+    return listing;
+  }
+
+  async function saveProfile(p) {
+    try { await A.updateProfile(p); say('msgMe', 'Saved.', 'ok'); } catch (e) { say('msgMe', e.message, 'err'); }
+  }
+
+  function stepCode(on) { show('stepEmail', !on); show('stepCode', on); $('sentTo').textContent = email; if (on) setTimeout(() => $('code').focus(), 50); }
+
+  async function send(btn) {
+    email = $('email').value.trim() || email;
+    busy(btn, true, 'Sending…'); say('msgIn', '');
+    try {
+      await A.sendCode(email);
+      try { sessionStorage.setItem('oddly-id-email', email); } catch (e) {}
+      stepCode(true); say('msgIn', 'Code sent. It can take a minute to arrive.', 'ok');
+    } catch (e) { say('msgIn', e.message, 'err'); }
+    busy(btn, false);
+  }
+
+  $('formEmail').addEventListener('submit', e => { e.preventDefault(); send($('sendBtn')); });
+  $('resendBtn').addEventListener('click', () => send($('resendBtn')));
+  $('backBtn').addEventListener('click', () => { stepCode(false); say('msgIn', ''); $('email').value = email; $('email').focus(); });
+  $('formCode').addEventListener('submit', async e => {
+    e.preventDefault(); const btn = $('verifyBtn');
+    busy(btn, true, 'Checking…'); say('msgIn', '');
+    try { await A.verifyCode(email, $('code').value); $('code').value = ''; stepCode(false); try { sessionStorage.removeItem('oddly-id-email'); } catch (e) {} }
+    catch (e2) { say('msgIn', e2.message, 'err'); }
+    busy(btn, false);
+  });
+  $('code').addEventListener('input', () => { const v = $('code').value.replace(/\D/g, ''); if ($('code').value !== v) $('code').value = v; });
+  $('googleBtn').addEventListener('click', async () => { try { await A.signInWithGoogle(); } catch (e) { say('msgIn', e.message, 'err'); } });
+
+  $('avatar').addEventListener('click', () => { const s = A.state(); saveProfile({ avatar: AVATARS[(AVATARS.indexOf(s.avatar) + 1) % AVATARS.length] }); });
+  $('formName').addEventListener('submit', e => { e.preventDefault(); const v = $('nameIn').value.trim(); if (!v) { say('msgMe', 'Pick a name. Any name. Stephen Stubborn suggests "Stephen".', 'err'); return; } saveProfile({ name: v }); });
+
+  $('syncBtn').addEventListener('click', async () => {
+    const btn = $('syncBtn'); busy(btn, true, 'Backing up…'); say('msgSaves', '');
+    try { await A.syncNow(); const s = A.state(); if (s.error) say('msgSaves', s.error, 'err'); else say('msgSaves', 'Everything on this device is backed up.', 'ok'); await listSaves(); }
+    catch (e) { say('msgSaves', e.message, 'err'); }
+    busy(btn, false);
+  });
+  $('dlBtn').addEventListener('click', async () => {
+    try {
+      const s = A.state(), rows = await A.listSaves();
+      const lines = ['Oddly ID · your data', 'Email: ' + s.email, 'Name: ' + s.name, 'Avatar: ' + s.avatar + '  Color: ' + s.color, 'Downloaded: ' + new Date().toISOString(), ''];
+      rows.forEach(r => { lines.push('══ ' + r.label + ' · backed up ' + r.updated_at + ' ══'); Object.keys(r.data || {}).sort().forEach(k => lines.push(k + ' = ' + r.data[k])); lines.push(''); });
+      if (!rows.length) lines.push('No saves in the Oddly Cloud yet.');
+      const url = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/plain' })), a = document.createElement('a');
+      a.href = url; a.download = 'oddly-id-data.txt'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
+    } catch (e) { say('msgSaves', e.message, 'err'); }
+  });
+  $('outBtn').addEventListener('click', async () => { await A.signOut(); say('msgIn', 'Signed out. Your saves stay on this device.', 'ok'); });
+  $('delSavesBtn').addEventListener('click', async () => {
+    if (!confirm('Delete every save in your Oddly Cloud? Your Oddly ID stays, and you will be signed out on this device.')) return;
+    try { await A.deleteCloudSaves(); say('msgIn', 'Your cloud saves are deleted.', 'ok'); } catch (e) { say('msgDel', e.message, 'err'); }
+  });
+  $('delAcctBtn').addEventListener('click', async () => {
+    if (!confirm('Delete your Oddly ID and everything in your Oddly Cloud? This cannot be undone.')) return;
+    if (prompt('Type DELETE to delete your Oddly ID.') !== 'DELETE') return;
+    try { await A.deleteAccount(); say('msgIn', 'Your Oddly ID is deleted. Stephen Stubborn is taking it well.', 'ok'); } catch (e) { say('msgDel', e.message, 'err'); }
+  });
+
+  if (email && A.configured) { $('email').value = email; }
+  A.onChange(paint);
+})();
+</script>
+</body>
+</html>

@@ -69,6 +69,9 @@ These are phone-sized apps that open on their own or inside oOS 2.0. Adding `?oo
 ### Other files
 
 - `index.html`: the homepage.
+- `account.html`: Oddly ID, the account page (sign in, your saves, download or delete your data).
+- `oddly-account.js`: the Oddly ID script that pages load to sign in and back up their saves.
+- `supabase/schema.sql` and `supabase/SETUP.md`: the Oddly ID database and how to switch it on.
 - `404.html`: the "Page Decommissioned" page.
 - `lorem.html`: Lorem Ipsum (served at lorem.oddly-inc.com).
 - `book.pdf`: The Oddly Book.
@@ -110,7 +113,13 @@ The site is hosted on [Vercel](https://vercel.com) as a static site and deploys 
 
 ## Saved data
 
-Several pages remember things in your browser's `localStorage`: oSiri's one prompt, the oPhone passcode and setup, Oddly OS users and high scores, the Roadster's paint color, and app settings. Nothing is sent to a server, except ideas from the "Message Stephen Stubborn, Literally" form, which go to a Google Form (below). To start fresh, open a private window or clear the site data for oddly-inc.com.
+Several pages remember things in your browser's `localStorage`: oSiri's one prompt, the oPhone passcode and setup, Oddly OS users and high scores, the Roadster's paint color, and app settings. Ideas from the "Message Stephen Stubborn, Literally" form go to a Google Form (below). To start fresh, open a private window or clear the site data for oddly-inc.com.
+
+### Oddly ID
+
+Oddly ID is one sign-in for the whole site. When someone is signed in, `oddly-account.js` copies the saves of oVision UnPro, oOS 2.0, Oddly OS and Pending Victory to their account (a Supabase database) and brings them back on other devices. Apps keep saving to the browser as before; the script notices those saves and backs them up a few seconds later. Passwords, passcodes, screen locks, API keys and headset setup never leave the device. oOS's Oddly Account and oCloud use the real Oddly ID once it is switched on.
+
+Until `CONFIG` in `oddly-account.js` has a Supabase project URL and key, Oddly ID is off and nothing is sent anywhere. [`supabase/SETUP.md`](supabase/SETUP.md) has the steps to switch it on.
 
 ## Message Stephen Stubborn email
 
