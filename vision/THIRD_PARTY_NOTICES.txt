@@ -157,3 +157,15 @@ oVision source code is published on GitHub.
      Source:   https://huggingface.co/google/owlvit-base-patch32
    License:  Apache License 2.0
              https://www.apache.org/licenses/LICENSE-2.0
+
+
+15. Talk Recap ears and writer (optional one-time downloads)
+   Moonshine Base speech recognition, by Useful Sensors, MIT License, as the
+     ONNX copy onnx-community/moonshine-base-ONNX from huggingface.co, run by
+     Transformers.js 3.8.1 (see item 14)
+     Source:   https://github.com/usefulsensors/moonshine
+   LFM2.5-350M, by Liquid AI, under the LFM Open License v1.0 ("lfm1.0"),
+     as the GGUF copy LiquidAI/LFM2.5-350M-GGUF from huggingface.co, run by
+     wllama (see item 12)
+     Source:   https://huggingface.co/LiquidAI/LFM2.5-350M
+     License:  https://huggingface.co/LiquidAI/LFM2.5-350M/blob/main/LICENSE
