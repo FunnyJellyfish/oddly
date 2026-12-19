@@ -1,7 +1,7 @@
 /* oVision UnPro offline worker.
    The app itself: fetched fresh when you're online (so updates arrive), served from storage when you're not.
    Hand tracking, fonts and everything else: kept after the first download and served from storage after that. */
-const VERSION = 'ovision-2.8r';
+const VERSION = 'ovision-2.8s';
 const KEEP = 'ovmodels';                // the new-user download's small AI models (hands, faces, objects): never cleared by an update
 const SHELL = ['./ovision.html', './war.html', './APP_MAKER_GUIDE.txt', './app/', './cannon-es.js', './cube-worker.js', './hand-worker.js', './track-worker.js', './face-worker.js', './find-worker.js', './llm-worker.js', './recap-worker.js', './recap-worklet.js', './masks/stephen-stubborn.webp', './masks/stephen-stupid.webp', './masks/vincenzo.webp', './masks/practice.jpg', './alva_ar.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 const MP = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
@@ -40,6 +40,17 @@ self.addEventListener('fetch', e => {
   if (url.protocol !== 'https:' && url.protocol !== 'http:') return;
   // the smart brain's model files are large and already saved by the model loader itself
   if (/(^|\.)huggingface\.co$|(^|\.)hf\.co$|raw\.githubusercontent\.com$/.test(url.hostname)) return;
+  // Oddly ID talks to the Oddly Cloud live; never answer it from storage
+  if (/(^|\.)supabase\.(co|in)$/.test(url.hostname)) return;
+  // the Oddly ID script: fresh when online, the saved copy when not
+  if (url.origin === location.origin && url.pathname === '/oddly-account.js') {
+    e.respondWith((async () => {
+      const c = await caches.open(VERSION);
+      try { const r = await fetch(req, { cache: 'no-cache' }); if (r.ok) c.put(req, r.clone()); return r; }
+      catch { return (await c.match(req, { ignoreSearch: true })) || new Response('', { status: 504 }); }
+    })());
+    return;
+  }
   const isApp = req.mode === 'navigate' || (url.origin === location.origin && url.pathname.endsWith('.html'));
   if (isApp) {
     // each page is saved under its own name (war.html used to overwrite the saved ovision.html)

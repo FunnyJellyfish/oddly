@@ -6,6 +6,7 @@
 <meta name="color-scheme" content="dark">
 <title>Oddly, Inc. — Technology, Independently Invented</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
+<script src="/oddly-account.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700;9..144,900&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -69,6 +70,9 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .nav{display:flex;gap:6px}
 .nav a{padding:8px 14px;border-radius:999px;font-size:.88rem;color:var(--muted);transition:color .15s,background .15s}
 .nav a:hover{color:var(--text);background:rgba(255,255,255,.06)}
+.top-right{display:flex;align-items:center;gap:10px}
+.idbtn{font-size:.86rem;font-weight:600;padding:7px 14px;border-radius:999px;border:1px solid var(--line2);color:var(--text);white-space:nowrap;transition:background .15s,border-color .15s}
+.idbtn:hover{background:rgba(255,255,255,.06);border-color:var(--purple)}
 .pill{
   font-family:var(--mono);font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;
   color:var(--amber);border:1px solid rgba(245,166,35,.4);padding:6px 11px;border-radius:999px;white-space:nowrap;
@@ -415,6 +419,7 @@ a.pending:hover{transform:none!important;box-shadow:none!important}
   .foot-grid{grid-template-columns:1fr}
   .logo small{display:none}
 }
+@media (max-width:440px){.top-right .pill{display:none}}
 </style>
 </head>
 <body>
@@ -432,7 +437,10 @@ a.pending:hover{transform:none!important;box-shadow:none!important}
       <a href="#leadership">Leadership</a>
       <a href="#contact">Contact</a>
     </nav>
-    <span class="pill">Certification: Pending</span>
+    <div class="top-right">
+      <span class="pill">Certification: Pending</span>
+      <a class="idbtn" href="account.html" data-oddly-id>Oddly ID</a>
+    </div>
   </div>
 </header>
 

@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Oddly OS</title>
+<script src="/oddly-account.js" data-app="oddlyos"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;}
 :root{
@@ -1383,6 +1384,13 @@ function settingsApp(body){
   const apiKey=localStorage.getItem('oddly_api')||'';
   body.innerHTML=`
   <div class="set-wrap">
+    <div class="set-sec" id="oid-sec" hidden>
+      <h3>Oddly ID</h3>
+      <div class="set-row">
+        <div><div class="set-label" id="oid-lbl">Oddly ID</div><div class="set-sub" id="oid-sub"></div></div>
+        <div class="set-ctrl"><button class="pill-btn" id="oid-sync" hidden>Back Up Now</button><button class="pill-btn active" id="oid-open">Sign In</button></div>
+      </div>
+    </div>
     <div class="set-sec">
       <h3>Appearance</h3>
       <div class="set-row">
@@ -1438,6 +1446,20 @@ function settingsApp(body){
       notify('Settings','Wallpaper updated!','cyan');
     });
   });
+  // Oddly ID: back up notes, wallpaper, apps and high scores (oddly-account.js)
+  const OID=window.OddlyAccount;
+  if(OID&&OID.configured){
+    body.querySelector('#oid-sec').hidden=false;
+    const off=OID.onChange(s=>{
+      if(!body.isConnected){off&&off();return;}
+      body.querySelector('#oid-lbl').textContent=s.signedIn?(s.avatar+' '+s.name):'Not signed in';
+      body.querySelector('#oid-sub').textContent=s.error?s.error:s.signedIn?('Notes, wallpaper, apps and high scores back up to the Oddly Cloud'+(OID.lastSync('oddlyos')?' · last '+new Date(OID.lastSync('oddlyos')).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'')+'.'):'Sign in to keep your notes and high scores on every computer.';
+      body.querySelector('#oid-open').textContent=s.signedIn?'Manage':'Sign In';
+      body.querySelector('#oid-sync').hidden=!s.signedIn;
+    });
+    body.querySelector('#oid-open').addEventListener('click',()=>{sfx.click();window.open(OID.accountPage,'_blank','noopener');});
+    body.querySelector('#oid-sync').addEventListener('click',()=>{sfx.click();OID.syncNow('oddlyos').then(()=>notify('Oddly ID','Backed up to the Oddly Cloud.','green'),e=>notify('Oddly ID',e.message,'red'));});
+  }
   body.querySelector('#api-save').addEventListener('click',()=>{
     sfx.click();const k=body.querySelector('#api-key-in').value.trim();
     localStorage.setItem('oddly_api',k);notify('Settings','API key saved.','green');
