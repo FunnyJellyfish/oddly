@@ -770,6 +770,30 @@ body.mcplay .ghud{display:block}
 .fkdbox.l3{border-color:#35e06f}.fkdbox.l3 i{background:#35e06f}.fkdbox.l2{border-color:#ffd54a}.fkdbox.l2 i{background:#ffd54a}
 .fkdbox.l1{border-color:#ff4d5e;border-style:dashed}.fkdbox.l1 i{background:#ff4d5e;color:#fff}
 .fktut .fkmic{margin:4px auto 10px;justify-content:center}
+/* Talk Recap */
+.rclogo{font:800 40px var(--body)}.rclogo i{color:#ff6fa3;font-style:normal}.rclogo.sm{font-size:28px;margin-top:10px}
+.rcdl1{display:block;margin-top:8px;font-size:14px;color:#ffd54a}.rcdl1 b{color:#ffd54a}
+.rclvl{width:70px;height:8px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden}.rclvl i{display:block;height:100%;width:0;background:#ff6fa3;border-radius:4px;transition:width .12s}
+.rclines{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;margin:8px 0 10px;padding:10px 14px;border-radius:18px;background:rgba(255,255,255,.06);overflow:hidden}
+.rcline{font-size:20px;line-height:1.3;color:#fff;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.rcline.int{color:rgba(255,255,255,.55);font-style:italic}
+.rcline:last-child{font-size:22px}
+.rcwait{height:48px;display:flex;align-items:center;font:600 16px var(--mono);color:#ff6fa3}
+.btnp.armed{background:#ff5a5a;color:#fff}.btnp.done{background:rgba(46,233,165,.2);box-shadow:inset 0 0 0 1.5px var(--mint)}
+.rcdemo{display:flex;align-items:center;justify-content:center;gap:12px;margin:18px auto 0}.rcdemo>span{font-size:26px;color:var(--dim)}
+.rcdt,.rcdl{display:flex;flex-direction:column;gap:6px;width:230px;padding:12px;border-radius:14px;text-align:left}
+.rcdt{background:rgba(255,255,255,.07)}.rcdt i{font-size:14px;color:rgba(255,255,255,.8)}.rcdl{background:rgba(255,111,163,.16);box-shadow:inset 0 0 0 1.5px rgba(255,111,163,.5)}.rcdl b{font-size:15px;font-weight:600}
+.rcwriting{gap:4px}.rcspin{width:46px;height:46px;margin:0 auto;border-radius:50%;border:4px solid rgba(255,255,255,.15);border-top-color:#ff6fa3;animation:rcspin 1s linear infinite}
+@keyframes rcspin{to{transform:rotate(360deg)}}
+.rcprev{display:flex;flex-direction:column;gap:6px;width:460px;margin:14px auto 0;min-height:120px;text-align:left}
+.rcdone,.rcpast{flex:1;display:flex;flex-direction:column;min-height:0;text-align:left}.rcpast h2{margin:4px 0 12px;font:700 26px var(--body);text-align:center}
+.rchead{display:flex;align-items:baseline;gap:12px;padding:0 6px 8px}.rchead b{font:700 26px var(--body)}.rchead small{font-size:14px;color:var(--dim)}
+.rctodos{flex:1;min-height:0;display:flex;flex-direction:column;gap:7px;overflow:hidden}
+.rctodo{display:flex;gap:10px;align-items:flex-start;padding:8px 14px;border-radius:14px;background:rgba(255,255,255,.07);font-size:17px;line-height:1.3}
+.rctodo i{font-style:normal;color:#ff6fa3}.rctodo span{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.rcmore{padding:2px 14px;font-size:14px;color:var(--dim)}
+.rcdone .gs-btns,.rcpast .gs-btns{margin-top:10px}
+.rcrows{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;overflow:hidden}
+.rcrow{padding:9px 16px;border-radius:16px;background:rgba(255,255,255,.07)}.rcrow b{display:block;font-size:19px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rcrow small{display:block;margin-top:2px;font-size:14px;color:var(--dim)}
 /* Sticky Notes */
 .snlogo{font:800 40px var(--body)}.snlogo i{color:#ffc94a;font-style:normal}
 .sntogs{display:flex;gap:10px;justify-content:center;margin:12px 0 0}
@@ -874,7 +898,7 @@ body.mcplay .ghud{display:block}
 .uman button{padding:6px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.08);color:#fff;font:500 12.5px var(--body)}.uman button.warn{color:#ff8c8c;border-color:rgba(255,120,120,.4)}
 #setup .uman p{margin:6px 2px 0;font-size:12px;max-width:none}
 .ubrain{margin-top:10px;padding:10px 14px;border-radius:14px;background:rgba(123,79,255,.16);font-size:13.5px;text-align:left}.ubrain.ok{background:rgba(46,233,165,.14)}.ubrain.bad{background:rgba(255,120,80,.16)}
-.ubrain small{display:block;color:var(--dim);margin-top:3px}.ubar{display:block;height:6px;border-radius:3px;background:rgba(255,255,255,.12);margin-top:7px;overflow:hidden}.ubar i{display:block;height:100%;background:linear-gradient(90deg,#ff4fd8,#7b4fff,#2ee9ff);transition:width .3s}
+.ubrain small{display:block;color:var(--dim);margin-top:3px}.ucur{display:block;color:#cfc2ff}.ucur:empty{display:none}.ubar{display:block;height:6px;border-radius:3px;background:rgba(255,255,255,.12);margin-top:7px;overflow:hidden}.ubar i{display:block;height:100%;background:linear-gradient(90deg,#ff4fd8,#7b4fff,#2ee9ff);transition:width .3s}
 #newuser{position:fixed;inset:0;z-index:40;display:flex;overflow-y:auto;background:radial-gradient(ellipse at 50% 20%,#30285a,var(--navy) 70%);padding:20px max(20px,env(safe-area-inset-right)) 20px max(20px,env(safe-area-inset-left))}#newuser[hidden]{display:none}
 .nucard{margin:auto;width:100%;max-width:520px;text-align:center;color:#fff;font-family:var(--body)}
 .nucard .logo{width:64px;height:64px;border-radius:18px}.nucard h1{font:650 32px/1.1 var(--disp);margin:10px 0 0}.nucard p{color:var(--dim);margin:10px auto 0;font-size:14.5px}.nucard .nunote{color:var(--mint)}
@@ -972,9 +996,9 @@ body.mcplay .ghud{display:block}
   if (!ls) { window.OVU = null; return; }
   const P = Storage.prototype, raw = { get: P.getItem, set: P.setItem, rm: P.removeItem, key: P.key };
   const REG = 'ov-users';
-  const SHARED = /^(ov-users|ollm|ovision-hw-done|ovision-cam-chosen|ovision-autovr|ovision-finder)$/;
+  const SHARED = /^(ov-users|ollm|ovision-hw-done|ovision-cam-chosen|ovision-autovr|ovision-finder|ovision-brains)$/;
   // the first user's keys have no prefix, and other pages on this website share the storage: only oVision's own get wiped
-  const MINE = /^(ovision|otheater|oweb-|osiri|ovapp:|opet|states-tut|escape-best|rd-|dino$|bp-|war-vr|focus$|airdraw|build-|ocube|egghop|gesture-says|couchcannon|moneycraft-|otranslate|ovwar:|friendmasks|stickynotes$|findkeys)/;
+  const MINE = /^(ovision|otheater|oweb-|osiri|ovapp:|opet|states-tut|escape-best|rd-|dino$|bp-|war-vr|focus$|airdraw|build-|ocube|egghop|gesture-says|couchcannon|moneycraft-|otranslate|ovwar:|friendmasks|stickynotes$|findkeys|talkrecap$)/;
   const DBS = ['ovision', 'otheater', 'omusic'];
   const rget = k => { try { return raw.get.call(ls, k); } catch { return null; } };
   const rset = (k, v) => { try { raw.set.call(ls, k, v); } catch {} };
@@ -1550,6 +1574,7 @@ const ICON = {
   egg: '<svg viewBox="0 0 24 24"><path d="M12 2.5c3.6 0 6.5 5.2 6.5 9.6a6.5 6.5 0 0 1-13 0C5.5 7.7 8.4 2.5 12 2.5z" fill="#fff"/><path d="M8.2 13.2l1.6 1.4 1.5-1.6 1.6 1.6 1.5-1.4 1.4 1.2" fill="none" stroke="#ff8a00" stroke-width="1.4" stroke-linejoin="round"/></svg>',
   sticky: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14v10l-6 6H5z"/><path d="M13 20v-6h6"/><path d="M8.5 8.5h7M8.5 11.5h4"/></svg>',
   fkeys: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3L21 21"/><circle cx="8.6" cy="10.5" r="1.7"/><path d="M10.3 10.5h3.6M12.6 10.5v1.6"/></svg>',
+  recap: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v10H10l-4 4v-4H4z"/><path d="M7.5 9.2l1.2 1.2 2.2-2.4"/><path d="M13 9.4h4M7.5 12.4h9.5"/></svg>',
   fmask: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6c5-2.2 11-2.2 16 0 0 7.5-3.4 13-8 13S4 13.5 4 6z"/><path d="M7.4 10.6c1-.9 2.3-.9 3.2 0M13.4 10.6c.9-.9 2.2-.9 3.2 0"/><path d="M9.4 14.8c1.7 1.1 3.5 1.1 5.2 0"/></svg>',
   transl: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h9M7.5 3v2M5 5c.6 3 2.6 5.4 5.5 6.6M10 5c-.7 3.3-3 6-6.5 7.4"/><path d="M12.5 21l4-10 4 10M14 17.5h5"/></svg>',
   gsays: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11M11 11V4a1.5 1.5 0 0 1 3 0v7M14 11V7.5a1.5 1.5 0 0 1 3 0V14a6 6 0 0 1-6 6h-.6a5 5 0 0 1-4.1-2.2L3.7 14a1.5 1.5 0 0 1 2.5-1.7L8 15"/><path d="M19.5 3.5l1.5-1M20.5 6.5h1.8" stroke-width="1.6"/></svg>',
@@ -1577,7 +1602,7 @@ const APPS = [['camera', 'Camera', 'linear-gradient(135deg,#5c5f72,#23242e)'], [
   ['music', 'oMusic', 'linear-gradient(135deg,#ff6b7a,#d41a52)'], ['envs', 'Environments', 'linear-gradient(135deg,#5ad1ff,#2f6bff)'],
   ['cal', 'Calibrate', 'linear-gradient(135deg,#9b7bff,#5a2fe0)'], ['settings', 'Settings', 'linear-gradient(135deg,#9aa0ab,#5d636e)'],
   ['about', 'About', 'linear-gradient(135deg,#2a2b48,#1b1c2e)'], ['moneycraft', 'Moneycraft', 'linear-gradient(135deg,#6fd34a,#2d8a2a)'],
-  ['defender', 'Desk Defender', 'linear-gradient(135deg,#ff5a6e,#7b1fa2)'], ['states', 'States', 'linear-gradient(135deg,#3fa9ff,#1d4fb8)'], ['theater', 'oTheater', 'linear-gradient(135deg,#ff9f43,#c0392b)'], ['web', 'oWeb', 'linear-gradient(135deg,#29c5f6,#2a5bd7)'], ['siri', 'oSiri', '#110d2f'], ['users', 'Users', 'linear-gradient(135deg,#2ee9a5,#1b8f9e)'],['solar', 'Solar System', 'linear-gradient(135deg,#1b2a6b,#6a3fbf)'], ['pet', 'oPet', 'linear-gradient(135deg,#ffb347,#ff5e7e)'], ['escape', 'Escape', 'linear-gradient(135deg,#2c3e50,#8e44ad)'], ['destroyer', 'Room Destroyer', 'linear-gradient(135deg,#ff512f,#3a1c71)'], ['dino', 'Dinosaurs', 'linear-gradient(135deg,#7bc043,#2e6b30)'], ['elements', 'Element Wall', 'linear-gradient(135deg,#26c6da,#3949ab)'], ['beat', 'Beat Pinch', 'linear-gradient(135deg,#ff3cac,#2b86c5)'], ['war', 'Iron Meridian', 'linear-gradient(135deg,#5b6b3a,#1d2416)'], ['build', 'Build Mode', 'linear-gradient(135deg,#f7971e,#c0392b)'], ['draw', 'Air Draw', 'linear-gradient(135deg,#8e2de2,#4a00e0)'], ['focus', 'Focus Room', 'linear-gradient(135deg,#3a7bd5,#1c3a5e)'], ['upload', 'Upload', 'linear-gradient(135deg,#34d1bf,#1b7f9e)'], ['cube', 'oCube', 'linear-gradient(135deg,#ff7a14,#d8202c 55%,#1f62dc)'], ['egg', 'Egg Hop', 'linear-gradient(135deg,#ffd54a,#ff8a00)'], ['gsays', 'Gesture Says', 'linear-gradient(135deg,#2ee9a5,#7b4fff)'], ['transl', 'Translate', 'linear-gradient(135deg,#29c5f6,#7b4fff)'], ['fmask', 'Friend Masks', 'linear-gradient(135deg,#ffb347,#7b4fff)'], ['sticky', 'Sticky Notes', 'linear-gradient(135deg,#ffe066,#ff6fa3)'], ['cannon', 'Couch Cannon', 'linear-gradient(135deg,#ffd54a,#ff5e7e 60%,#7b4fff)'], ['fkeys', 'Find My Keys', 'linear-gradient(135deg,#35e06f,#ffd54a 55%,#ff4d5e)']];
+  ['defender', 'Desk Defender', 'linear-gradient(135deg,#ff5a6e,#7b1fa2)'], ['states', 'States', 'linear-gradient(135deg,#3fa9ff,#1d4fb8)'], ['theater', 'oTheater', 'linear-gradient(135deg,#ff9f43,#c0392b)'], ['web', 'oWeb', 'linear-gradient(135deg,#29c5f6,#2a5bd7)'], ['siri', 'oSiri', '#110d2f'], ['users', 'Users', 'linear-gradient(135deg,#2ee9a5,#1b8f9e)'],['solar', 'Solar System', 'linear-gradient(135deg,#1b2a6b,#6a3fbf)'], ['pet', 'oPet', 'linear-gradient(135deg,#ffb347,#ff5e7e)'], ['escape', 'Escape', 'linear-gradient(135deg,#2c3e50,#8e44ad)'], ['destroyer', 'Room Destroyer', 'linear-gradient(135deg,#ff512f,#3a1c71)'], ['dino', 'Dinosaurs', 'linear-gradient(135deg,#7bc043,#2e6b30)'], ['elements', 'Element Wall', 'linear-gradient(135deg,#26c6da,#3949ab)'], ['beat', 'Beat Pinch', 'linear-gradient(135deg,#ff3cac,#2b86c5)'], ['war', 'Iron Meridian', 'linear-gradient(135deg,#5b6b3a,#1d2416)'], ['build', 'Build Mode', 'linear-gradient(135deg,#f7971e,#c0392b)'], ['draw', 'Air Draw', 'linear-gradient(135deg,#8e2de2,#4a00e0)'], ['focus', 'Focus Room', 'linear-gradient(135deg,#3a7bd5,#1c3a5e)'], ['upload', 'Upload', 'linear-gradient(135deg,#34d1bf,#1b7f9e)'], ['cube', 'oCube', 'linear-gradient(135deg,#ff7a14,#d8202c 55%,#1f62dc)'], ['egg', 'Egg Hop', 'linear-gradient(135deg,#ffd54a,#ff8a00)'], ['gsays', 'Gesture Says', 'linear-gradient(135deg,#2ee9a5,#7b4fff)'], ['transl', 'Translate', 'linear-gradient(135deg,#29c5f6,#7b4fff)'], ['fmask', 'Friend Masks', 'linear-gradient(135deg,#ffb347,#7b4fff)'], ['sticky', 'Sticky Notes', 'linear-gradient(135deg,#ffe066,#ff6fa3)'], ['cannon', 'Couch Cannon', 'linear-gradient(135deg,#ffd54a,#ff5e7e 60%,#7b4fff)'], ['fkeys', 'Find My Keys', 'linear-gradient(135deg,#35e06f,#ffd54a 55%,#ff4d5e)'], ['recap', 'Talk Recap', 'linear-gradient(135deg,#ff6fa3,#7b4fff 60%,#29c5f6)']];
 const ENVS = [['reality', 'Reality', 'Your room, live', 'linear-gradient(135deg,#30344a,#0d0e16)'],
   ['dusk', 'Dusk', 'Santa Barbara coast', 'linear-gradient(180deg,#3b2a6b,#ff7a59 70%,#1d3f7a 71%)'],
   ['void', 'Midnight', 'Stars and a quiet floor', 'radial-gradient(circle at 50% 80%,#2a2b48,#07070d 70%)']];
@@ -2564,6 +2589,13 @@ const WEB = (() => {
   return { act, opened, closed, reopen, down, move, up, kbHTML, go, G, resolve };
 })();
 
+/* things downloaded once for the whole phone, so every user can use them (kept under ovision-brains, which all users share) */
+const PHONE = {
+  all() { try { return JSON.parse(localStorage.getItem('ovision-brains') || '{}') || {}; } catch { return {}; } },
+  get(k) { return this.all()[k]; },
+  set(k, v = 1) { try { const s = this.all(); s[k] = v; localStorage.setItem('ovision-brains', JSON.stringify(s)); } catch {} },
+};
+
 /* =====================================================================
    LLM — one small open-source language model that runs on the phone. oSiri and oPet share it.
    Downloaded once, then kept by the browser and usable offline.
@@ -2583,6 +2615,13 @@ const LLM = (() => {
     smart: { name: 'Smart', base: 'Llama-3.2-1B-Instruct', mb: 700, cpuMb: 770, note: 'Better answers, a bit slower',
       gguf: { repo: 'bartowski/Llama-3.2-1B-Instruct-GGUF', files: ['Llama-3.2-1B-Instruct-Q4_0.gguf', 'Llama-3.2-1B-Instruct-Q4_K_M.gguf'] } },
   };
+  // other apps' brains: always on the processor (never the graphics chip), and not in oSiri's brain list.
+  // They borrow the one brain slot while they work; oSiri's own brain comes back the next time it's asked something.
+  const EXTRA = {
+    recap: { name: 'Talk Recap writer', base: 'LFM2.5-350M', cpuMb: 230, ctx: 4096,
+      gguf: { repo: 'LiquidAI/LFM2.5-350M-GGUF', files: ['LFM2.5-350M-Q4_0.gguf', 'LFM2.5-350M-Q4_K_M.gguf'] } },
+  };
+  const ALL = { ...MODELS, ...EXTRA };
   const LIB = 'https://esm.run/@mlc-ai/web-llm@0.2';
   const WL = 'https://cdn.jsdelivr.net/npm/@wllama/wllama@4.0.0/esm';   // the processor brain (MIT)
   const P = (() => { try { return JSON.parse(localStorage.getItem('ollm') || '{}'); } catch { return {}; } })();
@@ -2590,10 +2629,14 @@ const LLM = (() => {
   const store = () => { if (INSIDE) return; try { localStorage.setItem('ollm', JSON.stringify(P)); } catch {} };
   let lib = null, engine = null, loaded = null, loading = null, loadingKey = null, busy = Promise.resolve(), progs = new Set();
   const pickOk = k => MODELS[k] ? k : 'quick';
+  const keyOk = k => ALL[k] ? k : pickOk(k);
   const gpuOk = !!navigator.gpu, cpuOk = typeof WebAssembly === 'object';
   // where it thinks: 'cpu' (Smooth, the default) or 'gpu' (Fast); the graphics chip only where the browser has one
   const chip = () => (P.chip === 'gpu' && gpuOk) || !cpuOk ? 'gpu' : 'cpu';
-  const haveKey = (k, c = chip()) => (c === 'cpu' ? 'cpu:' : '') + pickOk(k);
+  const chipFor = k => EXTRA[k] ? 'cpu' : chip();
+  const haveKey = (k, c = chipFor(keyOk(k))) => (c === 'cpu' ? 'cpu:' : '') + keyOk(k);
+  const quiet = { debug() {}, log() {}, warn: (...a) => console.warn(...a), error: (...a) => console.error(...a) };
+  const urlOf = (g, file) => `https://huggingface.co/${g.repo}/resolve/main/${file}`;
   let loadedChip = null;
 
   /* ---------- the processor brain (wllama runs it in a worker of its own) ---------- */
@@ -2603,13 +2646,13 @@ const LLM = (() => {
   async function loadCpu(key, cb) {
     wlLib = wlLib || await import(`${WL}/index.js`);
     await dropCpu();
-    const m = MODELS[key].gguf, quiet = { debug() {}, log() {}, warn: (...a) => console.warn(...a), error: (...a) => console.error(...a) };
+    const m = ALL[key].gguf;
     let last = null;
     for (const file of m.files) {          // the usual file first; a second one in case it ever moves
       const w = new wlLib.Wllama({ default: `${WL}/wasm/wllama.wasm` }, { suppressNativeLog: true, allowOffline: true, logger: quiet });
       try {
         // n_gpu_layers 0: everything on the processor, and the worker never even opens the graphics chip
-        await w.loadModelFromUrl(`https://huggingface.co/${m.repo}/resolve/main/${file}`, { n_ctx: 2048, n_gpu_layers: 0,
+        await w.loadModelFromUrl(urlOf(m, file), { n_ctx: ALL[key].ctx || 2048, n_gpu_layers: 0,
           progressCallback: ({ loaded: a, total: b }) => cb(b ? Math.min(1, a / b) : 0) });
         wl = w; return;
       } catch (e) { last = e; console.warn('oSiri brain:', file, e); try { await w.exit(); } catch {} }
@@ -2661,11 +2704,11 @@ const LLM = (() => {
   async function breathe(ms) { for (let i = ms > 60 ? 3 : 2; i--;) await frame(); }
 
   async function load(key, onProg) {
-    key = pickOk(key || P.pick);
+    key = EXTRA[key] ? key : pickOk(key || P.pick);
     if (onProg) progs.add(onProg);
     try {
       while (loading) { await loading.catch(() => {}); }
-      const where = chip();
+      const where = chipFor(key);
       if (loaded === key && engine && loadedChip === where) return engine;
       loadingKey = key;
       loading = (async () => {
@@ -2674,7 +2717,7 @@ const LLM = (() => {
         if (where === 'cpu') {
           await dropGpu(); loaded = null;
           await loadCpu(key, cb);
-          engine = CPU; loaded = key; loadedChip = 'cpu'; P.pick = key; P.have[haveKey(key, 'cpu')] = true; store();
+          engine = CPU; loaded = key; loadedChip = 'cpu'; if (MODELS[key]) P.pick = key; P.have[haveKey(key, 'cpu')] = true; store();
           return engine;
         }
         if (!gpuOk) throw new Error('nogpu');
@@ -2751,19 +2794,47 @@ const LLM = (() => {
     }
     return s;
   }
-  const chat = (messages, o = {}) => locked(() => write(messages, o, null));
-  const stream = (messages, o, onText) => locked(() => write(messages, o, onText));
+  // another app borrowed the brain slot: put oSiri's own brain back first (it loads from the phone)
+  const mine = async () => { if (loaded && EXTRA[loaded]) await load(P.pick); };
+  const chat = async (messages, o = {}) => { await mine(); return locked(() => write(messages, o, null)); };
+  const stream = async (messages, o, onText) => { await mine(); return locked(() => write(messages, o, onText)); };
+  // another app's brain (Talk Recap's writer): loads it into the slot, then writes with it
+  async function borrow(key, messages, o, onText, onProg) {
+    for (let tries = 0; ; tries++) {
+      await load(key, onProg);
+      try { return await locked(() => { if (loaded !== key) throw new Error('moved'); return write(messages, o, onText); }); }
+      catch (e) { if (e.message !== 'moved' || tries > 1) throw e; }   // oSiri took the slot back in between: load it again
+    }
+  }
+  // new-user setup: download a brain without loading it (the processor brain can; the graphics-chip brain is loaded once to download it)
+  async function fetchOnly(key, onProg) {
+    key = keyOk(key);
+    if (P.have[haveKey(key)]) { if (onProg) onProg(1); return; }
+    if (chipFor(key) !== 'cpu') { await load(key, onProg); return; }
+    wlLib = wlLib || await import(`${WL}/index.js`);
+    const g = ALL[key].gguf, mm = new wlLib.ModelManager({ logger: quiet, allowOffline: true });
+    let last = null;
+    for (const file of g.files) {
+      try {
+        await mm.getModelOrDownload({ url: urlOf(g, file) }, { progressCallback: ({ loaded: a, total: b }) => { if (onProg) onProg(b ? Math.min(1, a/b) : 0); } });
+        P.have[haveKey(key)] = true; store(); return;
+      } catch (e) { last = e; console.warn('brain download:', file, e); }
+    }
+    throw last || new Error('download failed');
+  }
   const stop = () => {
     if (engine === CPU) { if (cpuStop) cpuStop.abort(); return; }
     if (engine === WORKER) { if (W) W.postMessage({ type: 'stop' }); return; }
     try { engine && engine.interruptGenerate(); } catch {}
   };
-  return { MODELS, load, chat, stream, stop, supported: cpuOk || gpuOk, gpuOk,
-    get loaded() { return loaded; }, get loadingKey() { return loadingKey; }, get pick() { return pickOk(P.pick); }, set pick(k) { P.pick = pickOk(k); store(); },
+  return { MODELS, EXTRA, load, chat, stream, borrow, fetchOnly, stop, supported: cpuOk || gpuOk, gpuOk, cpuOk,
+    // oSiri and oPet only see their own brains here: another app's brain in the slot reads as "nothing loaded"
+    get loaded() { return MODELS[loaded] ? loaded : null; }, get loadingKey() { return MODELS[loadingKey] ? loadingKey : null; },
+    get slot() { return loaded; }, get pick() { return pickOk(P.pick); }, set pick(k) { P.pick = pickOk(k); store(); },
     get chip() { return chip(); }, set chip(c) { P.chip = c === 'gpu' ? 'gpu' : 'cpu'; store(); },
     get inWorker() { return engine === WORKER; }, get onCpu() { return engine === CPU; },
     has: k => !!P.have[haveKey(k)],
-    mb: k => MODELS[pickOk(k)][chip() === 'cpu' ? 'cpuMb' : 'mb'],
+    mb: k => { k = keyOk(k); return ALL[k][chipFor(k) === 'cpu' ? 'cpuMb' : 'mb']; },
     useEngine(e, key = 'quick') { engine = e; loaded = key; } };   // tests put a stand-in model here
 })();
 
@@ -7545,12 +7616,31 @@ const TR = (() => {
         logger: m => { if (m && /load|init/i.test(m.status || '') && OCR.want === lang) OCR.prog = m.progress || 0; } });
       await w.setParameters({ tessedit_pageseg_mode: '3' });
       if (OCR.want !== lang) { w.terminate().catch(() => {}); throw new Error('changed'); }
-      OCR.worker = w; OCR.lang = lang; OCR.ready = true; return w;
+      OCR.worker = w; OCR.lang = lang; OCR.ready = true; PHONE.set('read:' + lang); return w;
     })();
     OCR.loading = p;
     try { return await p; }
     catch (e) { if (OCR.want === lang && e.message !== 'changed') OCR.err = navigator.onLine === false ? 'offline' : 'load'; throw e; }
     finally { if (OCR.loading === p) OCR.loading = null; }
+  }
+
+  // new-user setup: every language's text reader, once for the whole phone (Tesseract keeps each in the phone's storage).
+  // One at a time, each in a reader that's let go straight after
+  const readersHave = () => LANGS.every(l => PHONE.get('read:' + l[3]));
+  async function prefetch(onP) {
+    const todo = LANGS.filter(l => !PHONE.get('read:' + l[3])); if (!todo.length) { if (onP) onP(1); return; }
+    await loadScript();
+    const fails = [];
+    for (let i = 0; i < todo.length; i++) {
+      const lang = todo[i][3];
+      try {
+        const w = await Tesseract.createWorker(lang, 1, { workerPath: `${CDN}/tesseract.js@${TV}/dist/worker.min.js`, corePath: `${CDN}/tesseract.js-core@${TV}`,
+          langPath: `${CDN}/@tesseract.js-data/${lang}/4.0.0_best_int`, logger: m => { if (onP && m && /load/i.test(m.status || '')) onP((i + (m.progress || 0)*.9)/todo.length); } });
+        PHONE.set('read:' + lang); w.terminate().catch(() => {});
+      } catch (e) { console.warn('translate reader download:', lang, e); fails.push(lang); }
+      if (onP) onP((i + 1)/todo.length);
+    }
+    if (fails.length) throw new Error('readers: ' + fails.join(', '));
   }
 
   /* ---------- clean-up worker: camera crop in, plain grey PGM picture out (off the main thread) ---------- */
@@ -7985,7 +8075,7 @@ const TR = (() => {
   function closed() { G.active = false; labels = []; sign = null; G.phase = 'menu'; try { speechSynthesis.cancel(); } catch {}
     for (const e of eyes) { const c = e.actx; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, e.ar.width, e.ar.height); } }
   const html = () => `<div class="win trw"><div class="trbody" data-b="trbody"></div></div>${WCTL('transl')}`;
-  return { html, act, opened, closed, frame, drawEye, G, get labels() { return labels; }, get live() { return G.active && (G.phase === 'live' || (G.phase === 'tut' && G.tut === 2)); },
+  return { html, act, opened, closed, frame, drawEye, G, prefetch, LANGS, get has() { return readersHave(); }, get labels() { return labels; }, get live() { return G.active && (G.phase === 'live' || (G.phase === 'tut' && G.tut === 2)); },
     _t: { units, clean, keyOf, sim, place, pixDir, viewMap, reader, translate, prepWorker } };
 })();
 
@@ -8340,7 +8430,7 @@ const FM = (() => {
   function closed() { G.active = false; faces = []; gone = []; puffs = []; poster = null; snap = null; G.phase = 'menu'; shutdown();
     for (const e of eyes) { const c = e.actx; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, e.ar.width, e.ar.height); } }
   const html = () => `<div class="win trw fmw"><div class="trbody" data-b="fmbody"></div></div>${WCTL('fmask')}`;
-  return { html, act, opened, closed, frame, drawEye, pinch, G, CH, get faces() { return faces; }, get live() { return G.active && G.phase === 'live'; },
+  return { html, act, opened, closed, frame, drawEye, pinch, G, CH, MODEL, get faces() { return faces; }, get live() { return G.active && G.phase === 'live'; },
     _t: { place, drawMask, mirrored, pack, alpha, get FE() { return FE; } } };
 })();
 /* =====================================================================
@@ -8835,7 +8925,7 @@ const FK = (() => {
   function closed() { G.active = false; stopListen(); boxes = []; ghost = null; rings = []; G.phase = 'menu'; shutdown(); try { speechSynthesis.cancel(); } catch {}
     for (const e of eyes) { const c = e.actx; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, e.ar.width, e.ar.height); } }
   const html = () => `<div class="win trw fkw"><div class="trbody" data-b="fkbody"></div></div>${WCTL('fkeys')}`;
-  return { html, act, opened, closed, frame, drawEye, pinch, voice, G, ITEMS, prefetch, get has() { return G.deepOK; }, get boxes() { return boxes; }, get live() { return G.active && G.phase === 'live'; },
+  return { html, act, opened, closed, frame, drawEye, pinch, voice, G, ITEMS, prefetch, QUICK_MODEL, get has() { return G.deepOK; }, get boxes() { return boxes; }, get live() { return G.active && G.phase === 'live'; },
     _t: { parse, place, level, shown, redOn, keepGhost, TH, RED_AFTER, get ghost() { return ghost; }, get FE() { return FE; }, get status() { return status; } } };
 })();
 
@@ -9266,9 +9356,408 @@ const SN = (() => {
   function opened() { G.active = true; memo = null; if (G.phase !== 'list') G.phase = 'menu'; G.msg = ''; paint(); }
   function closed() { G.active = false; stopListen(); dropPractice(); G.said = G.interim = ''; G.phase = 'menu'; try { speechSynthesis.cancel(); } catch {} }
   const html = () => `<div class="win trw snw"><div class="trbody" data-b="snbody"></div></div>${WCTL('sticky')}`;
-  return { html, act, opened, closed, frame, drawEye, pinch, voice, G, CP,
+  // several notes at once, in rows in front of you, read left to right (Talk Recap's to-dos). Returns how many were pinned
+  function pinMany(texts) {
+    const list = (texts || []).map(tidy).filter(Boolean), n = Math.min(list.length, Math.max(0, MAXN - live().length));
+    if (!n) { if (list.length) toast(`That’s ${MAXN} notes. Mark some done first`, 2600); return 0; }
+    const per = n <= 4 ? n : Math.ceil(n/2), rows = Math.ceil(n/per), sp = 17*D2R;
+    for (let i = 0; i < n; i++) {
+      const r = Math.floor(i/per), c = i % per, inRow = Math.min(per, n - r*per);
+      add(list[i], head.yaw + ((inRow - 1)/2 - c)*sp, head.pitch + (4 + ((rows - 1)/2 - r)*16)*D2R);
+    }
+    if (!G.show) { G.show = true; store(); }
+    tone(523, 0, .07, .05); tone(784, .08, .12, .05);
+    return n;
+  }
+  return { html, act, opened, closed, frame, drawEye, pinch, voice, G, CP, pinMany,
     get notes() { return notes; }, get sel() { return sel; }, get hov() { return hov; }, get busy() { return G.phase === 'listen' || G.phase === 'place' || !!move; },
     _t: { add, hit, place, yawOf, compassTick, wrapA, card, where, lookedAt, store, settle } };
+})();
+/* =====================================================================
+   TALK RECAP — talk with someone like normal; at the end you get a short list of to-dos.
+   Listening: the ears (Moonshine Base, in recap-worker.js) write down what's said, on the phone's processor.
+   The microphone's sound goes from an AudioWorklet (recap-worklet.js) straight to that worker, so none of it
+   passes through the page that draws the headset view. Talk said while the ears are still downloading is kept
+   and written down once they're ready. If the ears can't run on this phone, Chrome's own speech recognition
+   is used instead (it needs internet).
+   To-dos: the writer (LFM2.5-350M through the shared brain slot, see LLM) reads the talk and lists who needs
+   to do what. If the writer can't run, simple rules pick out sentences like "I'll send it Friday".
+   Keeping them: pin the to-dos around you as sticky notes, or save the whole recap in oNotes. The last 20
+   recaps stay in the app too (each user has their own).
+   ===================================================================== */
+const TRC = (() => {
+  const TF_URL = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/transformers.min.js';
+  const EARS = 'onnx-community/moonshine-base-ONNX', EARS_MB = 65, KEY = 'talkrecap', MAXL = 400, KEEP = 20;
+  const G = { active: false, phase: 'menu', tut: 0, tutDone: false, made: 0, found: 0, list: [], lines: [], ver: 0, paused: false, t0: 0, ms: 0, lastT: 0,
+    msg: '', how: '', level: 0, levelT: 0, view: null, saved: {}, writing: '', wpart: null, wprog: -1, wdl: -1, arm: 0, armT: 0, run: 0, cs: 0 };
+  try { const s = JSON.parse(localStorage.getItem(KEY) || '{}'); G.tutDone = !!s.tut; G.made = s.made | 0; G.found = s.found | 0;
+    if (Array.isArray(s.list)) G.list = s.list.filter(r => r && Array.isArray(r.todos) && isFinite(r.t)).slice(0, KEEP); } catch {}
+  const store = () => { try { localStorage.setItem(KEY, JSON.stringify({ tut: G.tutDone, made: G.made, found: G.found, list: G.list.slice(0, KEEP) })); } catch {} };
+  const tone = (f, t = 0, d = .08, g = .04, type = 'sine') => { if (audio()) blip(f, ac.currentTime + t, d, g, type); };
+  const mmss = ms => { const s = Math.max(0, Math.floor(ms/1000)); return Math.floor(s/60) + ':' + String(s % 60).padStart(2, '0'); };
+  const earsHave = () => !!PHONE.get('ears');
+  const writerHave = () => LLM.has('recap');
+
+  /* ---------- the ears (a worker of their own) ---------- */
+  const E = { w: null, state: 'off', prog: -1, mb: 0, got: 0, ready: null, last: 0, flushed: null, ms: 0, sess: 0 };
+  function earsDone() { const f = E.flushed; E.flushed = null; if (f) f(); }
+  function ears() {
+    if (E.ready) return E.ready;
+    E.state = 'loading'; E.prog = -1; E.mb = E.got = 0; E.last = performance.now();
+    const sess = ++E.sess;                 // each worker numbers its lines from 1, so lines are kept apart by worker
+    const p = new Promise((res, rej) => {
+      let w; try { w = new Worker('recap-worker.js', { type: 'module' }); } catch (e) { rej(e); return; }
+      E.w = w;
+      const iv = setInterval(() => { if (E.state === 'loading' && performance.now() - E.last > 120000) fail(new Error('the ears download stopped')); }, 2000);
+      const fail = e => { clearInterval(iv); if (E.w === w) { try { w.terminate(); } catch {} E.w = null; E.ready = null; E.state = 'fail'; } earsDone(); rej(e); };
+      w.onerror = e => { if (e && e.preventDefault) e.preventDefault(); fail(new Error((e && e.message) || 'ears worker error')); };
+      w.onmessage = ({ data: m }) => {
+        if (E.w !== w || !m) return;
+        if (m.type === 'progress') { E.last = performance.now(); E.prog = m.p; E.mb = m.mb; E.got = m.got; }
+        else if (m.type === 'ready') { clearInterval(iv); E.state = 'ready'; E.ms = m.ms || 0; PHONE.set('ears'); res(); }
+        else if (m.type === 'fail') fail(new Error(m.error));
+        else if (m.type === 'level') { G.level = m.v; G.levelT = performance.now(); }
+        else if (m.type === 'line') gotLine(sess + ':' + m.id, m.text, m.final);
+        else if (m.type === 'flushed') earsDone();
+      };
+      w.postMessage({ type: 'init', tfUrl: TF_URL, model: EARS });
+    });
+    E.ready = p; p.catch(e => console.warn('talk recap: ears', e));
+    return p;
+  }
+  function earsOff() { const w = E.w; E.w = null; E.ready = null; E.state = 'off'; if (w) try { w.terminate(); } catch {} earsDone(); }
+  // finish what's being said and wait until it's all written down (at most 25 s)
+  const flushEars = () => new Promise(res => { if (!E.w) return res(); const prev = E.flushed; E.flushed = () => { if (prev) prev(); res(); }; E.w.postMessage({ type: 'flush' }); setTimeout(earsDone, 25000); });
+
+  // new-user setup: download the ears once for the whole phone (the writer is downloaded through LLM.fetchOnly)
+  function prefetch(onP) {
+    if (earsHave()) { if (onP) onP(1); return Promise.resolve(); }
+    return new Promise((res, rej) => {
+      let w; try { w = new Worker('recap-worker.js', { type: 'module' }); } catch (e) { rej(e); return; }
+      let last = performance.now();
+      const end = e => { clearInterval(iv); try { w.terminate(); } catch {} e ? rej(e) : res(); };
+      const iv = setInterval(() => { if (performance.now() - last > 120000) end(new Error('the ears download stopped')); }, 2000);
+      w.onerror = e => { if (e && e.preventDefault) e.preventDefault(); end(new Error((e && e.message) || 'ears worker error')); };
+      w.onmessage = ({ data: m }) => {
+        last = performance.now();
+        if (m.type === 'progress' && m.mb) { if (onP) onP(Math.min(1, m.got/m.mb)); }
+        else if (m.type === 'ready') { PHONE.set('ears'); if (onP) onP(1); end(); }
+        else if (m.type === 'fail') end(new Error(m.error));
+      };
+      w.postMessage({ type: 'init', tfUrl: TF_URL, model: EARS, warm: false });
+    });
+  }
+
+  /* ---------- the microphone ---------- */
+  const MIC = { stream: null, src: null, node: null, sp: null, mod: null };
+  async function micOn() {
+    const c = audio(); if (!c) throw Object.assign(new Error('no audio'), { name: 'NoAudio' });
+    MIC.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
+    MIC.src = c.createMediaStreamSource(MIC.stream);
+    try {
+      if (!c.audioWorklet || typeof AudioWorkletNode === 'undefined') throw new Error('no AudioWorklet');
+      MIC.mod = MIC.mod || c.audioWorklet.addModule('recap-worklet.js');
+      await MIC.mod;
+      const node = new AudioWorkletNode(c, 'ov-recap-mic', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1] });
+      const ch = new MessageChannel();
+      node.port.postMessage({ port: ch.port1 }, [ch.port1]);       // the pieces go straight to the ears, never through this page
+      E.w.postMessage({ type: 'mic', port: ch.port2 }, [ch.port2]);
+      MIC.src.connect(node); node.connect(c.destination);          // it only sends silence out; being connected keeps it running
+      MIC.node = node;
+    } catch (e) {
+      MIC.mod = null; console.warn('talk recap: no AudioWorklet, listening the older way', e);
+      const sp = c.createScriptProcessor(4096, 1, 1), step = c.sampleRate/16000;
+      let buf = new Float32Array(1600), n = 0, acc = 0, an = 0, t = 0;
+      sp.onaudioprocess = ev => { const x = ev.inputBuffer.getChannelData(0);
+        for (let i = 0; i < x.length; i++) { acc += x[i]; an++; t++;
+          if (t >= step) { t -= step; buf[n++] = acc/an; acc = 0; an = 0; if (n === 1600) { if (E.w) E.w.postMessage({ type: 'chunk', x: buf }, [buf.buffer]); buf = new Float32Array(1600); n = 0; } } } };
+      MIC.src.connect(sp); sp.connect(c.destination); MIC.sp = sp;
+    }
+  }
+  function micOff() {
+    for (const n of [MIC.src, MIC.node, MIC.sp]) if (n) try { n.disconnect(); } catch {}
+    if (MIC.sp) MIC.sp.onaudioprocess = null;
+    if (MIC.stream) MIC.stream.getTracks().forEach(t => { try { t.stop(); } catch {} });
+    MIC.stream = MIC.src = MIC.node = MIC.sp = null;
+    if (E.w) E.w.postMessage({ type: 'stop' });
+    G.level = 0;
+  }
+
+  /* ---------- Chrome's speech recognition (only when the ears can't run here) ---------- */
+  const CS = { r: null, on: false, restarts: 0 };
+  const SRC = window.SpeechRecognition || window.webkitSpeechRecognition;
+  function chromeOn() {
+    chromeOff(); if (!SRC) { G.msg = 'nosr'; return false; }
+    const r = new SRC(); r.continuous = true; r.interimResults = true; r.lang = navigator.language || 'en-US';
+    r.onresult = ev => { if (CS.r !== r) return; let interim = '';
+      for (let i = ev.resultIndex; i < ev.results.length; i++) { const res = ev.results[i];
+        if (res.isFinal) { gotLine('c' + (++G.cs), res[0].transcript, true); gotLine('ci', '', true); } else interim += res[0].transcript; }
+      if (interim.trim()) gotLine('ci', interim, false); G.level = .5; G.levelT = performance.now(); };
+    r.onerror = ev => { if (CS.r !== r) return;
+      if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') { G.msg = 'mic'; chromeOff(); }
+      else if (ev.error === 'network') { G.msg = 'net'; chromeOff(); } };
+    r.onend = () => { if (CS.r === r && CS.on && CS.restarts++ < 200) setTimeout(() => { if (CS.r === r && CS.on && !G.paused) try { r.start(); } catch {} }, 150); };   // Chrome stops after a pause: keep going
+    CS.r = r; CS.on = true; CS.restarts = 0;
+    try { r.start(); } catch { G.msg = 'start'; chromeOff(); return false; }
+    return true;
+  }
+  function chromeOff() { const r = CS.r; CS.r = null; CS.on = false; try { r && r.abort(); } catch {} const i = G.lines.find(l => l.id === 'ci'); if (i && i.text) gotLine('c' + (++G.cs), i.text, true); gotLine('ci', '', true); }
+
+  /* ---------- the talk ---------- */
+  function gotLine(id, text, final) {
+    text = String(text || '').replace(/\s+/g, ' ').trim();
+    const i = G.lines.findIndex(l => l.id === id);
+    if (!text) { if (i >= 0 && final) { G.lines.splice(i, 1); G.ver++; } return; }
+    text = text[0].toUpperCase() + text.slice(1);
+    if (i >= 0) { const l = G.lines[i]; if (l.text === text && l.final === final) return; l.text = text; l.final = final; }
+    else { G.lines.push({ id, text, final }); if (G.lines.length > MAXL) G.lines.splice(0, G.lines.length - MAXL); }
+    G.ver++;
+  }
+  const transcript = () => G.lines.filter(l => l.text).map(l => l.text).join('\n');
+  let voicePaused = false;
+  const voiceOff = () => { if (!voicePaused) { voicePaused = true; return VOICE.pause('recap'); } return false; };   // the talk isn't for "Hey oSiri", and the microphone is ours
+  const voiceOn = () => { if (voicePaused) { voicePaused = false; VOICE.resume('recap'); } };
+  const MSG = { mic: 'The microphone is blocked. Allow it in Chrome’s site settings.', net: 'Chrome’s speech recognition needs internet.', nosr: 'This browser can’t listen.',
+    start: 'Couldn’t start listening.', wake: 'No sound yet. If this lasts, tap the phone screen once to wake the microphone.', noaudio: 'This browser can’t use the microphone here.' };
+  async function start() {
+    const run = ++G.run;
+    G.lines = []; G.ver++; G.paused = false; G.ms = 0; G.lastT = performance.now(); G.t0 = G.lastT; G.msg = ''; G.how = ''; G.arm = 0; G.level = 0; G.levelT = performance.now();
+    G.phase = 'live'; G.wdl = -1; tuck();
+    tone(660, 0, .06); tone(990, .06, .08);
+    toast('Talk Recap is listening. Look down to see the words', 2600);
+    const wait = voiceOff() ? 350 : 0;
+    if (wait) await new Promise(r => setTimeout(r, wait));
+    if (G.run !== run) return;
+    const fallback = () => { if (G.run !== run || G.phase !== 'live') return; micOff(); earsOff(); G.how = 'chrome'; if (!G.paused) chromeOn(); toast('Using Chrome’s speech recognition instead (it needs internet)', 3000); };
+    ears().then(() => { if (G.run === run && G.phase === 'live' && !writerHave() && LLM.cpuOk) getWriter(); }, fallback);   // talk said while it downloads is kept
+    try { await micOn(); if (G.run !== run) { micOff(); return; } G.how = G.how || 'ears'; }
+    catch (e) { console.warn('talk recap: microphone', e);
+      if (e && (e.name === 'NotAllowedError' || e.name === 'SecurityError')) { G.msg = 'mic'; micOff(); return; }
+      fallback(); }
+  }
+  // the writer downloads in the background while you talk (only the first time)
+  let wGet = null;
+  function getWriter() { if (wGet || writerHave()) return wGet; G.wdl = 0; wGet = LLM.fetchOnly('recap', p => { G.wdl = p; }).then(() => { G.wdl = -1; }, e => { console.warn('talk recap: writer download', e); G.wdl = -1; }).finally(() => { wGet = null; }); return wGet; }
+  function pause(on) {
+    if (G.phase !== 'live') return;
+    G.paused = on; G.level = 0;
+    if (G.how === 'chrome') { if (on) chromeOff(); else chromeOn(); }
+    else if (E.w) E.w.postMessage({ type: 'pause', on });
+    tone(on ? 520 : 780, 0, .06);
+  }
+  function stopAll() { G.run++; micOff(); chromeOff(); earsOff(); voiceOn(); }
+  async function make() {
+    if (G.phase !== 'live') return;
+    const run = ++G.run; G.phase = 'wrap'; tone(784, 0, .06); tone(1047, .07, .08);
+    if (G.how === 'chrome') chromeOff(); else { micOff(); await flushEars(); }
+    if (G.run !== run) return;
+    earsOff(); voiceOn();
+    const text = transcript();
+    if (!text) { G.phase = 'live'; G.paused = true; G.msg = ''; toast('No talk was heard yet. Pinch Resume and talk, then try again', 3200); return; }
+    G.phase = 'writing'; G.writing = ''; G.wpart = null; G.wprog = writerHave() ? -1 : 0; front();
+    let todos = [], how = 'ai';
+    try { todos = await writeTodos(text); if (todos === null) { todos = guess(text); how = 'rules'; } }
+    catch (e) { console.warn('talk recap: writer', e); todos = guess(text); how = 'rules'; }
+    if (G.run !== run) return;
+    const rec = { t: Date.now(), ms: Math.round(G.ms), todos, how, text: text.slice(-20000) };
+    G.list.unshift(rec); G.list = G.list.slice(0, KEEP); G.made++; G.found += todos.length; store();
+    G.view = rec; G.saved = {}; G.phase = 'done'; G.lines = []; G.ver++;
+    [523, 659, 784].forEach((f, i) => tone(f, i*.08, .1, .05, 'triangle'));
+    if (!G.active) toast(`Your to-dos are ready in Talk Recap (${todos.length})`, 3000);
+    front();
+  }
+
+  /* ---------- the to-dos ---------- */
+  const SYS = 'You read the transcript of a conversation and list its to-dos: things someone agreed to do, was asked to do, or has to remember. ' +
+    'Write each one as a short instruction that starts with a verb. Keep names, days and times that were said. ' +
+    'One per line, each starting with "- ". At most 8. If there are no to-dos, write only "- None".';
+  function parts(text, max = 6000) {          // a long talk is read in parts (the writer reads about 4,000 words at a time)
+    const out = []; let cur = '';
+    for (const l of text.split('\n')) { if (cur && cur.length + l.length + 1 > max) { out.push(cur); cur = ''; } cur = cur ? cur + '\n' + l : l.slice(0, max); }
+    if (cur) out.push(cur); return out;
+  }
+  const keyOf = t => t.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  function clean(t) {
+    t = String(t || '').replace(/\*\*/g, '').replace(/^\s*(?:to-?dos?|task|action item)\s*:\s*/i, '').replace(/\s+/g, ' ').trim().replace(/[.;,]+$/, '');
+    if (t.length < 3 || /^(?:none|no to-?dos?|nothing|n\/a)\b/i.test(t)) return '';
+    return (t[0].toUpperCase() + t.slice(1)).slice(0, 160);
+  }
+  function parseTodos(out) {
+    const lines = String(out || '').split('\n').map(l => l.trim()).filter(Boolean), list = [];
+    let bullets = false;
+    for (const l of lines) { const m = l.match(/^(?:[-*•–]|\d+[.)]|\[ ?\])\s*(.+)$/); if (m) { bullets = true; list.push(clean(m[1])); } }
+    if (!bullets) for (const l of lines) if (l.length < 140 && !/:$/.test(l)) list.push(clean(l));
+    return list.filter(Boolean);
+  }
+  const dedupe = list => { const seen = new Set(); return list.filter(t => { const k = keyOf(t); if (!k || seen.has(k)) return false; seen.add(k); return true; }); };
+  async function writeTodos(text) {
+    if (!LLM.cpuOk) return null;
+    const ps = parts(text), all = []; let none = 0;
+    for (let i = 0; i < ps.length; i++) {
+      G.wpart = ps.length > 1 ? [i + 1, ps.length] : null; G.writing = '';
+      const out = await LLM.borrow('recap', [{ role: 'system', content: SYS }, { role: 'user', content: `Transcript:\n${ps[i]}\n\nTo-dos:` }],
+        { max_tokens: 240, temperature: .1 }, s => { G.writing = s; G.wprog = -1; }, p => { G.wprog = writerHave() ? -1 : p; });
+      const got = parseTodos(out); if (!got.length && /\bnone\b/i.test(out)) none++;
+      all.push(...got);
+    }
+    if (!all.length && none < ps.length) return null;       // the writer said nothing useful: use the rules instead
+    return dedupe(all).slice(0, 10);
+  }
+  // simple rules, for when the writer can't run: sentences where someone says they'll do something, or asks for it
+  const PROMISE = /\b(?:i'?ll|i will|i'?m going to|i am going to|we'?ll|we will|we need to|i need to|you need to|need to|have to|has to|got to|gotta|should|must|don'?t forget|remember to|make sure|let'?s|can you|could you|would you|will you|please)\b/i;
+  function guess(text) {
+    const out = [];
+    for (const s of text.replace(/\n/g, '. ').split(/(?<=[.!?])\s+/)) {
+      if (!PROMISE.test(s)) continue;
+      let t = s.replace(/^(?:(?:so|and|but|okay|ok|um|uh|well|also|yeah|yes|right|oh)[,\s]+)+/i, '').replace(/[.!?]+$/, '').trim();
+      // "I'll send it Friday" → "Send it Friday", "Can you book the room" → "Book the room"
+      t = t.replace(/^(?:i'?ll|i will|i'?m going to|i am going to|we'?ll|we will|i need to|we need to|you need to|i have to|we have to|you have to|i should|we should|you should|let'?s|can you|could you|would you|will you|please|don'?t forget to|remember to|make sure (?:to|you))\s+(?:please\s+)?(?:also\s+)?/i, '');
+      t = clean(t); if (t && t.split(' ').length >= 3) out.push(t);
+    }
+    return dedupe(out).slice(0, 8);
+  }
+
+  /* ---------- keeping them ---------- */
+  const dateOf = t => new Date(t).toLocaleDateString([], { month: 'short', day: 'numeric' }) + ', ' + new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  function pin() {
+    const r = G.view; if (!r || !r.todos.length) return;
+    const n = SN.pinMany(r.todos); if (!n) return;
+    G.saved.pin = true; toast(`📌 ${n} to-do${n > 1 ? 's' : ''} pinned in front of you`, 2600);
+    const w = WIN.recap; if (w.open) { placeInFront(w); w.pitch = clamp(head.pitch - 34*D2R, -70*D2R, 10*D2R); }    // out of the way of the new notes
+  }
+  function toNotes() {
+    const r = G.view; if (!r) return;
+    const body = `Talk recap · ${dateOf(r.t)}\n\nTo-dos:\n${r.todos.length ? r.todos.map(t => '• ' + t).join('\n') : 'None'}\n\nWhat was said:\n${r.text || ''}`;
+    const nt = { id: 'n' + Date.now(), t: Date.now(), text: body };
+    notes.unshift(nt); noteSel = nt.id; saveNotes(); try { renderNotes(); } catch {}
+    G.saved.notes = true; tone(880, 0, .06); toast('Saved in oNotes');
+  }
+
+  /* ---------- the window ---------- */
+  const B = (key, label, cls = '') => `<div class="btnp hit ${cls}" ${k('rc:' + key, `data-act="rc:${key}"`)}>${label}</div>`;
+  const TUT = [
+    ['Start, then just talk', 'Pinch <b>Start</b> and talk with someone like you normally would. The words show up as you speak. The panel sits low, so you can still see them.'],
+    ['Pinch Make to-dos', 'When you’re done, pinch <b>Make to-dos</b>. A small AI on your phone reads the talk and pulls out who needs to do what:'],
+    ['Keep them', '<b>Pin</b> the to-dos around your room as sticky notes, or <b>save</b> the whole talk in oNotes. Your last recaps stay here too. Everything is heard and written on your phone; nothing is sent anywhere.']];
+  const demo = () => `<div class="rcdemo"><div class="rcdt"><i>“I’ll send you the slides tonight.”</i><i>“Can you book the room for Friday?”</i></div><span>→</span>
+    <div class="rcdl"><b>☐ Send the slides tonight</b><b>☐ Book the room for Friday</b></div></div>`;
+  const dlNote = () => { const e = !earsHave(), w = !writerHave() && LLM.cpuOk; return e || w ? `First time: downloads about <b>${(e ? EARS_MB : 0) + (w ? LLM.mb('recap') : 0)} MB</b> (use Wi-Fi), then it works offline.` : ''; };
+  const row = (r, i) => `<div class="rcrow hit" ${k('rc:v' + i, `data-act="rc:view:${i}"`)}><div><b>${r.todos.length ? esc(r.todos[0]) : 'No to-dos'}</b>
+    <small>${dateOf(r.t)} · ${mmss(r.ms || 0)} talk · ${r.todos.length} to-do${r.todos.length === 1 ? '' : 's'}</small></div></div>`;
+  function body() {
+    if (G.phase === 'menu') return startHTML({ logo: '<div class="rclogo">Talk <i>Recap</i></div>', tag: 'Talk · it listens · get your to-dos',
+      about: `Talk with someone like normal. oVision writes down what’s said, and when you’re done it turns the talk into a short to-do list. It all happens on your phone.${dlNote() ? '<br><small class="rcdl1">' + dlNote() + '</small>' : ''}`,
+      best: G.made ? `Recaps made: <b>${G.made}</b> · To-dos found: <b>${G.found}</b>` : 'No recaps yet',
+      buttons: [{ key: 'rc:start', act: 'rc:start', label: 'Start', pri: G.tutDone }, { key: 'rc:tut', act: 'rc:tut', label: 'Tutorial', pri: !G.tutDone },
+        ...(G.list.length ? [{ key: 'rc:past', act: 'rc:past', label: 'Past recaps' }] : [])] });
+    if (G.phase === 'need') return `<div class="trtut"><div class="trstep">One-time download</div><h2>Talk Recap needs two small AI models</h2>
+      <p><b>Ears</b> that write down what’s said (about ${EARS_MB} MB) and a <b>writer</b> that finds the to-dos (about ${LLM.mb('recap')} MB). They download once, then work without internet. You can start talking right away; nothing said is lost while they download.</p>
+      <div class="gs-btns">${B('go', 'Download and start', 'pri')}${B('menu', 'Back')}</div></div>`;
+    if (G.phase === 'tut') { const [t, p] = TUT[G.tut];
+      const btns = G.tut === TUT.length - 1 ? B('start', 'Start', 'pri') + B('menu', 'Main menu') : B('next', 'Next', 'pri') + B('menu', 'Main menu');
+      return `<div class="trtut"><div class="trstep">Tutorial · ${G.tut + 1} of ${TUT.length}</div><h2>${t}</h2><p>${p}</p>${G.tut === 1 ? demo() : ''}<div class="gs-btns">${btns}</div></div>`; }
+    if (G.phase === 'live' || G.phase === 'wrap') {
+      const wrap = G.phase === 'wrap';
+      return `<div class="trlive rclive"><div class="trtop"><i class="trdot"></i><span data-b="rcstat"></span><span class="sp"></span><span class="rclvl"><i data-rclvl></i></span><span class="fktime" data-b="rctime">0:00</span></div>
+        <div class="rclines" data-b="rclines"></div>
+        <div class="trbtns">${wrap ? '<div class="rcwait">Writing down the last words…</div>' : (G.paused ? B('resume', '▶ Resume') : B('pause', '⏸ Pause')) + B('make', '✓ Make to-dos', 'pri') + B('drop', G.arm ? 'Pinch again to throw away' : '✕ Throw away', G.arm ? 'armed' : '')}</div></div>`; }
+    if (G.phase === 'writing') return `<div class="gs rcwriting"><div class="rcspin"></div><div class="rclogo sm">Writing your <i>to-dos</i>…</div>
+      <div class="gs-tag" data-b="rcwstat"></div><div class="rcprev" data-b="rcprev"></div></div>`;
+    if (G.phase === 'past') return `<div class="rcpast"><h2>Past recaps</h2><div class="rcrows">${G.list.slice(0, 5).map(row).join('')}</div>
+      <div class="gs-btns">${B('start', '🎤 New talk', 'pri')}${B('menu', 'Main menu')}</div></div>`;
+    if (G.phase === 'done' && G.view) { const r = G.view, n = r.todos.length, show = r.todos.slice(0, 5), latest = r === G.list[0];
+      return `<div class="rcdone"><div class="rchead"><b>${n ? `✅ ${n} to-do${n > 1 ? 's' : ''}` : 'No to-dos this time'}</b><small>${dateOf(r.t)} · ${mmss(r.ms || 0)} talk${r.how === 'rules' ? ' · picked by simple rules' : ''}</small></div>
+        <div class="rctodos">${n ? show.map(t => `<div class="rctodo"><i>☐</i><span>${esc(t)}</span></div>`).join('') + (n > show.length ? `<div class="rcmore">+ ${n - show.length} more (all of them are in oNotes when you save)</div>` : '')
+          : '<div class="trempty">Nobody agreed to do anything. The talk is still saved: pinch Save to oNotes to keep the words.</div>'}</div>
+        <div class="gs-btns">${n ? B('pin', G.saved.pin ? '📌 Pinned ✓' : '📌 Pin as notes', G.saved.pin ? 'done' : '') : ''}${B('notes', G.saved.notes ? '📝 Saved ✓' : '📝 Save to oNotes', G.saved.notes ? 'done' : '')}${latest ? B('start', '🎤 New talk', 'pri') : B('past', 'Back')}${B('menu', 'Menu')}</div></div>`; }
+    return '';
+  }
+  const memo = { body: null, ver: -1, stat: null, lvl: -1, dot: null };
+  function lines() {
+    const L = G.lines.filter(l => l.text).slice(-6);
+    if (!L.length) return `<div class="trempty">${E.state === 'loading' && G.how !== 'chrome' ? 'Keep talking. The words show up once the ears are ready.' : G.paused ? 'Paused. Pinch Resume to keep listening.' : 'Start talking. The words show up here.'}</div>`;
+    return L.map(l => `<div class="rcline ${l.final ? '' : 'int'}">${esc(l.text)}</div>`).join('');
+  }
+  function status(now) {
+    if (G.phase === 'wrap') return 'Finishing up…';
+    if (G.msg) return MSG[G.msg] || '';
+    if (G.paused) return 'Paused';
+    if (G.how !== 'chrome' && E.state === 'loading') return E.mb > 5 && E.got < E.mb ? `Downloading the ears… ${E.got} of ${E.mb} MB` : 'Getting the ears ready…';
+    const w = G.wdl >= 0 ? ` · writer ${Math.round(G.wdl*100)}%` : '';
+    if (G.how === 'chrome') return 'Listening (Chrome speech, needs internet)' + w;
+    if (G.how === 'ears' && now - G.levelT > 4000) return MSG.wake;
+    return 'Listening' + w;
+  }
+  function paint(now) {
+    const h = body(); if (h !== memo.body) { memo.body = h; memo.ver = -1; memo.stat = null; memo.lvl = -1; memo.dot = null; memo.time = null; bindHTML('rcbody', h); }
+    if (G.phase === 'live' || G.phase === 'wrap') {
+      if (memo.ver !== G.ver || (!G.lines.length && memo.st !== E.state + G.paused)) { memo.ver = G.ver; memo.st = E.state + G.paused; bindHTML('rclines', lines()); }
+      const st = status(now); if (st !== memo.stat) { memo.stat = st; bind('rcstat', st); }
+      const tm = mmss(G.ms); if (tm !== memo.time) { memo.time = tm; bind('rctime', tm); }
+      const lv = G.paused ? 0 : Math.round(clamp(G.level, 0, 1)*20)/20; if (lv !== memo.lvl) { memo.lvl = lv; $$('[data-rclvl]').forEach(x => x.style.width = Math.round(lv*100) + '%'); }
+      const d = G.msg || (G.how !== 'chrome' && E.state === 'loading') ? 'amber' : G.paused ? 'off' : 'on'; if (d !== memo.dot) { memo.dot = d; $$('.rclive .trdot').forEach(x => x.dataset.s = d); }
+    }
+    if (G.phase === 'writing') {
+      bind('rcwstat', G.wprog >= 0 ? `Getting the writer ready… ${Math.round(G.wprog*100)}%` : G.wpart ? `Reading part ${G.wpart[0]} of ${G.wpart[1]} of the talk` : 'Reading the talk');
+      const got = parseTodos(G.writing).slice(-4); bindHTML('rcprev', got.map(t => `<div class="rctodo"><i>☐</i><span>${esc(t)}</span></div>`).join(''));
+    }
+  }
+  function frame(dt) {
+    const now = performance.now();
+    if (G.phase === 'live' && !G.paused) G.ms += Math.min(now - G.lastT, 1000);
+    G.lastT = now;
+    if (G.arm && now > G.armT) G.arm = 0;
+    if (G.active) paint(now);
+  }
+  const tuck = () => { const w = WIN.recap; if (w.open) { placeInFront(w); w.pitch = clamp(head.pitch - 34*D2R, -70*D2R, 10*D2R); } };   // low, so the person you're talking with stays in view
+  const front = () => { const w = WIN.recap; if (w.open) placeInFront(w); };
+  function toMenu() { G.phase = 'menu'; G.view = null; front(); }
+  function act(v) {
+    audio();
+    const i = v.indexOf(':'), a = i < 0 ? v : v.slice(0, i), b = i < 0 ? '' : v.slice(i + 1);
+    switch (a) {
+      case 'start': if (G.phase === 'tut') { G.tutDone = true; store(); }
+        if (!earsHave() || (!writerHave() && LLM.cpuOk)) { G.phase = 'need'; tone(523, 0, .06); break; }
+        start(); break;
+      case 'go': start(); break;
+      case 'tut': G.phase = 'tut'; G.tut = 0; front(); break;
+      case 'next': G.tut = Math.min(TUT.length - 1, G.tut + 1); tone(880, 0, .05, .03); if (G.tut === TUT.length - 1) { G.tutDone = true; store(); } break;
+      case 'menu': if (G.phase === 'live') { stopAll(); G.lines = []; G.ver++; } toMenu(); break;
+      case 'pause': pause(true); break;
+      case 'resume': if (!MIC.stream && !CS.on) start0(); else pause(false); break;
+      case 'make': make(); break;
+      case 'drop': if (!G.arm) { G.arm = 1; G.armT = performance.now() + 3500; break; } G.arm = 0; stopAll(); G.lines = []; G.ver++; toast('Thrown away'); toMenu(); break;
+      case 'past': G.phase = 'past'; front(); break;
+      case 'view': { const r = G.list[+b]; if (r) { G.view = r; G.saved = {}; G.phase = 'done'; } break; }
+      case 'pin': pin(); break;
+      case 'notes': toNotes(); break;
+    }
+    memo.body = null; paint(performance.now());
+  }
+  // picking a talk back up after Talk Recap was closed in the middle of it (the words so far are kept)
+  function start0() { const keep = G.lines, ms = G.ms; start(); G.lines = keep; G.ms = ms; G.ver++; }
+  // "start talk recap", "recap this conversation"
+  function voice(said) {
+    const t = String(said || '').toLowerCase().replace(/[^a-z ]+/g, ' ').replace(/\s+/g, ' ').trim().replace(/^(?:hey |ok |okay )?(?:o ?vision|oh vision) /, '');
+    if (!/^(?:start|begin|do|make) (?:a )?(?:talk )?recap$|^(?:start )?talk recap$|^recap (?:this|my|our|the) (?:talk|conversation|chat|meeting)$/.test(t)) return null;
+    if (locked()) return null;
+    if (!WIN.recap.open) openWin('recap'); else focusWin(WIN.recap);
+    if (G.phase === 'live') return 'Talk Recap is already listening';
+    if (!earsHave() || (!writerHave() && LLM.cpuOk)) { G.phase = 'need'; memo.body = null; return 'Talk Recap needs a one-time download'; }
+    start(); return 'Talk Recap is listening';
+  }
+  function opened() { G.active = true; memo.body = null; if (!['live', 'writing', 'done', 'past'].includes(G.phase)) G.phase = 'menu'; if (G.phase === 'live') tuck(); }
+  async function closed() {
+    G.active = false;
+    if (G.phase === 'live') {           // closed in the middle of a talk: stop listening, keep the words so far (Resume picks it up again)
+      const run = ++G.run; G.paused = true; chromeOff(); micOff(); voiceOn();
+      await flushEars(); if (G.run === run) earsOff();
+    } else if (G.phase !== 'writing') { if (G.phase !== 'done') G.phase = 'menu'; }
+  }
+  const html = () => `<div class="win trw rcw"><div class="trbody" data-b="rcbody"></div></div>${WCTL('recap')}`;
+  return { html, act, opened, closed, frame, voice, prefetch, G, E,
+    get hasEars() { return earsHave(); }, get live() { return G.phase === 'live' && !G.paused; },
+    _t: { parseTodos, guess, parts, gotLine, transcript, writeTodos, status, body, clean, MIC } };
 })();
 /* =====================================================================
    COUCH CANNON — a target game you play sitting down. Targets pop up
@@ -10240,6 +10729,7 @@ Object.assign(WIN, {
   transl: { html: () => TR.html() },
   fmask: { html: () => FM.html() },
   fkeys: { html: () => FK.html() },
+  recap: { html: () => TRC.html() },
   sticky: { html: () => SN.html() },
   uapp: { html: () => `<div class="win uappw"><div class="uapp" data-b="uapp"></div><div class="uerr" data-b="uerr"></div></div>${WCTL('uapp')}` },
   bmmenu: { html: () => `<div class="win gsw"><div data-b="bmmenu"></div></div>` },
@@ -10397,13 +10887,14 @@ function openWin(id) {
   if (id === 'transl') TR.opened();
   if (id === 'fmask') FM.opened();
   if (id === 'fkeys') FK.opened();
+  if (id === 'recap') TRC.opened();
   if (id === 'sticky') SN.opened();
   if (id === 'envs') refreshEnvs();
   if (id === 'elements') EL.opened();
   if (id === 'pet') PET.opened();
 }
 function showHome() { if (locked() || SU.active || USERS.blocking) return; const h = WIN.home; placeInFront(h, -4*D2R); h.open = true; front = null; }
-function closeWin(id) { WIN[id].open = false; unfocus(WIN[id]); if (id === 'sticky') SN.closed(); if (id === 'egg') EGG.closed(); if (id === 'gsays') GS.closed(); if (id === 'transl') TR.closed(); if (id === 'fmask') FM.closed(); if (id === 'fkeys') FK.closed(); if (id === 'uapp') UAPP.closed(); if (id === 'photos') closeViewer(); if (id === 'notes') stopDictation(); if (id === 'states') ST.closed(); if (id === 'theater') TH.closed(); if (id === 'web') WEB.closed(); if (id === 'siri') SIRI.closed(); if (id === 'users') USERS.closed(); if (id === 'solar') SS.closed(); if (id === 'dino') DINO.closed(); if (id === 'focus') FOCUS.closed(); if (id === 'draw') DRAW.closed(); if (id === 'cube') CUBE.closed(); if (id === 'elements' || id === 'elinfo') EL.closed(id); if (id === 'thimm' || id === 'thbar') TH.exitImm(); }
+function closeWin(id) { WIN[id].open = false; unfocus(WIN[id]); if (id === 'sticky') SN.closed(); if (id === 'egg') EGG.closed(); if (id === 'gsays') GS.closed(); if (id === 'transl') TR.closed(); if (id === 'fmask') FM.closed(); if (id === 'fkeys') FK.closed(); if (id === 'recap') TRC.closed(); if (id === 'uapp') UAPP.closed(); if (id === 'photos') closeViewer(); if (id === 'notes') stopDictation(); if (id === 'states') ST.closed(); if (id === 'theater') TH.closed(); if (id === 'web') WEB.closed(); if (id === 'siri') SIRI.closed(); if (id === 'users') USERS.closed(); if (id === 'solar') SS.closed(); if (id === 'dino') DINO.closed(); if (id === 'focus') FOCUS.closed(); if (id === 'draw') DRAW.closed(); if (id === 'cube') CUBE.closed(); if (id === 'elements' || id === 'elinfo') EL.closed(id); if (id === 'thimm' || id === 'thbar') TH.exitImm(); }
 
 /* ================= screen lock (pattern) ================= */
 const LK = { cfg: null, mode: 'off', first: null, path: [], fails: 0, until: 0, fromSettings: false };
@@ -10826,6 +11317,7 @@ const VOICE = (() => {
     y = t.match(/^(?:search |find |look up )?(?:on )?(?:youtube|you tube)(?: search)?(?: for)? (.+)$/) || t.match(/^(?:search|find|look up) (.+?) on (?:youtube|you tube)$/);
     if (y) { TH.youtube(y[1]); return ok('Searching YouTube for ' + y[1]); }
     if (/^(open )?(youtube|you tube)$/.test(t)) { if (!WIN.theater.open) openWin('theater'); TH.act('yt'); return ok('YouTube'); }
+    { const r = TRC.voice(said); if (r) return ok(r); }     // "start talk recap", "recap this conversation"
     { const r = FK.voice(said); if (r) return ok(r); }      // "find my keys", "where are my glasses"
     const m = t.match(/^(open|launch|start|show|run|go to) (.+)$/);
     if (m) { const id = findApp(m[2]); if (id) { act('open:' + id); const a = [...APPS, ...UAPP.homeApps()].find(x => x[0] === id); return ok('Opening ' + (a ? a[1] : id)); }
@@ -10927,6 +11419,7 @@ function act(a, el) {
     case 'tr': return TR.act(v);
     case 'fm': return FM.act(v);
     case 'fk': return FK.act(v);
+    case 'rc': return TRC.act(v);
     case 'sn': return SN.act(v);
     case 'build': return BUILD.act(v);
     case 'rerunsetup': return SU.begin();
@@ -12875,7 +13368,7 @@ function loop() {
   const nowT = performance.now(), dt = Math.min(.05, (nowT - lastT)/1000); lastT = nowT;
   updateHead(); pollPad(); track(); trackLap(); bootTick(); TRK.frame(dt); SND.tick();
   if (act0.mode === 'game' && !act0.walking && nowT - act0.gameT > 260) { act0.walking = true; MC.setWalk(1); }
-  MC.frame(dt); DD.frame(dt); TH.frame(dt); SS.frame(dt); PET.frame(dt); ESC.frame(dt); RD.frame(dt); CC.frame(dt); DINO.frame(dt); EL.frame(dt); BP.frame(dt); WAR.frame(dt); FOCUS.frame(dt); DRAW.frame(dt); BUILD.frame(dt); CUBE.frame(dt); EGG.frame(dt); GS.frame(dt); TR.frame(dt); FM.frame(dt); FK.frame(dt); SN.frame(dt); UAPP.tick(dt); ORB.frame(dt);
+  MC.frame(dt); DD.frame(dt); TH.frame(dt); SS.frame(dt); PET.frame(dt); ESC.frame(dt); RD.frame(dt); CC.frame(dt); DINO.frame(dt); EL.frame(dt); BP.frame(dt); WAR.frame(dt); FOCUS.frame(dt); DRAW.frame(dt); BUILD.frame(dt); CUBE.frame(dt); EGG.frame(dt); GS.frame(dt); TR.frame(dt); FM.frame(dt); FK.frame(dt); TRC.frame(dt); SN.frame(dt); UAPP.tick(dt); ORB.frame(dt);
   if (!act0.src) aim = computeAim();
   twoHands();
   render();
@@ -13070,6 +13563,67 @@ const HW = (() => {
 })();
 
 /* =====================================================================
+   BRAINS — every AI model an oVision app downloads, so a new user can get them all at once.
+   Each is saved once for the whole phone (every user shares them) and is only saved, not started.
+   They come one after the other, so each gets the whole connection and the phone never unpacks two at once.
+   The small MediaPipe finders (hands, faces, everyday things) go in a store of their own (ovmodels) that the
+   offline worker keeps across updates; the bigger models are kept by the tools that load them.
+   ===================================================================== */
+const BRAINS = (() => {
+  const KEEP = 'ovmodels', HAND = MODEL;
+  const smallUrls = () => [HAND, FM.MODEL, FK.QUICK_MODEL];
+  async function keepSmall(onP) {
+    if (!window.caches) throw new Error('no storage');
+    const c = await caches.open(KEEP), urls = smallUrls();
+    for (let i = 0; i < urls.length; i++) {
+      if (!(await c.match(urls[i]))) { const r = await fetch(urls[i], { mode: 'cors' }); if (!r.ok) throw new Error('HTTP ' + r.status); await c.put(urls[i], r); }
+      if (onP) onP((i + 1)/urls.length);
+    }
+    PHONE.set('small');
+  }
+  // in the order they're fetched: the one most people use first, the biggest last
+  const ITEMS = [
+    { id: 'quick', name: 'oSiri’s Quick brain', app: 'oSiri', mb: () => LLM.mb('quick'), can: () => LLM.supported, has: () => LLM.has('quick'), get: p => LLM.fetchOnly('quick', p) },
+    { id: 'small', name: 'the hand, face and object finders', app: 'Friend Masks', mb: () => 20, can: () => !!window.caches, has: () => !!PHONE.get('small'), get: keepSmall },
+    { id: 'finder', name: 'the Find My Keys finder', app: 'Find My Keys', mb: () => 150, can: () => true, has: () => FK.has, get: p => FK.prefetch(p) },
+    { id: 'ears', name: 'Talk Recap’s ears', app: 'Talk Recap', mb: () => 65, can: () => typeof WebAssembly === 'object', has: () => TRC.hasEars, get: p => TRC.prefetch(p) },
+    { id: 'recap', name: 'Talk Recap’s writer', app: 'Talk Recap', mb: () => LLM.mb('recap'), can: () => LLM.cpuOk, has: () => LLM.has('recap'), get: p => LLM.fetchOnly('recap', p) },
+    { id: 'read', name: 'Translate’s text readers', app: 'Translate', mb: () => 25, can: () => true, has: () => TR.has, get: p => TR.prefetch(p) },
+    { id: 'smart', name: 'oSiri’s Smart brain', app: 'oPet', mb: () => LLM.mb('smart'), can: () => LLM.supported, has: () => LLM.has('smart'), get: p => LLM.fetchOnly('smart', p) },
+  ];
+  const need = () => ITEMS.filter(i => i.can() && !i.has());
+  const mb = list => list.reduce((n, i) => n + i.mb(), 0);
+  const size = n => n >= 950 ? `about ${(n/1024).toFixed(1)} GB` : `about ${Math.round(n/10)*10 || n} MB`;
+  const APPS = ['oSiri', 'oPet', 'Find My Keys', 'Talk Recap', 'Friend Masks', 'Translate'];
+  // the apps these models are for, in words ("oSiri, Talk Recap and Translate")
+  function apps(list) {
+    const has = new Set(list.map(i => i.app)); if (has.has('oSiri') || has.has('oPet')) { has.add('oSiri'); has.add('oPet'); }
+    const a = APPS.filter(x => has.has(x)); return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+  }
+  const S = { running: null, p: 0, cur: null, i: 0, n: 0, fails: [] };
+  // download everything that's missing. onState() is called as it goes; resolves with the names that failed
+  function run(onState) {
+    if (S.running) return S.running;
+    const list = need(), tot = mb(list) || 1;
+    Object.assign(S, { p: 0, cur: null, i: 0, n: list.length, fails: [] });
+    S.running = (async () => {
+      let done = 0;
+      for (let i = 0; i < list.length; i++) {
+        const it = list[i], w = it.mb(); S.cur = it; S.i = i + 1; if (onState) onState(S);
+        let last = 0;
+        try { await it.get(f => { f = Math.max(0, Math.min(1, +f || 0)); if (f < last) return; last = f; S.p = (done + f*w)/tot; if (onState) onState(S); }); }
+        catch (e) { console.warn('brain download:', it.id, e); S.fails.push(it); }
+        done += w; S.p = done/tot; if (onState) onState(S);
+      }
+      S.cur = null; if (onState) onState(S);
+      return S.fails;
+    })().finally(() => { S.running = null; });
+    return S.running;
+  }
+  return { ITEMS, need, mb, size, apps, run, S, keepSmall, get running() { return !!S.running; } };
+})();
+
+/* =====================================================================
    USERS — the picker on the start page, the new-user setup (with the AI brain download),
    and the list in Settings. The storage underneath is set up by the script before this one (OVU).
    ===================================================================== */
@@ -13081,23 +13635,24 @@ const USERS = (() => {
   // switching to someone without a pattern shouldn't stop at the "who's using oVision?" screen; someone with one still draws it
   const noLockPass = id => { const c = U && U.lockOf(id); if (!c || !c.hash) U.pass(id); };
   let overLock = false;          // "New user" pinched on the start screen, before anyone unlocked
-  // the AI downloads offered when a user is made: Qwen for oSiri and oPet, and the Find My Keys finder. Both once for the whole phone
-  const needLLM = () => LLM.supported && !LLM.has('quick'), needFind = () => !FK.has, needAny = () => needLLM() || needFind();
-  const FIND_MB = 150, WHO = 'oSiri, oPet and Find My Keys';
+  // the AI downloads offered when a user is made: every app's models (see BRAINS), once for the whole phone
+  const needAny = () => BRAINS.need().length > 0, WHO = 'every app';
   function dlText() {
-    const l = needLLM(), f = needFind();
-    if (!l && !f) return { title: 'AI models: already on this phone ✓', for: '', small: LLM.supported ? 'oSiri, oPet and Find My Keys will use them right away.' : 'Find My Keys will use it right away.' };
-    const what = [l && `Qwen 2.5 (~${LLM.mb('quick')} MB)`, f && `the Find My Keys finder (~${FIND_MB} MB)`].filter(Boolean).join(' and ');
-    return { title: l && f ? 'Download the AI models' : 'Download the AI model', for: ' for ' + (l && f ? WHO : l ? 'oSiri and oPet' : 'Find My Keys'),
-      small: `${what}, once for the whole phone. ${l && f ? 'They run' : 'It runs'} privately on the phone and ${l && f ? 'work' : 'works'} offline. Use Wi-Fi.` };
+    const list = BRAINS.need();
+    if (!list.length) return { title: 'AI models: already on this phone ✓', for: '', small: 'Every app will use them right away.' };
+    const all = list.length === BRAINS.ITEMS.filter(i => i.can()).length;
+    return { title: 'Download the AI models', for: ' for ' + (all ? 'every app' : BRAINS.apps(list)),
+      small: `${all ? BRAINS.apps(list) + ': ' : ''}${BRAINS.size(BRAINS.mb(list))}, once for the whole phone. They run privately on the phone and work offline. Use Wi-Fi.` };
   }
+  const pct = () => Math.round(G.prog*100);
+  const curName = () => { const S = BRAINS.S; return S.cur ? `${S.cur.name} (${S.i} of ${S.n})` : ''; };
   function bar() {
     const box = $('#users'); if (!box) return;
     if (!U || U.fresh) { box.innerHTML = ''; return; }
     const us = U.users, me = U.cur;
     const brain = G.prog == null ? '' : G.prog === 'done' ? `<div class="ubrain ok">🧠 AI models ready for ${WHO} ✓</div>`
       : G.prog === 'err' ? `<div class="ubrain bad">🧠 ${esc(G.err)}</div>`
-      : `<div class="ubrain">🧠 Downloading the AI models for ${WHO}… <b>${Math.round(G.prog*100)}%</b><span class="ubar"><i style="width:${Math.round(G.prog*100)}%"></i></span><small>You can start now. It keeps going in the headset.</small></div>`;
+      : `<div class="ubrain">🧠 Downloading the AI models for ${WHO}… <b>${pct()}%</b><span class="ubar"><i style="width:${pct()}%"></i></span><small><span class="ucur">${esc(curName())}</span> You can start now. It keeps going in the headset.</small></div>`;
     box.innerHTML = `<div class="urow">${us.map(u => `<button class="uchip ${me && u.id === me.id ? 'me' : ''}" data-u="go:${u.id}" title="${esc(u.name)}"><i>${esc(u.emoji)}</i><span>${esc(u.name)}</span></button>`).join('')}
       <button class="uchip add" data-u="new"><i>＋</i><span>Add</span></button><button class="uchip man" data-u="manage"><i>${G.manage ? '✓' : '⚙'}</i><span>${G.manage ? 'Done' : 'Manage'}</span></button></div>
       ${G.manage ? `<div class="uman">${us.map(u => `<div><i>${esc(u.emoji)}</i><b>${esc(u.name)}${me && u.id === me.id ? ' <small>in use</small>' : ''}</b>
@@ -13145,24 +13700,22 @@ const USERS = (() => {
     if (a === 'del') { if (!confirm(`Delete ${who.name} and all their oVision data on this phone? This can’t be undone.`)) return;
       const here = U.remove(id); if (here) return reload(false); return bar(); }
   }
-  // the brain download picked in the new-user setup starts as soon as that user's first start page opens
+  // the brain download picked in the new-user setup starts as soon as that user's first start page opens.
+  // Every app's models, one after the other (see BRAINS), with one progress line here and in the headset's Users app
+  let lastShow = 0;
   function brainNow() {
-    const l = needLLM(), f = needFind(); if (!l && !f) return;
-    const lmb = l ? LLM.mb('quick') : 0, fmb = f ? FIND_MB : 0, tot = lmb + fmb, fails = [];
-    let lp = 0, fp = 0;
-    const show = () => { if (G.prog === 'done' || G.prog === 'err') return; G.prog = (lp*lmb + fp*fmb)/tot;
-      const t = $('#users .ubrain b'), w = $('#users .ubar i'); if (t) t.textContent = Math.round(G.prog*100) + '%'; else bar(); if (w) w.style.width = Math.round(G.prog*100) + '%'; bind('ubrain', brainLine()); };
+    if (!needAny() || BRAINS.running) return;
+    const show = force => { if (G.prog === 'done' || G.prog === 'err') return; G.prog = BRAINS.S.p;
+      const now = performance.now(); if (!force && now - lastShow < 150) return; lastShow = now;     // the page needn't redraw for every piece of every file
+      const t = $('#users .ubrain b'), w = $('#users .ubar i'), c = $('#users .ucur');
+      if (t) t.textContent = pct() + '%'; else bar(); if (w) w.style.width = pct() + '%'; if (c) c.textContent = curName(); bind('ubrain', brainLine()); };
     G.prog = 0; bar(); if (started) toast('Downloading the AI models in the background. See it in Users.', 3000);
-    // one after the other, so each gets the whole connection and the phone never holds both while they unpack
-    const llm = !l ? Promise.resolve() : LLM.load('quick', p => { lp = p; show(); })
-      .catch(e => { console.warn(e); fails.push(e && e.message === 'nogpu' ? 'oSiri’s brain can’t run on this browser.' : 'oSiri’s brain couldn’t download. You can try again in oSiri.'); });
-    llm.then(() => { lp = 1; show(); return !f ? null : FK.prefetch(p => { fp = p; show(); })
-      .catch(e => { console.warn(e); fails.push('The Find My Keys finder couldn’t download. It will ask again in Find My Keys.'); }); })
-      .then(() => {
-        if (fails.length) { G.prog = 'err'; G.err = (navigator.onLine === false ? 'Check your internet. ' : '') + fails.join(' '); }
-        else { G.prog = 'done'; toast(`AI models ready for ${WHO}`); }
-        bar(); bind('ubrain', brainLine());
-      });
+    let curId = null;
+    BRAINS.run(S => { const id = S.cur && S.cur.id; show(id !== curId); curId = id; }).then(fails => {
+      if (fails.length) { G.prog = 'err'; G.err = (navigator.onLine === false ? 'Check your internet. ' : '') + `Couldn’t download ${fails.map(i => i.name).join(', ')}. Each app asks again when you open it.`; }
+      else { G.prog = 'done'; toast('AI models ready for every app'); }
+      bar(); bind('ubrain', brainLine());
+    });
   }
   // Settings → User, in the headset
   function rows() {
@@ -13175,7 +13728,7 @@ const USERS = (() => {
   /* ---------- the Users app in the headset: everything the start page can do, by pinching ---------- */
   const V = { mode: 'list', name: '', emo: EMO[0], brain: true, arm: null, armT: 0, ren: null };
   let firstDone = null;          // what to do once the very first user is made in the headset
-  const brainLine = () => G.prog == null ? '' : G.prog === 'done' ? `🧠 AI models ready for ${WHO} ✓` : G.prog === 'err' ? '🧠 ' + G.err : `🧠 Downloading the AI models for ${WHO}… ${Math.round(G.prog*100)}%`;
+  const brainLine = () => G.prog == null ? '' : G.prog === 'done' ? `🧠 AI models ready for ${WHO} ✓` : G.prog === 'err' ? '🧠 ' + G.err : `🧠 Downloading the AI models for ${WHO}… ${pct()}%${curName() ? ' · ' + curName() : ''}`;
   function vrender() {
     if (!U) return bindHTML('ubody', '<p class="vusub">Users need this browser’s storage, which isn’t available here.</p>');
     const me = U.cur, form = V.mode !== 'list';
@@ -13298,7 +13851,7 @@ layout(); syncSettings();
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { stopDictation(); if (CAM.rec) stopRecording(); } });
 
 /* test hooks */
-window.__ov = { WEB, SIRI, LLM, SND, VOICE, GES, CUBE, EGG, GS, UAPP, CC, CUBECORE, PYRACORE, LENS, UP, MUS, HW, SU, FOCUS, DRAW, BUILD, get handSrcs() { return handSrcs; }, qRot, WAR, DINO, EL, BP, TRK, ESC, RD, PET, SS, GES, DD, ST, TH, get LAP() { return LAP; }, get lapSrc() { return lapSrc; }, get stream() { return stream; }, MC, zlist, head, WIN, S, eyes, act0, pz, LK, CAM, V, NT, GL, setOrient: (a, b, g) => onOrient({ alpha: a, beta: b, gamma: g }), hands: processHands, recenter, act, showHome, showLock, lockTry: p => { LK.path = p.slice(); return submitPattern(); }, USERS,
+window.__ov = { TRC, BRAINS, PHONE, SN, FK, TR, FM, openWin, closeWin, WEB, SIRI, LLM, SND, VOICE, GES, CUBE, EGG, GS, UAPP, CC, CUBECORE, PYRACORE, LENS, UP, MUS, HW, SU, FOCUS, DRAW, BUILD, get handSrcs() { return handSrcs; }, qRot, WAR, DINO, EL, BP, TRK, ESC, RD, PET, SS, GES, DD, ST, TH, get LAP() { return LAP; }, get lapSrc() { return lapSrc; }, get stream() { return stream; }, MC, zlist, head, WIN, S, eyes, act0, pz, LK, CAM, V, NT, GL, setOrient: (a, b, g) => onOrient({ alpha: a, beta: b, gamma: g }), hands: processHands, recenter, act, showHome, showLock, lockTry: p => { LK.path = p.slice(); return submitPattern(); }, USERS,
   get media() { return media; }, get notes() { return notes; }, get noteSel() { return noteSel; },
   get hover() { return hovKey; }, get aim() { return { by: aim.by, key: aim.el && aim.el.dataset.k }; }, state: () => ({ count, playing, zoom: S.zoom, env: S.env, locked: locked(), lockMode: LK.mode }) };
 }

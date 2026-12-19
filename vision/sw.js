@@ -1,8 +1,9 @@
 /* oVision UnPro offline worker.
    The app itself: fetched fresh when you're online (so updates arrive), served from storage when you're not.
    Hand tracking, fonts and everything else: kept after the first download and served from storage after that. */
-const VERSION = 'ovision-2.8r';
-const SHELL = ['./ovision.html', './war.html', './APP_MAKER_GUIDE.txt', './app/', './cannon-es.js', './cube-worker.js', './hand-worker.js', './track-worker.js', './face-worker.js', './find-worker.js', './llm-worker.js', './masks/stephen-stubborn.webp', './masks/stephen-stupid.webp', './masks/vincenzo.webp', './masks/practice.jpg', './alva_ar.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
+const VERSION = 'ovision-2.8s';
+const KEEP = 'ovmodels';                // the new-user download's small AI models (hands, faces, objects): never cleared by an update
+const SHELL = ['./ovision.html', './war.html', './APP_MAKER_GUIDE.txt', './app/', './cannon-es.js', './cube-worker.js', './hand-worker.js', './track-worker.js', './face-worker.js', './find-worker.js', './llm-worker.js', './recap-worker.js', './recap-worklet.js', './masks/stephen-stubborn.webp', './masks/stephen-stupid.webp', './masks/vincenzo.webp', './masks/practice.jpg', './alva_ar.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 const MP = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
 const HEAVY = [
   `${MP}/vision_bundle.mjs`,
@@ -26,7 +27,7 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
-    // only clear oVision UnPro's own old copies; the pet's smart-brain download keeps its own storage
+    // only clear oVision UnPro's own old copies; the AI models (ovmodels, the model loaders' own stores) stay
     for (const k of await caches.keys()) if (k.startsWith('ovision-') && k !== VERSION) await caches.delete(k);
     await self.clients.claim();
   })());
@@ -70,6 +71,9 @@ self.addEventListener('fetch', e => {
   }
   // everything else: storage first, then network (and keep a copy)
   e.respondWith((async () => {
+    // the small AI models saved by the new-user download, kept across updates
+    const keep = await caches.open(KEEP), kept = await keep.match(req.url, { ignoreVary: true });
+    if (kept) return kept;
     const c = await caches.open(VERSION);
     const hit = await c.match(req, { ignoreVary: true }) || await c.match(req.url, { ignoreVary: true });
     if (hit) return hit;

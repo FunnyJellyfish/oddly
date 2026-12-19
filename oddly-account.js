@@ -44,9 +44,13 @@
       label: 'oVision UnPro', page: '/vision/',
       keys: ['airdraw', 'bp-best', 'bp-tut', 'build-best', 'build-desk', 'build-tut', 'couchcannon', 'dino', 'egghop',
         'escape-best', 'findkeys', 'focus', 'gesture-says', 'moneycraft-best', 'moneycraft-tut', 'ocube', 'ocube-real',
-        'ocube-tut', 'ollm', 'osiri', 'otheater', 'otheater-pos', 'otheater-recent', 'otranslate', 'ovision-dd-best',
-        'ovision-dd-tut', 'ovision-notes', 'ovision-states', 'oweb-bk', 'rd-best', 'rd-tut', 'states-tut', 'war-vr'],
-      prefixes: ['ovapp:'],
+        'ocube-tut', 'opet', 'osiri', 'otheater', 'otheater-pos', 'otheater-recent', 'otranslate', 'ovision-apps',
+        'ovision-dd-best', 'ovision-dd-tut', 'ovision-notes', 'ovision-states', 'oweb-bk', 'rd-best', 'rd-tut',
+        'states-tut', 'stickynotes', 'talkrecap', 'war-vr'],
+      // oVision can have several people on one headset; this backs up the headset's first oVision user
+      // (their saves have plain names; other users' are filed under u:<id>:). Photos, videos and music
+      // live in the headset's database, not here, and stay on the device.
+      prefixes: ['ovapp:', 'ovwar:'],
     },
     oos: { label: 'oOS 2.0', page: '/oos.html', prefixes: ['oOS_'] },
     oddlyos: {
@@ -58,7 +62,8 @@
   };
   // Never copied to the cloud, even if an app above would match them.
   const NEVER = new Set(['oOS_passcode', 'oOS_cloud', 'oOS_account', 'oddly_api', 'oddly_users', 'otheater-ytkey',
-    'ovision-lock', 'friendmasks', 'bp-cal', 'ovision', 'ovision-autovr', 'ovision-cam-chosen', 'ovision-hw-done']);
+    'ovision-lock', 'friendmasks', 'bp-cal', 'ovision', 'ovision-autovr', 'ovision-cam-chosen', 'ovision-hw-done',
+    'ovision-setup-done', 'ovision-finder', 'ovision-brains', 'ollm', 'ov-users']);
   const SECRETISH = /(^|[_.:-])(api|api-?key|key|token|secret|password|passcode|pin|lock)$|ytkey$/i;
   const MAX_VALUE = 200 * 1024;  // one save bigger than this stays on the device
   const MAX_APP = 480 * 1024;    // the database refuses a row over 512 KB
