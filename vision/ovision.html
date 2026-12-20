@@ -10854,7 +10854,7 @@ const BTD = (() => {
     menu('title');
   }
   function begin(m, mode = 'play', s = null) {
-    G.mode = mode; G.newBest = false; G.bestAt = G.best; G.tut = mode === 'tut' ? 0 : -1; G.tutT = 0; G.acc = 0; G.msg = ''; memo = {}; sideSig = ''; banner = null;
+    G.mode = mode; G.newBest = false; G.bestAt = G.best; G.paused = false; G.tut = mode === 'tut' ? 0 : -1; G.tutT = 0; G.acc = 0; G.msg = ''; memo = {}; sideSig = ''; banner = null;
     if (s) restore(s); else { init(); startMap(m); }
     if (mode === 'tut') { V.lives = 9999; }
     img('map' + V.mapno, 2); for (let i = 1; i <= 12; i++) img(`t${i}_0`);
@@ -10875,8 +10875,8 @@ const BTD = (() => {
     for (const e of eyes) { const c = e.actx; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, e.ar.width, e.ar.height); }
     showHome();
   }
-  function toMenu() { if (G.phase === 'play' && G.mode !== 'tut' && V.state < 2) { if (V.state === 0) snapshot(); store(); } G.phase = 'title'; WIN.btdbar.open = false; WIN.btdside.open = false; V.modal = 0; menu('title'); }
-  function closeMega() { if (G.menu === 'mega') closeMenu(); }
+  function toMenu() { if (G.phase === 'play' && G.mode !== 'tut' && V.state < 2) { if (V.state === 0) snapshot(); store(); } G.phase = 'title'; WIN.btdbar.open = false; WIN.btdside.open = false; V.modal = 0; G.paused = false; menu('title'); }
+  function closeMega() { V.modal = 0; if (G.menu === 'mega') closeMenu(); }   // closing the MEGA chooser any way lets the game run again
   function act(v) {
     const [a, b] = v.split(':');
     if (a === 'start') return menu('maps');
@@ -10891,7 +10891,7 @@ const BTD = (() => {
     if (a === 'again') { click(); return begin(V.mapno); }
     if (a === 'keep') { G.mode = 'play'; G.tut = -1; G.paused = false; G.msg = 'Keep going. This game counts toward your best round.'; closeMenu(); WIN.btdbar.open = true; WIN.btdside.open = true; G.phase = 'play'; V.lives = [150, 100, 80, 60][V.diff]; snapshot(); store(); sideSig = ''; return; }
     if (G.phase !== 'play') return;
-    if (a === 'pause') { if (V.state < 2) { G.paused = true; menu('pause'); } return; }
+    if (a === 'pause') { if (V.state < 2) { V.modal = 0; G.paused = true; menu('pause'); } return; }   // pausing puts away the MEGA chooser too
     if (a === 'resume') { G.paused = false; closeMenu(); return; }
     if (V.state >= 2) return;
     if (a === 'go') { if (V.state === 0 && V.wave < 51 && G.mode !== 'tut') { snapshot(); store(); }
