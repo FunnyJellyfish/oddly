@@ -109,7 +109,7 @@ The site is hosted on [Vercel](https://vercel.com) as a static site and deploys 
    - Fonts: Fraunces, Space Grotesk and JetBrains Mono.
    - The official logo in the header, linking to `/`.
    - A "Certification: Pending" badge, and the sign-off "This is not a bug. — Oddly, Inc."
-2. Add it to the `SITES` list in `index.html`. If it has a companion app, also add the app to `DOWNLOADS`.
+2. Add it to the end of the `SITES` list in `index.html`, with `cat` set to one of the ids in `DIVISIONS`. The last four entries fill Most Recent automatically. If it has a companion app, also add the app to `DOWNLOADS`.
 3. Add a timeline entry and a footer mention in `journey.html`.
 4. If there is a companion app, register it in `oos.html` in three places: `WEB_APPS`, `STORE_CATALOG`, and the Oddly Account device map.
 
