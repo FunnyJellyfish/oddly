@@ -36,6 +36,7 @@ The site is plain static HTML. Each page is a single self-contained file with it
 | `ophone2.html` | oPhone 2: eight cameras, oThink Pro, Neural Core (with its own launch film) | Phones |
 | `ofountain.html` | oFountain: a 10,000 PSI supersonic soda fountain, with the Fire Control game | Kitchen |
 | `tv-pro.html` | Oddly TV Pro: a "smart" TV with no remote; Oddly Autonomous™ picks what it shows and when, with a working TV, a predicted daily schedule and an ignored request box | Home |
+| `up-down.html` | The Up-Down: a 100% reusable rocket that brings the satellite back too, with a 3D launch, refuel and booking form | Mobility |
 | `journey.html` | The Journey of Oddly: essay and timeline | Corporate |
 | `stephen-stubborn.html` | About Stephen Stubborn: age, height, résumé, Katana AI, FAQ (linked from Leadership) | Corporate |
 | `stephen-stupid.html` | About Stephen Stupid, CFO (no relation): law and finance degrees, résumé, Deferred Win Calculator, FAQ | Corporate |
@@ -50,7 +51,6 @@ The site is plain static HTML. Each page is a single self-contained file with it
 | `oos.html` | oOS 2.0, the oPhone 1 operating system, with the oStore, Oddly Brain, widgets and companion apps |
 | `oddlyos.html` | Oddly OS, the desktop operating system |
 | `vision/ovision.html` | oVision UnPro, spatial computing for a phone headset: hand tracking, passthrough, installable and offline (at oddly-inc.com/vision) |
-| `checkers/index.html` | Checkers Recorder: play an easy bot while every game is recorded in the browser for exporting as AI training data (at oddly-inc.com/checkers) |
 | `war.html` | Pending Victory (formerly Iron Meridian), a real-time strategy game (also at war.oddly-inc.com) |
 
 ### Companion apps
