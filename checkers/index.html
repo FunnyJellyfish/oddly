@@ -141,6 +141,11 @@
     <div class="row">
       <button id="btnExport">⬇ Export JSON</button>
       <button class="alt" id="btnCopy">📋 Copy JSON</button>
+      <button class="alt" id="btnShow">👁 Show data</button>
+    </div>
+    <div id="showBox" style="display:none;margin-top:12px">
+      <div class="mini" id="showInfo" style="margin-bottom:6px"></div>
+      <textarea id="dataText" readonly style="width:100%;height:160px;background:#140e0a;color:#d8c8b0;border:1px solid #5a4331;border-radius:8px;font:11px monospace;-webkit-user-select:text;user-select:text"></textarea>
     </div>
     <div class="row" style="margin-top:10px">
       <button class="alt" id="btnClear">🗑 Clear data</button>
@@ -507,20 +512,29 @@ $('btnMenu').onclick=()=>{ if(G&&!G.over&&G.ply>0&&!confirm('Leave this game? It
 $('endMenu').onclick=()=>{closeGame('quit');updateHS();show('start');};
 for(const id of ['optName','optFirst','optForce','optSpeed']) $(id).addEventListener('change',persistSettings);
 
-function exportJSON(){ return JSON.stringify({...DB, exportedAt:new Date().toISOString(),
+function exportJSON(){ const games=DB.games.map(g=>({...g,events:g.events.map(({legal,...e})=>e)}));
+  return JSON.stringify({...DB, games, exportedAt:new Date().toISOString(),
   legend:{board:'32 chars, squares 1-32 (row by row from the bot side). h/H=human man/king, b/B=bot man/king, .=empty',
-          move:'square numbers joined by - (step) or x (capture)', undo:'board = position when undo was pressed; restoredBoard = position after undo'}},null,1); }
+          move:'square numbers joined by - (step) or x (capture)', undo:'board = position when undo was pressed; restoredBoard = position after undo', legal:'legal-move lists omitted; recompute from board + forcedCaptures'}}); }
 $('btnExport').onclick=()=>{
   try{
     const blob=new Blob([exportJSON()],{type:'application/json'});
     const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
     a.download=`checkers-data-${(DB.player||'player').replace(/[^\w-]+/g,'_')}-${new Date().toISOString().slice(0,10)}.json`;
-    document.body.appendChild(a); a.click(); a.remove(); toast('Exported');
-  }catch(e){ toast('Download blocked — use Copy JSON'); }
+    document.body.appendChild(a); a.click(); setTimeout(()=>{a.remove();URL.revokeObjectURL(a.href);},4000);
+    toast('Exporting… if nothing downloads, use Show data');
+  }catch(e){ toast('Download blocked — use Show data'); }
 };
 $('btnCopy').onclick=async()=>{
   try{ await navigator.clipboard.writeText(exportJSON()); toast('Copied to clipboard'); }
-  catch(e){ toast('Clipboard blocked — use Export'); }
+  catch(e){ $('btnShow').click(); }
+};
+$('btnShow').onclick=()=>{
+  const txt=exportJSON(), ta=$('dataText');
+  ta.value=txt; $('showBox').style.display='block';
+  $('showInfo').textContent=`${(txt.length/1024).toFixed(0)} KB. Tap in the box, Select All, Copy, then paste into a text file (Notes, Notepad…) and send that file.`;
+  ta.focus(); ta.select(); ta.setSelectionRange(0,txt.length);
+  try{ if(document.execCommand('copy')) toast('Copied'); }catch(e){}
 };
 $('btnClear').onclick=()=>{
   if(!confirm('Delete ALL recorded games? Export first if you want to keep them.')) return;
