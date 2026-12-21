@@ -119,6 +119,20 @@ h1{font-size:clamp(50px,9.2vw,160px);line-height:.88;letter-spacing:-.035em;whit
 .two small{font-size:13px;font-weight:500;text-transform:none;letter-spacing:0}
 #rmsg{margin-top:16px;min-height:50px;color:var(--dim)}
 
+.engines{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 clamp(28px,5vw,80px);grid-template-rows:auto 1fr}
+.engines canvas{grid-column:2;grid-row:1/3;align-self:center;display:block;width:100%;max-width:680px;aspect-ratio:1;margin:0 auto;cursor:crosshair;touch-action:pan-y}
+.one{margin:34px 0 26px;padding-top:18px;border-top:2px solid var(--text);font-variant-numeric:tabular-nums}
+.one h3{font-size:16px;color:var(--amber);letter-spacing:.02em}
+.one b{display:block;font:700 clamp(21px,3.1vw,42px)/1.1 var(--mono);letter-spacing:-.05em;margin:12px 0 4px;white-space:nowrap}
+.one small{font-size:15px;color:var(--dim)}
+.one p{margin-top:12px;min-height:3.1em;font-size:18px;text-wrap:pretty}
+.pick input{width:100%;height:44px;accent-color:var(--amber)}
+.sum{margin-top:20px;color:var(--dim)}
+.sum b{display:block;font:700 clamp(17px,2.1vw,27px)/1.2 var(--mono);letter-spacing:-.05em;color:var(--text);white-space:nowrap;font-variant-numeric:tabular-nums}
+#emsg{margin-top:12px;min-height:3.1em;color:var(--dim)}
+@media(max-width:900px){.engines{grid-template-columns:minmax(0,1fr)}.engines canvas{grid-column:1;grid-row:auto;margin-top:30px}.one{margin-top:26px}}
+@media(max-width:480px){.one p,#emsg{min-height:4.7em}}
+
 .big{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:40px 30px;margin-top:56px}
 .big b{display:block;font-size:clamp(38px,5vw,70px);line-height:1;letter-spacing:-.04em;white-space:nowrap}
 .big b i{font-style:normal;font-size:.42em;letter-spacing:0;margin-left:.2em}
@@ -169,7 +183,7 @@ footer p{max-width:1000px;margin-bottom:10px}
 <body>
 <header class="top">
  <a class="brand" href="/" aria-label="Oddly, Inc. home"><svg viewBox="-128 -128 256 256" aria-hidden="true"><g fill="none" stroke-width="18" stroke-linecap="round"><path stroke="#7B4FFF" d="M96.59 25.88A100 100 0 0 1 -96.59 25.88 M-96.59 -25.88A100 100 0 0 1 96.59 -25.88"/><path stroke="#2EE9A5" d="M-21.13 50.75A50 56 0 0 1 -21.13 -50.75 M21.13 -50.75A50 56 0 0 1 21.13 50.75"/></g></svg>Oddly</a>
- <nav><a href="#mission">Launch</a><a href="#back">Reuse</a><a href="#refuel">NOW Refuel</a><a href="#specs">Specs</a><a href="#compare">Compare</a><a href="#book">Book</a></nav>
+ <nav><a href="#mission">Launch</a><a href="#back">Reuse</a><a href="#refuel">NOW Refuel</a><a href="#engines">Engines</a><a href="#specs">Specs</a><a href="#compare">Compare</a><a href="#book">Book</a></nav>
  <span class="cert">Certification: Pending</span>
 </header>
 
@@ -230,6 +244,21 @@ footer p{max-width:1000px;margin-bottom:10px}
  <p class="lede">The Up-Down relaunches the moment it is full. There is no window for inspection, unloading, or getting off. Customers who wished to get off are now on their second flight, at no additional charge.</p>
 </section>
 
+<section class="band engines" id="engines">
+ <div>
+  <h2>100&nbsp;Stubborn v4&nbsp;engines.</h2>
+  <p class="lede">The Up-Down needs 7,500 tonnes of thrust to leave the ground. We looked at that and said: this can be improved. No two engines agree on a number, so we printed all of them.</p>
+ </div>
+ <canvas id="ecv" width="1200" height="1200" aria-hidden="true"></canvas>
+ <div>
+  <div class="one"><h3 id="en"></h3><b id="et"></b><small>tonnes of thrust</small><p id="ex"></p></div>
+  <div class="pick"><label for="epick">Choose an engine</label><input type="range" id="epick" min="1" max="100" value="1"></div>
+  <button class="btn" id="ego">Ignite all 100</button>
+  <div class="sum"><b id="es">0</b>tonnes, combined</div>
+  <p id="emsg" role="status">All engines are off. Point at one, or light them.</p>
+ </div>
+</section>
+
 <section class="band" id="specs" style="background:var(--bg2)">
  <h2>The numbers</h2>
  <div class="big" id="nums"></div>
@@ -286,7 +315,7 @@ $('nums').innerHTML=[
  ['14','a day','Flights. Each one lasts 97 minutes and ends where it started.'],
  ['397','ft','Height. One stage. There is nothing to separate and nothing to go looking for.'],
  ['100','t','Payload to low Earth orbit. Also 100 tonnes from low Earth orbit. It is the same 100 tonnes.'],
- ['74','MN','Liftoff thrust, from 33 engines. All of them face down, which is where up comes from.'],
+ ['121','trillion t','Liftoff thrust, from 100 Stubborn v4 engines. All of them face down, which is where up comes from.'],
  ['234','mph','Speed at which propellant enters the rocket. It is asked to stop at the top.']
 ].map(([v,u,t])=>`<div><b>${v}${u?`<i>${u}</i>`:''}</b><p>${t}</p></div>`).join('');
 $('cmp').innerHTML=[
@@ -294,9 +323,154 @@ $('cmp').innerHTML=[
  ['Satellites carried up','24','1'],
  ['Satellites brought back','0','1'],
  ['Catches per flight','Two attempts, about 22 hours apart','One. Everyone at once.'],
+ ['Engines','33 on the booster','100. One of them is for morale.'],
  ['Pieces after launch','2','1, plus the satellite, which is behind us'],
  ['Next flight','To be announced','NOW']
 ].map(r=>`<tr><th scope="row">${r[0]}</th><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+
+/* Stubborn v4: 100 engines in six rings. Thrust is in millions of tonnes. */
+var ENG_POS=[[.6,3],[1.55,8],[2.55,14],[3.55,20],[4.55,25],[5.55,30]].flatMap(([q,n],k)=>Array.from({length:n},(_,i)=>{const a=i/n*6.28319+k*.37-1.5708;return[Math.cos(a)*q,Math.sin(a)*q]}));
+{
+const ENG=[
+ [812400,"The first one. Every other engine was built to agree with it."],
+ [640000,"Stands next to engine 1. This is considered a promotion."],
+ [955300,"Produces more thrust than the paperwork has boxes for."],
+ [488100,"Test fired once. The test stand is now a satellite."],
+ [723650,"Rated by its designer, who has since moved inland."],
+ [1204000,"The first to pass one trillion. It was not asked to."],
+ [377900,"A quiet engine. It has been heard in Nevada."],
+ [901111,"The number is exact. We stopped counting at a nice place."],
+ [566200,"Runs slightly warm. So does Santa Barbara."],
+ [2408000,"Double engine 6, out of respect."],
+ [430700,"Installed by Stephen Stubborn personally. It faces down now."],
+ [684300,"Could lift the Terafab. It has been told not to."],
+ [1300013,"Engine 13. We do not believe in luck. We believe in thrust."],
+ [599000,"Was going to be 600. We are not show-offs."],
+ [777700,"Selected by Stephen Stupid, no relation, for the number."],
+ [845250,"Replaces compressed air. All of it."],
+ [392600,"The smallest engine in its ring. Do not tell it."],
+ [1010101,"Entered into the system by the system."],
+ [538800,"Has its own breaker. The breaker is in Ventura."],
+ [2020000,"Named employee of the month. There was no vote."],
+ [615900,"Points straight down, unlike its reviews."],
+ [873400,"Loud enough to be felt by people who are not here."],
+ [460000,"Passed inspection. The inspector is still passing."],
+ [991500,"Thrust measured with a bathroom scale. Then with several."],
+ [725025,"Moved the ocean. The ocean moved back."],
+ [1450000,"Running at 4%. We have not found the other 96%."],
+ [508300,"Shares a wall with engine 28. They are not speaking."],
+ [508301,"One million tonnes more than engine 27. This was deliberate."],
+ [666000,"An ordinary number. We checked with nobody."],
+ [934700,"Can be seen from orbit. It is usually in orbit."],
+ [3100000,"Built on a Friday."],
+ [580400,"Has never been turned all the way on. Or off."],
+ [333300,"This is the engine other rockets stop at."],
+ [818000,"Engine 34. We kept going."],
+ [702600,"Tested underwater. It is no longer underwater there."],
+ [1111111,"Eleven ones would have been excessive."],
+ [449900,"Uses regular propellant. A great deal of it."],
+ [960000,"Replaces eleven smaller engines, which were relieved."],
+ [527700,"Produces a gentle breeze in Arizona."],
+ [4000000,"Four trillion tonnes. The gauge is round, so it looks like zero."],
+ [650500,"Certification: Pending. The certifier asked to stand further back."],
+ [888800,"A premium engine. The other ninety-nine are also premium."],
+ [410200,"Backup for engine 44."],
+ [410199,"Backup for engine 43. Neither is the main one."],
+ [1760000,"Its plume has a zip code."],
+ [595500,"Quieter than expected. We expected a lot."],
+ [742000,"Cooled by the ocean, which has not been informed."],
+ [985600,"Sounds like a dog, if the dog were 200 miles wide."],
+ [555500,"A balanced engine. Everything near it is not."],
+ [5000000,"The halfway engine. It was given extra, to motivate the others."],
+ [629900,"Leaves a small dent in the sky."],
+ [867300,"Powered up during a meeting. The meeting was moved."],
+ [476000,"Has a NOW button. It has never been pressed twice."],
+ [1230000,"The dyno read 1, then 2, then 3, then left."],
+ [701700,"Fits in a standard garage. Once."],
+ [914000,"Requested its own zip code. See engine 45."],
+ [0,"Engine 57 does not fire. It is there for morale."],
+ [2500000,"Covers for engine 57. It has never mentioned it."],
+ [838300,"Rotates the Earth a little. It rotates back on landing."],
+ [561100,"Assembled by Oddly Human. It would like to go home."],
+ [1005000,"Slightly over the limit. We raised the limit."],
+ [690000,"Pushes in the same direction as the others. We insist on this."],
+ [453200,"Our most fuel-efficient engine. It uses all of it."],
+ [777000,"A gift from the engine team to the engine team."],
+ [1890000,"Contains one moving part. Everything around it also moves."],
+ [612600,"Its shadow has been measured. It is also loud."],
+ [949400,"Broke the sound barrier while parked."],
+ [500000,"Half a trillion tonnes. A starter engine."],
+ [822200,"Warranty void if ignited."],
+ [7200000,"We do not discuss engine 70."],
+ [397000,"Named after the height of the rocket. In thousands of millions."],
+ [748900,"Produces enough thrust for two rockets. We have one."],
+ [1040000,"Was louder before the muffler. The muffler was also an engine."],
+ [588800,"Replaced twice. Both of the old ones are still in there."],
+ [903000,"Makes the toaster lights flicker. The toaster is at headquarters."],
+ [2750000,"Rated for outdoor use only."],
+ [466600,"Can hover a mountain. The mountain has been returned."],
+ [859900,"Its instruction manual is one page. The page is warm."],
+ [1330000,"Has been running since the test. The test was in October."],
+ [640640,"So good we wrote it down twice."],
+ [535100,"Ignites on the first try, and on several other people's tries."],
+ [978000,"Smells faintly of toast."],
+ [1212000,"The committee asked for less. There is no longer a committee."],
+ [706500,"Aimed at the ground. The ground has been compensated."],
+ [424200,"The answer was larger than expected."],
+ [3600000,"Built with the leftover parts of engines 1 through 85."],
+ [573300,"Shy. Lights last. Apologizes to no one."],
+ [888000,"Holds the record for fastest departure of a wind gauge."],
+ [1099000,"On sale. We have reduced it from 1.1 trillion."],
+ [9000000,"The large one. It looks the same as the others. It is not."],
+ [617000,"Next to the large one. It has asked to move."],
+ [941200,"Trained by engine 70. We still do not discuss engine 70."],
+ [482500,"Has a small window. Nobody uses the window."],
+ [1525000,"Thrust confirmed by a neighbor, in writing."],
+ [760000,"Was a Stubborn v3. It was spoken to."],
+ [899900,"One hundred million short of nothing in particular."],
+ [655000,"Runs on confidence for the first two seconds."],
+ [2222000,"A lot of twos. We asked for one."],
+ [990000,"Engine 99. We could have stopped here. We looked at that and said: this can be improved."],
+ [10000000,"Ten trillion tonnes. It was added so the total would be round. It is not round."]
+];
+const cv=$('ecv'),x=cv.getContext('2d'),W=1200,U=W/12.9,RAD=U*.49,TOTAL=ENG.reduce((a,e)=>a+e[0],0);
+const pos=ENG_POS.map(([a,b])=>[W/2+a*U,W/2+b*U]),fmt=n=>(Math.round(n)*1e6).toLocaleString('en-US');
+const heat=new Float32Array(100);
+let sel=0,mode='off',t0=0,raf=0,last=0,vis=false,runs=0;
+/* sprites: one cold bell and one lit bell, so a frame is 200 image draws */
+const sprite=(size,f)=>{const c=document.createElement('canvas');c.width=c.height=size;const g=c.getContext('2d');g.translate(size/2,size/2);f(g);return c};
+const disc=(g,r,stops,ox=0,oy=0)=>{const q=g.createRadialGradient(ox,oy,0,0,0,r);stops.forEach(([o,c])=>q.addColorStop(o,c));g.fillStyle=q;g.beginPath();g.arc(0,0,r,0,7);g.fill()};
+const cold=sprite(Math.ceil(RAD*2.2),g=>{disc(g,RAD,[[0,'#05060d'],[.3,'#0a0c18'],[.36,'#3a3e63'],[.8,'#6d729c'],[.9,'#c5c8e2'],[1,'#3b3f62']],-RAD*.12,-RAD*.16);g.strokeStyle='rgba(8,10,24,.5)';g.lineWidth=1.5;for(let i=0;i<24;i++){const a=i*.2618;g.beginPath();g.moveTo(Math.cos(a)*RAD*.36,Math.sin(a)*RAD*.36);g.lineTo(Math.cos(a)*RAD*.86,Math.sin(a)*RAD*.86);g.stroke()}});
+const GR=RAD*2.1,lit=sprite(Math.ceil(GR*2),g=>disc(g,GR,[[0,'#fff'],[.16,'#fff'],[.3,'rgba(190,240,255,.95)'],[.46,'rgba(140,110,255,.75)'],[.66,'rgba(123,79,255,.25)'],[1,'rgba(123,79,255,0)']]));
+const plate=sprite(W,g=>{disc(g,W/2-6,[[0,'#191c38'],[.9,'#14172e'],[.95,'#8d92bb'],[.975,'#d3d6ea'],[1,'#4a4e78']]);g.strokeStyle='rgba(150,156,205,.16)';g.lineWidth=2;for(const q of[1.07,2.05,3.05,4.05,5.05]){g.beginPath();g.arc(0,0,q*U,0,7);g.stroke()}});
+const draw=t=>{
+ x.clearRect(0,0,W,W);x.drawImage(plate,0,0);
+ for(const [a,b] of pos)x.drawImage(cold,a-cold.width/2,b-cold.width/2);
+ x.globalCompositeOperation='lighter';
+ pos.forEach(([a,b],i)=>{const h=heat[i];if(h<.01)return;const f=still?1:.93+.07*Math.sin(t*.05+i*2.4),s=GR*2*(.75+.25*h)*f;x.globalAlpha=h*.92;x.drawImage(lit,a-s/2,b-s/2,s,s)});
+ x.globalAlpha=1;x.globalCompositeOperation='source-over';
+ const [a,b]=pos[sel];x.lineWidth=7;x.strokeStyle='#F5A623';x.beginPath();x.arc(a,b,RAD+3,0,7);x.stroke()};
+const show=()=>{$('en').textContent=`Stubborn v4, engine ${sel+1} of 100`;$('et').textContent=fmt(ENG[sel][0]);$('ex').textContent=ENG[sel][1];$('epick').value=sel+1;$('epick').setAttribute('aria-valuetext',`Engine ${sel+1}, ${fmt(ENG[sel][0])} tonnes. ${ENG[sel][1]}`);if(!raf)draw(performance.now())};
+const total=()=>{let n=0;if(mode==='on')n=TOTAL;else ENG.forEach((e,i)=>n+=e[0]*heat[i]);$('es').textContent=fmt(n)};
+/* engine 57 never lights; engine 87 lights last; engine 70 never shuts down */
+const at=i=>i===86?2500:i*22;
+const tick=n=>{
+ const dt=Math.min(.05,(n-last)/1000);last=n;const e=n-t0;let busy=false;
+ for(let i=0;i<100;i++){const want=i===56?0:mode==='off'?(i===69?1:0):e>=at(i)?1:0;heat[i]+=(want-heat[i])*Math.min(1,dt*(want?14:5));if(Math.abs(want-heat[i])>.004)busy=true;else heat[i]=want}
+ if(mode==='lighting'&&e>2900){mode='on';$('ego').textContent='Shut down';$('emsg').textContent=['99 engines lit. Engine 57 is present. The Earth has moved slightly. It is moved back on landing.','99 engines lit again. The neighbors have stopped writing.'][Math.min(runs++,1)]}
+ draw(n);total();
+ raf=vis&&(busy||mode!=='off'||heat[69]>0)&&!(still&&!busy&&mode!=='lighting')?requestAnimationFrame(tick):0};
+const wake=()=>{if(!raf){last=performance.now();raf=requestAnimationFrame(tick)}};
+$('ego').onclick=()=>{t0=performance.now();
+ if(mode==='off'){mode='lighting';$('ego').textContent='Lighting';$('emsg').textContent='Lighting in order. Please remain indoors, in another state.'}
+ else{mode='off';$('ego').textContent='Ignite all 100';$('emsg').textContent='98 engines have shut down. Engine 70 has declined. We do not discuss engine 70.'}
+ wake()};
+$('epick').oninput=e=>{sel=e.target.value-1;show()};
+const pick=e=>{const b=cv.getBoundingClientRect(),px=(e.clientX-b.left)/b.width*W,py=(e.clientY-b.top)/b.height*W;let m=1e9,k=sel;pos.forEach(([a,c],i)=>{const d=(a-px)**2+(c-py)**2;if(d<m){m=d;k=i}});if(m<(U*.9)**2&&k!==sel){sel=k;show()}};
+cv.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')pick(e)});cv.addEventListener('click',pick);
+new IntersectionObserver(e=>{vis=e[0].isIntersecting;if(vis&&(mode!=='off'||heat[69]>0))wake()}).observe($('engines'));
+show();
+}
 
 /* Start or NOW */
 {
@@ -498,7 +672,7 @@ function build(T){
  const body=new T.Mesh(new T.CylinderGeometry(BR,BR,BH,64,1,true),steel);body.position.y=.35+BH/2;body.rotation.y=Math.PI;ship.add(body);
  const cap=new T.Mesh(new T.CircleGeometry(BR,48),dark);cap.rotation.x=-Math.PI/2;cap.position.y=.35+BH-.12;ship.add(cap);
  const cap2=cap.clone();cap2.rotation.x=Math.PI/2;cap2.position.y=.37;ship.add(cap2);
- for(let i=0;i<13;i++){const e=new T.Mesh(new T.CylinderGeometry(.045,.085,.32,14,1,true),new T.MeshStandardMaterial({color:0x4a4d70,metalness:.9,roughness:.35,side:T.DoubleSide}));const a=i<3?i*2.094:(i-3)*.628,q=i<3?.13:.33;e.position.set(Math.cos(a)*q,.2,Math.sin(a)*q);ship.add(e)}
+ {const n=new T.InstancedMesh(new T.CylinderGeometry(.018,.034,.32,12,1,true),new T.MeshStandardMaterial({color:0x4a4d70,metalness:.9,roughness:.35,side:T.DoubleSide}),100),m=new T.Matrix4();ENG_POS.forEach(([a,b],i)=>n.setMatrixAt(i,m.makeTranslation(a*.0735,.2,b*.0735)));ship.add(n)}
  const finS=new T.Shape();finS.moveTo(0,0);finS.lineTo(.55,-.1);finS.lineTo(.55,.35);finS.lineTo(0,1.7);
  const finG=new T.ExtrudeGeometry(finS,{depth:.05,bevelEnabled:false});
  for(let i=0;i<4;i++){const h=new T.Group(),f=new T.Mesh(finG,purple);f.position.set(BR-.02,.35,-.025);h.add(f);h.rotation.y=i*Math.PI/2+.62;ship.add(h);
