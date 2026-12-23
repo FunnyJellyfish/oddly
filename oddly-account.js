@@ -78,8 +78,10 @@
   /* ── Storage helpers (the originals, so our own writes don't count as app saves) ── */
   const LS = (() => { try { const s = window.localStorage; s.getItem('x'); return s; } catch (e) { return null; } })();
   const SP = typeof Storage !== 'undefined' ? Storage.prototype : null;
-  const rawSet = SP && SP.setItem, rawRemove = SP && SP.removeItem, rawClear = SP && SP.clear;
-  const lsGet = k => { try { return LS ? LS.getItem(k) : null; } catch (e) { return null; } };
+  // Captured now, before any page script wraps them: oVision files a second user's saves under
+  // u:<id>:<name> by wrapping these, and Oddly ID must always read and write the real names.
+  const rawGet = SP && SP.getItem, rawSet = SP && SP.setItem, rawRemove = SP && SP.removeItem, rawClear = SP && SP.clear;
+  const lsGet = k => { try { return LS ? rawGet.call(LS, k) : null; } catch (e) { return null; } };
   const lsSet = (k, v) => { try { if (LS) rawSet.call(LS, k, v); return true; } catch (e) { return false; } };
   const lsDel = k => { try { if (LS) rawRemove.call(LS, k); } catch (e) {} };
   const lsKeys = () => { const out = []; try { if (LS) for (let i = 0; i < LS.length; i++) out.push(LS.key(i)); } catch (e) {} return out; };
