@@ -404,9 +404,9 @@ requestAnimationFrame(cam);
 const msgs=$('#msgs');
 function add(t,who){const d=document.createElement('div');d.className='m '+who;d.textContent=t;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight}
 const RULES=[
+ [/\b(dog|cat|pet|biscuit)s?\b/,()=>"Biscuit is 4 meters away. Biscuit is also under the bush."],
  [/where|find|lost|keys/,()=>PLACES[Math.floor(Math.random()*PLACES.length)].say],
  [/who|holding|picked|face/,()=>"Stephen Stubborn is holding me. 99.2% confident. He would like you to know it is pronounced stū-born."],
- [/dog|cat|pet|biscuit/,()=>"Biscuit is 4 meters away. Biscuit is also under the bush."],
  [/squirrel|track|follow/,()=>"I tracked the squirrel until it left frame. Last seen: going left. It is not my squirrel."],
  [/battery|charge|power/,()=>"Eleven excellent hours remaining. Then fewer."],
  [/which bush|what bush/,()=>"The bush I am under."],

@@ -11927,7 +11927,14 @@ function lockAction(v) {
       : 'Resetting erases oVision UnPro photos, videos and notes on this phone, then lets you set a new pattern.', 'err', [['cancel', 'Cancel'], ['erase', 'Erase and reset', 'warn']]); lockUsers(); }
   if (v === 'cancel') showLock(lkCfg() && lkCfg().hash ? 'locked' : 'pick');
   if (v === 'cancel2') { LK.fromSettings = false; unlock(); }
-  if (v === 'erase') { if (lkMe()) eraseAll(); else { const id = LK.who; lkU().clear(id); lockGo(id); } }
+  if (v === 'erase') {
+    const U = lkU(), many = U && U.users.length > 1;
+    if (!many) eraseAll();
+    else if (lkMe()) {          // the user in use: their things are erased as oVision starts again, before anything opens them
+      const id = U.cur.id; U.clear(id); U.pass(id); lockUI('Erasing…', 'Starting your oVision again', 'ok'); drawPath();
+      setTimeout(() => location.replace(location.pathname + '?vr'), 500);
+    } else { const id = LK.who; U.clear(id); lockGo(id); }
+  }
   if (v.startsWith('who:')) {     // a name pinched on the start screen
     const id = v.slice(4), U = lkU(); if (!U || !U.users.some(u => u.id === id)) return;
     if (Date.now() < LK.until && id !== LK.who) return toast('Too many tries. Wait 30 seconds');
