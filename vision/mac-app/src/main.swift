@@ -41,7 +41,7 @@ import CoreImage.CIFilterBuiltins
         qr.widthAnchor.constraint(equalToConstant: 270).isActive = true; qr.heightAnchor.constraint(equalToConstant: 270).isActive = true
         for r in [screenRow, handsRow, buttons] { r.orientation = .horizontal; r.spacing = 10 }
         let all = NSStackView(views: [title, sub, screenRow, handsRow, qr, buttons, foot])
-        all.orientation = .vertical; all.spacing = 14; all.edgeInsets = NSEdgeInsets(top: 24, left: 28, bottom: 22, right: 28)
+        all.orientation = .vertical; all.alignment = .centerX; all.spacing = 14; buttons.setHuggingPriority(.required, for: .horizontal); all.edgeInsets = NSEdgeInsets(top: 24, left: 28, bottom: 22, right: 28)
         all.translatesAutoresizingMaskIntoConstraints = false
         let v = NSView()
         v.addSubview(all)
@@ -54,6 +54,7 @@ import CoreImage.CIFilterBuiltins
         let text = label(ok ? "✓  \(name)" : "\(name): \(why)", 13)
         text.preferredMaxLayoutWidth = 250; text.maximumNumberOfLines = 0
         text.textColor = ok ? .systemGreen : .labelColor
+        text.setContentHuggingPriority(.required, for: .horizontal); r.setHuggingPriority(.required, for: .horizontal)
         fill(r, ok ? [text] : [text, NSButton(title: "Allow…", target: self, action: go)])
     }
     private var last = ""
@@ -144,7 +145,8 @@ import CoreImage.CIFilterBuiltins
         let text = label("Your headset is controlling this Mac", 13, .semibold), dot = label("●", 13)
         text.textColor = .white; dot.textColor = .systemRed
         let b = NSButton(title: "Stop", target: self, action: #selector(stop))
-        b.bezelStyle = .rounded
+        b.bezelStyle = .rounded; b.bezelColor = .systemRed
+        b.attributedTitle = NSAttributedString(string: "Stop", attributes: [.foregroundColor: NSColor.white, .font: NSFont.systemFont(ofSize: 13, weight: .semibold)])
         let row = NSStackView(views: [dot, text, b])
         row.edgeInsets = NSEdgeInsets(top: 7, left: 16, bottom: 7, right: 9); row.spacing = 9
         row.wantsLayer = true; row.layer?.backgroundColor = NSColor(white: 0.1, alpha: 0.94).cgColor; row.layer?.cornerRadius = 20
@@ -152,6 +154,7 @@ import CoreImage.CIFilterBuiltins
         let p = NSPanel(contentRect: NSRect(origin: .zero, size: size), styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
         p.level = .statusBar; p.isOpaque = false; p.backgroundColor = .clear; p.hasShadow = true; p.hidesOnDeactivate = false; p.isMovableByWindowBackground = true; p.isReleasedWhenClosed = false
         p.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary]
+        p.appearance = NSAppearance(named: .darkAqua)
         p.contentView = row
         if let f = (NSScreen.screens.first ?? NSScreen.main)?.visibleFrame { p.setFrameOrigin(NSPoint(x: f.midX - size.width / 2, y: f.maxY - size.height - 8)) }
         p.orderFrontRegardless()

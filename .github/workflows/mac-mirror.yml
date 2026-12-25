@@ -55,6 +55,7 @@ jobs:
             await act({ t: 'down', x: .3, y: .3, b: 0 }); for (let i = 0; i <= 5; i++) { await act({ t: 'move', x: .3 + i*.05, y: .3 }); await sleep(40); } await act({ t: 'up', x: .55, y: .3, b: 0 }); await sleep(400); const d = cur(); ok('drag', Math.abs(d[0] - size[0]*.55) < 4, d.join());
             await act({ t: 'scroll', x: .5, y: .5, dx: 0, dy: -200 }); await p.evaluate(() => { __ov.MAC.act('zoom:+'); __ov.MAC.act('zoom:+'); }); await sleep(2000); const z = await p.evaluate(() => [__ov.MAC.G.sw, __ov.MAC.G.sh, __ov.MAC.live, __ov.MAC.G.why]); ok('survives zoom', z[2], z.join());
             const fps = []; const mv = setInterval(() => act({ t: 'click', x: .2 + Math.random()*.2, y: .02, b: 0 }), 300); for (let i = 0; i < 4; i++) { await sleep(1000); fps.push(await p.evaluate(() => __ov.MAC.G.shownFps)); } clearInterval(mv); console.log('::notice::pictures a second while busy ' + fps.join());
+            await act({ t: 'key', k: 's', m: ['ctrl', 'opt', 'cmd'] }); await sleep(1500); ok('the Stop shortcut stops it', await p.evaluate(() => !__ov.MAC.live && __ov.MAC.G.note === 'user')) ; await p.evaluate(() => __ov.MAC.act('go')); ok('and it can start again', await p.waitForFunction(() => __ov.MAC.live, { timeout: 9000 }).then(() => 1, () => 0));
             await p.evaluate(() => __ov.MAC.act('off')); await sleep(1200); ok('disconnects', !(await p.evaluate(() => __ov.MAC.live)));
           }
           // a page from anywhere else, or a wrong key, gets nothing
@@ -63,6 +64,7 @@ jobs:
           ok('app still running', /MacMirror/.test(sh('pgrep -l MacMirror'))); ok('keys file is private', sh('stat -f %Lp "$HOME/Library/Application Support/Mac Mirror/headsets.json"') === '600');
           await b.close(); process.exit(fail ? 1 : 0);
           END_OF_TEST
+          open "$HOME/Applications/Mac Mirror.app"; sleep 5; screencapture -x /tmp/first.png; sips -Z 1000 -s format jpeg -s formatOptions 45 /tmp/first.png --out /tmp/first.jpg >/dev/null; echo "PIC first.png $(base64 -i /tmp/first.jpg | tr -d '\n')"; pkill -x MacMirror; sleep 1
           "$HOME/Applications/Mac Mirror.app/Contents/MacOS/MacMirror" > /tmp/app.log 2>&1 &
           node /tmp/w/e2e.mjs; r=$?
           echo "--- app"; tail -20 /tmp/app.log; ls ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -i macmirror && head -c 4000 ~/Library/Logs/DiagnosticReports/MacMirror*
