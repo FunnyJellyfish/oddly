@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app">USB Cam</string>
+    <string name="title">USB Cam for oVision</string>
+    <string name="channel">Camera is on</string>
+    <string name="note">USB camera is on</string>
+    <string name="note_more">oVision can use it. Tap to check the picture.</string>
+    <string name="off">Turn off</string>
+    <string name="open">Open oVision</string>
+    <string name="copy">Copy details for troubleshooting</string>
+    <string name="copied">Copied</string>
+    <string name="preview">What the USB camera sees</string>
+    <string name="need">Allow the camera</string>
+    <string name="need_more">Android needs your OK before an app can use a USB camera.</string>
+    <string name="allow">Allow</string>
+    <string name="plug">Plug in your camera</string>
+    <string name="plug_more">Connect the hub to your phone. The camera shows up here by itself.</string>
+    <string name="say_ok">Say yes to the camera</string>
+    <string name="say_ok_more">Android asks if USB Cam can use it. Tick the box to always use it, and it won’t ask again.</string>
+    <string name="ask_again">Ask me again</string>
+    <string name="starting">Starting the camera…</string>
+    <string name="ready">Your camera works</string>
+    <string name="ready_two">Your cameras work</string>
+    <string name="ready_more">Leave this app on and open oVision. The first time, Chrome asks to reach apps on this device. Tap Allow.</string>
+    <string name="no_picture">No picture yet</string>
+    <string name="no_picture_more">Trying again by itself. If it stays like this, unplug the camera and plug it back in.</string>
+    <string name="trouble">Something is in the way</string>
+    <string name="port_taken">Another app on this phone is using the same connection. Restart the phone and try again.</string>
+    <string name="waiting">Waiting for the picture</string>
+    <string name="nothing_yet">Your camera’s picture goes here</string>
+    <string name="no_chrome">oVision needs Chrome on this phone</string>
+    <color name="orange">#FF9A3D</color>
+    <style name="App" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:colorPrimary">#FF9A3D</item><item name="android:colorAccent">#FF9A3D</item>
+        <item name="android:windowBackground">@color/back</item><item name="android:statusBarColor">@color/back</item><item name="android:navigationBarColor">@color/back</item>
+    </style>
+    <color name="back">#1B0F07</color>
+</resources>
