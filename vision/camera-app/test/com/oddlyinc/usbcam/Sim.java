@@ -20,6 +20,7 @@ final class Sim implements Server.Source, Cam.Log {
     }
     /** shaped like the board camera's: a control part, a picture part with one raw and one MJPEG format, and pipes of growing size */
     static byte[] descriptors(boolean bulk) {
+        String real = System.getenv("SIM_DESCRIPTORS"); if (real != null) { byte[] b = new byte[real.length()/2]; for (int i = 0; i < b.length; i++) b[i] = (byte) Integer.parseInt(real.substring(2*i, 2*i + 2), 16); return b; }
         ByteArrayOutputStream o = new ByteArrayOutputStream();
         d(o, 18, 1, 0, 2, 239, 2, 1, 64, 0xe4, 0x32, 0x01, 0x92, 0, 1, 1, 2, 0, 1); d(o, 9, 2, 0, 3, 2, 1, 0, 0x80, 250); d(o, 8, 11, 0, 2, 14, 3, 0, 0);
         d(o, 9, 4, 0, 0, 1, 14, 1, 0, 0); d(o, 13, 0x24, 1, 0, 1, 60, 0, 0, 0, 0, 0, 1, 1); d(o, 7, 5, 0x83, 3, 16, 0, 6);

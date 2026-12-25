@@ -29,6 +29,7 @@ JFN(jint, giveBack)(JNIEnv *e, jclass c, jint fd, jint iface) {                 
 JFN(jint, setAlt)(JNIEnv *e, jclass c, jint fd, jint iface, jint alt) {
   struct usbdevfs_setinterface s; s.interface = iface; s.altsetting = alt; return (jint)sys_ioctl(fd, USBDEVFS_SETINTERFACE, &s);
 }
+JFN(jint, reset)(JNIEnv *e, jclass c, jint fd) { return (jint)sys_ioctl(fd, USBDEVFS_RESET, 0); }
 JFN(jint, clearHalt)(JNIEnv *e, jclass c, jint fd, jint ep) { unsigned i = ep; return (jint)sys_ioctl(fd, USBDEVFS_CLEAR_HALT, &i); }
 JFN(jint, control)(JNIEnv *e, jclass c, jint fd, jint type, jint req, jint value, jint index, jbyteArray data, jint timeout) {
   u8 buf[256]; jint n = (*e)->GetArrayLength(e, data); if (n > 256) return -EINVAL;
@@ -48,7 +49,7 @@ struct stream {
   struct usbdevfs_urb *cur; int pkt; u8 *data;     /* where reading stopped, so one transfer can finish two pictures */
   u8 *frame; int max, len, fid, bad, done; u64 t0;      /* the picture being put together */
   int inpay, eof; long payleft, paymax;                 /* bulk cameras: inside one long payload */
-  int skipped, lost;
+  int lost, filled, headers, badstat, reaped; u64 bytes; u8 peek[8];     /* what came in, for troubleshooting */
 };
 static u64 now_ns(void) { struct __kernel_timespec t; sys_clock(1, &t); return (u64)t.tv_sec*1000000000ul + (u64)t.tv_nsec; }   /* CLOCK_MONOTONIC, the same clock as System.nanoTime */
 static long submit(struct stream *s, struct usbdevfs_urb *u) {
@@ -98,50 +99,55 @@ static int header(struct stream *s, const u8 *d, int n, int *skip) {
 }
 static void add(struct stream *s, const u8 *d, int n) {
   if (n <= 0 || s->done) return;
-  if (!s->len) { if (n < 2 || d[0] != 0xff || d[1] != 0xd8) { s->bad = 1; } s->t0 = now_ns(); }
+  if (!s->len) { s->t0 = now_ns(); for (int i = 0; i < 8; i++) s->peek[i] = i < n ? d[i] : 0; }
   if (s->len + n > s->max) { s->bad = 1; n = s->max - s->len; }
-  copy(s->frame + s->len, d, n); s->len += n;
+  copy(s->frame + s->len, d, n); s->len += n; s->filled++; s->bytes += n;
+}
+static void tell(JNIEnv *e, struct stream *s, jlongArray a, jlong *i) {
+  u64 p = 0; for (int k = 0; k < 8; k++) p = p << 8 | s->peek[k];
+  i[2] = s->lost; i[3] = s->reaped; i[4] = s->filled; i[5] = s->headers; i[6] = s->badstat; i[7] = (jlong)s->bytes; i[8] = (jlong)p; (*e)->SetLongArrayRegion(e, a, 0, 9, i);
 }
 static int handover(struct stream *s, u8 *out, int cap, jlong *info) {
   int n = s->len; if (n > cap) n = cap;
-  copy(out, s->frame, n); info[0] = (jlong)s->t0; info[1] = s->bad; info[2] = s->lost; info[3] = s->skipped; s->len = 0; s->bad = 0; return n;
+  copy(out, s->frame, n); info[0] = (jlong)s->t0; info[1] = s->bad; s->len = 0; s->bad = 0; return n;
 }
 /* the next whole picture: its length, 0 if none came in time, or minus the kernel's error number */
 JFN(jint, next)(JNIEnv *e, jclass c, jlong handle, jobject outbuf, jint timeout, jlongArray jinfo) {
   struct stream *s = (struct stream *)handle; u8 *out = (*e)->GetDirectBufferAddress(e, outbuf); int cap = (int)(*e)->GetDirectBufferCapacity(e, outbuf);
-  jlong info[4] = {0}; u64 until = now_ns() + (u64)timeout*1000000ul;
+  jlong info[9] = {0}; u64 until = now_ns() + (u64)timeout*1000000ul;
   if (!out) return -EINVAL;
   for (;;) {
     while (s->cur) {
       struct usbdevfs_urb *u = s->cur; int fin = 0;
       if (s->bulk) {
         u8 *d = u->buffer; int n = u->actual_length, skip = 0;
-        if (n > 0 && !s->inpay) { if (header(s, d, n, &skip)) { int r = handover(s, out, cap, info); (*e)->SetLongArrayRegion(e, jinfo, 0, 4, info); return r; } s->inpay = 1; s->payleft = s->paymax; s->eof = n >= 2 && (d[1] & 2); }
+        if (n > 0 && !s->inpay) { if (header(s, d, n, &skip)) { int r = handover(s, out, cap, info); tell(e, s, jinfo, info); return r; } s->inpay = 1; s->payleft = s->paymax; s->eof = n >= 2 && (d[1] & 2); }
         add(s, d + skip, n - skip); s->payleft -= n;
         if (n < s->urbsize || s->payleft <= 0) { s->inpay = 0; if (s->eof && !s->done && s->len) { fin = 1; s->done = 1; } }
         s->pkt = s->npkt;
       } else {
         struct usbdevfs_iso_packet_desc *q = &u->iso_frame_desc[s->pkt]; u8 *d = (u8 *)u->buffer + (u64)s->pkt*s->pktsize; int n = q->actual_length, skip = 0;
-        if (q->status) { s->lost++; if (s->len && !s->done) s->bad = 1; }
+        if (q->status) { s->lost++; s->badstat = q->status; if (s->len && !s->done) s->bad = 1; }
         else if (n >= 2) {
-          if (header(s, d, n, &skip)) { int r = handover(s, out, cap, info); (*e)->SetLongArrayRegion(e, jinfo, 0, 4, info); return r; }
+          if (n <= d[0]) s->headers++;
+          if (header(s, d, n, &skip)) { int r = handover(s, out, cap, info); tell(e, s, jinfo, info); return r; }
           add(s, d + skip, n - skip);
           if ((d[1] & 2) && skip == d[0] && s->len && !s->done) { fin = 1; s->done = 1; }
         }
         s->pkt++;
       }
       if (s->pkt >= s->npkt) { s->cur = 0; long r = submit(s, u); if (r) { s->dead++; if (s->inflight <= 0 || r == -ENODEV) return (jint)r; } }
-      if (fin) { int r = handover(s, out, cap, info); (*e)->SetLongArrayRegion(e, jinfo, 0, 4, info); return r; }
+      if (fin) { int r = handover(s, out, cap, info); tell(e, s, jinfo, info); return r; }
     }
     void *p = 0; long r = sys_ioctl(s->fd, USBDEVFS_REAPURBNDELAY, &p);
     if (!r) {
-      struct usbdevfs_urb *u = p; s->inflight--;
+      struct usbdevfs_urb *u = p; s->inflight--; s->reaped++; if (u->status) s->badstat = u->status;
       if (u->status == -ENODEV || u->status == -ESHUTDOWN) return -ENODEV;
       if (u->status && s->bulk) { s->lost++; s->inpay = 0; s->bad = 1; if (u->status == -EPIPE) return -EPIPE; u->actual_length = 0; }
       s->cur = u; s->pkt = 0; continue;
     }
     if (r != -EAGAIN) return (jint)r;
-    u64 t = now_ns(); if (t >= until) return 0;
+    u64 t = now_ns(); if (t >= until) { tell(e, s, jinfo, info); return 0; }
     struct pollfd pf; pf.fd = s->fd; pf.events = POLLOUT; pf.revents = 0;
     long w = (long)((until - t)/1000000ul) + 1; r = sys_poll(&pf, w > 100 ? 100 : w);
     if (r > 0 && (pf.revents & (POLLERR | POLLHUP)) && !(pf.revents & POLLOUT)) return -ENODEV;

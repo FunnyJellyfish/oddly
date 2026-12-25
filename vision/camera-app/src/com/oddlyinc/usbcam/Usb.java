@@ -11,10 +11,11 @@ final class Usb {
     static native int release(int fd, int iface);
     static native int giveBack(int fd, int iface);
     static native int setAlt(int fd, int iface, int alt);
+    static native int reset(int fd);
     static native int clearHalt(int fd, int endpoint);
     static native int control(int fd, int type, int request, int value, int index, byte[] data, int timeoutMs);
     static native long open(int fd, int endpoint, int packetSize, int packets, int transfers, boolean bulk, int maxPayload, int maxFrame);
-    /** info: 0 = when its first byte came in (System.nanoTime), 1 = damaged, 2 = packets lost so far */
+    /** info[9]: 0 = when its first byte came in (System.nanoTime), 1 = damaged; then, so far: 2 packets lost, 3 transfers, 4 packets with picture, 5 packets with only a header, 6 last USB error, 7 bytes, 8 how the last picture began */
     static native int next(long stream, ByteBuffer out, int timeoutMs, long[] info);
     static native void close(long stream);
 

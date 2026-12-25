@@ -9,6 +9,7 @@
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CAMERA"/>
     <!-- never used: Android wants one permission from its list before an app may stay on for a connected device -->
     <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE"/>
     <queries><package android:name="com.android.chrome"/></queries>
@@ -21,6 +22,6 @@
             <intent-filter><action android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED"/></intent-filter>
             <meta-data android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED" android:resource="@xml/webcams"/>
         </activity>
-        <service android:name=".CamService" android:exported="false" android:foregroundServiceType="connectedDevice"/>
+        <service android:name=".CamService" android:exported="false" android:foregroundServiceType="connectedDevice|camera"/>
     </application>
 </manifest>
