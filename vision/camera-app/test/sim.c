@@ -37,7 +37,7 @@ static int packet(long long t, unsigned char *b, int size) {
   if (dice(env("SIM_ERRBIT", 0))) b[1] |= 0x40;
   return n + 12;
 }
-static int payload(void) { static const int p[] = {0, 128, 512, 1024, 2048, 3072}; return p[alt > 5 ? 5 : alt]; }
+static int payload(void) { static const int q[] = {0, 192, 384, 512, 640, 800, 944, 1280, 1600, 1984, 2880, 3072}; if (getenv("SIM_DESCRIPTORS")) return q[alt > 11 ? 11 : alt]; static const int p[] = {0, 128, 512, 1024, 2048, 3072}; return p[alt > 5 ? 5 : alt]; }
 long sys_clock(int id, struct __kernel_timespec *t) { struct timespec x; clock_gettime(id, &x); t->tv_sec = x.tv_sec; t->tv_nsec = x.tv_nsec; return 0; }
 long sys_mmap(unsigned long n) { void *p = mmap(0, n, 3, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0); return p == MAP_FAILED ? -errno : (long)p; }
 long sys_munmap(void *p, unsigned long n) { return munmap(p, n); }
@@ -58,11 +58,12 @@ long sys_ioctl(int fd, unsigned long req, void *a) {
     case USBDEVFS_DISCONNECT_CLAIM: { int i = ((struct usbdevfs_disconnect_claim *)a)->interface; if (busy > 0) { busy--; r = -EBUSY; } else claimed[i & 3] = 1; break; }
     case USBDEVFS_RELEASEINTERFACE: claimed[*(unsigned *)a & 3] = 0; break;
     case USBDEVFS_IOCTL: r = claimed[0] || claimed[1] ? -EBUSY : 1; break;
-    case USBDEVFS_SETINTERFACE: { int x = ((struct usbdevfs_setinterface *)a)->altsetting; if (!claimed[1]) r = -EINVAL; else if (x > env("SIM_MAXALT", 9)) r = -ENOSPC; else { alt = x; cur = -1; nextslot = -1; } break; }
-    case USBDEVFS_CLEAR_HALT: break;
+    case USBDEVFS_SETINTERFACE: { int x = ((struct usbdevfs_setinterface *)a)->altsetting; if (!claimed[1]) r = -EINVAL; else if (x > env("SIM_MAXALT", 11)) r = -ENOSPC; else { alt = x; cur = -1; nextslot = -1; } break; }
+    case USBDEVFS_CLEAR_HALT: case USBDEVFS_RESET: break;
     case USBDEVFS_CONTROL: r = ctl(a); break;
     case USBDEVFS_SUBMITURB: { struct usbdevfs_urb *u = a; isbulk = u->type == USBDEVFS_URB_TYPE_BULK;
       if (!isbulk) { if (!alt) { r = -EINVAL; break; } int sum = 0; for (int i = 0; i < u->number_of_packets; i++) { if ((int)u->iso_frame_desc[i].length > payload()) r = -EMSGSIZE; sum += u->iso_frame_desc[i].length; } if (sum > u->buffer_length) r = -EINVAL; if (r) break; }
+      if (env("SIM_DEADALT", 0) == alt && !isbulk) { endslot[qt%N] = slot() + 16; q[qt++%N] = u; u->status = 0; break; }
       long long now = slot(), n = isbulk ? 16 : u->number_of_packets; if (nextslot < now) { if (nextslot >= 0 && !isbulk) for (long long t = nextslot; t < now; t++) { static unsigned char trash[4096]; packet(t, trash, payload()); } nextslot = now; }   /* no buffer was ready: those packets are gone */
       nextslot += n; endslot[qt%N] = nextslot; q[qt++%N] = u; break; }
     case USBDEVFS_DISCARDURB: { r = -EINVAL; for (int i = qh; i != qt; i++) if (q[i%N] == a) { q[i%N]->status = -ENOENT; r = 0; } break; }
@@ -72,6 +73,7 @@ long sys_ioctl(int fd, unsigned long req, void *a) {
       if (sim_unplugged) { u->status = -ENODEV; break; } if (u->status == -ENOENT) break;
       if (isbulk) { static unsigned char big[1 << 22]; static int bl, bo; if (bo >= bl) { bo = bl = 0; for (long long t = e - 16; t < e && !bl; t++) { unsigned char h[12]; int c0 = cur; (void)c0; int m = packet(t, big, 1 << 22); if (m > 2) bl = m; (void)h; } }
         int n = bl - bo; if (n > u->buffer_length) n = u->buffer_length; memcpy(u->buffer, big + bo, n); bo += n; u->actual_length = n; if (bo >= bl && n == u->buffer_length) { /* a real one ends with an empty packet */ } }
+      else if (env("SIM_DEADALT", 0) == alt) { for (int i = 0; i < u->number_of_packets; i++) { u->iso_frame_desc[i].actual_length = 0; u->iso_frame_desc[i].status = 0; } }
       else for (int i = 0; i < u->number_of_packets; i++) { struct usbdevfs_iso_packet_desc *p = &u->iso_frame_desc[i]; p->actual_length = packet(e - u->number_of_packets + i, (unsigned char *)u->buffer + i*p->length, p->length); p->status = 0; if (dice(env("SIM_LOSS", 0))) { p->status = -EXDEV; p->actual_length = 0; } }
       break; }
     default: r = -ENOTTY;

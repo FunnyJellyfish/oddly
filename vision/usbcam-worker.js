@@ -1,7 +1,7 @@
 /* Pictures from the USB Cam app (an Android helper that reads a USB camera, because Chrome on some phones can't).
    They come in as JPEGs over a connection that never leaves the phone, get unpacked here so the page stays smooth,
    and go out as a normal video track. The app sends a new one only when asked, so there's never a queue of old pictures. */
-let o = null, ws = null, writer = null, retry = 0, timer = 0, held = 0, paused = false, closed = false, chain = Promise.resolve(), shown = 0, live = false, lostAt = 0, dark = 0, codec = null, last = 0, n = 0, lag = 0;
+let o = null, ws = null, writer = null, retry = 0, timer = 0, held = 0, paused = false, closed = false, chain = Promise.resolve(), shown = 0, live = false, lostAt = 0, dark = 0, told = true, codec = null, last = 0, n = 0, lag = 0;
 
 onmessage = e => {
   const m = e.data;
@@ -19,7 +19,7 @@ function connect() {
   w.onmessage = e => { if (typeof e.data === 'string') { postMessage({ type: 'state', state: JSON.parse(e.data).state }); return; } chain = chain.then(() => picture(e.data)).catch(err => console.warn('usb picture', err)).then(() => { if (ws === w) ask(); }); };
   w.onclose = e => {
     if (ws === w) ws = null; if (closed) return;
-    if (live) { live = false; lostAt = performance.now(); postMessage({ type: 'lost' }); clearInterval(dark); dark = setInterval(blank, 500); }
+    if (live) { live = false; lostAt = performance.now(); told = false; clearInterval(dark); dark = setInterval(blank, 300); }
     if (e.code === 4401) { postMessage({ type: 'stranger' }); return; }
     timer = setTimeout(connect, Math.min(2000, 250*++retry));
   };
@@ -41,7 +41,7 @@ async function picture(buf) {
   const stamp = last = Math.max(last + 1000, Math.round((got - age)*1000));
   const f = await unpack(new Uint8Array(buf, 8), stamp);
   if (closed) { f.close(); return; }
-  if (!live) { live = true; retry = 0; clearInterval(dark); dark = 0; postMessage({ type: 'live', w: f.displayWidth || f.width, h: f.displayHeight || f.height }); }
+  if (!live) { live = true; retry = 0; clearInterval(dark); dark = 0; postMessage({ type: 'live', back: told, w: f.displayWidth || f.width, h: f.displayHeight || f.height }); }
   const took = performance.now() - got + age; lag = lag ? lag*.95 + took*.05 : took; if (++n%15 === 1) postMessage({ type: 'lag', lag });
   await put(f);
 }
@@ -50,9 +50,10 @@ async function put(f) { if (writer) { await writer.ready; writer.write(f).catch(
 // a frozen picture looks like the real room, and that's not safe to walk around in: go dark and say so
 function blank() {
   if (live || closed || performance.now() - lostAt < 900) return;
+  if (!told) { told = true; postMessage({ type: 'lost' }); }
   const w = 640, h = 360, c = new OffscreenCanvas(w, h), g = c.getContext('2d');
   g.fillStyle = '#14142a'; g.fillRect(0, 0, w, h); g.textAlign = 'center'; g.fillStyle = '#fff'; g.font = '600 19px sans-serif'; g.fillText('No picture from the camera', w/2, h/2 - 6);
-  g.fillStyle = '#b9b4d8'; g.font = '13px sans-serif'; g.fillText('Check its cable. It comes back by itself.', w/2, h/2 + 18);
+  g.fillStyle = '#b9b4d8'; g.font = '13px sans-serif'; g.fillText('It comes back by itself.', w/2, h/2 + 18);
   const b = c.transferToImageBitmap(); if (!writer) return void postMessage({ type: 'bitmap', b }, [b]);
   last = Math.max(last + 1000, Math.round(performance.now()*1000)); const f = new VideoFrame(b, { timestamp: last }); b.close(); writer.write(f).catch(() => f.close());
 }

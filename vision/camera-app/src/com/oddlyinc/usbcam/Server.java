@@ -109,11 +109,13 @@ final class Server implements Runnable {
         Cam cam = null; for (Cam c : source.cams()) if (c.id.equals(a.get("cam"))) cam = c;
         if (cam == null) { close(out, 4404); return; }
         Credit credit = new Credit(); watchClose(s, in, out, credit);
-        cam.join(num(a.get("w"), 1280), num(a.get("h"), 720), num(a.get("fps"), 60));
+        int fps = num(a.get("fps"), 60); cam.join(num(a.get("w"), 1280), num(a.get("h"), 720), fps);
+        long gap = 1000000000L/fps*9/10, next = 0;               // some cameras only run at 120 or 260 a second: the page gets as many as it asked for, always the newest
         long seq = 0; String said = "";
         try {
             while (!s.isClosed() && !stopped) {
                 synchronized (credit) { if (credit.n <= 0) { credit.wait(1000); if (credit.n <= 0) { source.used(); continue; } } }
+                long early = next - System.nanoTime(); if (early > 0) Thread.sleep(early/1000000L, (int) (early%1000000L));
                 Cam.Shot shot = cam.newer(seq, 500); source.used();
                 if (shot == null) {
                     if (!cam.state.equals(said)) { said = cam.state; send(out, 1, ("{\"state\":" + quote(said) + "}").getBytes("UTF-8")); }
@@ -124,7 +126,7 @@ final class Server implements Runnable {
                 byte[] head = new byte[8]; int age = (int) Math.min(1 << 30, Math.max(0, (System.nanoTime() - shot.at)/1000)), n = (int) seq;
                 for (int i = 0; i < 4; i++) { head[i] = (byte) (age >> 8*i); head[4 + i] = (byte) (n >> 8*i); }
                 synchronized (credit) { credit.n--; }
-                picture(out, head, d);
+                next = System.nanoTime() + gap; picture(out, head, d);
             }
         } finally { cam.leave(); }
     }
@@ -150,14 +152,15 @@ final class Server implements Runnable {
     }
     private static void full(InputStream in, byte[] b) throws IOException { for (int i = 0; i < b.length; ) { int n = in.read(b, i, b.length - i); if (n < 0) throw new IOException("closed"); i += n; } }
     private static void send(OutputStream out, int op, byte[] d) throws IOException {
-        int n = d.length; byte[] h = n < 126 ? new byte[] {(byte) (128 | op), (byte) n} : new byte[] {(byte) (128 | op), 126, (byte) (n >> 8), (byte) n};
+        int n = d.length; if (n > 65535) throw new IOException("too long"); byte[] h = n < 126 ? new byte[] {(byte) (128 | op), (byte) n} : new byte[] {(byte) (128 | op), 126, (byte) (n >> 8), (byte) n};
         synchronized (out) { out.write(h); out.write(d); out.flush(); }
     }
     private static void close(OutputStream out, int code) throws IOException { send(out, 8, new byte[] {(byte) (code >> 8), (byte) code}); }
+    /** Browsers insist on the shortest way to write a size, and hang up on anything else: 16 bits up to 65535, then 64. */
     private static void picture(OutputStream out, byte[] head, byte[] d) throws IOException {
-        int n = 8 + d.length; byte[] h = new byte[18]; h[0] = (byte) 130; h[1] = 127;
-        for (int i = 0; i < 8; i++) h[2 + i] = (byte) ((long) n >> 8*(7 - i));
-        System.arraycopy(head, 0, h, 10, 8);
+        int n = 8 + d.length, w = n < 126 ? 0 : n < 65536 ? 2 : 8; byte[] h = new byte[2 + w + 8]; h[0] = (byte) 130; h[1] = (byte) (w == 0 ? n : w == 2 ? 126 : 127);
+        for (int i = 0; i < w; i++) h[2 + i] = (byte) ((long) n >> 8*(w - 1 - i));
+        System.arraycopy(head, 0, h, 2 + w, 8);
         synchronized (out) { out.write(h); out.write(d); out.flush(); }
     }
     private static String base64(byte[] b) {

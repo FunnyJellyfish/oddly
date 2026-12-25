@@ -81,7 +81,10 @@ public class CamService extends Service implements Server.Source, Cam.Log {
         Notification n = new Notification.Builder(this, "on").setSmallIcon(R.drawable.tiny).setContentTitle(getString(R.string.note)).setContentText(getString(R.string.note_more))
             .setContentIntent(PendingIntent.getActivity(this, 0, open, PendingIntent.FLAG_IMMUTABLE)).setOngoing(true)
             .addAction(new Notification.Action.Builder(null, getString(R.string.off), PendingIntent.getService(this, 1, new Intent(this, CamService.class).setAction(STOP), PendingIntent.FLAG_IMMUTABLE)).build()).build();
-        try { startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE); } catch (RuntimeException e) { add("staying on: " + e); }
+        int device = ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE;
+        // "camera" lets "While using the app" also cover the time that oVision is in front; Android allows it only when this starts from the screen
+        try { startForeground(1, n, Build.VERSION.SDK_INT >= 30 ? device | ServiceInfo.FOREGROUND_SERVICE_TYPE_CAMERA : device); }
+        catch (RuntimeException e) { add("staying on without camera: " + e); try { startForeground(1, n, device); } catch (RuntimeException f) { add("staying on: " + f); } }
         if (i != null && STOP.equals(i.getAction())) { stopSelf(); return START_NOT_STICKY; }
         final boolean ask = i != null && i.getBooleanExtra(ASK, false), again = i != null && i.getBooleanExtra(AGAIN, false);
         work.post(new Runnable() { @Override public void run() { if (again) synchronized (cams) { asked.clear(); } looker.run(); if (ask) askNext(); } });
@@ -90,7 +93,7 @@ public class CamService extends Service implements Server.Source, Cam.Log {
 
     static boolean isWebcam(UsbDevice d) { for (int i = 0; i < d.getInterfaceCount(); i++) if (d.getInterface(i).getInterfaceClass() == UsbConstants.USB_CLASS_VIDEO) return true; return false; }
 
-    private UsbDeviceConnection open(UsbDevice d) { try { return usb.openDevice(d); } catch (RuntimeException e) { return null; } }   // Android's own "do I have permission" answer isn't always right, so just try
+    private UsbDeviceConnection open(UsbDevice d) { try { return usb.openDevice(d); } catch (RuntimeException e) { add("opening: " + e.getMessage()); return null; } }   // Android's own "do I have permission" answer isn't always right, so just try
 
     /** compares what's plugged in with what we knew (always on the "usb" thread) */
     private void look() {

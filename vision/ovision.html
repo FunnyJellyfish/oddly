@@ -14019,8 +14019,8 @@ const USBCAM = (() => {
       w.onerror = e => { console.warn('usb camera', e.message); if (!ok) { clearTimeout(late); shut(); no(new DOMException('The USB camera picture could not be opened', 'NotReadableError')); } };
       w.onmessage = e => { const m = e.data;
         if (m.type === 'bitmap') { if (ink.canvas.width !== m.b.width || ink.canvas.height !== m.b.height) { ink.canvas.width = m.b.width; ink.canvas.height = m.b.height; } ink.transferFromImageBitmap(m.b); }
-        else if (m.type === 'live') { size.w = m.w; size.h = m.h; if (!ok) { ok = true; clearTimeout(late); yes(new MediaStream([track])); } else if (started && stream && stream.getVideoTracks()[0] === track) toast('Camera’s back'); }
-        else if (m.type === 'lost') { if (started && stream && stream.getVideoTracks()[0] === track) toast('The USB camera stopped. Check its cable.'); }
+        else if (m.type === 'live') { size.w = m.w; size.h = m.h; if (!ok) { ok = true; clearTimeout(late); yes(new MediaStream([track])); } else if (started && stream && stream.getVideoTracks()[0] === track) { if (m.back) toast('Camera’s back'); } }
+        else if (m.type === 'lost') { if (started && stream && stream.getVideoTracks()[0] === track) toast(G.state !== 'on' ? 'Lost touch with the USB Cam app. Trying again.' : G.cams.some(c => c.deviceId === id) ? 'The USB camera went quiet. Trying again.' : 'USB camera unplugged. Check its cable.'); }
         else if (m.type === 'lag') { if (!stream || stream.getVideoTracks()[0] === track) G.lag = m.lag + 1000/Math.max(15, want.fps); }        // plus the time the camera itself needs for one picture
       };
       w.postMessage({ type: 'open', url: `${T.base}/stream?cam=${encodeURIComponent(id.slice(PRE.length))}&w=${want.w}&h=${want.h}&fps=${want.fps}`, secret: G.secret, out }, out ? [out] : []);

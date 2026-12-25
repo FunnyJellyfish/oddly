@@ -7,7 +7,7 @@
 set -euo pipefail
 unset JAVA_TOOL_OPTIONS
 RES=$(realpath "${4:-$1}"); JAR=$(realpath "$1"); KEY=$(realpath "$2"); OUT=$(realpath -m "$3"); cd "$(dirname "$0")"; W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
-VERSION=$(sed -n 's/.*VERSION = "\([^"]*\)".*/\1/p' src/com/oddlyinc/usbcam/BuildInfo.java); CODE=${CODE:-1}
+VERSION=$(sed -n 's/.*VERSION = "\([^"]*\)".*/\1/p' src/com/oddlyinc/usbcam/BuildInfo.java); CODE=${CODE:-2}
 JNI=$(dirname "$(readlink -f "$(command -v javac)")")/../include
 mkdir -p "$W"/{gen,classes,apk/lib/arm64-v8a,fake}; touch "$W/fake/stdio.h"
 clang --target=aarch64-linux-android29 -std=gnu11 -O2 -Wall -Wno-unused-parameter -ffreestanding -fPIC -fno-stack-protector -fvisibility=hidden -nostdinc -isystem "$(clang -print-resource-dir)/include" -isystem "$W/fake" -isystem "$JNI" -isystem "$JNI/linux" -isystem /usr/include -isystem "/usr/include/$(gcc -print-multiarch 2>/dev/null || echo x86_64-linux-gnu)" -c native/usb.c -o "$W/usb.o"
