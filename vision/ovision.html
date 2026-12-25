@@ -19,6 +19,7 @@ html,body{height:100%;background:#000;color:#fff;font:16px/1.4 var(--body);overf
 #vr{position:fixed;inset:0;background:#000}#vr.lens{filter:url(#lensF)}
 /* the headset view stays hidden behind the start page until you press Start (some phone browsers let it show through) */
 body:not(.started) #vr{visibility:hidden}
+body.started #vr{cursor:none}
 
 /* ---------- eyes ---------- */
 .eye{position:fixed;overflow:hidden;background:#000;contain:strict}
@@ -505,8 +506,8 @@ body.gl .win{background:transparent;box-shadow:0 28px 60px rgba(0,0,0,.28)}
 .big3{height:46px!important;font-size:16px!important;padding:0 22px!important}
 .paper{margin-top:8px;padding:10px 12px;border-radius:10px;background:#f3ecd8;color:#3a2c1a;font-size:13.5px;line-height:1.5}
 .stars{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cst{background:rgba(0,0,30,.45);border-radius:12px;padding:6px 8px;text-align:center}.cst svg{width:100%;height:46px}.cst b{display:block;font-size:13px}.cst span{font:11px var(--mono);color:var(--dim)}
-.photos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.photos div{background:#f3ecd8;color:#3a2c1a;border-radius:6px;padding:8px 6px;text-align:center;transform:rotate(-2deg)}.photos div:nth-child(2){transform:rotate(3deg)}
-.photos span{font-size:28px;display:block}.photos b{display:block;font-size:12px}.photos small{font-size:11px}
+.photos:not(.win){display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.photos:not(.win) div{background:#f3ecd8;color:#3a2c1a;border-radius:6px;padding:8px 6px;text-align:center;transform:rotate(-2deg)}.photos:not(.win) div:nth-child(2){transform:rotate(3deg)}
+.photos:not(.win) span{font-size:28px;display:block}.photos:not(.win) b{display:block;font-size:12px}.photos:not(.win) small{font-size:11px}
 .poster{background:linear-gradient(#5a1430,#2a0a18);border-radius:10px;padding:12px;text-align:center}.poster b{font-family:'Fraunces',serif;font-size:20px;color:#ffd54a;letter-spacing:.08em}.poster small{display:block;color:#f3c9d6;margin-bottom:8px}.poster div{font-size:13.5px;margin:3px 0}
 .mirror{border-radius:50% 50% 12px 12px;background:linear-gradient(135deg,rgba(200,220,255,.3),rgba(120,140,180,.15));padding:26px 14px;text-align:center}.mirror span{display:inline-block;transform:scaleX(-1);font-family:'Fraunces',serif;font-size:17px}
 .mural{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.mural div{background:rgba(0,60,80,.45);border-radius:10px;padding:8px 4px;text-align:center}.mural span{display:block;font-size:13px;min-height:34px}.mural b{font-size:24px}
@@ -677,6 +678,87 @@ body.mcplay .ghud{display:block}
 @keyframes draw{to{stroke-dashoffset:0}}
 @keyframes brk{from{opacity:0;transform:translateX(var(--dx))}to{opacity:1;transform:none}}
 @keyframes fade{to{opacity:1}}
+
+/* ---------- the desktop: one big flat screen with icons, a taskbar and framed windows ---------- */
+.fr,.fb,.fbi{display:block}.tb,.rz{display:none}
+.dk .cl{clip-path:none!important}
+.dk .fr{position:relative;overflow:hidden;border-radius:14px;background:#20212f;box-shadow:0 0 0 1.5px rgba(255,255,255,.13),0 18px 46px rgba(0,0,0,.42)}
+.dk.top .fr{box-shadow:0 0 0 1.5px rgba(160,140,255,.6),0 26px 64px rgba(0,0,0,.55)}
+.dk.max .fr{border-radius:0;box-shadow:none}
+.dk .tb{display:flex;align-items:center;gap:10px;position:absolute;left:0;right:0;top:0;height:46px;padding-left:12px;background:#292a3c;z-index:3}
+.dk.top .tb{background:#37335c}
+.dk .tb.hov{background:#4a4480}
+.dk .wtoast{display:none}
+.tbi{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;flex:none;overflow:hidden}.tbi svg{width:17px;height:17px}.tbi .uemo{font-size:17px}.tbi .silogo{transform:scale(.62)}
+.tb b{font:600 17px/1 var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0;color:rgba(255,255,255,.72)}.dk.top .tb b{color:#fff}
+.tbb{width:54px;height:46px;display:grid;place-items:center;flex:none}.tbb svg{width:16px;height:16px}
+.tbb.hov{background:rgba(255,255,255,.18)}.tbb.press{background:rgba(255,255,255,.3)}.tbb.tbx.hov{background:var(--red)}
+.dk .fb{position:absolute;left:0;right:0;top:46px;bottom:0;overflow:hidden}
+.dk .fbi{position:absolute;left:0;top:0;width:100%;height:100%}
+.dk .fbi>.win{position:absolute;left:0;top:0;transform-origin:0 0;border-radius:0;background:transparent;box-shadow:none}
+.dk .wctl{display:none}
+.dk .rz{display:block;position:absolute;bottom:0;width:44px;height:44px;z-index:4}
+.rz.br{right:0}.rz.bl{left:0}
+.rz::after{content:"";position:absolute;bottom:7px;width:15px;height:15px;border:solid rgba(255,255,255,.28);border-width:0}
+.rz.br::after{right:7px;border-width:0 3px 3px 0;border-radius:0 0 7px 0}.rz.bl::after{left:7px;border-width:0 0 3px 3px;border-radius:0 0 0 7px}
+.rz.hov::after{border-color:var(--mint)}.dk.max .rz{display:none}
+/* apps that lay themselves out again when their window changes size */
+.dk .settings>h2,.dk .envs>h2,.dk .camw .phead h2,.dk .photos>.phead h2,.dk .thhead h2,.dk .vuhead h2{display:none}.dk .camw,.dk .envs{padding-top:12px}.dk .photos{padding-top:12px}.dk .photos .phead{min-height:20px}.dk .settings{padding:10px 18px 0}.dk .settings .scroller{height:100%;margin-top:0}.dk .settings .row label{max-width:none}
+.dk .photos{display:flex;flex-direction:column}.dk .photos>.scroller{flex:1;height:auto!important;min-height:0}.dk .pgrid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+.dk .fbi>.win>.notes{width:100%;height:100%}
+.dk .webw{display:flex;flex-direction:column}.dk .webview{width:100%;flex:1;height:auto;min-height:0}.dk .webpage .scroller{height:100%}
+.dotd{display:none}body.deskon .wctl .dotd{display:grid}
+
+.deskw,.dbarw,.dstartw,.dquickw{position:relative;font-family:var(--body);text-shadow:none}
+body .win.deskw{background:#1b1c2e;border-radius:22px 22px 0 0;box-shadow:0 0 0 7px #0c0d15,0 0 0 9px #3a3b52}
+.dwall{position:absolute;inset:0;overflow:hidden;border-radius:22px 22px 0 0;pointer-events:none}.dwall svg{position:absolute;inset:0;width:100%;height:100%}
+.dicon{position:absolute;width:108px;height:104px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;padding-top:7px;border-radius:14px}
+.dicon i,.stt i,.tki{font-style:normal;display:grid;place-items:center;border-radius:17px;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.35),0 5px 12px rgba(0,0,0,.35);overflow:hidden}
+.dicon i{width:62px;height:62px}.dicon svg{width:35px;height:35px}.dicon .uemo{font-size:34px}
+.dicon span:last-child{font-size:15px;font-weight:600;line-height:1.1;text-shadow:0 1px 4px #000,0 0 2px #000;white-space:nowrap;max-width:112px;overflow:hidden;text-overflow:ellipsis}
+.dicon.hov{background:rgba(255,255,255,.17);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35)}.dicon.press{transform:none;background:rgba(255,255,255,.28)}
+.dicon.drag{opacity:.85;z-index:3;background:rgba(123,79,255,.4)}
+.dmark{position:absolute;right:22px;bottom:18px;text-align:right;color:rgba(255,255,255,.5);font-size:15px;line-height:1.35;text-shadow:0 1px 3px rgba(0,0,0,.45)}.dmark b{display:block;font:600 20px var(--body)}
+body .win.dbarw{width:1480px;height:64px;border-radius:0 0 22px 22px;overflow:visible;background:#12131f;box-shadow:0 0 0 7px #0c0d15,0 0 0 9px #3a3b52}
+.dbar{position:absolute;inset:0;display:flex;align-items:center;gap:4px;padding:0 0 0 10px;background:#161724;border-radius:0 0 22px 22px;z-index:1}
+.dbtn{height:54px;min-width:54px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:9px;padding:0 9px;font-size:16px;font-weight:500;flex:none;position:relative}
+.dbtn.hov{background:rgba(255,255,255,.17)}.dbtn.press{background:rgba(255,255,255,.3)}.dbtn.on{background:rgba(123,79,255,.38)}
+.dbtn svg.og{width:40px;height:40px}
+.dbsearch{width:190px;height:44px;border-radius:22px;background:rgba(255,255,255,.1);justify-content:flex-start;padding:0 16px;color:var(--dim)}
+.tki{width:40px;height:40px;border-radius:12px;box-shadow:none}.tki svg{width:24px;height:24px}.tki .uemo{font-size:24px}.tki .silogo{transform:scale(.8)}
+.dtask::after{content:"";position:absolute;bottom:1px;left:50%;width:0;height:4px;border-radius:2px;background:var(--dim);transform:translateX(-50%);transition:width .15s}
+.dtask.run::after{width:9px}.dtask.act{background:rgba(255,255,255,.13)}.dtask.act::after{width:26px;background:var(--mint)}
+.dbar .sp{flex:1}.dtray{gap:12px;padding:0 13px}.dtray svg{width:20px;height:20px;opacity:.9}.dtray .off{opacity:.3}
+.dclk{text-align:right;line-height:1.2;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}.dclk small{display:block;font-weight:400;font-size:13px;color:var(--dim)}
+.dbat{display:inline-flex;align-items:center;gap:6px;font:500 14px var(--mono)}
+.dpeek{min-width:22px;width:22px;height:64px;border-left:1.5px solid rgba(255,255,255,.18);border-radius:0 0 22px 0;padding:0;margin-left:3px}
+.dstand{position:absolute;left:50%;top:100%;width:360px;height:52px;margin-left:-180px;display:flex;align-items:center;justify-content:center}
+.dstand i{width:230px;height:14px;border-radius:7px;background:rgba(235,235,245,.62);box-shadow:0 2px 8px rgba(0,0,0,.4)}.dstand.hov i{background:#fff;height:18px}
+.dbarw~.x{display:none}
+.wrapping[data-win=dbar]>.wtoast{top:auto;bottom:calc(100% + 20px);background:rgba(16,16,28,.95);font-size:19px;max-width:700px}
+.dstartw,.dquickw{background:#1d1e2d!important;border-radius:18px!important;box-shadow:0 0 0 1.5px rgba(255,255,255,.16),0 26px 70px rgba(0,0,0,.6)!important;overflow:hidden}
+.dstartw{width:660px;height:700px;padding:16px;display:flex;flex-direction:column}
+.stsearch{height:56px;border-radius:28px;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.16);display:flex;align-items:center;gap:12px;padding:0 20px;font-size:20px;flex:1}.stsearch.hov{background:rgba(255,255,255,.18)}.stsearch.on{box-shadow:inset 0 0 0 2px var(--mint)}
+.sttop{display:flex;gap:10px;flex:none}.stmic{width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.1);display:grid;place-items:center;flex:none}.stmic svg{width:24px;height:24px}.stmic.on{background:var(--red)}.stmic.hov{background:rgba(255,255,255,.25)}
+.stlist{flex:1;min-height:0;margin-top:10px}.stlist h4{font:600 15px var(--body);color:var(--dim);margin:12px 6px 6px}
+.stgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+.stt{display:flex;flex-direction:column;align-items:center;gap:6px;padding:9px 2px 8px;border-radius:14px}.stt i{width:54px;height:54px;border-radius:15px}.stt svg{width:31px;height:31px}.stt .uemo{font-size:30px}
+.stt span:last-child{font-size:13.5px;line-height:1.15;text-align:center;max-width:98px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.strow{display:flex;align-items:center;gap:14px;padding:9px 12px;border-radius:14px;font-size:18px}.strow i{font-style:normal;width:44px;height:44px;border-radius:13px;display:grid;place-items:center;overflow:hidden;flex:none;font-size:22px;background:rgba(255,255,255,.1)}.strow i svg{width:26px;height:26px}.strow small{color:var(--dim);font-size:14px;margin-left:auto}.strow.best{background:rgba(123,79,255,.32)}
+.stfoot{display:flex;align-items:center;gap:8px;padding-top:12px;border-top:1.5px solid rgba(255,255,255,.12);flex:none}.stfoot .sp{flex:1}
+.dkb{display:none;flex:none;padding:8px 0 10px}.dkb.on{display:block}.dkb .ytk{height:42px}
+.dquickw{width:470px;padding:18px 20px}
+.dqclk{font:300 54px/1 var(--body);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.dcal{display:grid;grid-template-columns:repeat(7,1fr);margin-top:12px;text-align:center;font-size:15.5px}.dcal b{color:var(--dim);font-weight:500;font-size:13px;padding:4px 0}.dcal span{height:32px;display:grid;place-items:center;border-radius:50%;width:32px;margin:0 auto}.dcal .td{background:var(--violet);font-weight:700}
+.dqt{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}.dqt .btnp{height:44px;padding:0;font-size:14.5px;border-radius:14px}
+.dqw{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:8px}.dqs{height:50px;border-radius:12px;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.25);overflow:hidden;position:relative}.dqs svg{width:100%;height:100%;display:block}.dqs.hov{box-shadow:0 0 0 3px #fff}.dqs.sel{box-shadow:0 0 0 3px var(--mint)}
+.dquickw .row{padding:4px 4px;min-height:42px;margin-top:6px}
+.dsnapw{background:rgba(123,79,255,.34)!important;box-shadow:inset 0 0 0 4px rgba(160,140,255,.95)!important;border-radius:16px!important;backdrop-filter:none}
+.dhelp{width:640px;padding:22px 26px 24px}.dhelp .hl{display:grid;grid-template-columns:52px 1fr;gap:12px 14px;margin-top:14px;align-items:center;font-size:17px;line-height:1.35}.dhelp .hl i{font-style:normal;width:52px;height:52px;border-radius:15px;background:rgba(123,79,255,.32);display:grid;place-items:center;font-size:25px}.dhelp .hl b{color:var(--mint);font-weight:600}
+.ret.arr{width:30px;height:36px;margin:-2px 0 0 -3px;border:0;border-radius:0;box-shadow:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 36'%3E%3Cpath d='M3 2v24.5l6.2-5.6 4.2 10.2 5-2.1-4.2-9.9h8.6z' fill='%23fff' stroke='%23131420' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E") 0 0/15px 18px no-repeat!important;transform-origin:3px 2px}
+.ret.arr.hov{transform:none}.ret.arr.pinch{transform:scale(.8)}
+.vptr{position:absolute;left:0;top:0;width:15px;height:18px;margin:-1px 0 0 -1.5px;pointer-events:none;display:none;z-index:2;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 36'%3E%3Cpath d='M3 2v24.5l6.2-5.6 4.2 10.2 5-2.1-4.2-9.9h8.6z' fill='%23fff' stroke='%23131420' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E") 0 0/15px 18px no-repeat}
+.vptr.on{display:block}
 
 /* ---------- setup (phone screen, before the headset) ---------- */
 #setup{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 20%,#2a2b48,var(--navy) 70%);display:flex;overflow-y:auto;z-index:20;padding:20px max(20px,env(safe-area-inset-right)) 20px max(20px,env(safe-area-inset-left))}
@@ -1127,7 +1209,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 
 /* ================= settings ================= */
 const DEF = { mode: 'stereo', ipd: 400, eyeSize: 1, eyeY: 0, depth: 60, camFov: 100, zoom: 1, camId: '', mirror: null,
-  pinchOn: 0.4, smooth: 0.5, skeleton: true, handCursor: false, frosted: false, stats: false, env: 'reality', timer: 0, lapId: '', lapFlip: false, track: false, camRoll: 0, camDX: 0, camDY: 0, lens: 0, lensGrid: false, camDelay: -1, camLever: .1, handPredict: true, syncCam: false, headSensor: 'classic', fovAuto: true, fovFor: '', spatial: true, voice: false };
+  pinchOn: 0.4, smooth: 0.5, skeleton: true, handCursor: false, frosted: false, stats: false, env: 'reality', timer: 0, lapId: '', lapFlip: false, track: false, camRoll: 0, camDX: 0, camDY: 0, lens: 0, lensGrid: false, camDelay: -1, camLever: .1, handPredict: true, syncCam: false, headSensor: 'classic', fovAuto: true, fovFor: '', spatial: true, voice: false, desk: true, deskSize: 1 };
 const S = { ...DEF };
 try { Object.assign(S, JSON.parse(localStorage.getItem('ovision') || '{}')); } catch {}
 // your head aims and a pinch only clicks: aiming with the hand circle made too many accidental presses (switched once for everyone)
@@ -1370,7 +1452,7 @@ function recenter(show = true) {
 
 /* ================= eyes ================= */
 const EYE_HTML = `<video class="cam" playsinline muted autoplay></video><canvas class="env2d"></canvas><canvas class="ar"></canvas>
-<div class="vp"></div><canvas class="hand"></canvas><div class="ret"></div><div class="vmic" data-on="vlisten"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div>
+<div class="vp"></div><canvas class="hand"></canvas><div class="ret"></div><div class="vptr"></div><div class="vmic" data-on="vlisten"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div>
 <div class="estats" data-b="stats"></div><div class="etoast" data-b="toast"></div>
 <div class="gdmg" data-on="gdmg"></div><div class="ghud"><div class="gt" data-b="mct" data-on="mclow">4:00</div><div class="go"><svg class="arr" viewBox="0 0 20 20" data-arrow><path d="M10 2l7 14-7-4-7 4z" fill="#ffd54a"/></svg><span data-b="mco"></span></div></div>
 <div class="boot"><div class="in"><svg viewBox="0 0 1024 1024">${LOGO_G}</svg>
@@ -1378,7 +1460,7 @@ const EYE_HTML = `<video class="cam" playsinline muted autoplay></video><canvas 
 const eyes = [0, 1].map(i => {
   const box = $('#eye' + i); box.innerHTML = EYE_HTML;
   const e = { i, box, video: $('video', box), env: $('.env2d', box), vp: $('.vp', box), roots: [],
-    hand: $('.hand', box), ar: $('.ar', box), ret: $('.ret', box), boot: $('.boot', box), x: 0, y: 0, w: 1, h: 1, persp: 600, off: 0, on: i === 0 };
+    hand: $('.hand', box), ar: $('.ar', box), ret: $('.ret', box), vptr: $('.vptr', box), boot: $('.boot', box), x: 0, y: 0, w: 1, h: 1, persp: 600, off: 0, on: i === 0 };
   e.ectx = e.env.getContext('2d'); e.hctx = e.hand.getContext('2d'); e.actx = e.ar.getContext('2d');
   return e;
 });
@@ -1404,7 +1486,8 @@ function layout() {
 }
 // The gaze dot sits at the same depth as the windows (about 0.9 m), not "at infinity": each eye's dot is shifted like
 // a window that far away. Otherwise, with your eyes on a window, the two dots don't merge and you see two.
-const RET_D = 900, retDX = e => -(e.off || 0)*(e.persp || 0)/RET_D;
+let retZ = 900;                                            // on the desktop: the screen's own distance along your gaze
+const retDX = e => -(e.off || 0)*(e.persp || 0)/retZ;
 function fit() {
   for (const e of eyes) {
     const vw = E0.video.videoWidth || 16, vh = E0.video.videoHeight || 9;
@@ -1653,7 +1736,7 @@ function refreshEnvs() {
   $$('[data-envc]').forEach(c => c.classList.toggle('sel', c.dataset.envc === S.env)); }
 
 const k = (key, extra = '') => `data-k="${key}" ${extra}`;
-const WCTL = id => `<div class="wctl"><div class="dot hit" ${k(id + ':close', 'data-act="close:' + id + '"')}><svg viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg></div><div class="grab" ${k(id + ':grab', 'data-grab="' + id + '"')}></div></div>`;
+const WCTL = id => `<div class="wctl"><div class="dot hit" ${k(id + ':close', 'data-act="close:' + id + '"')}><svg viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg></div><div class="dot dotd hit" ${k(id + ':desk', 'data-act="desk:back"')}><svg viewBox="0 0 12 12"><path d="M1.5 2.5h9v5.5h-9zM4 10.2h4" stroke="#fff" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="grab" ${k(id + ':grab', 'data-grab="' + id + '"')}></div></div>`;
 const row = (label, inner) => `<div class="row"><label>${label}</label>${inner}</div>`;
 const slider = (key, lo, hi, label) => row(label, `<div class="sl hit" ${k('sl:' + key, `data-slider="${key}" data-min="${lo}" data-max="${hi}"`)}><i></i></div><span class="v" data-b="v:${key}"></span>`);
 const toggle = (key, label) => `<div class="row hit" ${k('tog:' + key, `data-act="tog:${key}"`)}><label>${label}</label><div class="tog" data-tog="${key}"></div></div>`;
@@ -2383,7 +2466,7 @@ const TH = (() => {
       case 'back': return skip(-10);
       case 'fwd': return skip(10);
       case 'seek': return seekTo((+b + .5)/SEG);
-      case 'bigger': case 'smaller': { const w = WIN.theater; w.s = clamp(w.s*(a === 'bigger' ? 1.2 : 1/1.2), .5, 2.2); return; }
+      case 'bigger': case 'smaller': { const w = WIN.theater; if (DESK.grow(w, a === 'bigger' ? 1.2 : 1/1.2)) return; w.s = clamp(w.s*(a === 'bigger' ? 1.2 : 1/1.2), .5, 2.2); return; }
       case 'imm': return enterImm();
       case 'exit': return exitImm();
       case 'room': G.room = (G.room + 1) % ROOMS.length; store(); return labels();
@@ -2616,7 +2699,7 @@ const WEB = (() => {
       case 'bk': { const s = curAddr(); if (!s) return; const at = bk.findIndex(x => x.s === s);
         if (at >= 0) { bk.splice(at, 1); toast('Bookmark removed'); } else { bk.unshift({ s, t: G.cur.kind === 'wiki' ? G.cur.title || 'Wikipedia' : G.cur.kind === 'search' ? 'Search: ' + G.cur.q : G.q.split('/')[0] }); bk = bk.slice(0, 12); toast('★ Bookmarked. Find it on the Start page'); }
         saveBk(); return render(true); }
-      case 'bigger': case 'smaller': { const w = WIN.web; w.s = clamp(w.s*(a === 'bigger' ? 1.2 : 1/1.2), .5, 2.2); return; }
+      case 'bigger': case 'smaller': { const w = WIN.web; if (DESK.grow(w, a === 'bigger' ? 1.2 : 1/1.2)) return; w.s = clamp(w.s*(a === 'bigger' ? 1.2 : 1/1.2), .5, 2.2); return; }
     }
   }
   function opened() { if (!G.cur) go({ kind: 'home' }); else render(); }
@@ -11179,7 +11262,7 @@ const SU = (() => {
         ['Look around', 'oVision UnPro follows your head. Turn and look up to find the <b>three glowing lights</b> around you. Each turns green when you look right at it.', `<div class="sunav">${G.orbs.map(o => `<i class="${o ? 'on' : ''}"></i>`).join('')}</div>`],
         ['Pinch to click', 'To press something, <b>look at it</b> (or point your hand at it) and <b>pinch</b>: touch your thumb and index finger together, then let go. Tapping the screen or the controller button works too.', btn('navpinch', '👌 Pinch me', 'pri subig')],
         ['Pinch and drag', 'Pinch, keep your fingers together, and move your hand (or your head) to drag. <b>Pull this slider all the way to the right.</b>', `<div class="suset">${sl('suTut', 0, 1, 'Drag me →')}</div>`],
-        ['Going Home', 'Wherever you are, <b>hold up an open hand</b> facing the camera for a moment to open the Home screen with all your apps. (Pinching and holding on empty space works too.) <b>Try it now.</b>', `<div class="sunav suhand">🖐</div>${btn('navlater', 'I’ll try it later')}`],
+        ['Going Home', 'Wherever you are, <b>hold up an open hand</b> facing the camera for a moment to bring up your desktop with all your apps. Do it again while you look at the desktop to open Start. (Pinching and holding on empty space works too.) <b>Try it now.</b>', `<div class="sunav suhand">🖐</div>${btn('navlater', 'I’ll try it later')}`],
       ][G.nav];
       h = `${dots(2)}<h2>How to use oVision UnPro</h2><div class="suless">Lesson ${G.nav + 1} of 4 · <b>${L[0]}</b></div><div class="sub">${L[1]}</div>${L[2]}
         <div class="subtns">${btn('skip', 'Skip setup')}${btn('navskip', 'Skip the lessons')}</div>`;
@@ -11281,7 +11364,7 @@ const SU = (() => {
       if (o) { c.strokeStyle = '#fff'; c.lineWidth = 3; c.beginPath(); c.moveTo(sx - R*.4, sy); c.lineTo(sx - R*.1, sy + R*.35); c.lineTo(sx + R*.45, sy - R*.35); c.stroke(); } });
   }
   // an open hand during the last lesson
-  setTimeout(() => GES.on(ev => { if (ev.name === 'open' && G.active && G.step === 'nav' && G.nav === 3) { toast('That’s it! That opens Home anytime.'); navNext(); } }), 0);
+  setTimeout(() => GES.on(ev => { if (ev.name === 'open' && G.active && G.step === 'nav' && G.nav === 3) { toast('That’s it! That brings your desktop back anytime.'); navNext(); } }), 0);
   const lockDone = () => { if (G.lockStep) { G.lockStep = false; toast('Setup complete. Welcome to oVision UnPro!'); } };
   return { drawEye, get active() { return G.active; }, get step() { return G.step; }, get nav() { return G.nav; }, G, get lockStep() { return G.lockStep; }, needed, begin, act, frame, lockDone, render };
 })();
@@ -11494,7 +11577,417 @@ function homeGrid() {
   return [...APPS, ...UAPP.homeApps()].map(([id, name, bg, ico]) =>
     `<div class="app hit" ${k('app:' + id, `data-act="open:${id}"`)}><div class="ico" style="background:${bg}">${ico || ICON[id]}</div><span>${esc(name)}</span></div>`).join('');
 }
-function refreshHome() { const w = WIN.home; if (!w.els[0]) return; bindHTML('homegrid', homeGrid()); w.box = null; w.wsize = null; w.layers = []; }
+function refreshHome() { const w = WIN.home; if (!w.els[0]) return; bindHTML('homegrid', homeGrid()); w.box = null; w.wsize = null; w.layers = []; DESK.refresh(); }
+
+/* =====================================================================
+   DESK — the computer-style desktop, and what "home" means unless you switch it off in Settings.
+   One big flat screen floats in front of you, placed by head rotation like every window (no room tracking).
+   Everything on it is measured in desk pixels from its top-left corner: icons, the taskbar, and each app's
+   window, which gets a frame with a title bar, minimise / maximise / close, resize corners and edge snapping.
+   The apps don't know: a frame holds the app's usual window and scales it (or, for a few, lets it lay itself
+   out again), so every app keeps working in the classic floating windows too.
+   - Room apps (Translate, Friend Masks, oCube…) work in the room itself, so the desktop steps aside for them.
+   - Full games cover everything and the desktop is there again when you quit.
+   ===================================================================== */
+const DESK = (() => {
+  const DW = 1480, DH = 860, BAR = 64, WH = DH - BAR, TB = 46, D = 1000, ZOOM = 1.08, KEY = 'ovision-desk';
+  const OWN = new Set(['desk', 'dbar', 'dstart', 'dquick', 'dsnap']);
+  const ROOM = new Set(['solar', 'dino', 'elements', 'elinfo', 'draw', 'cube', 'transl', 'fmask', 'fkeys', 'sticky', 'pet', 'focus', 'cal', 'recap']);
+  const HEAVY = new Set(['transl', 'fmask', 'fkeys']), PAINT = ['solar', 'dino', 'elements', 'draw', 'cube', 'focus'];
+  const GAMES = new Set(['moneycraft', 'defender', 'states', 'escape', 'destroyer', 'beat', 'war', 'build', 'egg', 'gsays', 'cannon', 'btd', 'cube', 'dino', 'pet']);
+  const FULL = new Set(['moneycraft', 'defender', 'escape', 'destroyer', 'beat', 'war', 'build', 'cannon', 'btd']);
+  // apps that fill whatever size their window is: [normal width, normal height, narrowest they still work]
+  const FLEX = { notes: [720, 460, 560], settings: [600, 520, 440], photos: [640, 480, 360], web: [900, 598, 640] };
+  const PINS = ['web', 'theater', 'music', 'photos', 'notes', 'siri', 'settings'];
+  const FIRST = ['about', 'photos', 'camera', 'notes', 'web', 'theater', 'music', 'moneycraft', 'war', 'btd', 'states', 'recap', 'sticky', 'dhelp'];
+  const CW = 114, CH = 110, PADX = 16, PADY = 14, COLS = Math.floor((DW - PADX*2)/CW), ROWS = Math.floor((WH - PADY*2)/CH);
+  const P = { icons: {}, geo: {}, wall: 'oddly', seen: false };
+  try { Object.assign(P, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch {}
+  const store = () => { if (INSIDE) return; try { localStorage.setItem(KEY, JSON.stringify(P)); } catch {} };
+  const G = { q: '', kb: false, mic: null, drag: null, tap: null, bar: '', clk: '', bat: null, batObj: null, moveT: 0, pt: null, ret: 0, mouse: { on: false, x: DW/2, y: DH/2, t: 0 }, ptr: '' };
+  const HELP = ['dhelp', 'Getting started', 'linear-gradient(135deg,#7b4fff,#2ee9a5)', '<span class="uemo">👋</span>'];
+  const list = () => [...APPS, ...UAPP.homeApps(), HELP];
+  const appOf = id => list().find(a => a[0] === id);
+  const label = id => id === 'about' ? 'This UnPro' : (appOf(id) || [0, id])[1];
+  const art = a => a[3] || ICON[a[0]] || '';
+  const on = () => S.desk !== false;
+  // a full game or the immersive theater has the whole view
+  const busy = () => !!(MC.active || DD.active || TH.imm || ESC.active || RD.active || CC.active || BTD.active || BP.active || WAR.active || BUILD.active);
+  const free = () => !locked() && !SU.active && !USERS.blocking;
+  const shown = () => on() && WIN.desk.open && free() && !busy();
+  const takes = id => on() && free() && !(id === 'users' && USERS.V.mode === 'first') && !OWN.has(id) && !ROOM.has(id) && !!WIN[id] && !!WIN[id].els[0].querySelector('.tb');
+
+  /* ---------- wallpapers: plain shapes, so they stay sharp at any size and cost nothing to draw ---------- */
+  const WALLS = {
+    oddly: ['Oddly', `<svg viewBox="0 0 1480 796" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="dwa" cx=".5" cy=".42" r=".8"><stop offset="0" stop-color="#4b3a9e"/><stop offset=".5" stop-color="#2a2760"/><stop offset="1" stop-color="#141528"/></radialGradient></defs><rect width="1480" height="796" fill="url(#dwa)"/>
+      <g transform="translate(484 120) scale(.5)" opacity=".9">${LOGO_G.replace(/ class="[^"]*"/g, '')}</g><path d="M0 640Q370 540 740 650T1480 610V796H0Z" fill="#7b4fff" opacity=".22"/><path d="M0 705Q420 610 800 715T1480 680V796H0Z" fill="#2ee9a5" opacity=".16"/></svg>`],
+    meadow: ['Meadow', `<svg viewBox="0 0 1480 796" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="dwb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f7fe0"/><stop offset=".62" stop-color="#b9dcff"/></linearGradient><linearGradient id="dwc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7ccf52"/><stop offset="1" stop-color="#2f8f3a"/></linearGradient></defs><rect width="1480" height="796" fill="url(#dwb)"/>
+      <g fill="#fff" opacity=".85"><path d="M180 190q12-52 66-44 26-50 82-22 52-14 60 38 40 4 36 34H176q-24-2 4-6z"/><path d="M940 130q10-38 52-32 24-38 68-14 44-10 48 28 34 4 28 28H936q-18-4 4-10z"/></g><path d="M0 560Q330 400 760 545T1480 500V796H0Z" fill="#57b34a"/><path d="M0 660Q520 470 980 640T1480 620V796H0Z" fill="url(#dwc)"/>
+      <g transform="translate(1085 590)"><ellipse rx="44" ry="15" cy="14" fill="#1d5c28" opacity=".5"/><ellipse rx="42" ry="17" fill="#e8e9f2"/><ellipse rx="42" ry="17" cy="-4" fill="#fafaff"/><circle r="8" cy="-7" fill="#7b4fff"/></g></svg>`],
+    dusk: ['Dusk', `<svg viewBox="0 0 1480 796" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="dwd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b1f5e"/><stop offset=".45" stop-color="#b3467e"/><stop offset=".7" stop-color="#ff9a5c"/></linearGradient></defs><rect width="1480" height="796" fill="url(#dwd)"/><circle cx="1010" cy="500" r="88" fill="#ffe3a8"/><path d="M0 560L240 420 420 530 640 380 900 560 1130 450 1480 590V796H0Z" fill="#4c2560"/><path d="M0 650L300 540 620 660 980 560 1480 680V796H0Z" fill="#2a1642"/></svg>`],
+    night: ['Night', `<svg viewBox="0 0 1480 796" preserveAspectRatio="xMidYMid slice"><rect width="1480" height="796" fill="#0a0b16"/><g fill="#fff">${Array.from({ length: 90 }, (_, i) => `<circle cx="${(i*397 + 61) % 1480}" cy="${(i*i*53 + 17*i) % 640}" r="${(.8 + (i*7 % 5)*.35).toFixed(1)}" opacity="${(.35 + (i % 6)*.1).toFixed(2)}"/>`).join('')}</g><circle cx="1180" cy="170" r="62" fill="#e9e6ff"/><circle cx="1206" cy="156" r="54" fill="#0a0b16"/><path d="M0 700Q400 630 800 700T1480 690V796H0Z" fill="#17182c"/></svg>`],
+    glass: ['See-through', `<svg viewBox="0 0 1480 796" preserveAspectRatio="none"><rect width="1480" height="796" fill="#141522" opacity=".45"/></svg>`],
+  };
+
+  /* ---------- the pieces ---------- */
+  const X = { min: '<path d="M2 12h12"/>', max: '<rect x="2.5" y="2.5" width="11" height="11" rx="1.5"/>', x: '<path d="M3 3l10 10M13 3L3 13"/>' };
+  const glyph = p => `<svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round">${p}</svg>`;
+  // the frame around an app's window; only seen on the desktop (.dk)
+  function frame(id, inner) {
+    const a = id === 'uapp' ? ['uapp', 'App', '#5b5e78', '<span class="uemo">🧩</span>'] : id === 'dhelp' ? HELP : APPS.find(x => x[0] === id); if (!a || FULL.has(id) || ROOM.has(id)) return inner;
+    const bt = (n, c = '') => `<div class="tbb hit ${c}" ${k('tb' + n + ':' + id, `data-act="${n === 'x' ? 'close:' : 'desk:' + n + ':'}${id}"`)}>${glyph(X[n])}</div>`;
+    return `<div class="fr"><div class="tb hit" ${k('tb:' + id, `data-dgrab="${id}"`)}><span class="tbi" style="background:${a[2]}" data-b="tbi:${id}">${art(a)}</span><b data-b="tbt:${id}">${esc(id === 'about' ? 'This UnPro' : a[1])}</b>${bt('min')}${bt('max')}${bt('x', 'tbx')}</div>
+      <div class="fb" data-fb="${id}" ${k('fb:' + id)}><div class="fbi">${inner}</div></div><div class="rz bl hit" ${k('rzl:' + id, `data-dsize="${id}" data-side="l"`)}></div><div class="rz br hit" ${k('rzr:' + id, `data-dsize="${id}" data-side="r"`)}></div></div>`;
+  }
+  const wallHTML = () => (WALLS[P.wall] || WALLS.oddly)[1];
+  const KR = ['1234567890', 'qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
+  // an on-screen keyboard whose keys do act('<to>:k:<key>')
+  const kbHTML = (to, flag, go) => `<div class="dkb" data-on="${flag}">${KR.map((r, ri) => `<div class="ytkr">${[...r].map(c => `<div class="ytk hit" ${k(`${flag}:${c}`, `data-act="${to}:k:${c}"`)}>${c}</div>`).join('')}${ri === 3 ? `<div class="ytk wide hit" ${k(flag + ':bs', `data-act="${to}:k:bs"`)}>⌫</div>` : ''}</div>`).join('')}
+    <div class="ytkr"><div class="ytk wide hit" ${k(flag + ':cl', `data-act="${to}:k:clear"`)}>Clear</div><div class="ytk space hit" ${k(flag + ':sp', `data-act="${to}:k:sp"`)}>space</div><div class="ytk wide go hit" style="background:var(--violet)" ${k(flag + ':go', `data-act="${to}:k:go"`)}>${go}</div></div></div>`;
+  const html = {
+    desk: () => `<div class="win deskw" style="width:${DW}px;height:${WH}px" ${k('desk:bg', 'data-act="desk:bg"')}><div class="dwall" data-b="dwall">${wallHTML()}</div><div class="dmark"><b>Activate Oddly</b>Go to Settings and feel activated.</div><div data-b="dicons"></div></div>`,
+    dbar: () => `<div class="win dbarw"><div class="dstand hit" ${k('desk:stand', 'data-dmove="1"')}><i></i></div><div class="dbar" ${k('desk:barbg', 'data-act="desk:bg"')}><div class="dbtn hit" ${k('desk:start', 'data-act="desk:start"')} data-on="dstarton"><svg class="og" viewBox="140 140 744 744">${LOGO_G.replace(/ class="[^"]*"/g, '')}</svg></div>
+      <div class="dbtn dbsearch hit" ${k('desk:find', 'data-act="desk:find"')}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".7"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>Search</div>
+      <div style="display:contents" data-b="dtasks"></div><span class="sp"></span>
+      <div class="dbtn dtray hit" ${k('desk:quick', 'data-act="desk:quick"')} data-on="dquickon"><span data-b="dtray" style="display:contents"></span><span class="dclk"><span data-b="dclk"></span><small data-b="dclkd"></small></span></div>
+      <div class="dbtn dpeek hit" ${k('desk:peek', 'data-act="desk:peek"')}></div></div></div>`,
+    dstart: () => `<div class="win dstartw"><div class="sttop"><div class="stsearch hit" ${k('desk:q', 'data-act="desk:q"')} data-on="dkb"><span data-b="dq"></span></div><div class="stmic hit" ${k('desk:mic', 'data-act="desk:mic"')} data-on="dmic">${ICON.mic}</div></div>
+      <div class="scroller stlist" ${k('desk:list', 'data-scroll')}><div class="inner" data-b="dlist"></div></div>${kbHTML('desk', 'dkb', 'Open')}
+      <div class="stfoot"><div class="btnp hit" ${k('desk:user', 'data-act="open:users"')} data-b="duser"></div><span class="sp"></span><div class="btnp hit" ${k('desk:lock', 'data-act="locknow"')} data-show="haslock">${ICON.lock}Lock</div><div class="btnp hit" ${k('desk:hide', 'data-act="desk:hide"')}>👁 See the room</div></div></div>`,
+    dquick: () => `<div class="win dquickw" ${k('desk:qbg')}><div class="dqclk" data-b="dqt"></div><div class="sub" data-b="dqd"></div><div class="dcal" data-b="dcal"></div>
+      <div class="dqt"><div class="btnp hit" ${k('dq:rec', 'data-act="recenter"')}>Recenter</div><div class="btnp hit" ${k('dq:voice', 'data-act="tog:voice"')} data-on="dqvoice">Voice</div><div class="btnp hit" ${k('dq:real', 'data-act="reality"')} data-on="reality">Room</div><div class="btnp hit" ${k('dq:set', 'data-act="open:settings"')}>Settings</div></div>
+      ${row('Screen size', `<div class="sl hit" ${k('dq:size', 'data-slider="deskSize" data-min=".7" data-max="1.25"')}><i></i></div><span class="v" data-b="v:deskSize"></span>`)}
+      <div class="sect lbl" style="margin:8px 4px 0">WALLPAPER</div><div class="dqw">${Object.entries(WALLS).map(([id, w]) => `<div class="dqs hit" ${k('dqw:' + id, `data-act="desk:wall:${id}"`)} data-wall="${id}">${w[1].replace(/id="dw/g, 'id="q').replace(/url\(#dw/g, 'url(#q')}</div>`).join('')}</div></div>`,
+    dsnap: () => `<div class="win dsnapw"></div>`,
+    dhelp: () => `<div class="win dhelp"><h2>Your oVision is a computer now</h2><div class="sub">An unnecessary amount of computer, by Oddly, Inc.</div><div class="hl">
+      <i>🖱</i><span>The <b>arrow</b> goes where you look. <b>Pinch</b> to click.</span>
+      <i>🪟</i><span>Pinch and hold a window’s <b>title bar</b> to drag it. Push it against a <b>side</b> to fill half the screen, or the <b>top</b> to fill all of it.</span>
+      <i>↘</i><span>Drag a bottom <b>corner</b> to resize, or pinch with <b>two hands</b>.</span>
+      <i>🖐</i><span>Hold up an <b>open hand</b> to bring the desktop back, or to open <b>Start</b>.</span>
+      <i>↔</i><span>Drag the <b>bar under the screen</b> to move the whole screen around you.</span>
+      <i>👁</i><span><b>See the room</b> in Start puts the screen away until you hold up an open hand.</span></div>
+      <div class="subtns" style="margin-top:18px"><div class="btnp hit pri" ${k('desk:helpok', 'data-act="close:dhelp"')}>Let’s go</div></div></div>`,
+  };
+
+  /* ---------- where things are ---------- */
+  const scale = () => clamp(+S.deskSize || 1, .7, 1.25);
+  const basis = () => { const w = WIN.desk, q = qMul(qAxis(0, 1, 0, w.yaw), qAxis(1, 0, 0, w.pitch)), o = w.o || [0, 0, 0], d = dirOf(w.yaw, w.pitch); return { q, r: qRot(q, [1, 0, 0]), u: qRot(q, [0, 1, 0]), n: qRot(q, [0, 0, 1]), p: [0, 1, 2].map(i => o[i]*1000 + d[i]*D) }; };
+  let B = null;
+  // desk pixels (from the top-left corner) to a point in the room; lift: how far in front of the screen
+  function world(x, y, lift = 0) { const K = scale(), a = (x - DW/2)*K, b = (DH/2 - y)*K; return B.p.map((v, i) => v + B.r[i]*a + B.u[i]*b + B.n[i]*lift); }
+  // where a direction from your head meets the screen: [x, y, distance along it], or null when it points away
+  function meet(f) { if (!B) return null; const o = head.pos.map(v => v*1000), den = f[0]*B.n[0] + f[1]*B.n[1] + f[2]*B.n[2]; if (den > -.15) return null;
+    const t = ((B.p[0] - o[0])*B.n[0] + (B.p[1] - o[1])*B.n[1] + (B.p[2] - o[2])*B.n[2])/den, h = o.map((v, i) => v + f[i]*t - B.p[i]), K = scale();
+    return [(h[0]*B.r[0] + h[1]*B.r[1] + h[2]*B.r[2])/K + DW/2, DH/2 - (h[0]*B.u[0] + h[1]*B.u[1] + h[2]*B.u[2])/K, t]; }
+  // a desk point in one eye's pixels
+  function toPx(e, x, y, lift = 14) { if (!B) return null; const w = world(x, y, lift), v = qRot(qConj(head.q), w.map((c, i) => c - head.pos[i]*1000)); return v[2] < -50 ? [e.w/2 + e.persp*(v[0] - e.off)/-v[2], e.h/2 - e.persp*v[1]/-v[2]] : null; }
+  const inside = p => p && p[0] > -20 && p[0] < DW + 20 && p[1] > -20 && p[1] < DH + 60;
+
+  /* ---------- placing the screen ---------- */
+  function putHere() { const w = WIN.desk; w.o = head.pos.slice(); w.yaw = head.yaw; w.pitch = Math.abs(head.pitch) < 12*D2R ? -1.5*D2R : clamp(head.pitch, -30*D2R, 45*D2R); B = basis(); }
+  // "home": bring the desktop up; when you're already looking at it, open or close Start
+  function home(force) {
+    const w = WIN.desk, was = shown(), look = w.pos ? angleTo(w) : 9;
+    WIN.home.open = false;
+    if (was && !force && look < 48*D2R) { return start(!WIN.dstart.open); }
+    if (!w.pos || force || look > 48*D2R) putHere();
+    for (const x of Object.values(WIN)) if (x.open && !x.dk && ROOM.has(x.id)) { if (HEAVY.has(x.id)) closeWin(x.id); else x.min = true; }     // room apps wait on the taskbar; the ones that keep reading the camera close
+    w.open = true; for (const id of ['dbar']) WIN[id].open = true;
+    document.body.classList.add('deskon'); B = basis(); icons(); bar(true);
+    front = top() || null;
+    if (!P.seen && !locked()) { P.seen = true; store(); setTimeout(() => { if (shown() && !zlist.some(x => x.open && x.dk)) openWin('dhelp'); }, 350); }
+  }
+  function pops(a = false) { if (WIN.dstart.open && a !== 'dstart') start(false); if (WIN.dquick.open && a !== 'dquick') quick(false); }
+  function hide(quiet) { pops(); WIN.desk.open = false; WIN.dbar.open = false; if (!quiet) toast('Hold up an open hand to bring the desktop back', 2600); }
+  const top = () => { for (let i = zlist.length - 1; i >= 0; i--) if (zlist[i].open && zlist[i].dk && !zlist[i].min) return zlist[i]; return null; };
+
+  /* ---------- windows ---------- */
+  const el0 = w => w.els[0].querySelector('.fbi > .win');
+  function natural(w) { const f = FLEX[w.id]; if (f) return [f[0], f[1]]; const g = el0(w); return [Math.max(120, g.offsetWidth), Math.max(60, g.offsetHeight)]; }
+  function startSize(w) { let [nw, nh] = natural(w); nh = Math.min(nh, 640); const s = Math.min(ZOOM, (WH - TB - 14)/nh, (DW - 30)/nw); return [Math.round(nw*s), Math.round(nh*s) + TB]; }
+  const fence = g => { g.w = clamp(g.w, 220, DW); g.h = clamp(g.h, 130, WH); g.x = clamp(g.x, 0, DW - g.w); g.y = clamp(g.y, 0, WH - g.h); return g; };
+  // draw a window's frame at its size and fit the app into it
+  function fitWin(w) {
+    const g = w.now || (w.g && cur(w)); if (!g) return; const fw = Math.round(g.w), fh = Math.round(g.h), aw = fw, ah = fh - TB, f = FLEX[w.id];
+    let W, H, s, x = 0, y = 0, tall = false;
+    if (f) { s = Math.min(ZOOM, aw/f[2]); W = aw/s; H = ah/s; }
+    else { const [nw, nh] = natural(w); tall = nh > 640 && nh > nw*1.25; s = Math.min(aw/nw, tall ? 9 : ah/nh, 3); W = null; H = nh; x = Math.max(0, (aw - nw*s)/2); y = tall ? 0 : Math.max(0, (ah - nh*s)/2); }
+    const sig = [fw, fh, s.toFixed(4), x.toFixed(1), y.toFixed(1), tall, H && H.toFixed(1)].join(); if (sig === w.sig) return; w.sig = sig;
+    for (const el of w.els) {
+      const fr = el.querySelector('.fr'), fb = el.querySelector('.fb'), fbi = fb.firstElementChild, win = fbi.querySelector(':scope > .win');
+      fr.style.width = fw + 'px'; fr.style.height = fh + 'px';
+      if (f) { win.style.width = W.toFixed(1) + 'px'; win.style.height = H.toFixed(1) + 'px'; }
+      win.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${s.toFixed(4)})`;
+      if (tall) { fb.dataset.scroll = ''; fbi.style.height = Math.round(H*s) + 'px'; } else if (fb.dataset.scroll != null) { delete fb.dataset.scroll; fbi.style.height = ''; fbi.style.transform = ''; fb.dataset.st = 0; }
+    }
+  }
+  const watch = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(es => { for (const en of es) { const wr = en.target.closest('.wrapping'), w = wr && WIN[wr.dataset.win]; if (!w || !w.dk || !w.open) continue;
+    // the app changed its own size: the window follows, unless you've sized it yourself
+    if (!FLEX[w.id] && !w.sized && w.st === 'normal' && !G.drag) { const [a, b] = startSize(w); if (Math.abs(a - w.g.w) > 2 || Math.abs(b - w.g.h) > 2) { w.g.x += (w.g.w - a)/2; w.g.w = a; w.g.h = b; fence(w.g); } }
+    w.sig = ''; fitWin(w); } });
+  function dress(w, yes) {
+    if (!!w.dk === yes) return; w.dk = yes; w.sig = '';
+    for (const el of w.els) el.classList.toggle('dk', yes);
+    if (!yes) { for (const el of w.els) { const fr = el.querySelector('.fr'), fb = el.querySelector('.fb'), win = el.querySelector('.fbi > .win'); if (!fr) continue; fr.style.width = fr.style.height = ''; win.style.transform = ''; if (FLEX[w.id]) { win.style.width = win.style.height = ''; } delete fb.dataset.scroll; fb.firstElementChild.style.height = fb.firstElementChild.style.transform = ''; el.classList.remove('max', 'top'); el.style.opacity = ''; }
+      if (watch) watch.unobserve(el0(w)); w.box = null; w.wsize = null; w.layers = []; }
+    else { w.box = null; for (const el of w.els) for (const L of el.querySelectorAll('.cl')) L.style.clipPath = ''; if (watch) watch.observe(el0(w)); }
+  }
+  // an app is opening (or being asked for again) on the desktop
+  function place(w) {
+    if (!shown()) { if (busy() || !free()) return; home0(); }
+    pops(); const fresh = !w.open || !w.dk;
+    dress(w, true); w.min = false;
+    if (w.id === 'uapp') { const c = UAPP.current; if (c) { bind('tbt:uapp', c.name || 'App'); const a = appOf('u:' + c.id); if (a) bindHTML('tbi:uapp', art(a)); } }
+    if (fresh) {
+      const sv = P.geo[w.id], [a, b] = startSize(w); w.st = 'normal'; w.sized = false;
+      if (sv) { w.g = fence({ x: sv[0], y: sv[1], w: sv[4] ? sv[2] : a, h: sv[4] ? sv[3] : b }); w.sized = !!sv[4]; if (sv[5]) w.st = sv[5]; }
+      else { // near the middle, stepping down and right past windows already there
+        let x = (DW - a)/2 + 40, y = Math.max(8, (WH - b)/2 - 20); const others = Object.values(WIN).filter(o => o !== w && o.open && o.dk && !o.min && o.g);
+        for (let i = 0; i < 8 && others.some(o => Math.abs(o.g.x - x) < 26 && Math.abs(o.g.y - y) < 26); i++) { x += 44; y += 40; if (y + b > WH) y = 8; if (x + a > DW) x = 130; }
+        w.g = fence({ x, y, w: a, h: b });
+      }
+      w.now = null; mark(w); glide(w, { ...cur(w), x: cur(w).x + cur(w).w*.05, y: cur(w).y + cur(w).h*.05 + 14 }, 0, 1, .9);
+    } else if (w.was) { unmin(w); }
+  }
+  const home0 = () => { const s = P.seen; P.seen = true; home(); P.seen = s; };
+  const cur = w => zone(w.st) || w.g;
+  function zone(st) { const h = DW/2, v = WH/2; return { max: { x: 0, y: 0, w: DW, h: WH }, left: { x: 0, y: 0, w: h, h: WH }, right: { x: h, y: 0, w: h, h: WH }, tl: { x: 0, y: 0, w: h, h: v }, tr: { x: h, y: 0, w: h, h: v }, bl: { x: 0, y: v, w: h, h: v }, br: { x: h, y: v, w: h, h: v } }[st] || null; }
+  const mark = w => { for (const el of w.els) el.classList.toggle('max', w.st === 'max'); };
+  // glide from one place to its own (a0..a1: how see-through it starts and ends; k0: how small it starts)
+  function glide(w, from, a0 = 1, a1 = 1, k0 = 1, then) { w.an = { t: 0, from, a0, a1, k0, k1: 1, then }; }
+  function snap(w, st) { const from = { ...(w.now || cur(w)) }; w.st = st; mark(w); glide(w, from); keep(w); }
+  function keep(w) { if (w.dk && w.g) { P.geo[w.id] = [w.g.x, w.g.y, w.g.w, w.g.h].map(Math.round).concat(w.sized ? 1 : 0, w.st === 'normal' ? 0 : w.st); store(); } }
+  function taskSpot(id) { const e = keyed('desk:task:' + id)[0]; const bw = 58; const all = e ? [...e.parentNode.children] : []; return 10 + 54 + 4 + 190 + 4 + Math.max(0, all.indexOf(e))*bw + bw/2; }
+  function minimise(w) { if (!w || !w.open || w.min) return; pops(); w.was = true; const from = { ...cur(w) }; w.an = { t: 0, from, a0: 1, a1: 0, k0: 1, k1: .12, to: [taskSpot(w.id), DH - 34], then: () => { w.min = true; front = top(); bar(true); } }; }
+  function unmin(w) { w.min = false; w.was = false; w.an = { t: 0, from: { ...cur(w) }, a0: 0, a1: 1, k0: .12, k1: 1, start: [taskSpot(w.id), DH - 34] }; }
+  function raise(w) { if (w.min || w.was) unmin(w); focusWin(w); bar(true); }
+
+  /* ---------- icons ---------- */
+  function cells() {
+    const ids = [...FIRST, ...UAPP.homeApps().map(a => a[0])].filter(id => appOf(id)), used = {}, out = [];
+    for (const id of ids) { const c = P.icons[id]; if (c && c[0] < COLS && c[1] < ROWS && !used[c]) { used[c] = 1; out.push([id, c]); } }
+    for (const id of ids) if (!out.some(o => o[0] === id)) { let c = null; for (let x = 0; x < COLS && !c; x++) for (let y = 0; y < ROWS; y++) if (!used[[x, y]] && !Object.values(P.icons).some(v => v && v[0] === x && v[1] === y)) { c = [x, y]; break; } if (c) { used[c] = 1; out.push([id, c]); } }
+    return out;
+  }
+  function icons() { bindHTML('dicons', cells().map(([id, c]) => { const a = appOf(id); return `<div class="dicon hit" ${k('di:' + id, `data-act="desk:icon:${id}" data-dicon="${id}"`)} style="left:${PADX + c[0]*CW}px;top:${PADY + c[1]*CH}px"><i style="background:${a[2]}">${art(a)}</i><span>${esc(label(id))}</span></div>`; }).join('')); }
+
+  /* ---------- the taskbar ---------- */
+  const running = () => Object.values(WIN).filter(w => w.open && !OWN.has(w.id) && (w.dk || w.id !== 'elinfo' && ROOM.has(w.id))).map(w => w.id);
+  const taskId = id => id === 'uapp' ? (UAPP.current ? 'u:' + UAPP.current.id : 'uapp') : id;
+  function bar(now) {
+    const run = running(), ids = [...PINS, ...run.filter(id => !PINS.includes(id))].slice(0, 13), t = shown() ? top() : null, sig = ids.map(id => id + (run.includes(id) ? 1 : 0) + (t && t.id === id ? 'a' : '') + taskId(id)).join();
+    if (!now && sig === G.bar) return; G.bar = sig;
+    bindHTML('dtasks', ids.map(id => { const a = appOf(taskId(id)) || ['', '?', '#555', '<span class="uemo">🧩</span>'], r = run.includes(id); return `<div class="dbtn dtask hit ${r ? 'run' : ''} ${t && t.id === id ? 'act' : ''}" ${k('desk:task:' + id, `data-act="desk:task:${id}"`)}><span class="tki" style="background:${a[2]}">${art(a)}</span></div>`; }).join(''));
+    for (const w of Object.values(WIN)) if (w.dk) for (const el of w.els) el.classList.toggle('top', w === t);
+  }
+  const batSvg = () => { const b = G.batObj; if (!b) return ''; const p = Math.round(b.level*100); return `<span class="dbat"><svg viewBox="0 0 28 16" style="width:28px;height:16px"><rect x="1" y="1" width="22" height="14" rx="4" fill="none" stroke="#fff" stroke-width="1.8"/><rect x="24.6" y="5" width="2.4" height="6" rx="1" fill="#fff"/><rect x="3.4" y="3.4" width="${(17.2*b.level).toFixed(1)}" height="9.2" rx="2" fill="${b.charging ? '#2ee9a5' : p < 20 ? '#ff4d5e' : '#fff'}"/></svg>${p}</span>`; };
+  function tray() {
+    const now = new Date(), t = now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    bind('dclk', t); bind('dclkd', now.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }));
+    bindHTML('dtray', `<svg class="${S.voice ? '' : 'off'}" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg><svg class="${navigator.onLine === false ? 'off' : ''}" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M3 9.5a13 13 0 0 1 18 0M6.5 13.2a8 8 0 0 1 11 0"></path><circle cx="12" cy="17.6" r="1.4" fill="#fff"></circle></svg>${batSvg()}`);
+    if (WIN.dquick.open) { bind('dqt', t); bind('dqd', now.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' })); onFlag('dqvoice', !!S.voice);
+      const y = now.getFullYear(), m = now.getMonth(), d0 = new Date(y, m, 1).getDay(), n = new Date(y, m + 1, 0).getDate(); bindHTML('dcal', [...'SMTWTFS'].map(c => `<b>${c}</b>`).join('') + '<span></span>'.repeat(d0) + Array.from({ length: n }, (_, i) => `<span${i + 1 === now.getDate() ? ' class="td"' : ''}>${i + 1}</span>`).join('')); }
+  }
+  try { if (navigator.getBattery) navigator.getBattery().then(b => { G.batObj = b; }).catch(() => {}); } catch {}
+
+  /* ---------- Start ---------- */
+  const WORDS = { photos: 'pictures gallery images', notes: 'write text document', web: 'browser internet chrome google wikipedia', theater: 'video movie youtube tv', music: 'songs player audio', settings: 'options preferences control panel', camera: 'photo picture video record', envs: 'wallpaper background place', transl: 'language sign', fkeys: 'lost search wallet glasses', recap: 'meeting transcript talk to-do', sticky: 'reminder post-it', cal: 'align camera pinch', states: 'geography map quiz capitals', elements: 'chemistry periodic table', solar: 'space planets', siri: 'assistant ai chat ask', about: 'this unpro computer info version', war: 'strategy', btd: 'tower defense', upload: 'add files apps', users: 'account switch profile' };
+  function found(q) { q = q.toLowerCase().trim(); if (!q) return []; const sc = a => { const n = a[1].toLowerCase(), l = label(a[0]).toLowerCase(), w = (WORDS[a[0]] || '').split(' '); return n.startsWith(q) || l.startsWith(q) ? 0 : n.replace(/^o(?=[A-Z])/, '').startsWith(q) || n.slice(1).startsWith(q) ? 1 : n.includes(q) ? 2 : w.some(x => x.startsWith(q)) ? 3 : 9; };
+    return list().map(a => [sc(a), a]).filter(x => x[0] < 9).sort((a, b) => a[0] - b[0]).map(x => x[1]).slice(0, 6); }
+  const tile = a => `<div class="stt hit" ${k('ds:' + a[0], `data-act="desk:launch:${a[0]}"`)}><i style="background:${a[2]}">${art(a)}</i><span>${esc(label(a[0]))}</span></div>`;
+  function startList() {
+    bindHTML('dq', G.q ? `${esc(G.q)}<i class="ytcaret"></i>` : `<span class="dim">${G.mic ? 'Say an app or a question…' : 'Search apps, or the web'}</span>`); onFlag('dkb', G.kb); onFlag('dmic', !!G.mic);
+    let h;
+    if (G.q.trim()) { const r = found(G.q), rows = r.map((a, i) => `<div class="strow hit ${i ? '' : 'best'}" ${k('ds:' + a[0], `data-act="desk:launch:${a[0]}"`)}><i style="background:${a[2]}">${art(a)}</i>${esc(label(a[0]))}${i ? '' : '<small>Best match</small>'}</div>`);
+      rows.push(`<div class="strow hit ${r.length ? '' : 'best'}" ${k('ds:~web', 'data-act="desk:web"')}><i>🌐</i>Search the web for “${esc(G.q.trim())}”</div>`, `<div class="strow hit" ${k('ds:~ask', 'data-act="desk:ask"')}><i>💬</i>Ask oSiri “${esc(G.q.trim())}”</div>`); h = rows.join(''); }
+    else { const all = list(), sec = (t, f) => { const x = all.filter(f); return x.length ? `<h4>${t}</h4><div class="stgrid">${x.map(tile).join('')}</div>` : ''; };
+      h = sec('Apps', a => !GAMES.has(a[0]) && !ROOM.has(a[0]) && !a[0].startsWith('u:')) + sec('In your room', a => ROOM.has(a[0]) && !GAMES.has(a[0])) + sec('Games', a => GAMES.has(a[0])) + sec('Yours', a => a[0].startsWith('u:')); }
+    bindHTML('dlist', h);
+  }
+  function start(v, find) { const w = WIN.dstart; if (v) { pops('dstart'); G.q = ''; G.kb = !!find; const me = window.OVU && OVU.cur; bindHTML('duser', me ? `${esc(me.emoji)} ${esc(me.name)}` : 'Users'); startList(); $$('[data-k="desk:list"]').forEach(s => { s.dataset.st = 0; s.firstElementChild.style.transform = ''; }); syncSettings(); } else { stopMic(); G.kb = false; onFlag('dkb', false); } w.open = !!v; w.an2 = 0; onFlag('dstarton', !!v); }
+  function quick(v) { const w = WIN.dquick; if (v) { pops('dquick'); w.open = true; tray(); syncSettings(); $$('[data-wall]').forEach(x => x.classList.toggle('sel', x.dataset.wall === P.wall)); } else w.open = false; onFlag('dquickon', !!v); }
+  function stopMic() { const m = G.mic; G.mic = null; if (m) { try { m.abort(); } catch {} VOICE.resume('desk'); } }
+  function mic() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (G.mic) { stopMic(); return startList(); } if (!SR) { G.kb = true; startList(); return toast('Talking needs Chrome with speech recognition. You can type instead.'); }
+    const r = new SR(), wait = VOICE.pause('desk') ? 350 : 0; r.interimResults = true; r.lang = navigator.language || 'en-US'; G.mic = r; G.q = ''; G.kb = false; startList();
+    r.onresult = ev => { G.q = [...ev.results].map(x => x[0].transcript).join(' ').replace(/^(open|launch|start) /i, '').replace(/[.?!]$/, ''); startList(); };
+    r.onend = () => { if (G.mic === r) { stopMic(); startList(); } }; r.onerror = r.onend;
+    setTimeout(() => { if (G.mic === r) try { r.start(); } catch { stopMic(); startList(); } }, wait);
+  }
+  function go() { const r = found(G.q); if (r.length) return launch(r[0][0]); if (G.q.trim()) web(); }
+  function web() { const q = G.q.trim(); start(false); openWin('web'); WEB.go(q); }
+  function launch(id) { start(false); const w = WIN[id]; if (w && w.open) return task(id, true); openWin(id); }
+  function key(c) { if (c === 'go') return go(); if (c === 'bs') G.q = G.q.slice(0, -1); else if (c === 'clear') G.q = ''; else G.q = (G.q + (c === 'sp' ? ' ' : c)).slice(0, 80); startList(); }
+  // a taskbar button: open it, bring it forward, or put it away if it's already in front
+  function task(id, only) { const w = WIN[id]; pops(); if (!w || !w.open) return openWin(id); if (!w.dk) return toRoom(w); if (!only && top() === w) return minimise(w); raise(w); }
+  function toRoom(w) { hide(true); w.min = false; placeInFront(w); focusWin(w); }
+
+  function act(v) {
+    const i = v.indexOf(':'), a = i < 0 ? v : v.slice(0, i), b = i < 0 ? '' : v.slice(i + 1), w = WIN[b];
+    switch (a) {
+      case 'bg': return pops();
+      case 'start': return start(!WIN.dstart.open);
+      case 'find': return start(true, true);
+      case 'q': G.kb = !G.kb; return startList();
+      case 'k': return key(b);
+      case 'mic': return mic();
+      case 'web': return web();
+      case 'ask': { const q = G.q.trim(); start(false); return SIRI.summon(q); }
+      case 'icon': case 'launch': return launch(b);
+      case 'task': return task(b);
+      case 'quick': return quick(!WIN.dquick.open);
+      case 'peek': return peek();
+      case 'hide': return hide();
+      case 'back': return home0();
+      case 'min': return w.dk ? minimise(w) : home0();
+      case 'max': pops(); return snap(w, w.st === 'normal' ? 'max' : 'normal');
+      case 'wall': P.wall = WALLS[b] ? b : 'oddly'; store(); bindHTML('dwall', wallHTML()); $$('[data-wall]').forEach(x => x.classList.toggle('sel', x.dataset.wall === P.wall)); return;
+    }
+  }
+  // show desktop: put every window away, or bring back the ones it put away
+  function peek() { pops(); const up = zlist.filter(w => w.open && w.dk && !w.min); if (up.length) { G.peek = up.map(w => w.id); up.forEach(minimise); } else for (const id of G.peek || []) { const w = WIN[id]; if (w.open && w.min) raise(w); } }
+
+  /* ---------- the pointer: your gaze, a mouse if one is plugged in ---------- */
+  const at = () => G.mouse.on ? [G.mouse.x, G.mouse.y] : G.pt;
+  function mouseMove(e) { if (!shown() || !head.gyro) return false; const m = G.mouse; m.x = clamp(e.clientX/W*DW, 0, DW - 1); m.y = clamp(e.clientY/H*(DH + 40), 0, DH + 36); m.on = true; m.t = performance.now(); return true; }
+  const mousePx = () => toPx(E0, G.mouse.x, G.mouse.y, 0);
+
+  /* ---------- pinching ---------- */
+  function down(src, el) {
+    const wrap = el && el.closest('.wrapping'), id = wrap && wrap.dataset.win;
+    if (id !== 'dstart' && !(el && ['desk:start', 'desk:find'].includes(el.dataset.k)) && WIN.dstart.open) start(false);
+    if (id !== 'dquick' && !(el && el.dataset.k === 'desk:quick') && WIN.dquick.open) quick(false);
+    if (!el || !shown()) return false;
+    const p = at(); if (!p) return false; const base = { p0: p.slice(0, 2), sx: src.x, sy: src.y, src, ax: 0, ay: 0 };
+    if (el.dataset.dgrab) { const w = WIN[el.dataset.dgrab]; focusWin(w); act0.mode = 'dwin';
+      const t = performance.now(); if (G.tap && G.tap.id === w.id && t - G.tap.t < 520) { G.tap = null; act0.mode = 'fired'; act('max:' + w.id); return true; } G.tap = { id: w.id, t };
+      G.drag = { ...base, kind: 'win', w, g0: { ...cur(w) }, zone: null }; return true; }
+    if (el.dataset.dsize) { const w = WIN[el.dataset.dsize]; focusWin(w); act0.mode = 'dsize'; G.drag = { ...base, kind: 'size', w, side: el.dataset.side, g0: { ...cur(w) } }; return true; }
+    if (el.dataset.dicon) { act0.mode = 'dicon'; cls(act0.key, 'press', true); const c = cells().find(x => x[0] === el.dataset.dicon); G.drag = { ...base, kind: 'icon', id: el.dataset.dicon, c0: c[1], key: act0.key }; return true; }
+    if (el.dataset.dmove) { act0.mode = 'dmove'; G.drag = { ...base, kind: 'desk', yaw0: head.yaw, pitch0: head.pitch, wy: WIN.desk.yaw, wp: WIN.desk.pitch }; return true; }
+    return false;
+  }
+  // How far a drag has gone, in desk pixels. The pointer follows your gaze, and moving just your hand adds to it.
+  // When only your head turns, a hand that stays still slides the other way in the camera's picture: that part is ignored.
+  function moved(d) {
+    if (d.src.id === 'mouse') { const p = at(); return [p[0] - d.p0[0], p[1] - d.p0[1]]; }
+    const p = d.kind === 'desk' ? null : G.pt, K = D/(E0.persp*scale()), mix = (g, h) => { if (!h || g*h >= 0) return g + h*1.4; return Math.abs(h) > Math.abs(g) ? g + (h + g) : g; };
+    const hx = d.src.id === 'button' ? 0 : (d.src.x - d.sx)*K, hy = d.src.id === 'button' ? 0 : (d.src.y - d.sy)*K;
+    return [mix(p ? p[0] - d.p0[0] : 0, hx), mix(p ? p[1] - d.p0[1] : 0, hy)];
+  }
+  function dragTick() {
+    const d = G.drag; if (!d) return;
+    if (!act0.src || !['dwin', 'dsize', 'dicon', 'dmove'].includes(act0.mode)) { G.drag = null; WIN.dsnap.open = false; if (d.kind === 'icon') icons(); return; }   // a second hand joined, or the pinch was lost
+    const [dx, dy] = moved(d);
+    if (d.kind === 'desk') { const K = 1/E0.persp, w = WIN.desk, h = d.src.id !== 'button'; const gy = head.yaw - d.yaw0, gp = head.pitch - d.pitch0; w.yaw = d.wy + gy - (h ? Math.atan((d.src.x - d.sx)*K) : 0); w.pitch = clamp(d.wp + gp - (h ? Math.atan((d.src.y - d.sy)*K) : 0), -55*D2R, 65*D2R); w.o = head.pos.slice(); return; }
+    d.ax += (dx - d.ax)*.5; d.ay += (dy - d.ay)*.5; const x = d.ax, y = d.ay, far = Math.hypot(dx, dy);
+    if (d.kind === 'icon') { if (!d.go && far > 34) { d.go = true; cls(d.key, 'press', false); cls(d.key, 'drag', true); } if (d.go) keyed(d.key).forEach(e => { e.style.left = PADX + d.c0[0]*CW + x + 'px'; e.style.top = PADY + d.c0[1]*CH + y + 'px'; }); return; }
+    const w = d.w; if (!d.go) { if (far < (d.kind === 'win' ? 16 : 6)) return; d.go = true; G.tap = null; w.an = null;
+      if (d.kind === 'win') { if (w.st !== 'normal') { const f = clamp((d.p0[0] - d.g0.x)/d.g0.w, .12, .7); w.st = 'normal'; mark(w); d.g0 = { x: d.p0[0] - w.g.w*f, y: d.p0[1] - TB/2, w: w.g.w, h: w.g.h }; } }
+      else { w.sized = true; w.st = 'normal'; mark(w); } }
+    if (d.kind === 'win') {
+      w.g = { ...d.g0, x: d.g0.x + x, y: d.g0.y + y }; w.now = null;
+      const px = d.p0[0] + x, py = d.p0[1] + y, z = px < 26 ? (py < 130 ? 'tl' : py > WH - 130 ? 'bl' : 'left') : px > DW - 26 ? (py < 130 ? 'tr' : py > WH - 130 ? 'br' : 'right') : py < 12 ? 'max' : null;
+      if (z !== d.zone) { d.zone = z; const s = WIN.dsnap; s.open = !!z; if (z) { const q = zone(z); s.g = { x: q.x + 8, y: q.y + 8, w: q.w - 16, h: q.h - 16 }; $$('.dsnapw').forEach(e => { e.style.width = s.g.w + 'px'; e.style.height = s.g.h + 'px'; }); tick2(); } }
+    } else { const g = { ...d.g0 }, r = d.side === 'r'; g.w = clamp(d.g0.w + (r ? x : -x), 260, DW); g.h = clamp(d.g0.h + y, 170, WH - g.y); if (r) g.w = Math.min(g.w, DW - g.x); else { g.w = Math.min(g.w, d.g0.x + d.g0.w); g.x = d.g0.x + d.g0.w - g.w; } w.g = g; w.now = null; }
+  }
+  const tick2 = () => { if (audio()) try { blip(1500, ac.currentTime, .02, .02, 'sine'); } catch {} };
+  function up() {
+    const d = G.drag; G.drag = null; WIN.dsnap.open = false; if (!d) return;
+    if (d.kind === 'icon') { cls(d.key, 'press', false); cls(d.key, 'drag', false);
+      if (!d.go) { click(); return launch(d.id); }
+      const x = clamp(Math.round(d.c0[0] + d.ax/CW), 0, COLS - 1), y = clamp(Math.round(d.c0[1] + d.ay/CH), 0, ROWS - 1), all = cells(), o = all.find(c => c[1][0] === x && c[1][1] === y && c[0] !== d.id);
+      for (const [id, c] of all) P.icons[id] = c; P.icons[d.id] = [x, y]; if (o) P.icons[o[0]] = d.c0;      // somebody's there: swap places
+      store(); return icons(); }
+    if (d.kind === 'desk' || !d.go) return;
+    const w = d.w, from = { ...w.g };
+    if (d.kind === 'win' && d.zone) { w.g = fence({ x: d.g0.x, y: Math.max(0, d.g0.y), w: d.g0.w, h: d.g0.h }); w.st = d.zone; mark(w); glide(w, from); }
+    else { fence(w.g); if (Math.abs(from.x - w.g.x) + Math.abs(from.y - w.g.y) > 2) glide(w, from); }
+    keep(w);
+  }
+  // two hands on a window: bigger or smaller around its middle
+  function spread(w, g0, f) { const nw = clamp(g0.w*f, 260, DW), nh = clamp((g0.h - TB)*f + TB, 170, WH); w.st = 'normal'; w.sized = true; mark(w); w.g = fence({ x: g0.x + (g0.w - nw)/2, y: g0.y + (g0.h - nh)/2, w: nw, h: nh }); w.now = null; clearTimeout(w.kt); w.kt = setTimeout(() => keep(w), 700); }
+
+  /* ---------- every frame ---------- */
+  function tick(dt) {
+    if (G.veil && !shown()) { G.veil = false; for (const e of eyes) e.ar.style.visibility = ''; }
+    const sh = shown(); if (!sh && !WIN.desk.open) { G.pt = null; if (G.ret) setRet(0); if (G.ptr) ptr(null); return; }
+    if (!sh) { G.pt = null; if (G.ret) setRet(0); if (G.ptr) ptr(null); if (WIN.dstart.open || WIN.dquick.open) pops(); return; }
+    if (B && WIN.desk.o) B = basis();
+    G.pt = meet(head.fwd); const onIt = inside(G.pt); if (!onIt && G.pt && G.drag == null) G.pt = [G.pt[0], G.pt[1], G.pt[2]];
+    setRet(onIt ? G.pt[2] : 0);
+    const m = G.mouse; if (m.on && performance.now() - m.t > 6000 && !(act0.src && act0.src.id === 'mouse')) m.on = false;
+    if (m.on) ptr([m.x, m.y]); else if (G.ptr) ptr(null);
+    dragTick();
+    for (const w of zlist) if (w.dk && w.an) { const a = w.an; a.t = Math.min(1, a.t + dt/.17); if (a.t >= 1) { w.an = null; w.now = null; if (a.then) a.then(); } }
+    const veil = PAINT.some(id => WIN[id].open && WIN[id].min); if (veil !== G.veil) { G.veil = veil; for (const e of eyes) e.ar.style.visibility = veil ? 'hidden' : ''; }   // a waiting room app doesn't paint round the screen
+    const t = performance.now(); if (t - G.moveT > 500) { G.moveT = t; tray(); bar(); if (front && front.dk && front.min) front = top(); }
+  }
+  const ease = t => 1 - (1 - t)**3;
+  // the gaze dot becomes an arrow on the screen, and sits at the screen's depth so your two eyes see one
+  function setRet(d) { const was = G.ret; G.ret = d; if (!!was !== !!d) for (const e of eyes) e.ret.classList.toggle('arr', !!d); const v = d || 900; if (Math.abs(v - retZ) > 2) { retZ = v; for (const e of eyes) e.ret.style.left = `calc(50% + ${retDX(e).toFixed(2)}px)`; } }
+  function ptr(p) { const sig = p ? 'm' : ''; if (sig !== G.ptr) { G.ptr = sig; for (const e of eyes) { e.vptr.classList.toggle('on', !!p); e.ret.style.visibility = p ? 'hidden' : ''; } } if (p) for (const e of eyes) if (e.on) { const q = toPx(e, p[0], p[1], 0); if (q) e.vptr.style.transform = `translate(${q[0].toFixed(1)}px,${q[1].toFixed(1)}px)`; } }
+
+  /* ---------- drawing: called by render() for each window that's part of the desktop. Returns false if it's not to be seen ---------- */
+  const mine = w => w.dk || OWN.has(w.id);
+  function pose(w) {
+    if (!shown() || (w.dk && w.min)) return false;
+    const K = scale(); let x, y, lift = 0, s = 1, a = 1, z;
+    if (w.id === 'desk') { x = DW/2; y = WH/2; z = 2; }
+    else if (w.id === 'dbar') { x = DW/2; y = DH - BAR/2; z = 60; lift = 0; }
+    else if (w.id === 'dstart') { x = 12 + 330; y = WH - 10 - 350; z = 64; lift = 30; }
+    else if (w.id === 'dquick') { const h = w.els[0].offsetHeight || 600; x = DW - 12 - 235; y = WH - 10 - h/2; z = 64; lift = 30; }
+    else if (w.id === 'dsnap') { x = w.g.x + w.g.w/2; y = w.g.y + w.g.h/2; z = 9 + Math.max(0, zlist.length - 1); lift = 6; }
+    else {
+      const an = w.an, g = cur(w); let n = g;
+      if (an) { const e = ease(an.t), f = an.from; n = { x: f.x + (g.x - f.x)*e, y: f.y + (g.y - f.y)*e, w: f.w + (g.w - f.w)*e, h: f.h + (g.h - f.h)*e }; s = an.k0 + (an.k1 - an.k0)*e; a = an.a0 + (an.a1 - an.a0)*e; }
+      w.now = an ? n : null; fitWin(w); x = n.x + n.w/2; y = n.y + n.h/2;
+      if (an && an.to) { const e = ease(an.t); x += (an.to[0] - x)*e; y += (an.to[1] - y)*e; } if (an && an.start) { const e = 1 - ease(an.t); x += (an.start[0] - x)*e; y += (an.start[1] - y)*e; }
+      const i = zlist.indexOf(w); z = 10 + Math.max(0, i); lift = w === top() ? 14 : 6;
+    }
+    w.q = B.q; w.pos = world(x, y, lift*K); w.z = z;
+    const o = head.pos, d = w.pos.map((v, i) => v/1000 - o[i]), l = Math.hypot(...d) || 1; if (w.id !== 'desk') { w.yaw = Math.atan2(-d[0], -d[2]); w.pitch = Math.asin(clamp(d[1]/l, -1, 1)); w.o = o.slice(); }
+    const op = a >= .995 ? '' : a.toFixed(2); if (w.op !== op) { w.op = op; for (const el of w.els) el.style.opacity = op; }
+    return K*s;
+  }
+
+  /* ---------- the switch in Settings, and what happens around it ---------- */
+  function sync() {
+    if (on()) { document.body.classList.add('deskon'); const up = zlist.filter(w => w.open && w.id !== 'lock'); if (!free()) return;
+      home0(); for (const w of up) if (takes(w.id) && !w.dk) { w.open = false; place(w); w.open = true; focusWin(w); } bar(true); return; }
+    pops(); document.body.classList.remove('deskon'); for (const w of zlist) if (!w.dk) w.min = false; setRet(0); ptr(null); for (const id of OWN) WIN[id].open = false;
+    let n = 0; for (const w of [...zlist].reverse()) if (w.dk) { const m = w.min; dress(w, false); w.min = false; w.an = null; if (m) { w.open = false; unfocus(w); continue; } placeInFront(w); w.yaw += (n % 2 ? -1 : 1)*Math.ceil(n/2)*42*D2R; w.s = 1; n++; }
+    if (!n) showHome();
+  }
+  // a window closed: with nothing left in the room, the desktop comes back
+  function closed(id) { const w = WIN[id]; w.min = false; w.was = false; w.an = null; if (!on()) return; if (w.dk) { keep(w); bar(true); return; }
+    setTimeout(() => { if (on() && free() && !busy() && !WIN.desk.open && ROOM.has(id) && !Object.values(WIN).some(x => x.open && !x.min && !x.dk && !OWN.has(x.id) && x.id !== 'vorb' && x.id !== 'lock')) home0(); }, 30); }
+  // an app that isn't a desktop window is opening
+  function aside(w) { if (!on()) return; if (w.dk) dress(w, false); w.min = false; if (ROOM.has(w.id) && WIN.desk.open) hide(true); }
+  function grow(w, f) { if (!w.dk) return false; spread(w, cur(w), f); return true; }
+
+  /* ---------- talking to it ---------- */
+  function voice(t) {
+    if (!on()) return null; const w = top();
+    if (/^(show |open |go to )?(the |my )?desktop$/.test(t)) { if (!shown()) home0(); else { zlist.filter(x => x.open && x.dk && !x.min).length && peek(); } return 'Desktop'; }
+    if (/^(hide|close) (the |my )?desktop$|^(see|show)( me)? (the|my) room$/.test(t)) { hide(true); return 'Hold up an open hand to bring it back'; }
+    if (/^(open |show )?(the )?start( menu)?$/.test(t)) { if (!shown()) home0(); start(true); return 'Start'; }
+    if (!shown()) return null;
+    if (/^mini(mi[sz]e|mum)( (it|this|that|window|this window))?$/.test(t)) { if (!w) return 'Nothing to minimise'; minimise(w); return 'Minimised'; }
+    if (/^(maximi[sz]e|full ?screen|make it (big|full ?screen))( (it|this|that|window|this window))?$/.test(t)) { if (!w) return 'Nothing to maximise'; snap(w, 'max'); return 'Maximised'; }
+    if (/^(restore|un ?maximi[sz]e)( (it|this|that|window|this window))?$/.test(t)) { if (!w) return 'Nothing to restore'; snap(w, 'normal'); return 'Restored'; }
+    const m = t.match(/^(?:snap|move|put|send)(?: (?:it|this|that|window|this window))?(?: to)?(?: the)? (left|right)(?: side| half)?$/); if (m) { if (!w) return 'No window to move'; snap(w, m[1]); return 'Snapped ' + m[1]; }
+    return null;
+  }
+  // typing on a real keyboard while Start is open
+  addEventListener('keydown', e => { if (!started || !WIN.dstart.open || !shown() || e.ctrlKey || e.altKey || e.metaKey) return;
+    if (e.key === 'Escape') { start(false); } else if (e.key === 'Enter' && G.q) go(); else if (e.key === 'Backspace') key('bs'); else if (e.key.length === 1 && (e.key !== ' ' || G.q)) key(e.key); else return; e.preventDefault(); e.stopImmediatePropagation(); }, true);
+  addEventListener('wheel', e => { if (!started || !shown()) return; const el = G.mouse.on ? aim.el : targetAt(e.clientX - E0.x, e.clientY - E0.y), sc = el && el.closest('[data-scroll]'); if (sc) scrollTo(sc, (+sc.dataset.st || 0) + e.deltaY); }, { passive: true });
+
+  return { OWN, ROOM, GAMES, FULL, FLEX, html, frame, home, place, takes, mine, pose, tick, down, up, spread, grow, closed, aside, sync, act, voice, hide, start, quick, snap, minimise, raise, top, toPx, meet, world, mouseMove, mousePx, at, found, label, list, kbHTML, running, refresh: () => { icons(); if (WIN.dstart.open) startList(); }, pops, G, P, DW, DH, WH,
+    get on() { return on(); }, get shown() { return shown(); }, get pt() { return G.pt; }, get size() { return scale(); } };
+})();
+
 
 const WIN = {
   home: { html: () => `<div class="win"><div class="grid" data-b="homegrid">${homeGrid()}</div>
@@ -11563,6 +12056,8 @@ const WIN = {
     <div class="sect lbl" style="margin-top:12px">CAMERA</div>${toggle('fovAuto', 'Match field of view to the camera')}${slider('camFov', 40, 130, 'Field of view')}${slider('camRoll', -15, 15, 'Roll')}${slider('camDX', -.2, .2, 'Left / right')}${slider('camDY', -.2, .2, 'Up / down')}</div>${WCTL('cal')}` },
   settings: { html: () => `<div class="win settings"><h2>Settings</h2><div class="scroller" ${k('set:list', 'data-scroll')}><div class="inner">
     <div class="sect lbl">USER</div><div data-b="userrows"></div><div class="sub" style="padding:2px 4px 8px">Pinch someone to switch. Add, rename or clear users on the start page.</div>
+    <div class="sect lbl">DESKTOP</div>
+    ${toggle('desk', 'Computer desktop')}${slider('deskSize', .7, 1.25, 'Screen size')}<div class="sub" style="padding:2px 4px 8px">Switch it off to get the round Home icons and floating glass windows back.</div>
     <div class="sect lbl">DISPLAY</div>
     ${actRow('mode', 'View', 'Headset')}
     ${slider('ipd', 260, 560, 'Lens spacing')}${slider('lens', 0, .6, 'Lens correction')}${slider('eyeSize', 0.6, 1, 'View size')}${slider('eyeY', -80, 80, 'Vertical offset')}${slider('depth', 0, 120, '3D depth')}
@@ -11579,7 +12074,7 @@ const WIN = {
     ${toggle('stats', 'Show stats')}${actRow('rerunsetup', 'Run setup again', 'Start')}${actRow('recenter2', 'Recenter', 'Now')}${actRow('reset', 'Reset display settings', 'Reset')}
     <div style="height:20px"></div></div></div></div>${WCTL('settings')}` },
   about: { html: () => `<div class="win about"><div class="top"><svg viewBox="0 0 1024 1024">${LOGO_STATIC}</svg>
-    <div><h2>oVision UnPro 2.8</h2><div class="sub">Spatial interface for phone headsets, by Oddly, Inc.</div></div></div>
+    <div><h2>oVision UnPro 2.9</h2><div class="sub">Spatial interface for phone headsets, by Oddly, Inc.</div></div></div>
     <div class="spec"><div><span>Camera</span><span data-b="ab:cam">–</span></div><div><span>Video</span><span data-b="ab:res">–</span></div><div><span>Lap camera</span><span data-b="ab:lap">–</span></div><div><span>Room tracking</span><span data-b="ab:trk">–</span></div>
     <div><span>Hand tracking</span><span data-b="ab:hands">–</span></div><div><span>Glass renderer</span><span data-b="ab:gl">–</span></div>
     <div><span>Library</span><span data-b="ab:lib">–</span></div><div><span>Storage used</span><span data-b="ab:store">–</span></div>
@@ -11645,6 +12140,8 @@ Object.assign(WIN, {
   fkeys: { html: () => FK.html() },
   recap: { html: () => TRC.html() },
   sticky: { html: () => SN.html() },
+  desk: { noGlass: true, html: DESK.html.desk }, dbar: { noGlass: true, html: DESK.html.dbar }, dstart: { noGlass: true, html: DESK.html.dstart }, dquick: { noGlass: true, html: DESK.html.dquick }, dsnap: { noGlass: true, html: DESK.html.dsnap },
+  dhelp: { html: () => DESK.html.dhelp() + WCTL('dhelp') },
   uapp: { html: () => `<div class="win uappw"><div class="uapp" data-b="uapp"></div><div class="uerr" data-b="uerr"></div></div>${WCTL('uapp')}` },
   bmmenu: { html: () => `<div class="win gsw"><div data-b="bmmenu"></div></div>` },
   bmbar: { html: () => BUILD.barHTML() },
@@ -11732,7 +12229,7 @@ for (const [id, w] of Object.entries(WIN)) {
   Object.assign(w, { id, yaw: 0, pitch: 0, s: 1, open: false, els: [], layers: [] });
   for (const e of eyes) {
     const el = document.createElement('div'); el.className = 'obj wrapping' + (id === 'home' ? ' home' : ''); el.dataset.win = id;
-    el.innerHTML = '<div class="cl">'.repeat(4) + w.html() + '</div>'.repeat(4) + '<div class="wtoast" data-b="toast"></div>';   // one clip layer per window in front; the toast sits just under the window
+    el.innerHTML = '<div class="cl">'.repeat(4) + DESK.frame(id, w.html()) + '</div>'.repeat(4) + '<div class="wtoast" data-b="toast"></div>';   // one clip layer per window in front; the toast sits just under the window
     // each window gets its own 3D layer, so windows stack by focus order instead of cutting through each other
     const root = document.createElement('div'); root.className = 'camroot'; root.appendChild(el); e.vp.appendChild(root); e.roots.push(root); w.els.push(el);
   }
@@ -11749,6 +12246,7 @@ let toastT;
 // The window a toast goes under: the one you're using, if you're looking near it. Otherwise it floats in front of you.
 function toastHost() {
   try { WIN.home; zlist.length; front; } catch { return null; }   // a toast during startup, before the windows exist
+  if (DESK.shown) return angleTo(WIN.desk) < 45*D2R ? WIN.dbar : null;      // on the desktop, messages pop up above the taskbar
   const ok = w => w && w.open && w.els && w.els[0] && !w.els[0].classList.contains('hidden') && !w.els[0].classList.contains('dim') && angleTo(w) < 40*D2R;
   if (WIN.home && WIN.home.open && ok(WIN.home)) return WIN.home;
   if (ok(front)) return front;
@@ -11768,8 +12266,8 @@ function toast(m, ms = 1900) {
 /* ================= window state ================= */
 let front = null;
 const zlist = [];                                   // windows by focus order; the last one is nearest
-function focusWin(w) { if (!w || w.id === 'home' || w.id === 'vorb') return; const i = zlist.indexOf(w); if (i >= 0) zlist.splice(i, 1); zlist.push(w); front = w; }
-function unfocus(w) { const i = zlist.indexOf(w); if (i >= 0) zlist.splice(i, 1); front = zlist[zlist.length - 1] || null; }
+function focusWin(w) { if (!w || w.id === 'home' || w.id === 'vorb' || DESK.OWN.has(w.id)) return; const i = zlist.indexOf(w); if (i >= 0) zlist.splice(i, 1); zlist.push(w); front = w; }
+function unfocus(w) { const i = zlist.indexOf(w); if (i >= 0) zlist.splice(i, 1); front = zlist.filter(x => !x.min).pop() || null; }
 function angleTo(w) { const d = dirOf(w.yaw, w.pitch), f = head.fwd; return Math.acos(clamp(d[0]*f[0] + d[1]*f[1] + d[2]*f[2], -1, 1)); }
 function placeInFront(w, dPitch = 0) { w.o = head.pos.slice(); w.yaw = head.yaw; w.pitch = clamp(head.pitch + dPitch, -25*D2R, 25*D2R); }
 function openWin(id) {
@@ -11786,7 +12284,8 @@ function openWin(id) {
   if (id === 'upload') { if (!locked()) UP.open(); return; }
   if (id === 'music') MUS.load();
   const w = WIN[id]; if (!w || locked()) return;
-  if (!w.open || angleTo(w) > 35*D2R) { placeInFront(w); w.s = 1; }
+  if (DESK.takes(id)) DESK.place(w);
+  else { const again = w.open && !w.min; DESK.aside(w); if (!again || angleTo(w) > 35*D2R) { placeInFront(w); w.s = 1; } }
   w.open = true; focusWin(w); WIN.home.open = false;
   if (id === 'photos') loadMedia();
   if (id === 'about') updateAbout();
@@ -11811,8 +12310,8 @@ function openWin(id) {
   if (id === 'elements') EL.opened();
   if (id === 'pet') PET.opened();
 }
-function showHome() { if (locked() || SU.active || USERS.blocking) return; const h = WIN.home; placeInFront(h, -4*D2R); h.open = true; front = null; }
-function closeWin(id) { WIN[id].open = false; unfocus(WIN[id]); if (id === 'sticky') SN.closed(); if (id === 'egg') EGG.closed(); if (id === 'gsays') GS.closed(); if (id === 'transl') TR.closed(); if (id === 'fmask') FM.closed(); if (id === 'fkeys') FK.closed(); if (id === 'recap') TRC.closed(); if (id === 'uapp') UAPP.closed(); if (id === 'photos') closeViewer(); if (id === 'notes') stopDictation(); if (id === 'states') ST.closed(); if (id === 'theater') TH.closed(); if (id === 'web') WEB.closed(); if (id === 'siri') SIRI.closed(); if (id === 'users') USERS.closed(); if (id === 'solar') SS.closed(); if (id === 'dino') DINO.closed(); if (id === 'focus') FOCUS.closed(); if (id === 'draw') DRAW.closed(); if (id === 'cube') CUBE.closed(); if (id === 'elements' || id === 'elinfo') EL.closed(id); if (id === 'thimm' || id === 'thbar') TH.exitImm(); }
+function showHome(force) { if (locked() || SU.active || USERS.blocking) return; if (DESK.on) return DESK.home(force); const h = WIN.home; placeInFront(h, -4*D2R); h.open = true; front = null; }
+function closeWin(id) { DESK.closed(id); WIN[id].open = false; unfocus(WIN[id]); if (id === 'sticky') SN.closed(); if (id === 'egg') EGG.closed(); if (id === 'gsays') GS.closed(); if (id === 'transl') TR.closed(); if (id === 'fmask') FM.closed(); if (id === 'fkeys') FK.closed(); if (id === 'recap') TRC.closed(); if (id === 'uapp') UAPP.closed(); if (id === 'photos') closeViewer(); if (id === 'notes') stopDictation(); if (id === 'states') ST.closed(); if (id === 'theater') TH.closed(); if (id === 'web') WEB.closed(); if (id === 'siri') SIRI.closed(); if (id === 'users') USERS.closed(); if (id === 'solar') SS.closed(); if (id === 'dino') DINO.closed(); if (id === 'focus') FOCUS.closed(); if (id === 'draw') DRAW.closed(); if (id === 'cube') CUBE.closed(); if (id === 'elements' || id === 'elinfo') EL.closed(id); if (id === 'thimm' || id === 'thbar') TH.exitImm(); }
 
 /* ================= screen lock (pattern) ================= */
 const LK = { cfg: null, mode: 'off', first: null, path: [], fails: 0, until: 0, fromSettings: false };
@@ -11853,6 +12352,7 @@ function showLock(mode) {
   LK.mode = mode; LK.path = []; drawPath();
   if (lkU() && !LK.who) LK.who = lkU().cur.id;
   for (const w of Object.values(WIN)) if (w.id !== 'lock') { if (w.id === 'home') w.open = false; }
+  DESK.pops();
   const L = WIN.lock; placeInFront(L); L.open = true; focusWin(L);
   const who = lkWho(), many = lkU() && lkU().users.length > 1;
   if (mode === 'setup1') lockUI(SU.lockStep ? 'Last step: set a screen lock' : who && many ? `${who.emoji} ${who.name}: set your screen lock` : 'Set a screen lock', 'Connect at least 4 dots', '', [LK.fromSettings ? ['cancel2', 'Cancel'] : ['skip', 'Not now']]);
@@ -12185,7 +12685,7 @@ const SND = (() => {
 const VOICE = (() => {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   let rec = null, live = false, pausedBy = new Set(), fails = 0, restartT = 0;
-  const HELP = 'Try: "open oMusic", "go home", "close", "close all", "recenter", "take a photo", "play music", "search YouTube for cats", "play lofi on YouTube", "save this video", "show saved", "what time is it", "sticky note buy milk", "hey oSiri, tell me a joke"';
+  const HELP = 'Try: "open oMusic", "show desktop", "snap left", "maximize", "close", "close all", "recenter", "take a photo", "play music", "search YouTube for cats", "play lofi on YouTube", "save this video", "show saved", "what time is it", "sticky note buy milk", "hey oSiri, tell me a joke"';
   const norm = t => t.toLowerCase().replace(/theatre/g, 'theater').replace(/[’']/g, '').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
   const key = t => norm(t).replace(/ /g, '');
   const lev = (a, b) => { const d = Array.from({ length: a.length + 1 }, (_, i) => [i]); for (let j = 1; j <= b.length; j++) d[0][j] = j;
@@ -12201,7 +12701,7 @@ const VOICE = (() => {
     }
     return bd <= 1 ? best : null;
   }
-  const topWin = () => { for (let i = zlist.length - 1; i >= 0; i--) { const w = zlist[i]; if (w.open && w.id !== 'home' && w.id !== 'lock' && w.id !== 'vorb') return w; } return null; };
+  const topWin = () => { for (let i = zlist.length - 1; i >= 0; i--) { const w = zlist[i]; if (w.open && !w.min && w.id !== 'home' && w.id !== 'lock' && w.id !== 'vorb') return w; } return null; };
   function run(said, tell) {
     let t = norm(said).replace(/^(hey |ok |okay )?(o ?vision|oh vision)\b ?/, '').replace(/ please$/, '').replace(/^please /, ''); if (!t) return false;
     const ok = msg => { if (tell) tell(msg); else toast('🎙 ' + msg, 1600); return true; };
@@ -12209,8 +12709,9 @@ const VOICE = (() => {
     const sw = !tell && t.match(/^(?:hey |ok |okay |hi )?(?:o ?|oh )?siri\b ?(.*)$/);
     if (sw) { SIRI.summon(sw[1]); return true; }
     { const r = SN.voice(said); if (r) return r === true ? true : ok(r); }   // "sticky note buy milk", "done" while looking at a note
-    if (/^(go )?(back )?home( screen)?$|^show home$/.test(t)) { showHome(); return ok('Home'); }
-    if (/^(close|exit|quit) (all|everything)( windows| apps)?$/.test(t)) { for (const w of Object.values(WIN)) if (w.open && w.id !== 'home' && w.id !== 'lock') closeWin(w.id); return ok('Closed everything'); }
+    { const r = DESK.voice(t); if (r) return ok(r); }       // "show desktop", "snap left", "minimise"
+    if (/^(go )?(back )?home( screen)?$|^show home$/.test(t)) { if (!DESK.shown) showHome(); return ok('Home'); }
+    if (/^(close|exit|quit) (all|everything)( windows| apps)?$/.test(t)) { for (const w of Object.values(WIN)) if (w.open && w.id !== 'home' && w.id !== 'lock' && !DESK.OWN.has(w.id)) closeWin(w.id); return ok('Closed everything'); }
     if (/^(close|exit|quit)( (this|it|that|window|app|this window|this app))?$/.test(t)) { const w = topWin(); if (!w) return ok('Nothing to close'); closeWin(w.id); return ok('Closed'); }
     if (/^(re ?cent(er|re)|cent(er|re)( view)?)$/.test(t)) { recenter(); return true; }
     if (/^(take a |take |snap a )?(photo|picture|pic|selfie)$/.test(t)) { if (!stream) return ok('No camera'); takePhoto(); return ok('Photo'); }
@@ -12286,8 +12787,8 @@ function syncSettings() {
   $$('[data-tog]').forEach(t => t.classList.toggle('on', !!S[t.dataset.tog]));
   $$('[data-slider]').forEach(s => { const key = s.dataset.slider, lo = +s.dataset.min, hi = +s.dataset.max; s.firstElementChild.style.width = ((S[key] - lo)/(hi - lo)*100) + '%'; });
   const fmt = { ipd: v => Math.round(v) + ' px', eyeSize: v => Math.round(v*100) + '%', eyeY: v => Math.round(v) + ' px', depth: v => Math.round(v) + ' mm', camFov: v => Math.round(v) + '°', zoom: v => v.toFixed(1) + '×' };
-  Object.assign(fmt, { camLever: v => Math.round(v*100) + ' cm', camDelay: v => S.camDelay < 0 ? `Auto (${Math.round(ORI.camDelay())} ms)` : Math.round(v) + ' ms', lens: v => v < .005 ? 'Off' : Math.round(v/.6*100) + '%', camRoll: v => v.toFixed(1) + '°', camDX: v => Math.round(v*100) + '%', camDY: v => Math.round(v*100) + '%' });
-  for (const key of ['ipd', 'eyeSize', 'eyeY', 'depth', 'camFov', 'zoom', 'pinchOn', 'smooth', 'lens', 'camRoll', 'camDX', 'camDY', 'camDelay', 'camLever']) bind('v:' + key, fmt[key] ? fmt[key](S[key]) : S[key].toFixed(2));
+  Object.assign(fmt, { camLever: v => Math.round(v*100) + ' cm', camDelay: v => S.camDelay < 0 ? `Auto (${Math.round(ORI.camDelay())} ms)` : Math.round(v) + ' ms', deskSize: v => Math.round(v*100) + '%', lens: v => v < .005 ? 'Off' : Math.round(v/.6*100) + '%', camRoll: v => v.toFixed(1) + '°', camDX: v => Math.round(v*100) + '%', camDY: v => Math.round(v*100) + '%' });
+  for (const key of ['ipd', 'eyeSize', 'eyeY', 'depth', 'camFov', 'zoom', 'pinchOn', 'smooth', 'lens', 'camRoll', 'camDX', 'camDY', 'camDelay', 'camLever', 'deskSize']) bind('v:' + key, fmt[key] ? fmt[key](S[key]) : S[key].toFixed(2));
   if (typeof LENS !== 'undefined') LENS.update();
   bind('mode', S.mode === 'stereo' ? 'Headset (two views)' : 'Handheld (one view)');
   bind('zoomv', S.zoom.toFixed(1) + '×'); bind('timerv', S.timer ? `Timer ${S.timer}s` : 'Timer off');
@@ -12350,6 +12851,7 @@ function act(a, el) {
     case 'build': return BUILD.act(v);
     case 'rerunsetup': return SU.begin();
     case 'close': return closeWin(v);
+    case 'desk': return DESK.act(v);
     case 'recenter': case 'recenter2': recenter(); return;
     case 'zoom': setZoom(v === '+' ? S.zoom + .5 : v === '-' ? S.zoom - .5 : 1); save(); toast('Zoom ' + S.zoom.toFixed(1) + '×'); return;
     case 'reality': S.env = S.env === 'reality' ? (S.lastEnv || 'dusk') : 'reality'; if (S.env !== 'reality') S.lastEnv = S.env; save(); syncSettings(); return;
@@ -12380,12 +12882,12 @@ function act(a, el) {
     case 'tog': if (v === 'camDelayAuto') { S.camDelay = S.camDelay < 0 ? Math.round(ORI.camDelay()) : -1; save(); syncSettings(); return; }
       if (v === 'track') { TRK.setOn(S.track === false); syncSettings(); toast(S.track ? 'Room tracking on' : 'Room tracking off'); return; }
       if (v === 'voice') { VOICE.setOn(!S.voice); return; }
-      if (v === 'spatial') { S.spatial = S.spatial === false; save(); syncSettings(); toast(S.spatial ? '3D sound on' : '3D sound off'); return; } S[v] = !S[v]; save(); syncSettings(); if (v === 'mirror') fit();
+      if (v === 'spatial') { S.spatial = S.spatial === false; save(); syncSettings(); toast(S.spatial ? '3D sound on' : '3D sound off'); return; } S[v] = !S[v]; save(); syncSettings(); if (v === 'mirror') fit(); if (v === 'desk') { DESK.sync(); toast(S.desk ? 'Computer desktop on' : 'Classic Home is back'); }
       if (v === 'fovAuto' && S.fovAuto) { ORI.resetFov(); toast('Turn your head slowly left and right for a few seconds'); } return;
     case 'mode': S.mode = S.mode === 'stereo' ? 'mono' : 'stereo'; save(); layout(); syncSettings(); return;
     case 'cam': return nextCamera();
     case 'lapcam': return nextLap();
-    case 'reset': { const keep = { camId: S.camId, env: S.env, timer: S.timer }; Object.assign(S, DEF, keep); ORI.resetFov(); save(); layout(); syncSettings(); toast('Display settings reset'); return; }
+    case 'reset': { const keep = { camId: S.camId, env: S.env, timer: S.timer, desk: S.desk }; Object.assign(S, DEF, keep); ORI.resetFov(); save(); layout(); syncSettings(); toast('Display settings reset'); return; }
   }
 }
 
@@ -12401,7 +12903,16 @@ function render() {
   }
   glassWins = [];
   for (const w of Object.values(WIN)) {
-    const vis = w.open && angleTo(w) < 100*D2R && (!locked() || w.id === 'lock' || (w.id === 'users' && USERS.overLock)) && (!MC.active || w.id.startsWith('mc') || w.id === 'lock') && (!DD.active || w.id.startsWith('dd') || w.id === 'lock') && (!TH.imm || w.id === 'thimm' || w.id === 'thbar' || w.id === 'lock') && (!ESC.active || w.id.startsWith('esc') || w.id === 'lock') && (!RD.active || w.id.startsWith('rd') || w.id === 'lock') && (!CC.active || w.id.startsWith('cc') || w.id === 'lock') && (!BTD.active || w.id.startsWith('btd') || w.id === 'lock') && (!BP.active || w.id.startsWith('bp') || w.id === 'lock') && (!WAR.active || w.id.startsWith('war') || w.id === 'lock') && (!BUILD.active || w.id.startsWith('bm') || w.id === 'lock');
+    if (DESK.mine(w)) {                                    // part of the desktop: it says where on the screen the window is
+      const s = w.open && DESK.pose(w), vis = !!s && angleTo(w) < 100*D2R;
+      if (w.hid !== !vis) { w.hid = !vis; for (const el of w.els) { el.classList.toggle('hidden', !vis); el.classList.remove('dim'); } }
+      if (!vis) continue;
+      const t = objCSS(compose(w.pos, w.q, s));
+      for (const el of w.els) { if (el.parentNode.style.zIndex != w.z) el.parentNode.style.zIndex = w.z; if (el.style.transform !== t) el.style.transform = t; }
+      continue;
+    }
+    w.hid = undefined;
+    const vis = w.open && !w.min && angleTo(w) < 100*D2R && (!locked() || w.id === 'lock' || (w.id === 'users' && USERS.overLock)) && (!MC.active || w.id.startsWith('mc') || w.id === 'lock') && (!DD.active || w.id.startsWith('dd') || w.id === 'lock') && (!TH.imm || w.id === 'thimm' || w.id === 'thbar' || w.id === 'lock') && (!ESC.active || w.id.startsWith('esc') || w.id === 'lock') && (!RD.active || w.id.startsWith('rd') || w.id === 'lock') && (!CC.active || w.id.startsWith('cc') || w.id === 'lock') && (!BTD.active || w.id.startsWith('btd') || w.id === 'lock') && (!BP.active || w.id.startsWith('bp') || w.id === 'lock') && (!WAR.active || w.id.startsWith('war') || w.id === 'lock') && (!BUILD.active || w.id.startsWith('bm') || w.id === 'lock');
     const dim = WIN.home.open && w.id !== 'home' && !locked();
     for (const el of w.els) { el.classList.toggle('hidden', !vis); el.classList.toggle('dim', dim); }
     if (!vis) continue;
@@ -12409,7 +12920,7 @@ function render() {
     const zi = zlist.indexOf(w), rank = zi < 0 ? 4 : Math.min(zlist.length - 1 - zi, 4);   // 0 = most recently used
     const d = dirOf(w.yaw, w.pitch), r = w.dist || (w.id === 'home' ? R*0.86 : R*(0.92 + 0.035*rank)); w.r = r;
     const o = w.o || [0, 0, 0]; w.pos = [o[0]*1000 + d[0]*r, o[1]*1000 + d[1]*r, o[2]*1000 + d[2]*r];
-    const z = w.id === 'lock' ? 90 : w.id === 'home' ? 80 : 10 + Math.max(0, zlist.indexOf(w));
+    const z = w.id === 'lock' ? 90 : w.id === 'home' ? 80 : w.id === 'vorb' && DESK.shown ? 70 : 10 + Math.max(0, zlist.indexOf(w));
     for (const el of w.els) if (el.parentNode.style.zIndex != z) el.parentNode.style.zIndex = z;
     const t = objCSS(compose(w.pos, w.q, w.s));
     for (const el of w.els) if (el.style.transform !== t) el.style.transform = t;
@@ -12435,7 +12946,8 @@ function outline(w) {
 function occlude() {
   const list = glassWins, outl = new Map(list.map(w => [w, outline(w)]));
   for (const w of Object.values(WIN)) {
-    if (!list.includes(w)) { for (const el of w.els) for (const L of el.querySelectorAll('.cl')) if (L.style.clipPath) L.style.clipPath = ''; continue; }
+    if (!list.includes(w)) { if (w.cut) { w.cut = false; for (const el of w.els) for (const L of el.querySelectorAll('.cl')) if (L.style.clipPath) L.style.clipPath = ''; } continue; }
+    w.cut = true;
     if (!w.wsize) w.wsize = [w.els[0].offsetWidth, w.els[0].offsetHeight];
     const [ww, wh] = w.wsize, nf = qRot(w.q, [0, 0, 1]), qc = qConj(w.q);
     eyes.forEach((e, ei) => {
@@ -12514,6 +13026,8 @@ function targetAt(x, y) {
   for (const el of document.elementsFromPoint(E0.x + x, E0.y + y)) {
     if (!el.closest || el.closest('.eye') !== E0.box) continue;
     const t = el.closest('[data-k]'); if (!t) { if (el.closest('.wrapping')) break; continue; }
+    if (t.dataset.fb != null) return fallback || t;        // a desktop window's own background: nothing behind it can be hit
+    if (t.dataset.dgrab || t.dataset.dsize || t.dataset.dmove) return t;
     if (t.dataset.act || t.dataset.grab || t.dataset.slider || t.dataset.lockgrid != null) return t;
     fallback = fallback || t;
   }
@@ -12528,24 +13042,30 @@ function winAt(x, y) {
 const act0 = { src: null, mode: null, el: null };
 let hovKey = null, aim = { pt: center(), by: 'head' }, resize = null, holdStart = 0;
 const touchSrc = { id: 'touch', x: 0, y: 0, pinching: false };
+const mouseSrc = { id: 'mouse', x: 0, y: 0, pinching: false };
 const btnSrc = { id: 'button', x: 0, y: 0, pinching: false };
 let handSrcs = [];
 
 function computeAim(hands = true) {
+  if (DESK.G.mouse.on && DESK.shown) { const p = DESK.mousePx(); if (p) return { pt: p, by: 'point', src: mouseSrc, el: targetAt(...p) }; }
   if (hands && S.handCursor) for (const s of handSrcs) { const t = targetAt(s.x, s.y); if (t) return { pt: [s.x, s.y], by: 'point', src: s, el: t }; }
   const c = center(); return { pt: c, by: 'head', el: targetAt(...c) };
 }
 function setHover(key) { if (hovKey === key) return; if (hovKey) cls(hovKey, 'hov', false); hovKey = key; if (key) cls(key, 'hov', true); }
 function pinchStart(src) {
   if (act0.src) return;
+  if (src.id !== 'mouse') DESK.G.mouse.on = false;
   if (CUBE.realBusy && src.id.startsWith('hand')) return;      // your fingers are busy solving a real puzzle
   let a;
   if (src.id === 'touch') { const t = targetAt(src.x, src.y); a = t ? { pt: [src.x, src.y], by: 'point', el: t } : computeAim(false); }
+  else if (src.id === 'mouse') a = aim;
   else if (src.id === 'button' || src.id === 'lap') a = computeAim(false);
   else a = (aim.by === 'point' && aim.src !== src) ? computeAim() : aim;
-  const el = a.el && a.el.isConnected ? a.el : null;
+  let el = a.el && a.el.isConnected ? a.el : null;
   Object.assign(act0, { src, el, key: el && el.dataset.k, sx: src.x, sy: src.y, moved: 0, mode: 'none', t: performance.now(), by: a.by });
   holdStart = performance.now(); act0.onWin = !!winAt(...a.pt);
+  if (DESK.down(src, el)) return;
+  if (el && el.dataset.fb != null && el.dataset.scroll == null) { focusWin(WIN[el.dataset.fb]); el = act0.el = act0.key = null; act0.onWin = true; }   // a blank part of a window: bring it forward
   if (!el && DD.playing) { DD.pinch(src); return; }
   if (!el && RD.playing) { RD.pinch(src); return; }
   if (!el && CC.playing) { CC.pinch(src); return; }
@@ -12614,6 +13134,7 @@ function pinchEnd(src) {
   if (act0.src !== src) return;
   const { mode, el } = act0;
   if (mode === 'pattern') submitPattern();
+  if (mode === 'dwin' || mode === 'dsize' || mode === 'dicon' || mode === 'dmove') DESK.up();
   if (mode === 'web') WEB.up();
   if (mode === 'bp') BP.release();
   if (mode === 'war') WAR.up();
@@ -12635,7 +13156,7 @@ function pinchEnd(src) {
   if (mode === 'slider') save();
   // a quick pinch on empty space puts Home away (like tapping outside a pop-up)
   if (mode === 'none' && WIN.home.open && !act0.onWin && !locked() && performance.now() - act0.t < 450 && act0.moved < 40) { WIN.home.open = false; front = zlist[zlist.length - 1] || null; }
-  else if (mode === 'none' && !act0.onWin && !TH.imm && !ESC.active && !RD.active && !CC.active && !BTD.active && !BP.active && !WAR.active && !BUILD.active && !DRAW.active && !CUBE.active && performance.now() - act0.t > 700 && act0.moved < 50) showHome();
+  else if (mode === 'none' && !act0.onWin && !TH.imm && !ESC.active && !RD.active && !CC.active && !BTD.active && !BP.active && !WAR.active && !BUILD.active && !DRAW.active && !CUBE.active && performance.now() - act0.t > 700 && act0.moved < 50) showHome(true);
   act0.src = null; act0.mode = null; holdStart = 0;
 }
 
@@ -12649,11 +13170,15 @@ function twoHands() {
     const w = winAt(...center()) || winAt(p[0].x, p[0].y) || winAt(p[1].x, p[1].y);
     if (act0.src) { cls(act0.key, 'press', false); act0.mode = 'cancel'; }
     if (w && w.id === 'photos' && V.id && V.type === 'photo') resize = { kind: 'photo', d0: d, s0: pz.s };
+    else if (w && DESK.OWN.has(w.id)) resize = { kind: 'desk', d0: d, s0: DESK.size };
+    else if (w && w.dk) resize = { kind: 'dkwin', w, d0: d, g0: { ...(w.now || w.g) } };
     else if (w && w.id !== 'home') resize = { kind: 'win', w, d0: d, s0: w.s };
     else resize = { kind: 'room', d0: d, s0: S.zoom };
   } else {
     const f = d / Math.max(resize.d0, 1);
     if (resize.kind === 'photo') { pz.s = resize.s0 * f; applyPZ(); }
+    else if (resize.kind === 'dkwin') DESK.spread(resize.w, resize.g0, f);
+    else if (resize.kind === 'desk') { S.deskSize = clamp(resize.s0 * f, .7, 1.25); syncSettings(); clearTimeout(resize.saveT); resize.saveT = setTimeout(save, 900); }
     else if (resize.kind === 'win') resize.w.s = clamp(resize.s0 * f, 0.5, 2.2);
     else { setZoom(resize.s0 * f); toast('Zoom ' + S.zoom.toFixed(1) + '×', 900); clearTimeout(resize.saveT); resize.saveT = setTimeout(save, 900); }
   }
@@ -12663,16 +13188,19 @@ function twoHands() {
 let look = null;
 addEventListener('pointerdown', e => {
   if (!started || e.target.closest('#setup')) return;
+  if (e.pointerType === 'mouse' && DESK.mouseMove(e)) { const p = DESK.mousePx(); if (p) { Object.assign(mouseSrc, { x: p[0], y: p[1], pinching: true }); aim = computeAim(); pinchStart(mouseSrc); } return; }
   const x = e.clientX - E0.x, y = e.clientY - E0.y;
   if (!head.gyro && !targetAt(x, y)) { look = { x: e.clientX, y: e.clientY, yaw: head.lookYaw, pitch: head.lookPitch, moved: 0 }; return; }
   Object.assign(touchSrc, { x, y, pinching: true }); pinchStart(touchSrc);
 });
 addEventListener('pointermove', e => {
+  if (started && e.pointerType === 'mouse' && !touchSrc.pinching && DESK.mouseMove(e)) { if (mouseSrc.pinching) { const p = DESK.mousePx(); if (p) { mouseSrc.x = p[0]; mouseSrc.y = p[1]; pinchMove(mouseSrc); } } return; }
   if (touchSrc.pinching) { touchSrc.x = e.clientX - E0.x; touchSrc.y = e.clientY - E0.y; pinchMove(touchSrc); return; }
   if (look) { const dx = e.clientX - look.x, dy = e.clientY - look.y; look.moved = Math.max(look.moved, Math.hypot(dx, dy));
     if (look.moved > 6) { head.lookYaw = look.yaw + dx/E0.persp; head.lookPitch = clamp(look.pitch + dy/E0.persp, -1.4, 1.4); } }
 });
 const pUp = () => {
+  if (mouseSrc.pinching) { mouseSrc.pinching = false; pinchEnd(mouseSrc); }
   if (touchSrc.pinching) { touchSrc.pinching = false; pinchEnd(touchSrc); }
   if (look) { if (look.moved <= 6) { Object.assign(btnSrc, { pinching: true }); pinchStart(btnSrc); btnSrc.pinching = false; pinchEnd(btnSrc); } look = null; }
 };
@@ -12844,6 +13372,7 @@ GES.on(ev => {
   if (ev.name !== 'open') return;
   if (CUBE.realOn) return;                                 // open hands drive the puzzle timer
   if (locked() || MC.active || DD.active || ESC.active || RD.active || CC.active || BTD.active || BP.active || WAR.active || BUILD.active || DRAW.drawing || BUILD.holding || CUBE.dragging || EGG.playing || TH.imm || (typeof PET !== 'undefined' && PET.active) || (typeof SS !== 'undefined' && SS.active && SS.handsBusy) || (typeof GS !== 'undefined' && GS.playing)) return;
+  if (DESK.on) return DESK.home();                         // the desktop comes back, or Start opens if you're looking at it
   if (!WIN.home.open) { showHome(); toast('Home'); }
 });
 
@@ -14297,10 +14826,10 @@ function loop() {
   if (act0.mode === 'game' && !act0.walking && nowT - act0.gameT > 260) { act0.walking = true; MC.setWalk(1); }
   MC.frame(dt); DD.frame(dt); TH.frame(dt); SS.frame(dt); PET.frame(dt); ESC.frame(dt); RD.frame(dt); CC.frame(dt); BTD.frame(dt); DINO.frame(dt); EL.frame(dt); BP.frame(dt); WAR.frame(dt); FOCUS.frame(dt); DRAW.frame(dt); BUILD.frame(dt); CUBE.frame(dt); EGG.frame(dt); GS.frame(dt); TR.frame(dt); FM.frame(dt); FK.frame(dt); TRC.frame(dt); SN.frame(dt); UAPP.tick(dt); ORB.frame(dt);
   if (!act0.src) aim = computeAim();
-  twoHands();
+  twoHands(); DESK.tick(dt);
   render();
   setHover(act0.src ? hovKey : aim.el && aim.el.dataset.k);
-  const qi = qConj(head.q), pinching = [...handSrcs, touchSrc, btnSrc, lapSrc].some(s => s.pinching);
+  const qi = qConj(head.q), pinching = [...handSrcs, touchSrc, btnSrc, lapSrc, mouseSrc].some(s => s.pinching);
   const holding = holdStart && act0.mode === 'none' && !act0.onWin && performance.now() - holdStart > 250;
   for (const e of eyes) if (e.on) {
     e.ret.classList.toggle('pinch', pinching && act0.by !== 'point'); e.ret.classList.toggle('hov', !!hovKey && !pinching && aim.by === 'head');
@@ -14778,7 +15307,7 @@ layout(); syncSettings();
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { stopDictation(); if (CAM.rec) stopRecording(); } });
 
 /* test hooks */
-window.__ov = { TRC, BRAINS, PHONE, SN, FK, TR, FM, openWin, closeWin, WEB, SIRI, LLM, SND, VOICE, GES, CUBE, EGG, GS, UAPP, CC, BTD, CUBECORE, PYRACORE, LENS, UP, MUS, HW, SU, FOCUS, DRAW, BUILD, get handSrcs() { return handSrcs; }, qRot, WAR, DINO, EL, BP, TRK, ESC, RD, PET, SS, GES, DD, ST, TH, get LAP() { return LAP; }, get lapSrc() { return lapSrc; }, get stream() { return stream; }, MC, zlist, head, WIN, S, eyes, act0, pz, LK, CAM, V, NT, GL, setOrient: (a, b, g) => onOrient({ alpha: a, beta: b, gamma: g }), hands: processHands, recenter, act, showHome, showLock, lockTry: p => { LK.path = p.slice(); return submitPattern(); }, USERS,
+window.__ov = { DESK, aimNow: () => computeAim(), TRC, BRAINS, PHONE, SN, FK, TR, FM, openWin, closeWin, WEB, SIRI, LLM, SND, VOICE, GES, CUBE, EGG, GS, UAPP, CC, BTD, CUBECORE, PYRACORE, LENS, UP, MUS, HW, SU, FOCUS, DRAW, BUILD, get handSrcs() { return handSrcs; }, qRot, WAR, DINO, EL, BP, TRK, ESC, RD, PET, SS, GES, DD, ST, TH, get LAP() { return LAP; }, get lapSrc() { return lapSrc; }, get stream() { return stream; }, MC, zlist, head, WIN, S, eyes, act0, pz, LK, CAM, V, NT, GL, setOrient: (a, b, g) => onOrient({ alpha: a, beta: b, gamma: g }), hands: processHands, recenter, act, showHome, showLock, lockTry: p => { LK.path = p.slice(); return submitPattern(); }, USERS,
   get media() { return media; }, get notes() { return notes; }, get noteSel() { return noteSel; },
   get hover() { return hovKey; }, get aim() { return { by: aim.by, key: aim.el && aim.el.dataset.k }; }, state: () => ({ count, playing, zoom: S.zoom, env: S.env, locked: locked(), lockMode: LK.mode }) };
 }
