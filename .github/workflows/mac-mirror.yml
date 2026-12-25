@@ -1,0 +1,19 @@
+name: Mac Mirror
+on:
+  push:
+    branches: [claude/project-thread-yczj1u]
+permissions:
+  contents: read
+jobs:
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build it the way the installer does
+        run: |
+          sw_vers; swiftc --version 2>&1 | head -2
+          python3 -m http.server 8099 >/dev/null 2>&1 &
+          sleep 2
+          sed 's/| head -30/| head -80/' vision/mac-app/install.sh | MACMIRROR_FROM=http://localhost:8099/vision MACMIRROR_NOOPEN=1 zsh | tee /tmp/out
+          test -x "$HOME/Applications/Mac Mirror.app/Contents/MacOS/MacMirror" || { grep error: /tmp/out | sed 's/.*src\//::error::/' | head -10; exit 1; }
