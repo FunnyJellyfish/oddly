@@ -17,5 +17,10 @@ for (const [n, idea] of ideas.entries()) {
   used = ms = 0; const r = await pg.evaluate(async idea => { const r = await __ov.CYO.make(idea, { quit: () => window.__stopGen() }); if (r.log) r.log = { zoom: r.log.zoom, taps: r.log.taps, react: r.log.react, first: (r.log.first || '').slice(0, 90), last: (r.log.last || '').slice(0, 90) }; return r; }, idea).catch(e => ({ ok: false, why: 'HARNESS ' + e.message, tries: [] }));
   console.log('RESULT ' + JSON.stringify({ n: n + +from, idea, ok: r.ok, why: r.why, kind: r.kind, name: r.name, used, ms, log: r.log, text: r.ok ? r.file : '', tries: (r.tries || []).map(t => ({ ok: t.ok, kind: t.kind, why: t.why, page: t.page })) }));
 }
+// and changes to an app that's already there
+if (+from === 0) for (const [k, what] of [['timer', 'add a button for herbal tea, 6 minutes'], ['count', 'make it count glasses of juice'], ['random', 'add two more dinners and make the title Tonight'], ['quiz', 'add a question about sharks'], ['list', 'add a button that clears the list'], ['tap', 'make the game 30 seconds long'], ['calc', 'make it 10 slices in a pizza']]) {
+  used = ms = 0; const r = await pg.evaluate(async (k, what) => { const K = __ov.KIT, h = K.EXAMPLES[k].html, a = __ov.UAPP.parse(K.toFile(h, { name: K.extract(h).name, idea: K.EXAMPLES[k].ask })); const r = await __ov.CYO.make(what, { from: { a, what }, quit: () => window.__stopGen() }); delete r.log; return r; }, k, what).catch(e => ({ ok: false, why: 'HARNESS ' + e.message, tries: [] }));
+  console.log('RESULT ' + JSON.stringify({ n: 900, idea: 'CHANGE ' + k + ': ' + what, ok: r.ok, why: r.why, kind: r.kind, name: r.name, used, ms, text: r.ok ? r.file : '', tries: (r.tries || []).map(t => ({ ok: t.ok, kind: t.kind, why: t.why, page: t.page })) }));
+}
 await b.close(); s.close(); process.exit(0);
  

@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: ['0 10', '10 20', '20 30', '30 40']
+        part: ['0 8', '8 16', '16 24', '24 30']
         model: [qwen3-1.7b, coder-1.5b]
     name: make (${{ matrix.model }}-${{ matrix.part }}, x)
     steps:
@@ -39,3 +39,19 @@ jobs:
           (cd qwen-test && npm i --silent --no-save puppeteer-core >/dev/null)
           for i in $(seq 90); do curl -sf http://127.0.0.1:8080/health >/dev/null && break; sleep 1; done
           node qwen-test/e2e.mjs ${{ matrix.model }} ${{ matrix.part }}
+  phone:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix: { model: [qwen3-1.7b, coder-1.5b] }
+    name: phone (${{ matrix.model }}-phone, x)
+    steps:
+      - uses: actions/checkout@v4
+      - name: The page's own Qwen, one processor thread
+        run: |
+          if [ ${{ matrix.model }} = qwen3-1.7b ]; then sed -i "s#bartowski/Qwen2.5.1-Coder-1.5B-Instruct-GGUF#unsloth/Qwen3-1.7B-GGUF#; s#Qwen2.5.1-Coder-1.5B-Instruct-Q4#Qwen3-1.7B-Q4#g" vision/ovision.html; fi
+          grep -n -A2 "maker: {" vision/ovision.html | cut -c1-200
+          (cd qwen-test && npm i --silent --no-save puppeteer-core >/dev/null)
+          node qwen-test/phone.mjs "an egg timer" "a quiz about space"
+

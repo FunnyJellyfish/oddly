@@ -81,7 +81,8 @@ export function makeCreate(o) {
   const OPT = n => ({ max_tokens: 1000, temperature: [.2, .5, .7][n] ?? .7, top_p: .95, seed: Math.floor(Math.random()*1e6), grammar: KIT.GRAMMAR, chat_template_kwargs: { enable_thinking: false } });
   // idea: what they asked for. from: an app being changed ({ a, what }). say(stage) hears how it's going
   async function make(idea, { from = null, say = () => {}, alive = () => true, quit = () => LLM.stop() } = {}) {
-    const base = KIT.messages(idea); if (from) base.push({ role: 'assistant', content: KIT.pageOf(from.a.code) }, { role: 'user', content: KIT.CHANGE(from.what) });
+    // a change needs no example: the app itself is the pattern (and there's only room for so much)
+    const base = from ? [{ role: 'system', content: KIT.SYSTEM }, { role: 'user', content: KIT.askOf(KIT.ideaOf(from.a.code) || from.a.name) }, { role: 'assistant', content: KIT.pageOf(from.a.code) }, { role: 'user', content: KIT.CHANGE(from.what) }] : KIT.messages(idea);
     let msgs = base, last = null, tries = [];
     for (let n = 0; n < TRIES; n++) {
       say({ st: 'write', n, why: last && last.why }); let ended = false;

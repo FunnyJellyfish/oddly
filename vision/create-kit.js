@@ -116,7 +116,7 @@ function toggle(i) {
 }
 show();
 </script>` },
-  calc: { words: /\b(calculators?|calculate|convert\w*|tip|bill|split|percent\w*|celsius|fahrenheit|inches|miles|kilomet\w*|pounds|age|interest|discount|cost|price|budget|sliders?|mixer|bmi|area)\b/i, ask: 'a pizza party calculator', html: `<title>Pizza Party</title>
+  calc: { words: /\b(calculators?|calculate|convert\w*|tip|bill|split|percent\w*|celsius|fahrenheit|inches|miles|kilomet\w*|pounds|age|years? old|old am i|dog years|interest|discount|cost|price|budget|sliders?|mixer|bmi|area)\b/i, ask: 'a pizza party calculator', html: `<title>Pizza Party</title>
 <h1>How many pizzas?</h1>
 <div class="row">
 <label>People <input id="people" type="number" value="8"></label>
@@ -235,6 +235,94 @@ document.addEventListener('click', () => {
 
 /* examples for things people ask for by name. These win over the general ones above when their words match */
 export const NAMED = {
+  clock: { words: /\b(?:digital|world|big|wall|talking|desk|alarm) clock\b|\ba clock\b|^clock$|\bwhat time it is\b/i, ask: 'a clock', html: `<title>Clock</title>
+<h1 id="day"></h1>
+<div class="big" id="time"></div>
+<button onclick="change()">12 or 24 hours</button>
+<script>
+let full = localStorage.full === 'yes';
+function show() {
+  const now = new Date();
+  document.getElementById('day').textContent = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+  document.getElementById('time').textContent = now.toLocaleTimeString('en-US', { hour12: !full });
+}
+function change() {
+  full = !full;
+  localStorage.full = full ? 'yes' : 'no';
+  beep();
+  show();
+}
+show();
+setInterval(show, 500);
+</script>` },
+  lines: { words: /\b(jokes?|riddles?|fortune|quotes?|compliments?|affirmations?|facts|advice|excuses?|would you rather|this or that|never have i|truth or dare|conversation|charades|prompts?|ideas for|8 ?ball)\b/i, ask: 'a card deck of questions to ask a friend', html: `<title>Friend Questions</title>
+<h1 id="top">Ask a friend</h1>
+<h2 id="line">Tap Next for a question</h2>
+<button onclick="next()">Next</button>
+<p id="place"></p>
+<script>
+const lines = [
+  "What is the best trip you ever took?",
+  "Which food could you eat every day?",
+  "What made you laugh this week?",
+  "If you had a robot, what would it do?",
+  "What's a skill you want to learn?",
+  "Which animal would you be, and why?"
+];
+let order = lines.slice().sort(() => Math.random() - 0.5), i = -1;
+function next() {
+  i++;
+  if (i >= order.length) { i = 0; order.sort(() => Math.random() - 0.5); }
+  document.getElementById('line').textContent = order[i];
+  document.getElementById('place').textContent = (i + 1) + ' of ' + order.length;
+  beep(500);
+}
+</script>` },
+  clicker: { words: /\b(clicker|idle game|tycoon|lemonade|shop game|store game|factory)\b/i, ask: 'a pizza clicker game', html: `<title>Pizza Clicker</title>
+<h1 id="money"></h1>
+<button onclick="bake()" style="font-size:80px;padding:10px 40px">🍕</button>
+<div class="row">
+<button onclick="buy('hands')" id="hands"></button>
+<button onclick="buy('ovens')" id="ovens"></button>
+</div>
+<script>
+let s = JSON.parse(localStorage.s || '{"money":0,"hands":1,"ovens":0}');
+function cost(what) { return what === 'hands' ? 15 * s.hands : 40 * (s.ovens + 1); }
+function show() {
+  document.getElementById('money').textContent = s.money + ' pizzas';
+  document.getElementById('hands').textContent = '👋 +1 each tap (' + cost('hands') + ')';
+  document.getElementById('ovens').textContent = '🔥 ' + s.ovens + ' ovens, buy one (' + cost('ovens') + ')';
+  localStorage.s = JSON.stringify(s);
+}
+function bake() { s.money += s.hands; beep(600, 0.05); show(); }
+function buy(what) {
+  const c = cost(what);
+  if (s.money < c) { beep(200); alert('You need ' + c); return; }
+  s.money -= c;
+  s[what]++;
+  beep(880, 0.2);
+  show();
+}
+setInterval(() => { if (s.ovens) { s.money += s.ovens; show(); } }, 1000);
+show();
+</script>` },
+  paint: { words: /\b(pixel\w*|paint\w*|draw(?:ing)?|art pad|colou?ring|mosaic|lights out|grid)\b/i, ask: 'a pad for painting tiles', html: `<title>Tile Paint</title>
+<div class="grid" id="colors" style="grid-template-columns:repeat(6,1fr)"></div>
+<div class="grid" id="tiles" style="grid-template-columns:repeat(8,1fr);gap:4px"></div>
+<button onclick="wipe()">Wipe</button>
+<script>
+const colors = ['red', 'orange', 'yellow', 'green', 'dodgerblue', 'white'];
+let color = 'red', tiles = JSON.parse(localStorage.tiles || 'null') || Array(40).fill('#334');
+function show() {
+  document.getElementById('colors').innerHTML = colors.map(c => '<button onclick="choose(this.id)" id="' + c + '" style="min-height:44px;background:' + c + '">' + (c === color ? '⚫' : ' ') + '</button>').join('');
+  document.getElementById('tiles').innerHTML = tiles.map((t, i) => '<button onclick="fill(' + i + ')" style="min-height:46px;padding:0;background:' + t + '"> </button>').join('');
+  localStorage.tiles = JSON.stringify(tiles);
+}
+function choose(c) { color = c; beep(500); show(); }
+function fill(i) { tiles[i] = color; beep(700, 0.05); show(); }
+function wipe() { tiles = Array(40).fill('#334'); show(); }
+show();
+</script>` },
   stopwatch: { words: /\bstop ?watch|\blaps?\b/i, ask: 'a stopwatch', html: `<title>Stopwatch</title>
 <h1>Stopwatch</h1>
 <div class="big" id="time">0.0</div>
@@ -916,7 +1004,7 @@ export function PAGE(page, o) {
   }
   function go() { if (typeof W.startGame === 'function') W.startGame(); paint(); }
   W.gameOver = over;
-  const best = () => saved.best !== null && saved.best !== undefined ? `<p class="best">Best ${E(saved.best)}</p>` : '';
+  const best = () => saved.best ? `<p class="best">Best ${E(saved.best)}</p>` : '';
   const screens = {
     start: () => `<div class="cyo"><div class="bigemo">${E(o.icon)}</div><h1>${E(o.name)}</h1>${best()}<div class="row"><button class="go" data-tap="!start">Start</button><button data-tap="!how">Tutorial</button></div></div>`,
     how: () => `<div class="cyo"><h1>How to play</h1><p class="lg">${E(how())}</p><div class="row"><button class="go" data-tap="!start">Start</button><button data-tap="!back">Back</button></div></div>`,
@@ -961,7 +1049,7 @@ export function PAGE(page, o) {
     let extra = ''; if (T === 'progress' || T === 'meter') extra = attr('value', el.value) + attr('max', el.max); if (el.colSpan > 1) extra += attr('colspan', el.colSpan);
     if (el.namespaceURI !== 'http://www.w3.org/1999/xhtml') for (const a of el.attributes) if (!/^(id|class|style|on.*|data-.*)$/.test(a.name)) extra += attr(a.name, a.value);
     if (T === 'details') extra += el.open ? ' open' : '';
-    return `<${T}${base}${cls || (btn && el.disabled) ? C(btn && el.disabled ? 'off' : '') : ''}${extra}${mine ? tap() : ''}>${inner()}</${T}>`;
+    return `<${T}${base}${cls || (btn && el.disabled) || (tag === 'div' && !st) ? C(btn && el.disabled ? 'off' : tag === 'div' && !cls && !st ? 'bx' : '') : ''}${extra}${mine ? tap() : ''}>${inner()}</${T}>`;
   }
   // fit: draw it out of sight at full size, then shrink it to the window. Still too tall at the smallest size: pages
   let ruler = null;
@@ -1028,7 +1116,7 @@ export function PAGE(page, o) {
 // the look every made app starts with (the frame's own copy and the window use the same)
 export const CSS = `body{position:absolute;left:0;top:0;transform-origin:0 0;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:18px 20px;text-align:center;font:22px/1.3 'Space Grotesk',system-ui,sans-serif;color:#fff}
 .pg *,.cyo *{box-sizing:border-box}.pg h1,.pg h2,.pg h3,.pg p,.cyo h1,.cyo p{margin:0}.pg h1,.cyo h1{font-size:30px;line-height:1.2}.pg h2{font-size:26px}
-.big{font-size:68px;font-weight:700;line-height:1.1}.pg div:not([class]):not([style]){display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center;max-width:100%}
+.big{font-size:68px;font-weight:700;line-height:1.1}.bx{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center;max-width:100%}
 .row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center}.grid{display:grid;grid-template-columns:repeat(3,minmax(96px,1fr));gap:10px;min-width:60%}
 .pg button,.cyo button{font:600 22px 'Space Grotesk',system-ui,sans-serif;color:#fff;background:rgba(255,255,255,.17);border:0;border-radius:18px;padding:12px 24px;min-height:62px;min-width:62px}
 .cyo .go{background:#1fa978}.pg .off{opacity:.4}.pg ul,.pg ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}.pg table{border-spacing:8px}
@@ -1092,7 +1180,7 @@ const NOPE = [
   [/\b(weather|forecast|news|stocks?|stock market|live scores?|google|wikipedia|youtube|netflix|spotify|tiktok|instagram|internet|website|web ?site|browser|online|multi ?player|maps?|directions|gps|e-?mails?|text messages?|social media|download)\b/i, 'net', 'Apps in oVision are sealed off from the internet, so no AI can make this one really work.'],
   [/\b(camera|photos?|selfie|webcam|microphone|face|record(?:s|ing)? (?:me|my|audio|video|sound)|scan(?:ner|s)?|translat\w+|speech|voice)\b/i, 'sense', 'Apps in oVision can’t use the camera or microphone, so no AI can make this one really work.'],
   [/\b(chat ?bots?|chat ?gpt|assistant|artificial intelligence|ai|a\.i\.|talk to|talks? back)\b/i, 'ai', 'An app can’t have an AI inside it. oSiri is the one to talk to.'],
-  [/\b(minecraft|fortnite|roblox|mario|zelda|pok[eé]mon|gta|call of duty|among us|3d|three d|open world|rpg|role ?play\w*|chess|checkers|tower defen[cs]e|platformer|multi ?level|(?:with|has|have|many|different|\d+) levels|story ?mode|operating system|spreadsheets?|(?:photo|video|music) editor|excel|word processor|simulator|city builder|realistic|solitaire|sudoku|cross ?words?|monopoly|tetris)\b/i, 'big', 'That’s more than Qwen can write on a phone.'],
+  [/\b(minecraft|fortnite|roblox|mario|zelda|pok[eé]mon|gta|call of duty|among us|3d|three d|open world|rpg|role ?play\w*|chess|checkers|tower defen[cs]e|platformer|multi ?level|(?:with|has|have|many|different|\d+) levels|story ?mode|operating system|spreadsheets?|(?:photo|video|music) editor|connect (?:four|4)|battleship|poker|blackjack|maze|excel|word processor|simulator|city builder|realistic|solitaire|sudoku|cross ?words?|monopoly|tetris)\b/i, 'big', 'That’s more than Qwen can write on a phone.'],
 ];
 export function tooBig(idea) {
   // a quiz about maps or a speech timer needs none of these
@@ -1110,9 +1198,11 @@ export const FIX = why => `It does not work: ${why} Write the whole page again w
 export const CHANGE = what => `Change it: ${what.trim().replace(/[.\s]+$/, '')}. Write the whole page again with that change.`;
 // signs that it handed back the example, or shows a broken number, instead of what was asked for
 const TELLS = { count: ['water', /\+1 cup|Water today|💧/], timer: ['tea', /Green 2|Black 4|Tea (?:timer|is ready)/i], quiz: ['animal', /tallest\?|a spider have|bird cannot fly/i], list: ['pack|cloth|travel|trip|sock', /\bSocks\b/], calc: ['pizza|slice', /Slices each|🍕/], random: ['dinner|food|eat|lunch|meal', /for dinner|🍣/], sound: ['bell', /🔔/], tap: ['star', /⭐/], action: ['frog', /🐸|🪵/],
+  lines: ['friend|conversation|question', /What made you laugh|best trip|Friend Questions|Ask a friend/], clicker: ['pizza', /🍕|pizzas/],
   phases: ['stretch', /Touch your toes|Reach up/], day: ['summer', /summer/i], kinds: ['bug|insect', /Ladybug|🐜|Bugs today/], cards: ['french|animal', /le chat|le chien|in French/], fall: ['apple', /🍎/] };
 export function off(idea, page, shown, kind = kindOf(idea)) {
   if (/\bNaN\b|\bundefined\b|\[object |\bnull\b/.test(shown)) return `It shows "${shown.match(/NaN|undefined|\[object \w+|null/)[0]}" on the screen.`;
+  const q = page.match(/\ba: \[[^\]]*\]/g) || []; if (q.some(x => { const w = x.match(/'[^']*'|"[^"]*"/g) || []; return new Set(w).size < w.length; })) return 'Two answers to one question are the same. Every answer must be different.';
   const [ok, tell] = TELLS[kind] || []; if (tell && !new RegExp(ok, 'i').test(idea) && tell.test(shown)) return `It still has "${shown.match(tell)[0]}" from the example. Use words for ${askOf(idea).replace(/^Make (?:an app: )?/, '')} instead.`;
   return '';
 }
