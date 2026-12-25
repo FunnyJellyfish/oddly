@@ -1116,13 +1116,22 @@ export function off(idea, page, shown, kind = kindOf(idea)) {
   const [ok, tell] = TELLS[kind] || []; if (tell && !new RegExp(ok, 'i').test(idea) && tell.test(shown)) return `It still has "${shown.match(tell)[0]}" from the example. Use words for ${askOf(idea).replace(/^Make (?:an app: )?/, '')} instead.`;
   return '';
 }
-// small slips that can be put right without asking Qwen again: a variable it sets but never declared
+// small slips that can be put right at once, without asking Qwen again (that would take minutes)
 export function repair(page, why, kind) {
+  const inJs = f => page.replace(/(<script[^>]*>)([\s\S]*)(<\/script>)/i, (m, x, js, y) => x + f(js) + y); let m, out = null;
+  // one name for a variable and a function: the function gets a new name
+  if ((m = why.match(/Identifier '([\w$]+)' has already been declared/))) { const n = m[1]; if (new RegExp('\\bfunction\\s+' + n + '\\s*\\(').test(page) && new RegExp('\\b(?:let|const|var)\\b[^;\\n]*\\b' + n + '\\b').test(page)) out = page.replace(new RegExp('(^|[^\\w$.])' + n + '\\s*\\(', 'g'), `$1${n}Now(`); }
+  // 'You're great': the apostrophe ended the text early
+  else if (/SyntaxError/.test(why) && /[A-Za-z]'[a-z]/.test(page)) out = inJs(js => js.replace(/([A-Za-z])'(?=(?:s|t|re|ve|ll|m|d|em)\b)/g, '$1’'));
+  // it writes into a place it forgot to put on the page: put it there
+  else if ((m = why.match(/no element with id="([\w-]+)"/))) { const n = m[1], uses = [...page.matchAll(new RegExp(`getElementById\\(['"]${n}['"]\\)\\.(\\w+)`, 'g'))].map(x => x[1]);
+    if (uses.length && uses.every(u => /^(textContent|innerText|innerHTML|style)$/.test(u))) { const t = `<div${/score|info|status|count|total|laps|msg|message/i.test(n) ? '' : ' class="big"'} id="${n}"></div>`; out = /<\/h1>/i.test(page.split('<script')[0]) ? page.replace(/<\/h1>/i, x => x + '\n' + t) : page.replace(/<script/i, x => t + '\n' + x); } }
+  if (out) return out === page ? null : out;
   if (kind === 'nothing' || kind === 'blank') {           // it draws the page in show() and never calls it
     const js = (page.match(/<script[^>]*>([\s\S]*)<\/script>/i) || [])[1] || '', f = ['show', 'draw', 'render', 'init', 'setup', 'createBoard', 'start', 'newGame', 'update'].find(n => new RegExp('^function ' + n + '\\(\\)', 'm').test(js) && !new RegExp('^' + n + '\\(\\)', 'm').test(js));
     return f && !/\bstartGame\b/.test(js) ? page.replace(/<\/script>\s*$/i, `\n${f}();\n</script>`) : null;
   }
-  const m = why.match(/([A-Za-z_$][\w$]*) is not defined/); if (!m) return null; const v = m[1].replace(/\$/g, '\\$'), js = (page.match(/<script[^>]*>([\s\S]*)<\/script>/i) || [])[1] || '';
+  m = why.match(/([A-Za-z_$][\w$]*) is not defined/); if (!m) return null; const v = m[1].replace(/\$/g, '\\$'), js = (page.match(/<script[^>]*>([\s\S]*)<\/script>/i) || [])[1] || '';
   if (!(new RegExp('(^|[^\\w$.])' + v + '\\s*=(?!=|>)').test(js) || new RegExp('clear(?:Interval|Timeout)\\(' + v + '\\)').test(js)) || new RegExp('\\b(?:let|const|var|function|class)\\s+' + v + '\\b').test(js)) return null;
   return page.replace(/<script[^>]*>/i, x => `${x}\nlet ${m[1]};`);
 }

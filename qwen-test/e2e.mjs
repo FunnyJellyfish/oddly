@@ -18,3 +18,4 @@ for (const [n, idea] of ideas.entries()) {
   console.log('RESULT ' + JSON.stringify({ n: n + +from, idea, ok: r.ok, why: r.why, kind: r.kind, name: r.name, used, ms, log: r.log, text: r.ok ? r.file : '', tries: (r.tries || []).map(t => ({ ok: t.ok, kind: t.kind, why: t.why, page: t.page })) }));
 }
 await b.close(); s.close(); process.exit(0);
+ 
