@@ -2807,7 +2807,7 @@ const LLM = (() => {
     pilot: { name: 'oSiri Parachute Failure', base: 'Qwen3-0.6B', cpuMb: 382, ctx: 2048,
       gguf: { repo: 'unsloth/Qwen3-0.6B-GGUF', files: ['Qwen3-0.6B-Q4_0.gguf', 'Qwen3-0.6B-Q4_K_M.gguf'] } },
     // Create your Own!'s Qwen: made for writing code. It writes one small page (create-kit.js), so it gets a longer memory
-    maker: { name: 'Create your Own! Qwen', base: 'Qwen2.5-Coder-1.5B-Instruct', cpuMb: 938, ctx: 4096,
+    maker: { name: 'Create your Own! Qwen', base: 'Qwen2.5-Coder-1.5B-Instruct', cpuMb: 938, ctx: 3072,
       gguf: { repo: 'bartowski/Qwen2.5.1-Coder-1.5B-Instruct-GGUF', files: ['Qwen2.5.1-Coder-1.5B-Instruct-Q4_0.gguf', 'Qwen2.5.1-Coder-1.5B-Instruct-Q4_K_M.gguf'] } },
     recap: { name: 'Talk Recap writer', base: 'LFM2.5-350M', cpuMb: 230, ctx: 4096,
       gguf: { repo: 'LiquidAI/LFM2.5-350M-GGUF', files: ['LFM2.5-350M-Q4_0.gguf', 'LFM2.5-350M-Q4_K_M.gguf'] } },
@@ -3018,7 +3018,9 @@ const LLM = (() => {
     if (engine === WORKER) { if (W) W.postMessage({ type: 'stop' }); return; }
     try { engine && engine.interruptGenerate(); } catch {}
   };
-  return { MODELS, EXTRA, load, chat, stream, borrow, fetchOnly, stop, supported: cpuOk || gpuOk, gpuOk, cpuOk,
+  // give a big borrowed brain's memory back when its app is done with it
+  const rest = k => loaded === k && engine === CPU ? locked(async () => { if (loaded === k && engine === CPU) await dropCpu(); }) : null;
+  return { MODELS, EXTRA, load, chat, stream, borrow, fetchOnly, stop, rest, supported: cpuOk || gpuOk, gpuOk, cpuOk,
     // oSiri and oPet only see their own brains here: another app's brain in the slot reads as "nothing loaded"
     get loaded() { return MODELS[loaded] ? loaded : null; }, get loadingKey() { return MODELS[loadingKey] ? loadingKey : null; },
     get slot() { return loaded; }, get pick() { return pickOk(P.pick); }, set pick(k) { P.pick = pickOk(k); store(); },
@@ -12496,7 +12498,7 @@ const FILES = (() => {
 })();
 
 /* ================= Create your Own! (create.js) ================= */
-const CYO = makeCreate({ UAPP, LLM, k, esc, WCTL, toast: (m, t) => toast(m, t), bindHTML: (b, h) => bindHTML(b, h), onFlag: (f, v) => onFlag(f, v), openWin: id => openWin(id), get WIN() { return WIN; }, get DESK() { return DESK; }, VOICE: { pause: w => VOICE.pause(w), resume: w => VOICE.resume(w) } });
+const CYO = makeCreate({ UAPP, LLM, k, esc, WCTL, toast: (m, t) => toast(m, t), bindHTML: (b, h) => bindHTML(b, h), onFlag: (f, v) => onFlag(f, v), openWin: id => openWin(id), get WIN() { return WIN; }, get DESK() { return DESK; }, VOICE: { pause: w => VOICE.pause(w), resume: w => VOICE.resume(w) }, ding: () => { const a = audio(); if (a) { blip(660, a.currentTime, .1, .05, 'triangle'); blip(990, a.currentTime + .13, .16, .05, 'triangle'); } } });
 /* ================= Mac Mirror (mac.js) ================= */
 const MAC = makeMac({ $, $$, k, esc, WCTL, clamp, D2R, eyes, qRot, qConj, qMul, qAxis, dirOf, MP_URL, MP_WASM, INSIDE, VOICE: { pause: w => VOICE.pause(w), resume: w => VOICE.resume(w) },
   bind: (b, t) => bind(b, t), bindHTML: (b, h) => bindHTML(b, h), onFlag: (f, v) => onFlag(f, v), cls: (a, b, c) => cls(a, b, c), toast: (m, t) => toast(m, t), openWin: id => openWin(id), closeWin: id => closeWin(id),

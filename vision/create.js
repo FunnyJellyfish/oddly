@@ -78,7 +78,7 @@ export function makeCreate(o) {
   /* ---------- making: write, check, and write again with what went wrong ---------- */
   const TRIES = 3;
   let write = (msgs, opt, onText, onProg) => LLM.borrow(BRAIN, msgs, opt, onText, onProg);
-  const OPT = n => ({ max_tokens: 1100, temperature: [.2, .5, .7][n] ?? .7, top_p: .95, seed: Math.floor(Math.random()*1e6), grammar: KIT.GRAMMAR, chat_template_kwargs: { enable_thinking: false } });
+  const OPT = n => ({ max_tokens: 1000, temperature: [.2, .5, .7][n] ?? .7, top_p: .95, seed: Math.floor(Math.random()*1e6), grammar: KIT.GRAMMAR, chat_template_kwargs: { enable_thinking: false } });
   // idea: what they asked for. from: an app being changed ({ a, what }). say(stage) hears how it's going
   async function make(idea, { from = null, say = () => {}, alive = () => true, quit = () => LLM.stop() } = {}) {
     const base = KIT.messages(idea); if (from) base.push({ role: 'assistant', content: KIT.pageOf(from.a.code) }, { role: 'user', content: KIT.CHANGE(from.what) });
@@ -188,13 +188,15 @@ export function makeCreate(o) {
         live();
       } });
     } catch (e) { console.warn('create', e); r = { ok: false, broke: true }; }
-    if (G.run !== run || r.stopped) return;
+    idle(); if (G.run !== run || r.stopped) return;
     if (r.ok) try {
-      const x = UAPP.install(r.file); G.app = x.app; go('done'); o.VOICE.chime && o.VOICE.chime(); if (!seen()) toast(`${x.app.name} is on your Home`, 3500); return;
+      const x = UAPP.install(r.file); G.app = x.app; go('done'); try { o.ding(); } catch {} if (!seen()) toast(`${x.app.name} is on your Home`, 3500); return;
     } catch (e) { G.why = e.message; toast(e.message, 3500); }
     if (r.broke) toast('Qwen stopped. The phone may be low on memory', 3500);
     G.why = r.why || ''; go('fail'); if (!seen()) toast('Qwen couldn’t get that app working', 3000);
   }
+  // Qwen holds about a gigabyte of the phone's memory: let it go once nobody needs it
+  function idle() { clearTimeout(G.restT); G.restT = setTimeout(() => { if (!working()) LLM.rest(BRAIN); }, 60000); }
   function stop() { if (!working()) return; G.run++; try { if (LLM.slot === BRAIN) LLM.stop(); } catch {} go(G.from || G.idea ? 'say' : 'home'); }
 
   function act(v) {

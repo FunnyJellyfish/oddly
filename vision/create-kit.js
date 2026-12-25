@@ -1109,10 +1109,11 @@ export const complete = t => /<script[\s\S]*<\/script>/i.test(t);
 export const FIX = why => `It does not work: ${why} Write the whole page again with that fixed.`;
 export const CHANGE = what => `Change it: ${what.trim().replace(/[.\s]+$/, '')}. Write the whole page again with that change.`;
 // signs that it handed back the example, or shows a broken number, instead of what was asked for
-const TELLS = { count: ['water', /\+1 cup|Water today|💧/], timer: ['tea', /Green 2|Black 4|Tea (?:timer|is ready)/i], quiz: ['animal', /tallest\?|a spider have|bird cannot fly/i], list: ['pack|cloth|travel|trip|sock', /\bSocks\b/], calc: ['pizza|slice', /Slices each|🍕/], random: ['dinner|food|eat|lunch|meal', /for dinner|🍣/], sound: ['bell', /🔔/], tap: ['star', /⭐/], action: ['frog', /🐸|🪵/] };
+const TELLS = { count: ['water', /\+1 cup|Water today|💧/], timer: ['tea', /Green 2|Black 4|Tea (?:timer|is ready)/i], quiz: ['animal', /tallest\?|a spider have|bird cannot fly/i], list: ['pack|cloth|travel|trip|sock', /\bSocks\b/], calc: ['pizza|slice', /Slices each|🍕/], random: ['dinner|food|eat|lunch|meal', /for dinner|🍣/], sound: ['bell', /🔔/], tap: ['star', /⭐/], action: ['frog', /🐸|🪵/],
+  phases: ['stretch', /Touch your toes|Reach up/], day: ['summer', /summer/i], kinds: ['bug|insect', /Ladybug|🐜|Bugs today/], cards: ['french|animal', /le chat|le chien|in French/], fall: ['apple', /🍎/] };
 export function off(idea, page, shown, kind = kindOf(idea)) {
   if (/\bNaN\b|\bundefined\b|\[object |\bnull\b/.test(shown)) return `It shows "${shown.match(/NaN|undefined|\[object \w+|null/)[0]}" on the screen.`;
-  const [ok, tell] = TELLS[kind]; if (!new RegExp(ok, 'i').test(idea) && tell.test(shown)) return `It still has "${shown.match(tell)[0]}" from the example. Use words for ${askOf(idea).replace(/^Make (?:an app: )?/, '')} instead.`;
+  const [ok, tell] = TELLS[kind] || []; if (tell && !new RegExp(ok, 'i').test(idea) && tell.test(shown)) return `It still has "${shown.match(tell)[0]}" from the example. Use words for ${askOf(idea).replace(/^Make (?:an app: )?/, '')} instead.`;
   return '';
 }
 // small slips that can be put right without asking Qwen again: a variable it sets but never declared

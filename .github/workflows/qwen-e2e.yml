@@ -15,8 +15,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: ['0 14', '14 28', '28 40']
-        model: [qwen3-1.7b, coder-1.5b, qwen3.5-2b, qwen3-0.6b]
+        part: ['0 10', '10 20', '20 30', '30 40']
+        model: [qwen3-1.7b, coder-1.5b]
     name: make (${{ matrix.model }}-${{ matrix.part }}, x)
     steps:
       - uses: actions/checkout@v4
