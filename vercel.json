@@ -74,6 +74,16 @@
       "permanent": false
     },
     {
+      "source": "/app",
+      "destination": "/vision/app/",
+      "permanent": false
+    },
+    {
+      "source": "/app/",
+      "destination": "/vision/app/",
+      "permanent": false
+    },
+    {
       "source": "/mac",
       "destination": "/vision/mac-app/",
       "permanent": false

@@ -232,9 +232,571 @@ document.addEventListener('click', () => {
 });
 </script>` },
 };
+
+/* examples for things people ask for by name. These win over the general ones above when their words match */
+export const NAMED = {
+  stopwatch: { words: /\bstop ?watch|\blaps?\b/i, ask: 'a stopwatch', html: `<title>Stopwatch</title>
+<h1>Stopwatch</h1>
+<div class="big" id="time">0.0</div>
+<div class="row">
+<button onclick="go()">Start</button>
+<button onclick="halt()">Stop</button>
+<button onclick="lap()">Lap</button>
+<button onclick="reset()">Reset</button>
+</div>
+<p id="laps"></p>
+<script>
+let time = 0, tick = null, laps = [];
+function show() {
+  document.getElementById('time').textContent = time.toFixed(1);
+  document.getElementById('laps').textContent = laps.join('   ');
+}
+function go() {
+  clearInterval(tick);
+  tick = setInterval(() => { time += 0.1; show(); }, 100);
+  beep();
+}
+function halt() { clearInterval(tick); beep(300); }
+function lap() { laps.push('Lap ' + (laps.length + 1) + ': ' + time.toFixed(1)); show(); }
+function reset() { halt(); time = 0; laps = []; show(); }
+show();
+</script>` },
+  phases: { words: /\b(breath\w*|interval|workout|exercise|routine|meditat\w*|yoga|hiit|tabata|pomodoro|traffic light|brush\w*)\b/i, ask: 'a stretching routine', html: `<title>Stretching</title>
+<h1 id="name">Stretching</h1>
+<div class="big" id="time">Ready?</div>
+<div class="row">
+<button onclick="begin()">Start</button>
+<button onclick="halt()">Stop</button>
+</div>
+<script>
+const steps = [
+  { name: '🙆 Reach up', seconds: 20 },
+  { name: '🧎 Touch your toes', seconds: 20 },
+  { name: '😌 Rest', seconds: 10 }
+];
+let i = 0, left = 0, tick = null;
+function show() {
+  document.getElementById('name').textContent = steps[i].name;
+  document.getElementById('time').textContent = left;
+}
+function begin() {
+  clearInterval(tick);
+  i = 0;
+  left = steps[0].seconds;
+  beep();
+  show();
+  tick = setInterval(second, 1000);
+}
+function second() {
+  left--;
+  if (left <= 0) {
+    i = (i + 1) % steps.length;
+    left = steps[i].seconds;
+    beep(880, 0.4);
+  }
+  show();
+}
+function halt() {
+  clearInterval(tick);
+  document.getElementById('time').textContent = 'Stopped';
+}
+</script>` },
+  beat: { words: /\b(metronome|tempo|bpm)\b/i, ask: 'a metronome', html: `<title>Metronome</title>
+<h1>Metronome</h1>
+<div class="big" id="bpm"></div>
+<div class="row">
+<button onclick="change(-5)">Slower</button>
+<button onclick="change(5)">Faster</button>
+<button onclick="toggle()" id="play">Start</button>
+</div>
+<script>
+let bpm = Number(localStorage.bpm || 90), tick = null, beat = 0;
+function show() {
+  document.getElementById('bpm').textContent = bpm + ' bpm';
+  document.getElementById('play').textContent = tick ? 'Stop' : 'Start';
+  localStorage.bpm = bpm;
+}
+function hit() { beep(beat % 4 === 0 ? 1000 : 600, 0.05); beat++; }
+function run() { clearInterval(tick); beat = 0; hit(); tick = setInterval(hit, 60000 / bpm); }
+function change(n) {
+  bpm = Math.max(40, Math.min(200, bpm + n));
+  if (tick) run();
+  show();
+}
+function toggle() {
+  if (tick) { clearInterval(tick); tick = null; } else run();
+  show();
+}
+show();
+</script>` },
+  day: { words: /\b(count ?down (?:to|until|till)|days (?:to|until|till|left)|christmas|new year\w*|birthday|halloween|vacation)\b/i, ask: 'a countdown to summer', html: `<title>Summer Countdown</title>
+<h1>Time until summer ☀️</h1>
+<div class="big" id="days"></div>
+<p id="rest"></p>
+<button onclick="cheer()">Cheer</button>
+<script>
+const month = 6, day = 21;
+function show() {
+  const now = new Date();
+  let target = new Date(now.getFullYear(), month - 1, day);
+  if (target < now) target = new Date(now.getFullYear() + 1, month - 1, day);
+  const s = Math.floor((target - now) / 1000);
+  document.getElementById('days').textContent = Math.floor(s / 86400) + ' days';
+  document.getElementById('rest').textContent = Math.floor(s / 3600) % 24 + ' hours ' + Math.floor(s / 60) % 60 + ' minutes ' + s % 60 + ' seconds';
+}
+function cheer() { beep(880, 0.3); alert('Not long now!'); }
+show();
+setInterval(show, 1000);
+</script>` },
+  teams: { words: /\b(score ?board|score ?keeper|keep score|two teams|teams)\b/i, ask: 'a scoreboard', html: `<title>Scoreboard</title>
+<h1>Scoreboard</h1>
+<div class="row">
+<div><h2>🔴 Red</h2><span class="big" id="red"></span><button onclick="add('red', 1)">+1</button><button onclick="add('red', -1)">−1</button></div>
+<div><h2>🔵 Blue</h2><span class="big" id="blue"></span><button onclick="add('blue', 1)">+1</button><button onclick="add('blue', -1)">−1</button></div>
+</div>
+<button onclick="reset()">New game</button>
+<script>
+let score = JSON.parse(localStorage.score || '{"red":0,"blue":0}');
+function show() {
+  document.getElementById('red').textContent = score.red;
+  document.getElementById('blue').textContent = score.blue;
+  localStorage.score = JSON.stringify(score);
+}
+function add(team, n) { score[team] = Math.max(0, score[team] + n); beep(); show(); }
+function reset() { score = { red: 0, blue: 0 }; show(); }
+show();
+</script>` },
+  kinds: { words: /\b(mood|moods|feeding|by colou?r|by kind|by type|feelings?|habits?|birds|log)\b/i, ask: 'an app that counts the bugs I see, by kind', html: `<title>Bug Count</title>
+<h1>Bugs today</h1>
+<div class="grid" id="kinds"></div>
+<p id="total"></p>
+<button onclick="reset()">Start over</button>
+<script>
+const kinds = ['🐜 Ant', '🐝 Bee', '🦋 Butterfly', '🕷️ Spider', '🐞 Ladybug', '🪰 Fly'];
+let counts = JSON.parse(localStorage.counts || '[0,0,0,0,0,0]');
+function show() {
+  document.getElementById('kinds').innerHTML = kinds.map((k, i) =>
+    '<button onclick="add(' + i + ')">' + k + ' ' + counts[i] + '</button>').join('');
+  document.getElementById('total').textContent = 'Total ' + counts.reduce((a, b) => a + b, 0);
+  localStorage.counts = JSON.stringify(counts);
+}
+function add(i) { counts[i]++; beep(); show(); }
+function reset() { counts = kinds.map(() => 0); show(); }
+show();
+</script>` },
+  coin: { words: /\b(coins?|heads|tails|dice|die)\b/i, ask: 'a coin flipper that counts', html: `<title>Coin Flip</title>
+<h1>Coin flip</h1>
+<div class="big" id="result">🪙</div>
+<button onclick="flip()">Flip</button>
+<p id="count"></p>
+<script>
+let heads = 0, tails = 0;
+function flip() {
+  const side = Math.random() < 0.5 ? 'Heads' : 'Tails';
+  if (side === 'Heads') heads++; else tails++;
+  document.getElementById('result').textContent = side;
+  beep(side === 'Heads' ? 800 : 500);
+  show();
+}
+function show() {
+  document.getElementById('count').textContent = 'Heads ' + heads + '   Tails ' + tails;
+}
+show();
+</script>` },
+  split: { words: /\b(tip|tips|bill|split|discount|percent\w*|sale)\b/i, ask: 'a sale price calculator', html: `<title>Sale Price</title>
+<h1>Sale price</h1>
+<div class="row">
+<label>Price $ <input id="price" type="number" value="40"></label>
+<label>Percent off <input id="off" type="number" value="25"></label>
+<label>How many <input id="many" type="number" value="2"></label>
+</div>
+<div class="big" id="result"></div>
+<p id="saved"></p>
+<script>
+function num(id) { return Number(document.getElementById(id).value) || 0; }
+function update() {
+  const full = num('price') * num('many');
+  const saved = full * num('off') / 100;
+  document.getElementById('result').textContent = '$' + (full - saved).toFixed(2);
+  document.getElementById('saved').textContent = 'You save $' + saved.toFixed(2);
+}
+for (const id of ['price', 'off', 'many']) document.getElementById(id).oninput = update;
+update();
+</script>` },
+  number: { words: /\b(simple calculator|normal calculator|basic calculator|calculator app|pocket calculator|a calculator|the calculator)\b/i, ask: 'a calculator', html: `<title>Calculator</title>
+<div class="big" id="screen">0</div>
+<div class="grid" id="keys" style="grid-template-columns:repeat(4,1fr)"></div>
+<script>
+let text = '';
+const keys = ['7', '8', '9', '÷', '4', '5', '6', '×', '1', '2', '3', '-', 'C', '0', '=', '+'];
+document.getElementById('keys').innerHTML = keys.map(k => '<button onclick="press(this.textContent)">' + k + '</button>').join('');
+function solve(t) {
+  const m = t.match(/^(-?[\\d.]+)([÷×+-])([\\d.]+)$/);
+  if (!m) return t;
+  const a = Number(m[1]), b = Number(m[3]);
+  const r = m[2] === '+' ? a + b : m[2] === '-' ? a - b : m[2] === '×' ? a * b : a / b;
+  return String(Math.round(r * 1e6) / 1e6);
+}
+function press(k) {
+  if (k === 'C') text = '';
+  else if (k === '=') text = solve(text);
+  else if ('÷×+-'.includes(k)) text = solve(text) + k;
+  else text += k;
+  beep();
+  document.getElementById('screen').textContent = text || '0';
+}
+</script>` },
+  cards: { words: /\b(flash ?cards?|vocabulary|spanish|french|german|japanese|italian|words in)\b/i, ask: 'flash cards for French animals', html: `<title>French Animals</title>
+<h1>What is it in French?</h1>
+<div class="big" id="word"></div>
+<div class="row">
+<button onclick="flip()">Flip</button>
+<button onclick="next()">Next</button>
+</div>
+<p id="place"></p>
+<script>
+const cards = [['🐱 cat', 'le chat'], ['🐶 dog', 'le chien'], ['🐦 bird', "l'oiseau"], ['🐟 fish', 'le poisson'], ['🐴 horse', 'le cheval']];
+let i = 0, back = false;
+function show() {
+  document.getElementById('word').textContent = cards[i][back ? 1 : 0];
+  document.getElementById('place').textContent = (i + 1) + ' of ' + cards.length;
+}
+function flip() { back = !back; beep(); show(); }
+function next() { i = (i + 1) % cards.length; back = false; beep(500); show(); }
+show();
+</script>` },
+  sums: { words: /\b(math|multiplication|multiply|times tables?|addition|adding|subtraction|division|sums)\b/i, ask: 'adding practice', html: `<title>Adding Practice</title>
+<h1 id="question"></h1>
+<div class="grid" id="answers"></div>
+<p id="score"></p>
+<script>
+let a, b, right = 0, total = 0;
+function next() {
+  a = 1 + Math.floor(Math.random() * 12);
+  b = 1 + Math.floor(Math.random() * 12);
+  const answer = a + b;
+  const choices = [answer, answer + 1, answer - 1, answer + 2, answer + 10, answer - 2].sort(() => Math.random() - 0.5);
+  document.getElementById('question').textContent = a + ' + ' + b + ' = ?';
+  document.getElementById('answers').innerHTML = choices.map(c => '<button onclick="pick(' + c + ')">' + c + '</button>').join('');
+  document.getElementById('score').textContent = right + ' right of ' + total;
+}
+function pick(c) {
+  total++;
+  if (c === a + b) { right++; beep(880); }
+  else { beep(200); alert(a + ' + ' + b + ' = ' + (a + b)); }
+  next();
+}
+next();
+</script>` },
+  rps: { words: /\brock,? ?paper/i, ask: 'rock paper scissors', html: `<title>Rock Paper Scissors</title>
+<p class="how">Pick rock, paper or scissors. First to 5 wins.</p>
+<div class="big" id="result">Pick one</div>
+<div class="row">
+<button onclick="play(0)">🪨 Rock</button>
+<button onclick="play(1)">📄 Paper</button>
+<button onclick="play(2)">✂️ Scissors</button>
+</div>
+<p id="info"></p>
+<script>
+const signs = ['🪨', '📄', '✂️'];
+let me = 0, them = 0;
+function show(text) {
+  document.getElementById('result').textContent = text;
+  document.getElementById('info').textContent = 'You ' + me + '   Computer ' + them;
+}
+function startGame() { me = 0; them = 0; show('Pick one'); }
+function play(mine) {
+  const theirs = Math.floor(Math.random() * 3);
+  let text = 'Tie';
+  if ((mine + 2) % 3 === theirs) { me++; text = 'You win'; beep(880); }
+  else if (mine !== theirs) { them++; text = 'You lose'; beep(200); }
+  show(signs[mine] + ' ' + signs[theirs] + ' ' + text);
+  if (me === 5 || them === 5) gameOver(me);
+}
+</script>` },
+  match: { words: /\b(memory|matching|match|pairs)\b/i, ask: 'a game where you match pairs of fruit', html: `<title>Fruit Pairs</title>
+<p class="how">Turn over two cards. Find every pair.</p>
+<p id="info"></p>
+<div class="grid" id="board" style="grid-template-columns:repeat(4,1fr)"></div>
+<script>
+let cards = [], open = [], found = [], turns = 0;
+function startGame() {
+  cards = ['🍎', '🍌', '🍇', '🍓', '🍍', '🥝'];
+  cards = cards.concat(cards).sort(() => Math.random() - 0.5);
+  open = []; found = []; turns = 0;
+  show();
+}
+function show() {
+  document.getElementById('info').textContent = 'Turns ' + turns;
+  document.getElementById('board').innerHTML = cards.map((c, i) =>
+    '<button onclick="turn(' + i + ')">' + (open.includes(i) || found.includes(i) ? c : '❔') + '</button>').join('');
+}
+function turn(i) {
+  if (open.length === 2 || open.includes(i) || found.includes(i)) return;
+  open.push(i);
+  beep(500);
+  if (open.length === 2) {
+    turns++;
+    if (cards[open[0]] === cards[open[1]]) { found.push(...open); open = []; beep(880); }
+    else setTimeout(() => { open = []; show(); }, 800);
+  }
+  show();
+  if (found.length === cards.length) gameOver(100 - turns);
+}
+</script>` },
+  tictac: { words: /\b(tic ?tac ?toe|noughts|x'?s and o)/i, ask: 'tic tac toe', html: `<title>Tic Tac Toe</title>
+<p class="how">Take turns. Three in a row wins.</p>
+<p id="info"></p>
+<div class="grid" id="board"></div>
+<script>
+const lines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+let cells = [], turn = '❌', done = false;
+function startGame() {
+  cells = ['', '', '', '', '', '', '', '', ''];
+  turn = '❌';
+  done = false;
+  show(turn + ' goes first');
+}
+function show(text) {
+  document.getElementById('info').textContent = text;
+  document.getElementById('board').innerHTML = cells.map((c, i) => '<button onclick="play(' + i + ')">' + (c || '·') + '</button>').join('');
+}
+function play(i) {
+  if (done || cells[i]) return;
+  cells[i] = turn;
+  beep(600);
+  const won = lines.some(l => l.every(j => cells[j] === turn));
+  if (won || !cells.includes('')) {
+    done = true;
+    show(won ? turn + ' wins!' : 'A tie!');
+    setTimeout(startGame, 2500);
+    return;
+  }
+  turn = turn === '❌' ? '⭕' : '❌';
+  show(turn + ' is next');
+}
+</script>` },
+  guess: { words: /\b(guess\w*)\b/i, ask: 'a game where you guess the secret number', html: `<title>Secret Number</title>
+<p class="how">Guess the number from 1 to 100. You have 10 tries.</p>
+<h1 id="hint"></h1>
+<div class="row">
+<input id="guess" type="number" placeholder="Your guess">
+<button onclick="check()">Guess</button>
+</div>
+<p id="info"></p>
+<script>
+let secret = 0, tries = 0;
+function startGame() {
+  secret = 1 + Math.floor(Math.random() * 100);
+  tries = 10;
+  show('Guess from 1 to 100');
+}
+function show(text) {
+  document.getElementById('hint').textContent = text;
+  document.getElementById('info').textContent = tries + ' tries left';
+}
+function check() {
+  const box = document.getElementById('guess'), n = Number(box.value);
+  if (!box.value) return;
+  box.value = '';
+  tries--;
+  if (n === secret) { beep(880, 0.4); alert('Yes, it was ' + secret + '!'); gameOver(tries + 1); return; }
+  beep(300);
+  show(n < secret ? n + ' is too low' : n + ' is too high');
+  if (tries === 0) { alert('It was ' + secret); gameOver(0); }
+}
+</script>` },
+  simon: { words: /\bsimon\b|\b(remember|repeat) the (colou?rs|pattern|order)/i, ask: 'a game where you repeat the colors', html: `<title>Color Echo</title>
+<p class="how">Watch the colors, then tap them in the same order.</p>
+<h1 id="info"></h1>
+<div class="grid" id="board" style="grid-template-columns:repeat(2,1fr)"></div>
+<script>
+const colors = ['🟥', '🟦', '🟩', '🟨'], notes = [262, 330, 392, 523];
+let order = [], place = 0, lit = -1, ready = false, score = 0;
+function show(text) {
+  document.getElementById('info').textContent = text;
+  document.getElementById('board').innerHTML = colors.map((c, i) => '<button onclick="tap(' + i + ')">' + (i === lit ? '⚪' : c) + '</button>').join('');
+}
+function startGame() { order = []; score = 0; next(); }
+function next() {
+  order.push(Math.floor(Math.random() * 4));
+  place = 0;
+  ready = false;
+  order.forEach((c, i) => {
+    setTimeout(() => { lit = c; beep(notes[c], 0.3); show('Watch'); }, 700 + i * 700);
+    setTimeout(() => { lit = -1; show('Watch'); }, 1100 + i * 700);
+  });
+  setTimeout(() => { ready = true; show('Your turn'); }, 700 + order.length * 700);
+  show('Watch');
+}
+function tap(i) {
+  if (!ready) return;
+  beep(notes[i], 0.2);
+  if (i !== order[place]) { gameOver(score); return; }
+  place++;
+  if (place === order.length) { score++; next(); }
+}
+</script>` },
+  hangman: { words: /\bhang ?man\b|\bguess the word\b|\bword game\b/i, ask: 'a hangman game', html: `<title>Hangman</title>
+<p class="how">Guess the word, one letter at a time. Six wrong letters and it's over.</p>
+<div class="big" id="word"></div>
+<p id="info"></p>
+<div class="grid" id="letters" style="grid-template-columns:repeat(9,1fr)"></div>
+<script>
+const words = ['rocket', 'banana', 'dragon', 'castle', 'guitar', 'planet'];
+let word = '', used = [], wrong = 0;
+function startGame() {
+  word = words[Math.floor(Math.random() * words.length)];
+  used = [];
+  wrong = 0;
+  show();
+}
+function show() {
+  document.getElementById('word').textContent = [...word].map(c => used.includes(c) ? c : '_').join(' ');
+  document.getElementById('info').textContent = 'Wrong ' + wrong + ' of 6';
+  document.getElementById('letters').innerHTML = [...'abcdefghijklmnopqrstuvwxyz'].map(c => '<button onclick="guess(this.textContent)">' + (used.includes(c) ? '·' : c) + '</button>').join('');
+}
+function guess(c) {
+  if (c === '·') return;
+  used.push(c);
+  if (word.includes(c)) beep(880); else { wrong++; beep(200); }
+  show();
+  if ([...word].every(x => used.includes(x))) { alert('You got it!'); gameOver(6 - wrong); }
+  else if (wrong === 6) { alert('It was ' + word); gameOver(0); }
+}
+</script>` },
+  react: { words: /\b(reaction|reflex\w*|how fast)\b/i, ask: 'a reaction time test', html: `<title>Reaction Time</title>
+<p class="how">Wait for green, then tap as fast as you can.</p>
+<h1 id="info"></h1>
+<button id="light" onclick="tap()" style="font-size:90px;padding:20px 60px"></button>
+<script>
+let start = 0, wait = null;
+function show(light, text) {
+  document.getElementById('light').textContent = light;
+  document.getElementById('info').textContent = text;
+}
+function startGame() {
+  start = 0;
+  show('🔴', 'Wait for green');
+  clearTimeout(wait);
+  wait = setTimeout(() => { start = Date.now(); show('🟢', 'Tap now!'); beep(880); }, 1500 + Math.random() * 3000);
+}
+function tap() {
+  if (!start) { beep(200); alert('Too soon!'); startGame(); return; }
+  const ms = Date.now() - start;
+  start = 0;
+  gameOver(ms);
+}
+</script>` },
+  snake: { words: /\bsnakes?\b/i, ask: 'a snake game', html: `<title>Snake</title>
+<p class="how">Eat the apples. Do not hit a wall or yourself.</p>
+<canvas id="c" width="400" height="280"></canvas>
+<div class="row">
+<button onclick="turn(-1,0)">◀</button>
+<button onclick="turn(0,-1)">▲</button>
+<button onclick="turn(0,1)">▼</button>
+<button onclick="turn(1,0)">▶</button>
+</div>
+<script>
+const c = document.getElementById('c').getContext('2d');
+let snake, dx, dy, apple, score, tick = null;
+function startGame() {
+  snake = [{ x: 5, y: 7 }, { x: 4, y: 7 }];
+  dx = 1; dy = 0; score = 0;
+  move();
+  clearInterval(tick);
+  tick = setInterval(step, 260);
+}
+function move() { apple = { x: Math.floor(Math.random() * 20), y: Math.floor(Math.random() * 14) }; }
+function turn(x, y) { if (x !== -dx || y !== -dy) { dx = x; dy = y; } }
+function step() {
+  const head = { x: snake[0].x + dx, y: snake[0].y + dy };
+  if (head.x < 0 || head.y < 0 || head.x > 19 || head.y > 13 || snake.some(s => s.x === head.x && s.y === head.y)) {
+    clearInterval(tick);
+    gameOver(score);
+    return;
+  }
+  snake.unshift(head);
+  if (head.x === apple.x && head.y === apple.y) { score++; beep(880); move(); } else snake.pop();
+  c.fillStyle = '#123';
+  c.fillRect(0, 0, 400, 280);
+  c.fillStyle = 'lime';
+  for (const s of snake) c.fillRect(s.x * 20, s.y * 20, 18, 18);
+  c.fillStyle = 'red';
+  c.fillRect(apple.x * 20, apple.y * 20, 18, 18);
+}
+</script>` },
+  flap: { words: /\b(flappy|flap|fly\w* (?:bird|through))\b/i, ask: 'a flying game', html: `<title>Fly Through</title>
+<p class="how">Tap to fly up. Go through the gaps.</p>
+<canvas id="c" width="600" height="340"></canvas>
+<script>
+const c = document.getElementById('c').getContext('2d');
+let y, vy, pipe, gap, score, playing = false;
+function startGame() {
+  y = 150; vy = 0; pipe = 600; gap = 100; score = 0;
+  playing = true;
+  loop();
+}
+function loop() {
+  if (!playing) return;
+  vy += 0.35;
+  y += vy;
+  pipe -= 4;
+  if (pipe < -60) { pipe = 600; gap = 30 + Math.random() * 140; score++; beep(880); }
+  c.fillStyle = '#4ab';
+  c.fillRect(0, 0, 600, 340);
+  c.fillStyle = 'green';
+  c.fillRect(pipe, 0, 60, gap);
+  c.fillRect(pipe, gap + 150, 60, 340);
+  c.fillStyle = 'white';
+  c.font = '24px sans-serif';
+  c.fillText('Score ' + score, 20, 34);
+  c.font = '36px sans-serif';
+  c.fillText('🐥', 100, y + 30);
+  const hit = pipe < 135 && pipe > 40 && (y < gap || y + 32 > gap + 150);
+  if (hit || y > 320 || y < -40) { playing = false; gameOver(score); return; }
+  requestAnimationFrame(loop);
+}
+document.addEventListener('click', () => { if (playing) { vy = -6; beep(500); } });
+</script>` },
+  fall: { words: /\b(catch\w*|falling|fall|dodge|avoid|basket|asteroids?|meteors?|race|racing|cars? game|rain)\b/i, ask: 'a game where you catch apples', html: `<title>Apple Catch</title>
+<p class="how">Tap left or right of the bucket to move it. Catch the apples. Miss 3 and it is over.</p>
+<canvas id="c" width="600" height="340"></canvas>
+<script>
+const c = document.getElementById('c').getContext('2d');
+let x, target, apples, score, missed, playing = false;
+function startGame() {
+  x = 300; target = 300; score = 0; missed = 0;
+  apples = [{ x: 200, y: 0 }];
+  playing = true;
+  loop();
+}
+function loop() {
+  if (!playing) return;
+  x += Math.max(-9, Math.min(9, target - x));
+  c.fillStyle = '#123';
+  c.fillRect(0, 0, 600, 340);
+  c.font = '36px sans-serif';
+  for (const a of apples) {
+    a.y += 2 + score * 0.1;
+    c.fillText('🍎', a.x - 20, a.y);
+    if (a.y > 310 && Math.abs(a.x - x) < 50) { score++; beep(880); a.y = 0; a.x = 40 + Math.random() * 520; }
+    else if (a.y > 345) { missed++; beep(200); a.y = 0; a.x = 40 + Math.random() * 520; }
+  }
+  c.fillText('🪣', x - 20, 330);
+  c.fillStyle = 'white';
+  c.font = '24px sans-serif';
+  c.fillText('Score ' + score + '   Missed ' + missed, 20, 34);
+  if (missed >= 3) { playing = false; gameOver(score); return; }
+  requestAnimationFrame(loop);
+}
+document.getElementById('c').onclick = e => { target = e.offsetX; };
+</script>` },
+};
 const ORDER = ['action', 'sound', 'quiz', 'calc', 'timer', 'list', 'tap', 'random', 'count'];
 // the kind of app an idea sounds like. A tie goes to the more particular kind
 export function kindOf(idea) {
+  for (const k in NAMED) if (NAMED[k].words.test(idea)) return k;
   let best = 'count', top = 0;
   for (const k of ORDER) { const n = (idea.match(new RegExp(EXAMPLES[k].words.source, 'gi')) || []).length; if (n > top) { top = n; best = k; } }
   if (!top) best = 'random';
@@ -253,8 +815,8 @@ export const SYSTEM = `You write tiny apps. Reply with one small web page: a <ti
 - Every button must work, and the code must be complete.`;
 
 export function messages(idea, { kind = kindOf(idea), shots = 1 } = {}) {
-  const ks = [kind, ...ORDER.filter(k => k !== kind)].slice(0, shots).reverse(), out = [{ role: 'system', content: SYSTEM }];
-  for (const k of ks) out.push({ role: 'user', content: 'Make ' + EXAMPLES[k].ask }, { role: 'assistant', content: EXAMPLES[k].html });
+  const ks = [kind, ...ORDER.filter(k => k !== kind)].slice(0, shots).reverse(), ex = k => NAMED[k] || EXAMPLES[k], out = [{ role: 'system', content: SYSTEM }];
+  for (const k of ks) out.push({ role: 'user', content: 'Make ' + ex(k).ask }, { role: 'assistant', content: ex(k).html });
   out.push({ role: 'user', content: askOf(idea) });
   return out;
 }
@@ -281,15 +843,19 @@ export function PAGE(page, o) {
   const def = (k, v) => { try { Object.defineProperty(W, k, { value: v, configurable: true, writable: true }); } catch {} };
   def('localStorage', LS); def('sessionStorage', LS); def('innerWidth', ov.width); def('innerHeight', ov.height);
   def('alert', t => { says++; ov.toast(String(t)); }); def('confirm', () => true); def('prompt', (t, d) => { throw new Error('prompt() does not exist. Use an <input> instead.'); });
-  def('beep', (f, s, type) => { says++; ov.sound(+f || 700, +s || .12, type || 'triangle', .5); });
+  const beep0 = (f, s, type) => { says++; ov.sound(+f || 700, +s || .12, typeof type === 'string' ? type : 'triangle', .5); }; def('beep', beep0);
   def('say', W.alert); def('scrollTo', () => {});
   let rafs = [], rafId = 0, t0 = 0; def('requestAnimationFrame', f => { rafs.push([++rafId, f]); return rafId; }); def('cancelAnimationFrame', id => { rafs = rafs.filter(r => r[0] !== id); });
   class Param { constructor(v) { this.value = v; } setValueAtTime(v) { this.value = v; return this; } linearRampToValueAtTime() { return this; } exponentialRampToValueAtTime() { return this; } }
-  class Node0 { constructor() { this.gain = new Param(1); this.frequency = new Param(440); this.type = 'sine'; } connect(n) { return n; } disconnect() {} start() { this.a = 1; W.beep(this.frequency.value, .25, this.type); } stop() {} }
+  class Node0 { constructor() { this.gain = new Param(1); this.frequency = new Param(440); this.type = 'sine'; } connect(n) { return n; } disconnect() {} start() { this.a = 1; beep0(this.frequency.value, .25, this.type); } stop() {} }
   class AC { constructor() { this.currentTime = 0; this.destination = new Node0(); this.state = 'running'; } createOscillator() { return new Node0(); } createGain() { return new Node0(); } resume() { return Promise.resolve(); } close() { return Promise.resolve(); } }
-  def('AudioContext', AC); def('webkitAudioContext', AC); def('Audio', class { play() { W.beep(); return Promise.resolve(); } pause() {} });
+  def('AudioContext', AC); def('webkitAudioContext', AC); def('Audio', class { play() { beep0(); return Promise.resolve(); } pause() {} });
   // a loop that never ends would freeze the headset too: every while/for calls this (see guard)
   let spins = 0, spinT = 0; def('__spin', () => { if (!spins++) { spinT = performance.now(); Promise.resolve().then(() => { spins = 0; }); } if (spins > 4e6 || (!(spins & 1023) && performance.now() - spinT > 1200)) throw new Error('A loop never ends.'); return true; });
+
+  // "cannot set properties of null" helps nobody: say which id the page asked for and doesn't have
+  let gone = ''; const byId = D.getElementById.bind(D); D.getElementById = i => { const e = byId(i); if (!e) gone = i; return e; };
+  { const oe = W.onerror; W.onerror = (m, ...a) => oe(gone && /of null/.test(m) ? `There is no element with id="${gone}" on the page.` : m, ...a); }
 
   /* ---------- who listens to what ---------- */
   const HEAR = new WeakMap(), CLICKY = ['click', 'pointerdown', 'mousedown', 'touchstart', 'pointerup', 'mouseup', 'touchend'], add0 = EventTarget.prototype.addEventListener;
@@ -523,14 +1089,16 @@ export function runnable(a) {
 
 /* ---------- ideas a phone-size Qwen can't do, said before it spends minutes trying ---------- */
 const NOPE = [
-  [/\b(weather|forecast|news|stocks?|stock market|live scores?|google|wikipedia|youtube|netflix|spotify|tiktok|instagram|internet|website|web ?site|browser|online|multi ?player|maps?|directions|gps|e-?mails?|text messages?|social media|download)\b/i, 'net', 'Apps in oVision are sealed off from the internet, so no AI can make this one work.'],
-  [/\b(camera|photos?|selfie|webcam|microphone|face|record(?:s|ing)? (?:me|my|audio|video|sound)|scan(?:ner|s)?|translat\w+|speech|voice)\b/i, 'sense', 'Apps in oVision can’t use the camera or microphone, so no AI can make this one work.'],
+  [/\b(weather|forecast|news|stocks?|stock market|live scores?|google|wikipedia|youtube|netflix|spotify|tiktok|instagram|internet|website|web ?site|browser|online|multi ?player|maps?|directions|gps|e-?mails?|text messages?|social media|download)\b/i, 'net', 'Apps in oVision are sealed off from the internet, so no AI can make this one really work.'],
+  [/\b(camera|photos?|selfie|webcam|microphone|face|record(?:s|ing)? (?:me|my|audio|video|sound)|scan(?:ner|s)?|translat\w+|speech|voice)\b/i, 'sense', 'Apps in oVision can’t use the camera or microphone, so no AI can make this one really work.'],
   [/\b(chat ?bots?|chat ?gpt|assistant|artificial intelligence|ai|a\.i\.|talk to|talks? back)\b/i, 'ai', 'An app can’t have an AI inside it. oSiri is the one to talk to.'],
-  [/\b(minecraft|fortnite|roblox|mario|zelda|pok[eé]mon|gta|call of duty|among us|3d|three d|open world|rpg|role ?play\w*|chess|checkers|tower defen[cs]e|platformer|multi ?level|levels|story ?mode|operating system|spreadsheets?|(?:photo|video|music) editor|excel|word processor|simulator|city builder|realistic|solitaire|sudoku|cross ?words?|monopoly|tetris)\b/i, 'big', 'That’s more than Qwen can write on a phone.'],
+  [/\b(minecraft|fortnite|roblox|mario|zelda|pok[eé]mon|gta|call of duty|among us|3d|three d|open world|rpg|role ?play\w*|chess|checkers|tower defen[cs]e|platformer|multi ?level|(?:with|has|have|many|different|\d+) levels|story ?mode|operating system|spreadsheets?|(?:photo|video|music) editor|excel|word processor|simulator|city builder|realistic|solitaire|sudoku|cross ?words?|monopoly|tetris)\b/i, 'big', 'That’s more than Qwen can write on a phone.'],
 ];
 export function tooBig(idea) {
-  for (const [re, kind, why] of NOPE) { const m = idea.match(re); if (m) return { kind, why, word: m[0], site: kind === 'big', force: kind === 'big' }; }
-  if (idea.length > 220 || (idea.match(/\b(and|also|then|plus|with)\b/gi) || []).length > 5) return { kind: 'long', why: 'That’s a lot for one small app. Qwen does best with one or two things.', site: true, force: true };
+  // a quiz about maps or a speech timer needs none of these
+  const plain = /\b(quiz|timer|list|counter|tracker|count ?down|flash ?cards?|score ?board|picker|calculator)\b/i.test(idea);
+  for (const [re, kind, why] of NOPE) { const m = idea.match(re); if (m && !(plain && kind !== 'big')) return { kind, why, word: m[0], site: kind === 'big' }; }
+  if (idea.length > 220 || (idea.match(/\b(and|also|then|plus|with)\b/gi) || []).length > 5) return { kind: 'long', why: 'That’s a lot for one small app. Qwen does best with one or two things.', site: true };
   return null;
 }
 export const SITE = 'oddly-inc.com/app';
@@ -540,3 +1108,20 @@ export const stuck = t => { if (t.length < 700) return false; const a = t.slice(
 export const complete = t => /<script[\s\S]*<\/script>/i.test(t);
 export const FIX = why => `It does not work: ${why} Write the whole page again with that fixed.`;
 export const CHANGE = what => `Change it: ${what.trim().replace(/[.\s]+$/, '')}. Write the whole page again with that change.`;
+// signs that it handed back the example, or shows a broken number, instead of what was asked for
+const TELLS = { count: ['water', /\+1 cup|Water today|💧/], timer: ['tea', /Green 2|Black 4|Tea (?:timer|is ready)/i], quiz: ['animal', /tallest\?|a spider have|bird cannot fly/i], list: ['pack|cloth|travel|trip|sock', /\bSocks\b/], calc: ['pizza|slice', /Slices each|🍕/], random: ['dinner|food|eat|lunch|meal', /for dinner|🍣/], sound: ['bell', /🔔/], tap: ['star', /⭐/], action: ['frog', /🐸|🪵/] };
+export function off(idea, page, shown, kind = kindOf(idea)) {
+  if (/\bNaN\b|\bundefined\b|\[object |\bnull\b/.test(shown)) return `It shows "${shown.match(/NaN|undefined|\[object \w+|null/)[0]}" on the screen.`;
+  const [ok, tell] = TELLS[kind]; if (!new RegExp(ok, 'i').test(idea) && tell.test(shown)) return `It still has "${shown.match(tell)[0]}" from the example. Use words for ${askOf(idea).replace(/^Make (?:an app: )?/, '')} instead.`;
+  return '';
+}
+// small slips that can be put right without asking Qwen again: a variable it sets but never declared
+export function repair(page, why, kind) {
+  if (kind === 'nothing' || kind === 'blank') {           // it draws the page in show() and never calls it
+    const js = (page.match(/<script[^>]*>([\s\S]*)<\/script>/i) || [])[1] || '', f = ['show', 'draw', 'render', 'init', 'setup', 'createBoard', 'start', 'newGame', 'update'].find(n => new RegExp('^function ' + n + '\\(\\)', 'm').test(js) && !new RegExp('^' + n + '\\(\\)', 'm').test(js));
+    return f && !/\bstartGame\b/.test(js) ? page.replace(/<\/script>\s*$/i, `\n${f}();\n</script>`) : null;
+  }
+  const m = why.match(/([A-Za-z_$][\w$]*) is not defined/); if (!m) return null; const v = m[1].replace(/\$/g, '\\$'), js = (page.match(/<script[^>]*>([\s\S]*)<\/script>/i) || [])[1] || '';
+  if (!(new RegExp('(^|[^\\w$.])' + v + '\\s*=(?!=|>)').test(js) || new RegExp('clear(?:Interval|Timeout)\\(' + v + '\\)').test(js)) || new RegExp('\\b(?:let|const|var|function|class)\\s+' + v + '\\b').test(js)) return null;
+  return page.replace(/<script[^>]*>/i, x => `${x}\nlet ${m[1]};`);
+}

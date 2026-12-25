@@ -1,0 +1,41 @@
+name: Qwen e2e
+on:
+  push:
+    branches: [claude/project-thread-ejsm2o]
+    paths: ['qwen-test/**', '.github/workflows/qwen-e2e.yml']
+permissions:
+  contents: read
+concurrency:
+  group: qwen-e2e
+  cancel-in-progress: true
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ['0 14', '14 28', '28 40']
+        model: [qwen3-1.7b, coder-1.5b, qwen3.5-2b, qwen3-0.6b]
+    name: make (${{ matrix.model }}-${{ matrix.part }}, x)
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get llama.cpp
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          U=$(gh api 'repos/ggml-org/llama.cpp/releases?per_page=15' --jq '[.[].assets[]|select(.name|test("bin-ubuntu-x64\\.(tar\\.gz|zip)$"))|.browser_download_url][0]'); echo "asset $U"
+          curl -fsSL -o /tmp/l.tgz "$U"; mkdir /tmp/l && tar xzf /tmp/l.tgz -C /tmp/l
+      - name: Make the apps
+        run: |
+          case ${{ matrix.model }} in
+            qwen3-1.7b) U=unsloth/Qwen3-1.7B-GGUF/resolve/main/Qwen3-1.7B-Q4_0.gguf;;
+            coder-1.5b) U=bartowski/Qwen2.5.1-Coder-1.5B-Instruct-GGUF/resolve/main/Qwen2.5.1-Coder-1.5B-Instruct-Q4_0.gguf;;
+            qwen3.5-2b) U=unsloth/Qwen3.5-2B-GGUF/resolve/main/Qwen3.5-2B-Q4_0.gguf;;
+            qwen3-0.6b) U=unsloth/Qwen3-0.6B-GGUF/resolve/main/Qwen3-0.6B-Q4_0.gguf;;
+          esac
+          curl -fsSL -o /tmp/m.gguf "https://huggingface.co/$U"; ls -l /tmp/m.gguf | awk '{print "SIZE", $5}'
+          S=$(find /tmp/l -name llama-server | head -1)
+          LD_LIBRARY_PATH=$(dirname $S) $S -m /tmp/m.gguf -c 4096 -np 1 --port 8080 --jinja >/tmp/s.log 2>&1 &
+          (cd qwen-test && npm i --silent --no-save puppeteer-core >/dev/null)
+          for i in $(seq 90); do curl -sf http://127.0.0.1:8080/health >/dev/null && break; sleep 1; done
+          node qwen-test/e2e.mjs ${{ matrix.model }} ${{ matrix.part }}
