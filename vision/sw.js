@@ -1,7 +1,7 @@
 /* oVision UnPro offline worker.
    The app itself: fetched fresh when you're online (so updates arrive), served from storage when you're not.
    Hand tracking, fonts and everything else: kept after the first download and served from storage after that. */
-const VERSION = 'ovision-3.2b';
+const VERSION = 'ovision-3.2c';
 const KEEP = 'ovmodels';                // the new-user download's small AI models (hands, faces, objects): never cleared by an update
 const SHELL = ['./ovision.html', './war.html', './APP_MAKER_GUIDE.txt', './app/', './cannon-es.js', './balloons-assets.js', './cube-worker.js', './hand-worker.js', './track-worker.js', './usbcam-worker.js', './face-worker.js', './find-worker.js', './llm-worker.js', './recap-worker.js', './recap-worklet.js', './masks/stephen-stubborn.webp', './masks/stephen-stupid.webp', './masks/vincenzo.webp', './masks/practice.jpg', './alva_ar.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 const MP = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
@@ -38,6 +38,8 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.protocol !== 'https:' && url.protocol !== 'http:') return;
+  // the USB Cam app is a download, not part of the page
+  if (url.pathname.endsWith('.apk')) return;
   // the smart brain's model files are large and already saved by the model loader itself
   if (/(^|\.)huggingface\.co$|(^|\.)hf\.co$|raw\.githubusercontent\.com$/.test(url.hostname)) return;
   // Oddly ID talks to the Oddly Cloud live; never answer it from storage

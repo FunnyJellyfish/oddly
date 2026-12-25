@@ -14,4 +14,4 @@ A small Android app that lets oVision use a camera plugged into the phone.
 
 The page's half is `USBCAM` in `../ovision.html`, and `../usbcam-worker.js`.
 
-Build it with `build.sh`. Keep the signing key out of this folder. The site doesn't publish this folder (see `.vercelignore`).
+Build it with `build.sh`. Keep the signing key out of this folder. The site does not publish this folder (see `.vercelignore`); the finished app is `../USB-Cam-<version>.apk`, which oVision links to (`#usbGet` on the start page).

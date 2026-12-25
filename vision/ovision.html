@@ -1054,6 +1054,7 @@ body.mcplay .ghud{display:block}
   .wcam video{max-height:52vh}.wart{max-height:62vh}.p-hello canvas{height:min(48vw,56vh)}.p-hello .wwel{margin:0 0 12px}
 }
 @media (prefers-reduced-motion:reduce){.wpage,.waur i,.wart *,.wcam .wok{animation:none!important}.wart .wlit,.wart .wglow{opacity:1}}
+a.suagain{display:inline-flex;align-items:center;padding:0 6px;text-decoration:none}a.suagain[hidden]{display:none}
 .suagain{margin-top:10px;min-height:44px;border:0;background:none;color:#bda8ff;font:500 15px var(--body)}
 .vuw{width:780px;padding:14px 16px 16px;font-family:var(--body)}
 .vuhead{display:flex;align-items:baseline;gap:12px;margin-bottom:10px}.vuhead h2{margin:0;font:700 24px var(--disp)}.vuwho{color:var(--mint);font-size:15px}
@@ -1111,6 +1112,7 @@ body.mcplay .ghud{display:block}
   </div>
   <div class="err" id="setupErr"></div>
   <button class="suagain" id="goSetup" hidden>Run the setup again</button>
+  <a class="suagain" id="usbGet" href="USB-Cam-1.1.apk" download>Download the USB Cam app (Android)</a>
   <button class="install" id="usbBtn" hidden></button>
   <button class="install" id="folderBtn" hidden><b>📁 See your files in the headset</b><span>Choose a folder once. After that, Upload works without taking the phone out.</span></button>
   <button class="install" id="installBtn" hidden><b>Install oVision UnPro</b><span>Adds it to your home screen. It opens fullscreen and works offline.</span></button>
@@ -13958,7 +13960,7 @@ async function loadHands() {
    # in the address; without one, nothing below does anything at all. */
 const USBCAM = (() => {
   const KEY = 'ovision-usbcam', PORT = 47813, PRE = 'usbcam:', md = navigator.mediaDevices, T = { base: 'ws://127.0.0.1:' + PORT };
-  const G = { secret: '', state: 'off', cams: [], ws: null, tries: 0, timer: 0, lag: 0, waiters: [], open: new Map() };   // off, looking, on, blocked, stranger
+  const G = { secret: '', state: 'off', cams: [], ws: null, tries: 0, timer: 0, lag: 0, got: false, waiters: [], open: new Map() };   // off, looking, on, blocked, stranger
   const is = id => typeof id === 'string' && id.startsWith(PRE);
   const real = md && { list: md.enumerateDevices.bind(md), get: md.getUserMedia.bind(md) };
   function readSecret() {
@@ -14035,10 +14037,14 @@ const USBCAM = (() => {
       on: G.cams.length ? [`USB camera ready ✓`, esc(G.cams.map(d => d.label.replace(/\s*\([0-9a-f]{4}:[0-9a-f]{4}\)/i, '')).join(' and ')) + '. oVision uses it by itself.'] : ['Plug in your USB camera', 'The USB Cam app is on and waiting for it.'],
       looking: ['Turn on your USB camera', 'Tap to wake the USB Cam app. If Chrome asks to reach apps on this device, tap Allow.'],
       blocked: ['Chrome is keeping the USB camera out', 'Tap the icon left of the web address, open Permissions, and allow apps on this device. Then reload.'],
-      stranger: ['Connect your USB camera again', 'Open the USB Cam app and tap Open oVision.'] }[G.state];
-    b.hidden = !t; if (t) b.innerHTML = `<b>🔌 ${t[0]}</b><span>${t[1]}</span>`;
+      stranger: ['Connect your USB camera again', 'Open the USB Cam app and tap Open oVision.'],
+      off: android && (G.got ? ['USB Cam is downloading', NEXT] : ['USB camera not showing up?', 'Get the USB Cam app. It lets oVision see a camera plugged into this phone.']) }[G.state];
+    b.hidden = !t; $('#usbGet').hidden = G.state === 'off' && android; if (t) b.innerHTML = `<b>🔌 ${t[0]}</b><span>${t[1]}</span>`;
   }
-  const wake = () => { if (G.state === 'looking' || G.state === 'stranger') location.href = 'intent://open#Intent;scheme=ovisioncam;package=com.oddlyinc.usbcam;end'; };
+  // the app itself, for Android phones. A new version gets a new file name, in the start page's link and in the folder.
+  const APK = $('#usbGet').getAttribute('href'), android = /Android/i.test(navigator.userAgent), NEXT = 'Open the download and tap Install. Then open USB Cam, allow your camera, and tap Open oVision there.';
+  const fetchApp = () => { const a = document.createElement('a'); a.href = APK; a.download = APK; document.body.append(a); a.click(); a.remove(); G.got = true; card(); };
+  const wake = () => { if (G.state === 'off') fetchApp(); else if (G.state === 'looking' || G.state === 'stranger') location.href = `intent://open#Intent;scheme=ovisioncam;package=com.oddlyinc.usbcam;S.browser_fallback_url=${encodeURIComponent(new URL(APK, location.href).href)};end`; };   // not installed: Chrome downloads it instead
   function boot() {
     if (!real || INSIDE) return;
     md.enumerateDevices = async () => { const l = await real.list(); return G.cams.length ? [...l, ...G.cams] : l; };
@@ -14047,7 +14053,7 @@ const USBCAM = (() => {
     addEventListener('hashchange', () => { if (readSecret()) { if (G.ws) G.ws.close(); else { G.tries = 0; connect(); } } });
     document.addEventListener('visibilitychange', () => { const on = document.visibilityState === 'visible'; for (const x of G.open.values()) x.w.postMessage({ type: on ? 'resume' : 'pause' }); if (on) { G.tries = 0; connect(); } });
   }
-  return { boot, first, is, arrive, wake, G, T, get paired() { return !!G.secret; }, lagOf: v => { const s = v && v.srcObject, t = s && s.getVideoTracks && s.getVideoTracks()[0]; return t && G.open.has(t) ? G.lag : 0; } };
+  return { boot, first, is, arrive, wake, fetchApp, NEXT, G, T, get offer() { return android && !G.secret && !INSIDE; }, get paired() { return !!G.secret; }, lagOf: v => { const s = v && v.srcObject, t = s && s.getVideoTracks && s.getVideoTracks()[0]; return t && G.open.has(t) ? G.lag : 0; } };
 })();
 
 /* ================= camera ================= */
@@ -15625,7 +15631,7 @@ const HW = (() => {
     if (H.step === 0) {
       const ext = H.cams.filter(isExt);
       body = `<h2>Which camera is which?</h2><p>${!H.front ? '<b>Tap the camera that faces forward</b> (the one on the front of the headset).' : H.cams.length > 1 ? 'Now <b>tap the camera pointing down at your lap</b>, or choose “No lap camera”.' : 'Only one camera is plugged in, so it’s your front camera.'}</p>
-        ${H.err ? `<p class="hwerr">${H.err}</p>` : ''}${!ext.length && !H.err ? '<p class="hwerr">No USB camera found. Plug the cameras into the hub, then tap Refresh.</p>' : ''}
+        ${H.err ? `<p class="hwerr">${H.err}</p>` : ''}${!ext.length && !H.err ? `<p class="hwerr">No USB camera found. Plug the cameras into the hub, then tap Refresh.</p>${USBCAM.offer ? USBCAM.G.got ? `<p class="hwnote">${USBCAM.NEXT}</p>` : '<p class="hwnote">Plugged in already? This phone may need the USB Cam app.</p><button class="hwsec" data-hw="usbcam">Get the USB Cam app</button>' : ''}` : ''}
         <div class="hwcams">${H.cams.slice(0, 6).map(d => `<button class="hwcam ${d.deviceId === H.front ? 'front' : d.deviceId === H.lap ? 'lap' : ''}" data-id="${d.deviceId}"><video muted playsinline data-cam="${d.deviceId}" ${d.deviceId === H.lap && S.lapFlip ? 'style="transform:rotate(180deg)"' : ''}></video>
           <span>${d.deviceId === H.front ? '⬆ FRONT' : d.deviceId === H.lap ? '⬇ LAP' : ''}</span><small>${esc(nice(d))}</small></button>`).join('')}</div>
         <div class="hwrow"><button class="hwsec" data-hw="refresh">↻ Refresh</button>${H.front ? `<button class="hwsec" data-hw="redo">Start over</button><button class="hwsec" data-hw="nolap">No lap camera</button>` : ''}
@@ -15677,6 +15683,7 @@ const HW = (() => {
     if (sit) { pref.sitting = sit.dataset.sit === '1'; localStorage.setItem('dino', JSON.stringify(pref)); render(); return; }
     if (!hw) return; const a = hw.dataset.hw;
     if (a === 'refresh') { stopAll(); await list(); render(); }
+    else if (a === 'usbcam') { USBCAM.fetchApp(); render(); }
     else if (a === 'redo') { H.front = ''; H.lap = ''; render(); }
     else if (a === 'nolap') { H.lap = ''; render(); }
     else if (a === 'zero') { S.camRoll = 0; S.camDX = 0; S.camDY = 0; save(); render(); }
@@ -16034,7 +16041,7 @@ const WEL = (() => {
       body: `<div class="wrow">${I.cam}<div><b>Camera</b><small>Shows you the room and sees your hands.</small></div></div><div class="wrow">${I.mic}<div><b>Microphone</b><small>For talking to oSiri and dictating notes.</small></div></div>`, links: [['nocam', 'Not now']] });
     if (C.state === 'blocked') return page({ h: 'The camera is switched off', p: 'Tap the icon to the left of the web address, open <b>Permissions</b>, and turn on <b>Camera</b>. Then try again.', body: `<div class="wrow">${I.cam}<div><b>Camera</b><small>Blocked in Chrome for this site.</small></div></div>`, go: 'Try again', goAct: 'allow', links: [['nocam', 'Go on without it']] });
     if (C.state === 'look') return page({ h: 'Looking for your camera', body: '<div class="wwait"><i></i><i></i><i></i></div>' });
-    if (C.state === 'none') return page({ h: 'Plug in your camera', p: 'oVision spots it by itself. There’s nothing to choose.', body: PLUG + '<div class="wwait"><i></i><i></i><i></i></div>', links: [...(USBCAM.paired && USBCAM.G.state !== 'on' ? [['usbcam', 'Turn on the USB Cam app']] : []), ...(C.back ? [['own', 'Use this phone’s camera']] : []), later] });
+    if (C.state === 'none') return page({ h: 'Plug in your camera', p: USBCAM.offer && USBCAM.G.got ? USBCAM.NEXT : 'oVision spots it by itself. There’s nothing to choose.', body: PLUG + '<div class="wwait"><i></i><i></i><i></i></div>', links: [...(USBCAM.offer && !USBCAM.G.got ? [['getusb', 'Plugged in but not showing? Get the USB Cam app']] : []), ...(USBCAM.paired && USBCAM.G.state !== 'on' ? [['usbcam', 'Turn on the USB Cam app']] : []), ...(C.back ? [['own', 'Use this phone’s camera']] : []), later] });
     if (C.state === 'two') return page({ h: 'Which one looks ahead?', p: 'Tap the view from the front of your headset. The other one watches your lap.', body: `<div class="wcams">${C.list.filter(HW.isExt).slice(0, 2).map(d => `<button class="wcam" data-w="cam:${d.deviceId}"><video muted playsinline autoplay data-c="${d.deviceId}"></video><span>${esc(HW.nice(d))}</span></button>`).join('')}</div>`, links: [['nocam', 'Not now']] });
     return page({ h: lap ? 'Both cameras are ready' : 'Found your camera', p: lap ? 'Rest a hand in your lap. If the small picture is upside down, flip it.' : 'This is what you’ll see through the headset.', go: 'Continue', goAct: 'camok',
       body: `<div class="wcams ${lap ? 'duo' : ''}"><div class="wcam"><video muted playsinline autoplay data-c="${C.front}"></video>${OK}<span>${esc(front ? HW.nice(front) : '')}</span></div>${lap ? `<div class="wcam ${S.lapFlip ? 'up' : ''}"><video muted playsinline autoplay data-c="${C.lap}"></video><span>Lap</span></div>` : ''}</div><p class="wmsg" id="wMsg" role="status"></p>`,
@@ -16110,6 +16117,7 @@ const WEL = (() => {
       case 'allow': return allow();
       case 'cam': C.front = x; C.lap = (C.list.filter(HW.isExt).find(d => d.deviceId !== x) || {}).deviceId || ''; C.state = 'found'; chime(); return render();
       case 'usbcam': return USBCAM.wake();
+      case 'getusb': USBCAM.fetchApp(); return render('still');
       case 'own': C.own = true; C.front = C.back.deviceId; C.lap = ''; C.state = 'found'; return render();
       case 'replug': C.own = false; C.front = ''; C.sig = ''; return look();
       case 'swap': [C.front, C.lap] = [C.lap, C.front]; return render('still');
