@@ -534,8 +534,8 @@ function press(k) {
   document.getElementById('screen').textContent = text || '0';
 }
 </script>` },
-  cards: { words: /\b(flash ?cards?|vocabulary|spanish|french|german|japanese|italian|words in)\b/i, ask: 'flash cards for French animals', html: `<title>French Animals</title>
-<h1>What is it in French?</h1>
+  cards: { words: /\b(flash ?cards?|vocabulary|spanish|french|german|japanese|italian|words in)\b/i, ask: 'flash cards for state capitals', html: `<title>State Capitals</title>
+<h1>What is the capital?</h1>
 <div class="big" id="word"></div>
 <div class="row">
 <button onclick="flip()">Flip</button>
@@ -543,7 +543,7 @@ function press(k) {
 </div>
 <p id="place"></p>
 <script>
-const cards = [['🐱 cat', 'le chat'], ['🐶 dog', 'le chien'], ['🐦 bird', "l'oiseau"], ['🐟 fish', 'le poisson'], ['🐴 horse', 'le cheval']];
+const cards = [['Texas', 'Austin'], ['Ohio', 'Columbus'], ['Utah', 'Salt Lake City'], ['Maine', 'Augusta'], ['Oregon', 'Salem']];
 let i = 0, back = false;
 function show() {
   document.getElementById('word').textContent = cards[i][back ? 1 : 0];
@@ -883,6 +883,7 @@ document.getElementById('c').onclick = e => { target = e.offsetX; };
 };
 const ORDER = ['action', 'sound', 'quiz', 'calc', 'timer', 'list', 'tap', 'random', 'count'];
 // the kind of app an idea sounds like. A tie goes to the more particular kind
+NAMED.counter = { ...EXAMPLES.count, words: /\b(count(?:er|ing)?|tally)\b(?! ?down)/i };
 export function kindOf(idea) {
   for (const k in NAMED) if (NAMED[k].words.test(idea)) return k;
   let best = 'count', top = 0;
@@ -900,7 +901,8 @@ export const SYSTEM = `You write tiny apps. Reply with one small web page: a <ti
 - No internet, images, libraries or sound files. Use emoji for pictures.
 - beep(pitch, seconds) makes a sound. alert(text) shows a message. localStorage keeps data.
 - A game has <p class="how"> with the rules, a function startGame(), and calls gameOver(score) when it ends.
-- Every button must work, and the code must be complete.`;
+- Every button must work, and the code must be complete.
+- Keep it friendly for kids.`;
 
 export function messages(idea, { kind = kindOf(idea), shots = 1 } = {}) {
   const ks = [kind, ...ORDER.filter(k => k !== kind)].slice(0, shots).reverse(), ex = k => NAMED[k] || EXAMPLES[k], out = [{ role: 'system', content: SYSTEM }];
@@ -1035,7 +1037,8 @@ export function PAGE(page, o) {
       if (ty === 'range') return `<span${base}${C('rng')}><button${tap('-')}>−</button><progress value="${(+el.value - +(el.min || 0))/((+(el.max || 100) - +(el.min || 0)) || 1)}" max="1"></progress><button${tap('+')}>+</button></span>`;
       if (ty === 'color') return `<span${base}${C('field')}${tap()}><span style="color:${E(el.value)}">⬤</span></span>`;
       if (/button|submit|reset/.test(ty)) return `<button${base}${C('')}${tap()}>${E(el.value)}</button>`;
-      return `<span${base}${C('field')}${tap()}>${el.value ? E(el.value) : `<i>${E(el.placeholder || 'Tap to type')}</i>`}</span>`;
+      const said = (tag === 'input' && el.textContent.trim()) || el.value;          // it often writes the answer into a box's textContent, which a browser wouldn't show
+      return `<span${base}${C('field')}${tap()}>${said ? E(said) : `<i>${E(el.placeholder || 'Tap to type')}</i>`}</span>`;
     }
     if (tag === 'select') return `<span${base}${C('field')}${tap()}>${E(el.selectedOptions[0] ? el.selectedOptions[0].textContent : '')} ▾</span>`;
     if (tag === 'canvas') { if (el !== cv) return ''; return `<canvas data-screen></canvas>`; }
@@ -1139,6 +1142,8 @@ export function extract(text) {
   const name = ((t.match(/<title>([^<]*)<\/title>/i) || [])[1] || '').replace(/\s+/g, ' ').trim().slice(0, 22);
   return { page: t, name, cut };
 }
+// a list that starts with the example's socks starts empty instead
+export const tidy = (page, idea) => /pack|cloth|travel|trip|sock/i.test(idea) ? page : page.replace(/\{\s*"name":\s*"Socks",\s*"done":\s*(?:false|true)\s*\},?/g, '');
 // a check on every while and for, so a loop that never ends stops with an error. Skips strings, comments and patterns
 export function guard(js) {
   let out = '', i = 0, prev = ''; const n = js.length;
@@ -1197,11 +1202,12 @@ export const complete = t => /<script[\s\S]*<\/script>/i.test(t);
 export const FIX = why => `It does not work: ${why} Write the whole page again with that fixed.`;
 export const CHANGE = what => `Change it: ${what.trim().replace(/[.\s]+$/, '')}. Write the whole page again with that change.`;
 // signs that it handed back the example, or shows a broken number, instead of what was asked for
-const TELLS = { count: ['water', /\+1 cup|Water today|💧/], timer: ['tea', /Green 2|Black 4|Tea (?:timer|is ready)/i], quiz: ['animal', /tallest\?|a spider have|bird cannot fly/i], list: ['pack|cloth|travel|trip|sock', /\bSocks\b/], calc: ['pizza|slice', /Slices each|🍕/], random: ['dinner|food|eat|lunch|meal', /for dinner|🍣/], sound: ['bell', /🔔/], tap: ['star', /⭐/], action: ['frog', /🐸|🪵/],
+const COUNT = ['water', /\+1 cup|Water today|💧/], TELLS = { counter: COUNT, count: ['water', /\+1 cup|Water today|💧/], timer: ['tea', /Green 2|Black 4|Tea (?:timer|is ready)/i], quiz: ['animal', /tallest\?|a spider have|bird cannot fly/i], list: ['pack|cloth|travel|trip|sock', /\bSocks\b/], calc: ['pizza|slice', /Slices each|🍕/], random: ['dinner|food|eat|lunch|meal', /for dinner|🍣/], sound: ['bell', /🔔/], tap: ['star', /⭐/], action: ['frog', /🐸|🪵/],
   lines: ['friend|conversation|question', /What made you laugh|best trip|Friend Questions|Ask a friend/], clicker: ['pizza', /🍕|pizzas/],
-  phases: ['stretch', /Touch your toes|Reach up/], day: ['summer', /summer/i], kinds: ['bug|insect', /Ladybug|🐜|Bugs today/], cards: ['french|animal', /le chat|le chien|in French/], fall: ['apple', /🍎/] };
+  phases: ['stretch', /Touch your toes|Reach up/], day: ['summer', /summer/i], kinds: ['bug|insect', /Ladybug|🐜|Bugs today/], cards: ['capital|state', /Austin|Texas|the capital/], fall: ['apple', /🍎/] };
 export function off(idea, page, shown, kind = kindOf(idea)) {
   if (/\bNaN\b|\bundefined\b|\[object |\bnull\b/.test(shown)) return `It shows "${shown.match(/NaN|undefined|\[object \w+|null/)[0]}" on the screen.`;
+  if (/\b(sex\w*|lovers?|naked|nude|porn\w*|kill(?:ing)? (?:yourself|myself)|suicide|cocaine|heroin|fuck\w*|shit\w*|bitch\w*|on a date with you)\b/i.test(page)) return 'Keep every word friendly for kids.';
   const q = page.match(/\ba: \[[^\]]*\]/g) || []; if (q.some(x => { const w = x.match(/'[^']*'|"[^"]*"/g) || []; return new Set(w).size < w.length; })) return 'Two answers to one question are the same. Every answer must be different.';
   const [ok, tell] = TELLS[kind] || []; if (tell && !new RegExp(ok, 'i').test(idea) && tell.test(shown)) return `It still has "${shown.match(tell)[0]}" from the example. Use words for ${askOf(idea).replace(/^Make (?:an app: )?/, '')} instead.`;
   return '';

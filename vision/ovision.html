@@ -11635,6 +11635,7 @@ const UAPP = (() => {
     apps = apps.filter(x => x !== a); store(); try { localStorage.removeItem('ovapp:' + id); } catch {}
     refreshHome(); return a;
   }
+  const saved = id => { try { return JSON.parse(localStorage.getItem('ovapp:' + id) || 'null'); } catch { return null; } }, forget = id => { try { localStorage.removeItem('ovapp:' + id); } catch {} };
   const homeApps = () => apps.map(a => ['u:' + a.id, a.name, `linear-gradient(135deg,${a.c1},${a.c2})`, `<div class="uemo">${esc(a.icon)}</div>`]);
 
   /* ---------- keeping what the app shows safe ---------- */
@@ -11796,7 +11797,7 @@ const UAPP = (() => {
   }
   function up() { if (pressing) { pressing = false; send({ t: 'release' }); } }
   function closed() { kill(); cur = null; }
-  return { parse, install, remove, homeApps, open, closed, tick, tap, down, up, clean, scopeCss, makeFrame,
+  return { parse, install, remove, homeApps, open, closed, tick, tap, down, up, clean, scopeCss, makeFrame, saved, forget,
     get list() { return apps.slice(); }, get current() { return cur; }, get pressing() { return pressing; }, get error() { return errMsg; } };
 })();
 // Home's app grid: the built-in apps, then any you've added

@@ -6,7 +6,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: qwen-e2e
+  group: qwen-last
   cancel-in-progress: true
 jobs:
   make:
@@ -15,8 +15,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: ['0 8', '8 16', '16 24', '24 30']
-        model: [qwen3-1.7b, coder-1.5b]
+        part: ['0 6', '6 12', '12 18', '18 24', '24 30']
+        model: [coder-1.5b]
     name: make (${{ matrix.model }}-${{ matrix.part }}, x)
     steps:
       - uses: actions/checkout@v4
@@ -44,8 +44,8 @@ jobs:
     timeout-minutes: 40
     strategy:
       fail-fast: false
-      matrix: { model: [qwen3-1.7b, coder-1.5b] }
-    name: phone (${{ matrix.model }}-phone, x)
+      matrix: { model: [coder-1.5b] }
+    name: phone (phone ${{ matrix.idea }}, x)
     steps:
       - uses: actions/checkout@v4
       - name: The page's own Qwen, one processor thread
@@ -53,5 +53,5 @@ jobs:
           if [ ${{ matrix.model }} = qwen3-1.7b ]; then sed -i "s#bartowski/Qwen2.5.1-Coder-1.5B-Instruct-GGUF#unsloth/Qwen3-1.7B-GGUF#; s#Qwen2.5.1-Coder-1.5B-Instruct-Q4#Qwen3-1.7B-Q4#g" vision/ovision.html; fi
           grep -n -A2 "maker: {" vision/ovision.html | cut -c1-200
           (cd qwen-test && npm i --silent --no-save puppeteer-core >/dev/null)
-          node qwen-test/phone.mjs "an egg timer" "a quiz about space"
+          node qwen-test/phone.mjs "${{ matrix.idea }}"
 

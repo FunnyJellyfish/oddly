@@ -17,9 +17,9 @@ export function makeCreate(o) {
   const nap = ms => new Promise(r => setTimeout(r, ms));
 
   /* ---------- the check: an app runs once, sealed and out of sight, before it can reach Home ---------- */
-  function check(file) {
+  function check(file, data = null) {
     let a; try { a = UAPP.parse(file); } catch (e) { return Promise.resolve({ ok: false, why: e.message, kind: 'file' }); }
-    const f = UAPP.makeFrame(a, null), log = { html: '', shows: 0, err: '', says: 0, zoom: 1, press: false, rep: null, taps: 0, react: 0, shots: [] };
+    const f = UAPP.makeFrame(a, data), log = { html: '', shows: 0, err: '', says: 0, zoom: 1, press: false, rep: null, taps: 0, react: 0, shots: [] };
     const send = m => { try { f.contentWindow.postMessage(m, '*'); } catch {} };
     let onRep = null, wantF = false;
     const hear = e => { if (e.source !== f.contentWindow) return; const m = e.data || {};
@@ -88,7 +88,7 @@ export function makeCreate(o) {
       say({ st: 'write', n, why: last && last.why }); let ended = false;
       const text = await write(msgs, OPT(n), t => { if (!alive()) { if (!ended) { ended = true; quit(); } return; } say({ st: 'text', n, text: t }); if (!ended && (KIT.complete(t) || KIT.stuck(t))) { ended = true; quit(); } }, p => say({ st: 'load', p }));
       if (!alive()) return { stopped: true };
-      const e = KIT.extract(text); say({ st: 'check', n });
+      const e = KIT.extract(text); if (!from) e.page = KIT.tidy(e.page, idea); say({ st: 'check', n });
       let r; if (KIT.stuck(text) && !KIT.complete(text)) r = { ok: false, kind: 'stuck', why: 'It repeats itself and never ends.' };
       else if (!e.name || !/<script/i.test(e.page)) r = { ok: false, kind: 'cut', why: 'The page has no working script.' };
       else {
@@ -101,7 +101,10 @@ export function makeCreate(o) {
         }
       }
       tries.push({ text, page: e.page, ok: r.ok, kind: r.kind, why: r.why }); if (!alive()) return { stopped: true };
-      if (r.ok) return { ok: true, file: r.file, name: r.name, tries, log: r.log };
+      if (r.ok) {        // a changed app opens with what was saved in it: if the new version can't read that, it starts fresh
+        let fresh = false; const kept = from && UAPP.saved(from.a.id); if (kept) { const again = await check(r.file, kept); fresh = !again.ok && ['error', 'blank', 'freeze'].includes(again.kind); if (again.log && again.log.bmp) again.log.bmp.close(); }
+        return { ok: true, file: r.file, name: r.name, tries, log: r.log, fresh };
+      }
       last = r;
       // told what went wrong, it often fixes a small mistake. A page that never ended is better started afresh
       msgs = ['stuck', 'cut'].includes(r.kind) || n ? base : [...base, { role: 'assistant', content: e.page }, { role: 'user', content: KIT.FIX(r.why) }];
@@ -134,7 +137,7 @@ export function makeCreate(o) {
       case 'say': return `<div class="cyoc"><p class="cyol">${G.from ? `Change ${esc(G.from.name)}:` : 'Make this app?'}</p><p class="cyoq">${esc(G.idea)}</p><div class="cyor">${btn('go', G.from ? 'Change it' : 'Make it', 'pri cyob')}${btn('mic', 'Say it again', 'cyob')}${btn('fix', 'Edit', 'cyob')}</div></div>`;
       case 'big': return `<div class="cyoc"><h2>${esc(G.big.why)}</h2>${G.big.site ? `<p class="cyol">A full-size AI can do it. On any phone or computer, open</p><p class="cyou">${SITE}</p><p class="cyol">It shows how to ask one, then you add the app in Upload.</p>` : '<p class="cyol">Try something that works by itself, like a timer, a list, a quiz or a small game.</p>'}<div class="cyor">${btn('home', 'New idea', 'pri cyob')}${G.big.none ? '' : btn('force', 'Let Qwen try', 'cyob')}</div></div>`;
       case 'get': return `<div class="cyoc"><h2>${G.dl >= 0 ? 'Downloading Qwen' : 'Qwen needs a download first'}</h2><p class="cyol">${G.why || (G.dl >= 0 ? 'Keep oVision open. It only happens once.' : `It’s the small AI that writes your apps: about ${size()}, once for everyone on this phone. Use Wi-Fi.`)}</p>${G.dl >= 0 ? `<div class="cyobar"><i data-cyobar style="width:${Math.round(G.dl*100)}%"></i></div><p class="cyol" data-b="cyodl">${Math.round(G.dl*100)}%</p>` : `<div class="cyor">${btn('get', 'Download', 'pri cyob')}${btn('home', 'Not now', 'cyob')}</div>`}</div>`;
-      case 'work': return `<div class="cyoc"><p class="cyol">${G.from ? 'Changing ' + esc(G.from.name) : 'Making'}</p><p class="cyoq sm">${esc(G.idea)}</p><h2 data-b="cyostage">${esc(G.stage)}</h2><div class="cyobar"><i data-cyobar style="width:${bar()}%"></i></div><pre class="cyocode" data-b="cyocode">${esc(peek())}</pre><div class="cyor"><span class="cyol">You can use other apps while it writes.</span>${btn('stop', 'Stop')}</div></div>`;
+      case 'work': return `<div class="cyoc"><p class="cyol">${G.from ? 'Changing ' + esc(G.from.name) : 'Making'}</p><p class="cyoq sm">${esc(G.idea)}</p><h2 data-b="cyostage">${esc(G.stage)}</h2><div class="cyobar"><i data-cyobar style="width:${bar()}%"></i></div><pre class="cyocode" data-b="cyocode">${esc(peek())}</pre><div class="cyor"><span class="cyol">It takes a few minutes. You can use other apps meanwhile.</span>${btn('stop', 'Stop')}</div></div>`;
       case 'done': return `<div class="cyoc">${art(G.app, 'xl')}<h2>${esc(G.app.name)} is on your Home</h2><p class="cyol">${G.from ? 'It’s changed' : 'It opened'} and every button worked. Try it to see that it does what you meant.</p><div class="cyor">${btn('open:' + G.app.id, 'Open', 'pri cyob')}${btn('chg:' + G.app.id, 'Change it', 'cyob')}${btn('home', 'Make another', 'cyob')}</div></div>`;
       case 'fail': return `<div class="cyoc"><h2>Qwen couldn’t get this one working</h2><p class="cyol">It tried ${KIT_N(G.n)}. ${G.from ? `${esc(G.from.name)} is still the way it was.` : 'Nothing was added to your Home.'}</p><p class="cyol">Say it in a simpler way, or have a full-size AI make it. On any phone or computer, open</p><p class="cyou">${SITE}</p><div class="cyor">${btn('go', 'Try again', 'pri cyob')}${btn('fix', 'Edit the idea', 'cyob')}${btn('home', 'New idea', 'cyob')}</div></div>`;
       case 'del': return `<div class="cyoc">${art(G.app, 'xl')}<h2>Delete ${esc(G.app.name)}?</h2><p class="cyol">What you saved in it goes too.</p><div class="cyor">${btn('delyes', 'Delete', 'warn cyob')}${btn('home', 'Keep it', 'cyob')}</div></div>`;
@@ -178,20 +181,22 @@ export function makeCreate(o) {
   async function begin() {
     if (working()) return; const run = ++G.run, idea = G.idea, from = G.from; let t = 0;
     G.pct = 2; G.text = ''; G.stage = 'Waking Qwen up…'; G.n = 0; go('work');
+    // reading the pattern takes about a minute before the first letter: keep the bar moving
+    clearInterval(G.tickT); const t0 = performance.now(); let q0 = t0; G.tickT = setInterval(() => { if (G.run !== run || !working()) return clearInterval(G.tickT); if (G.text) { q0 = performance.now(); return; } if (G.pct < 20) { G.pct = 2 + 14*(1 - Math.exp(-(performance.now() - q0)/40000)); live(); } }, 1000);
     const seen = () => { const w = o.WIN.create; return w && w.open && !w.min; };
     let r; try {
       r = await make(idea, { from: from ? { a: from, what: idea } : null, alive: () => G.run === run, say: s => {
         if (G.run !== run) return;
         if (s.st === 'load') { if (s.p < 1) G.stage = 'Waking Qwen up…'; }
         else if (s.st === 'write') { G.n = s.n + 1; G.pct = 5; G.text = ''; G.stage = s.n ? `That one didn’t work. Try ${s.n + 1} of ${TRIES}…` : 'Qwen is planning…'; }
-        else if (s.st === 'text') { G.text = s.text; if (s.text.length > 12) G.stage = s.n ? `Writing it again (${s.n + 1} of ${TRIES})…` : 'Qwen is writing…'; G.pct = Math.min(88, 5 + 83*(1 - Math.exp(-s.text.length/900))); if (performance.now() - t < 120) return; t = performance.now(); }
+        else if (s.st === 'text') { G.text = s.text; if (s.text.length > 12) G.stage = s.n ? `Writing it again (${s.n + 1} of ${TRIES})…` : 'Qwen is writing…'; G.pct = Math.min(88, 16 + 72*(1 - Math.exp(-s.text.length/900))); if (performance.now() - t < 120) return; t = performance.now(); }
         else if (s.st === 'check') { G.stage = 'Trying every button…'; G.pct = 93; }
         live();
       } });
     } catch (e) { console.warn('create', e); r = { ok: false, broke: true }; }
     idle(); if (G.run !== run || r.stopped) return;
     if (r.ok) try {
-      const x = UAPP.install(r.file); G.app = x.app; go('done'); try { o.ding(); } catch {} if (!seen()) toast(`${x.app.name} is on your Home`, 3500); return;
+      if (r.fresh && from) UAPP.forget(from.id); const x = UAPP.install(r.file); G.app = x.app; go('done'); try { o.ding(); } catch {} if (!seen()) toast(`${x.app.name} is on your Home`, 3500); return;
     } catch (e) { G.why = e.message; toast(e.message, 3500); }
     if (r.broke) toast('Qwen stopped. The phone may be low on memory', 3500);
     G.why = r.why || ''; go('fail'); if (!seen()) toast('Qwen couldn’t get that app working', 3000);
