@@ -177,3 +177,12 @@ oVision source code is published on GitHub.
      wllama (see item 12)
      Source:   https://huggingface.co/Qwen/Qwen3-0.6B
      License:  https://huggingface.co/Qwen/Qwen3-0.6B/blob/main/LICENSE
+
+
+17. Create your Own! brain (optional one-time download)
+   Qwen2.5-Coder-1.5B-Instruct, by Alibaba Cloud (the Qwen team), under the
+     Apache License 2.0, as the GGUF copy
+     bartowski/Qwen2.5.1-Coder-1.5B-Instruct-GGUF from huggingface.co, run by
+     wllama (see item 12)
+     Source:   https://huggingface.co/Qwen/Qwen2.5-Coder-1.5B-Instruct
+     License:  https://huggingface.co/Qwen/Qwen2.5-Coder-1.5B-Instruct/blob/main/LICENSE
