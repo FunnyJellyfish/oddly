@@ -1,0 +1,43 @@
+name: Qwen test
+on:
+  push:
+    branches: [claude/project-thread-ejsm2o]
+    paths: ['qwen-test/**', '.github/workflows/qwen-test.yml']
+permissions:
+  contents: read
+concurrency:
+  group: qwen-test
+  cancel-in-progress: true
+jobs:
+  write:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: qwen3-0.6b, url: 'unsloth/Qwen3-0.6B-GGUF/resolve/main/Qwen3-0.6B-Q4_0.gguf' }
+          - { name: coder-0.5b, url: 'bartowski/Qwen2.5-Coder-0.5B-Instruct-GGUF/resolve/main/Qwen2.5-Coder-0.5B-Instruct-Q4_0.gguf' }
+          - { name: coder-1.5b, url: 'bartowski/Qwen2.5.1-Coder-1.5B-Instruct-GGUF/resolve/main/Qwen2.5.1-Coder-1.5B-Instruct-Q4_0.gguf' }
+          - { name: qwen3.5-0.8b, url: 'unsloth/Qwen3.5-0.8B-GGUF/resolve/main/Qwen3.5-0.8B-Q4_0.gguf' }
+          - { name: qwen3.5-2b, url: 'unsloth/Qwen3.5-2B-GGUF/resolve/main/Qwen3.5-2B-Q4_0.gguf' }
+          - { name: qwen3-1.7b, url: 'unsloth/Qwen3-1.7B-GGUF/resolve/main/Qwen3-1.7B-Q4_0.gguf' }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get llama.cpp
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh release download -R ggml-org/llama.cpp -p '*bin-ubuntu-x64.tar.gz' -O /tmp/l.tgz || { gh release view -R ggml-org/llama.cpp --json assets -q '.assets[].name' | grep ubuntu; exit 1; }
+          mkdir /tmp/l && tar xzf /tmp/l.tgz -C /tmp/l && find /tmp/l -name llama-server
+      - name: Write the apps
+        run: |
+          curl -fsSL -o /tmp/m.gguf "https://huggingface.co/${{ matrix.url }}"; ls -l /tmp/m.gguf | awk '{print $5}'
+          S=$(find /tmp/l -name llama-server | head -1)
+          LD_LIBRARY_PATH=$(dirname $S) $S -m /tmp/m.gguf -c 4096 -np 1 --port 8080 --jinja >/tmp/s.log 2>&1 &
+          for i in $(seq 90); do curl -sf http://127.0.0.1:8080/health && break; sleep 1; done
+          tail -3 /tmp/s.log
+          cp vision/create-kit.js qwen-test/kit.js
+          node qwen-test/gen.mjs ${{ matrix.name }} 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: '${{ matrix.name }}', path: out }
