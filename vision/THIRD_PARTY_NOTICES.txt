@@ -169,3 +169,11 @@ oVision source code is published on GitHub.
      wllama (see item 12)
      Source:   https://huggingface.co/LiquidAI/LFM2.5-350M
      License:  https://huggingface.co/LiquidAI/LFM2.5-350M/blob/main/LICENSE
+
+
+16. oSiri Parachute Failure brain (optional one-time download)
+   Qwen3-0.6B, by Alibaba Cloud (the Qwen team), under the Apache License 2.0,
+     as the GGUF copy unsloth/Qwen3-0.6B-GGUF from huggingface.co, run by
+     wllama (see item 12)
+     Source:   https://huggingface.co/Qwen/Qwen3-0.6B
+     License:  https://huggingface.co/Qwen/Qwen3-0.6B/blob/main/LICENSE
