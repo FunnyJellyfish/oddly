@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.oddlyinc.usbcam">
+    <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="36"/>
+    <uses-feature android:name="android.hardware.usb.host" android:required="true"/>
+    <uses-feature android:name="android.hardware.camera" android:required="false"/>
+    <!-- Android asks for the camera permission before it lets any app near a USB webcam -->
+    <uses-permission android:name="android.permission.CAMERA"/>
+    <!-- needed even for a server that only this phone can reach -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE"/>
+    <!-- never used: Android wants one permission from its list before an app may stay on for a connected device -->
+    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE"/>
+    <queries><package android:name="com.android.chrome"/></queries>
+    <application android:label="@string/app" android:icon="@mipmap/icon" android:theme="@style/App" android:allowBackup="false" android:extractNativeLibs="false" android:hasFragileUserData="false">
+        <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask" android:configChanges="keyboard|keyboardHidden|navigation|uiMode">
+            <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+            <intent-filter><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><category android:name="android.intent.category.BROWSABLE"/><data android:scheme="ovisioncam"/></intent-filter>
+        </activity>
+        <activity android:name=".PlugActivity" android:exported="true" android:theme="@android:style/Theme.NoDisplay" android:excludeFromRecents="true" android:taskAffinity="" android:noHistory="true">
+            <intent-filter><action android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED"/></intent-filter>
+            <meta-data android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED" android:resource="@xml/webcams"/>
+        </activity>
+        <service android:name=".CamService" android:exported="false" android:foregroundServiceType="connectedDevice"/>
+    </application>
+</manifest>

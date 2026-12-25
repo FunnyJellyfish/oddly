@@ -1111,6 +1111,7 @@ body.mcplay .ghud{display:block}
   </div>
   <div class="err" id="setupErr"></div>
   <button class="suagain" id="goSetup" hidden>Run the setup again</button>
+  <button class="install" id="usbBtn" hidden></button>
   <button class="install" id="folderBtn" hidden><b>📁 See your files in the headset</b><span>Choose a folder once. After that, Upload works without taking the phone out.</span></button>
   <button class="install" id="installBtn" hidden><b>Install oVision UnPro</b><span>Adds it to your home screen. It opens fullscreen and works offline.</span></button>
   <ul>
@@ -1144,7 +1145,7 @@ body.mcplay .ghud{display:block}
   if (!ls) { window.OVU = null; return; }
   const P = Storage.prototype, raw = { get: P.getItem, set: P.setItem, rm: P.removeItem, key: P.key };
   const REG = 'ov-users';
-  const SHARED = /^(ov-users|ollm|ovision-hw-done|ovision-cam-chosen|ovision-autovr|ovision-finder|ovision-brains)$/;
+  const SHARED = /^(ov-users|ollm|ovision-hw-done|ovision-cam-chosen|ovision-autovr|ovision-finder|ovision-brains|ovision-usbcam)$/;
   // the first user's keys have no prefix, and other pages on this website share the storage: only oVision's own get wiped
   const MINE = /^(ovision|otheater|oweb-|osiri|ovapp:|opet|states-tut|escape-best|rd-|dino$|bp-|war-vr|focus$|airdraw|build-|ocube|egghop|gesture-says|couchcannon|balloonstd|coinquake-|moneycraft-|otranslate|ovwar:|friendmasks|stickynotes$|findkeys|talkrecap$)/;
   const DBS = ['ovision', 'otheater', 'omusic', 'ofiles'];
@@ -1160,7 +1161,7 @@ body.mcplay .ghud{display:block}
   const legacy = ['ovision', 'ovision-setup-done', 'ovision-lock', 'ovision-notes'].some(k => rget(k) != null);
 
   // how the headset is put together (lens, cameras, eye spacing) survives clearing a user's data
-  const HWSET = ['mode', 'ipd', 'eyeSize', 'eyeY', 'depth', 'camFov', 'zoom', 'camId', 'mirror', 'lapId', 'lapFlip', 'camRoll', 'camDX', 'camDY', 'lens', 'lensGrid', 'camDelay', 'camLever', 'headSensor', 'fovAuto', 'fovFor', 'syncCam', 'handPredict'];
+  const HWSET = ['mode', 'ipd', 'eyeSize', 'eyeY', 'depth', 'camFov', 'zoom', 'camId', 'usbOff', 'mirror', 'lapId', 'lapFlip', 'camRoll', 'camDX', 'camDY', 'lens', 'lensGrid', 'camDelay', 'camLever', 'headSensor', 'fovAuto', 'fovFor', 'syncCam', 'handPredict'];
   function wipeNow(entry) {
     const [id, keepHw] = String(entry).split('+'), p = pre(id), keys = [];
     let hw = null; if (keepHw) try { const s = JSON.parse(rget(p + 'ovision') || 'null'); if (s) { hw = {}; for (const f of HWSET) if (f in s) hw[f] = s[f]; } } catch {}
@@ -1246,7 +1247,7 @@ const MODEL = 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/h
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 /* ================= settings ================= */
-const DEF = { mode: 'stereo', ipd: 400, eyeSize: 1, eyeY: 0, depth: 60, camFov: 100, zoom: 1, camId: '', mirror: null,
+const DEF = { mode: 'stereo', ipd: 400, eyeSize: 1, eyeY: 0, depth: 60, camFov: 100, zoom: 1, camId: '', usbOff: false, mirror: null,
   pinchOn: 0.4, smooth: 0.5, skeleton: true, handCursor: false, frosted: false, stats: false, env: 'reality', timer: 0, lapId: '', lapFlip: false, track: false, camRoll: 0, camDX: 0, camDY: 0, lens: 0, lensGrid: false, camDelay: -1, camLever: .1, handPredict: true, syncCam: false, headSensor: 'classic', fovAuto: true, fovFor: '', spatial: true, voice: false, desk: true, deskSize: 1 };
 const S = { ...DEF };
 try { Object.assign(S, JSON.parse(localStorage.getItem('ovision') || '{}')); } catch {}
@@ -1448,6 +1449,7 @@ const ORI = (() => {
     const cb = (now, md) => {
       v.requestVideoFrameCallback(cb);                    // first, so nothing below can ever stop the camera watch
       const cap = md.captureTime || 0;
+      const own = cap ? 0 : USBCAM.lagOf(v); if (own) { CAM.lag = own; CAM.auto = true; }            // the USB Cam app knows how old its pictures are
       if (cap && cap < now && now - cap < 400) { const lag = now - cap; CAM.lag = CAM.n ? CAM.lag*.93 + lag*.07 : lag; CAM.n++; CAM.auto = CAM.n > 10; }
       try { measure(v, now); } catch (e) { console.warn('camera delay', e); }
       // the moment the picture about to be shown was taken, so windows move in step with each camera frame
@@ -12545,7 +12547,7 @@ const WIN = {
     ${toggle('stats', 'Show stats')}${actRow('rerunsetup', 'Run setup again', 'Start')}${actRow('recenter2', 'Recenter', 'Now')}${actRow('reset', 'Reset display settings', 'Reset')}
     <div style="height:20px"></div></div></div></div>${WCTL('settings')}` },
   about: { html: () => `<div class="win about"><div class="top"><svg viewBox="0 0 1024 1024">${LOGO_STATIC}</svg>
-    <div><h2>oVision UnPro 3.1</h2><div class="sub">Spatial interface for phone headsets, by Oddly, Inc.</div></div></div>
+    <div><h2>oVision UnPro 3.2</h2><div class="sub">Spatial interface for phone headsets, by Oddly, Inc.</div></div></div>
     <div class="spec"><div><span>Camera</span><span data-b="ab:cam">–</span></div><div><span>Video</span><span data-b="ab:res">–</span></div><div><span>Lap camera</span><span data-b="ab:lap">–</span></div><div><span>Room tracking</span><span data-b="ab:trk">–</span></div>
     <div><span>Hand tracking</span><span data-b="ab:hands">–</span></div><div><span>Glass renderer</span><span data-b="ab:gl">–</span></div>
     <div><span>Library</span><span data-b="ab:lib">–</span></div><div><span>Storage used</span><span data-b="ab:store">–</span></div>
@@ -13949,8 +13951,107 @@ async function loadHands() {
   landmarker = await makeMarker();
 }
 
+/* ================= USB Cam =================
+   Chrome on some phones (Pixels among them) can't see a camera plugged into the USB port. The USB Cam app can: it reads
+   the camera and serves the picture to this page, and only this page, inside the phone. Here that picture is made to
+   look like any other camera, so the rest of oVision doesn't need to know. The app opens oVision with a secret after the
+   # in the address; without one, nothing below does anything at all. */
+const USBCAM = (() => {
+  const KEY = 'ovision-usbcam', PORT = 47813, PRE = 'usbcam:', md = navigator.mediaDevices, T = { base: 'ws://127.0.0.1:' + PORT };
+  const G = { secret: '', state: 'off', cams: [], ws: null, tries: 0, timer: 0, lag: 0, waiters: [], open: new Map() };   // off, looking, on, blocked, stranger
+  const is = id => typeof id === 'string' && id.startsWith(PRE);
+  const real = md && { list: md.enumerateDevices.bind(md), get: md.getUserMedia.bind(md) };
+  function readSecret() {
+    const m = /(?:^#|&)usbcam=([0-9a-f]{32,96})(?:&|$)/.exec(location.hash);
+    if (m) { localStorage.setItem(KEY, m[1]); history.replaceState(history.state, '', location.pathname + location.search); if (S.usbOff) { S.usbOff = false; save(); } }
+    G.secret = localStorage.getItem(KEY) || ''; return !!m;
+  }
+  const dev = c => ({ deviceId: PRE + c.id, groupId: 'usbcam', kind: 'videoinput', label: /usb|cam/i.test(c.name) ? c.name : 'USB camera ' + c.name, toJSON() { return { deviceId: this.deviceId, groupId: this.groupId, kind: this.kind, label: this.label }; } });
+
+  /* ---- the line to the app that says which cameras are there ---- */
+  async function connect() {
+    clearTimeout(G.timer); if (!G.secret || G.ws || document.visibilityState === 'hidden') return;
+    let w; try { w = G.ws = new WebSocket(T.base + '/cameras'); } catch (e) { console.warn(e); return; }
+    if (G.state === 'off') set('looking');
+    w.onopen = () => w.send(G.secret);
+    w.onmessage = e => { const m = JSON.parse(e.data); G.tries = 0; G.cams = m.cameras.map(dev); set('on'); changed(); };
+    w.onclose = async e => {
+      if (G.ws === w) G.ws = null; const had = G.cams.length; G.cams = [];
+      if (e.code === 4401) { localStorage.removeItem(KEY); G.secret = ''; set('stranger'); if (had) changed(); return; }
+      let no = false; try { no = (await navigator.permissions.query({ name: 'loopback-network' })).state === 'denied'; } catch {}   // only this name: asking about the older one can crash some Chromes
+      set(no ? 'blocked' : 'looking'); if (had) changed();
+      if (!G.ws) G.timer = setTimeout(connect, Math.min(4000, 600*++G.tries));
+    };
+  }
+  function set(s) { if (G.state === s) return; G.state = s; if (s === 'on' || s === 'blocked' || s === 'stranger') { G.waiters.splice(0).forEach(f => f()); } card(); }
+  function changed() {
+    card(); G.waiters.splice(0).forEach(f => f());
+    for (const [track, x] of G.open) if (x.lap() && !G.cams.some(d => d.deviceId === x.id)) track.dispatchEvent(new Event('ended'));
+    md.dispatchEvent(new Event('devicechange')); arrive();
+  }
+  /** the camera to look through, waiting a moment for the app to answer */
+  async function first(ms) {
+    const until = performance.now() + ms, pick = () => G.cams.find(d => d.deviceId === S.camId) || G.cams.find(d => d.deviceId !== S.lapId) || G.cams[0] || null;
+    while (G.secret && !G.cams.length && !['blocked', 'stranger'].includes(G.state)) { const left = until - performance.now(); if (left <= 0) break; await new Promise(r => { G.waiters.push(r); setTimeout(r, left); }); }
+    return pick();
+  }
+  // the app was switched on, or the camera plugged in, while you were already inside
+  let arriving = false;
+  async function arrive() {
+    if (!started || !booted || arriving || S.usbOff || !G.cams.length || is(S.camId) && stream) return;
+    arriving = true; try { const d = await first(0), blind = !stream; await openCam(d.deviceId); S.mirror = false; if (blind && noCam && S.env === 'void') S.env = 'reality'; save(); syncSettings(); fit(); toast('USB camera connected'); ensureLap(true); } catch (e) { console.warn(e); } finally { arriving = false; }
+  }
+
+  /* ---- a camera as a normal video stream ---- */
+  const pickNum = (v, d) => typeof v === 'number' ? v : v && (v.exact || v.ideal || v.max || v.min) || d;
+  function openStream(id, v) {
+    const d = G.cams.find(c => c.deviceId === id); if (!d) return Promise.reject(new DOMException('The USB camera isn’t there', 'NotFoundError'));
+    return new Promise((yes, no) => {
+      const want = { w: pickNum(v.width, 1280), h: pickNum(v.height, 720), fps: pickNum(v.frameRate, 30) }, size = { w: want.w, h: want.h };
+      const w = new Worker('usbcam-worker.js'); let track, out = null, ink = null, ok = false, over = false;
+      if (window.MediaStreamTrackGenerator) { track = new MediaStreamTrackGenerator({ kind: 'video' }); out = track.writable; }
+      else { const c = document.createElement('canvas'); c.width = want.w; c.height = want.h; ink = c.getContext('bitmaprenderer'); track = c.captureStream().getVideoTracks()[0]; }
+      const stop = track.stop.bind(track), shut = () => { if (over) return; over = true; G.open.delete(track); w.postMessage({ type: 'close' }); setTimeout(() => w.terminate(), 1500); stop(); };
+      const settings = track.getSettings.bind(track);
+      Object.defineProperties(track, { label: { value: d.label }, stop: { value: shut }, getSettings: { value: () => ({ ...settings(), deviceId: id, groupId: 'usbcam', width: size.w, height: size.h, frameRate: want.fps }) } });
+      const late = setTimeout(() => { if (!ok) { shut(); no(new DOMException('The USB camera isn’t sending a picture', 'NotReadableError')); } }, 7000);
+      G.open.set(track, { w, id, lap: () => LAP.stream && LAP.stream.getVideoTracks()[0] === track });
+      w.onerror = e => { console.warn('usb camera', e.message); if (!ok) { clearTimeout(late); shut(); no(new DOMException('The USB camera picture could not be opened', 'NotReadableError')); } };
+      w.onmessage = e => { const m = e.data;
+        if (m.type === 'bitmap') { if (ink.canvas.width !== m.b.width || ink.canvas.height !== m.b.height) { ink.canvas.width = m.b.width; ink.canvas.height = m.b.height; } ink.transferFromImageBitmap(m.b); }
+        else if (m.type === 'live') { size.w = m.w; size.h = m.h; if (!ok) { ok = true; clearTimeout(late); yes(new MediaStream([track])); } else if (started && stream && stream.getVideoTracks()[0] === track) toast('Camera’s back'); }
+        else if (m.type === 'lost') { if (started && stream && stream.getVideoTracks()[0] === track) toast('The USB camera stopped. Check its cable.'); }
+        else if (m.type === 'lag') { if (!stream || stream.getVideoTracks()[0] === track) G.lag = m.lag + 1000/Math.max(15, want.fps); }        // plus the time the camera itself needs for one picture
+      };
+      w.postMessage({ type: 'open', url: `${T.base}/stream?cam=${encodeURIComponent(id.slice(PRE.length))}&w=${want.w}&h=${want.h}&fps=${want.fps}`, secret: G.secret, out }, out ? [out] : []);
+      if (document.visibilityState === 'hidden') w.postMessage({ type: 'pause' });
+    });
+  }
+  const wanted = c => { const v = c && c.video, d = v && v.deviceId, x = d && (d.exact || d.ideal || d); const id = Array.isArray(x) ? x[0] : x; return is(id) ? id : ''; };
+
+  /* ---- the start page: a card, only for people who have the app ---- */
+  function card() {
+    const b = $('#usbBtn'), t = {
+      on: G.cams.length ? [`USB camera ready ✓`, esc(G.cams.map(d => d.label.replace(/\s*\([0-9a-f]{4}:[0-9a-f]{4}\)/i, '')).join(' and ')) + '. oVision uses it by itself.'] : ['Plug in your USB camera', 'The USB Cam app is on and waiting for it.'],
+      looking: ['Turn on your USB camera', 'Tap to wake the USB Cam app. If Chrome asks to reach apps on this device, tap Allow.'],
+      blocked: ['Chrome is keeping the USB camera out', 'Tap the icon left of the web address, open Permissions, and allow apps on this device. Then reload.'],
+      stranger: ['Connect your USB camera again', 'Open the USB Cam app and tap Open oVision.'] }[G.state];
+    b.hidden = !t; if (t) b.innerHTML = `<b>🔌 ${t[0]}</b><span>${t[1]}</span>`;
+  }
+  const wake = () => { if (G.state === 'looking' || G.state === 'stranger') location.href = 'intent://open#Intent;scheme=ovisioncam;package=com.oddlyinc.usbcam;end'; };
+  function boot() {
+    if (!real || INSIDE) return;
+    md.enumerateDevices = async () => { const l = await real.list(); return G.cams.length ? [...l, ...G.cams] : l; };
+    md.getUserMedia = async c => { const id = wanted(c); return id ? openStream(id, c.video) : real.get(c); };
+    readSecret(); connect(); card(); $('#usbBtn').onclick = wake;
+    addEventListener('hashchange', () => { if (readSecret()) { if (G.ws) G.ws.close(); else { G.tries = 0; connect(); } } });
+    document.addEventListener('visibilitychange', () => { const on = document.visibilityState === 'visible'; for (const x of G.open.values()) x.w.postMessage({ type: on ? 'resume' : 'pause' }); if (on) { G.tries = 0; connect(); } });
+  }
+  return { boot, first, is, arrive, wake, G, T, get paired() { return !!G.secret; }, lagOf: v => { const s = v && v.srcObject, t = s && s.getVideoTracks && s.getVideoTracks()[0]; return t && G.open.has(t) ? G.lag : 0; } };
+})();
+
 /* ================= camera ================= */
-let stream = null, cams = [];
+let stream = null, cams = [], noCam = false, booted = false;   // booted: the first try at opening a camera is over
 const label = d => (d && d.label) || 'Camera';
 async function openCam(deviceId) {
   if (CAM.rec) stopRecording();
@@ -13971,6 +14072,9 @@ async function openCam(deviceId) {
   if (typeof TRK !== 'undefined' && TRK.T.worker) TRK.restart();
 }
 async function pickCamera() {
+  const usb = USBCAM.paired && !S.usbOff && await USBCAM.first(3000);
+  if (usb) try { await openCam(usb.deviceId); S.mirror = false; save(); cams = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput'); return; } catch (e) { console.warn(e); toast('The USB camera isn’t sending a picture'); }
+  else if (USBCAM.paired && !S.usbOff) toast(USBCAM.G.state === 'on' ? 'Plug in your USB camera. It starts by itself.' : 'The USB Cam app is off. Open it, then come back.');
   await openCam(S.camId || null).catch(() => openCam(null));
   cams = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
   const ext = cams.find(d => /usb|external|uvc|webcam|elp/i.test(d.label)) || cams.find(d => d.label && !/front|back|rear|facing/i.test(d.label));
@@ -13980,7 +14084,7 @@ async function nextCamera() {
   cams = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
   if (cams.length < 2) { toast('Only one camera found'); return; }
   const i = cams.findIndex(d => d.deviceId === S.camId), nx = cams[(i + 1) % cams.length];
-  try { await openCam(nx.deviceId); S.mirror = /front|user/i.test(nx.label); localStorage.setItem('ovision-cam-chosen', '1'); save(); syncSettings(); fit(); toast(label(nx)); ensureLap(true); }
+  try { await openCam(nx.deviceId); S.mirror = /front|user/i.test(nx.label) && !USBCAM.is(nx.deviceId); S.usbOff = USBCAM.paired && !USBCAM.is(nx.deviceId); localStorage.setItem('ovision-cam-chosen', '1'); save(); syncSettings(); fit(); toast(label(nx)); ensureLap(true); }
   catch (e) { toast('That camera would not open'); console.warn(e); }
 }
 
@@ -15464,8 +15568,8 @@ async function start(mode) {
   const t0 = performance.now(); say(0);
   const hp = loadHands().then(() => toast('Hand tracking ready. Pinch to select.')).catch(e => { console.warn(e); handsFailed = true; toast('Hand tracking unavailable. Controller, keys and touch still work.'); });
   await new Promise(r => setTimeout(r, 700)); say(1);
-  try { await pickCamera(); } catch (e) { console.warn(e); toast('No camera found. Environments still work.'); if (S.env === 'reality') { S.env = 'void'; syncSettings(); } }
-  ensureLap(true).catch(e => console.warn(e));
+  try { await pickCamera(); } catch (e) { console.warn(e); noCam = true; toast('No camera found. Environments still work.'); if (S.env === 'reality') { S.env = 'void'; syncSettings(); } }
+  booted = true; USBCAM.arrive(); ensureLap(true).catch(e => console.warn(e));
   say(2); setTimeout(() => layout(), 50);
   await loadMedia(); MUS.load();
   await new Promise(r => setTimeout(r, 300)); say(3);
@@ -15493,7 +15597,7 @@ const HW = (() => {
   const STEPS = ['Cameras', 'Level & aim', 'Lens', 'You', 'Install'];
   const LENSES = [[118, 'ELP 120° low-distortion board', 'Your front camera (HFOV about 118°)'], [100, 'Wide webcam', 'About 100°'], [78, 'Standard webcam', 'About 78°'], [62, 'Phone or narrow camera', 'About 62°']];
   const box = () => document.getElementById('hw');
-  const isExt = d => /usb|external|uvc|webcam|elp/i.test(d.label) || (d.label && !/front|back|rear|facing/i.test(d.label));
+  const isExt = d => USBCAM.is(d.deviceId) || /usb|external|uvc|webcam|elp/i.test(d.label) || (d.label && !/front|back|rear|facing/i.test(d.label));
   const nice = d => (d.label || 'Camera').replace(/\s*\([0-9a-f]{4}:[0-9a-f]{4}\)/i, '') + (isExt(d) ? '' : ' (built into the phone)');
   let pref = {}; try { pref = JSON.parse(localStorage.getItem('dino') || '{}'); } catch {}
 
@@ -15563,7 +15667,7 @@ const HW = (() => {
   function applyAlign() { const v = box().querySelector('video[data-align]'); if (v) v.style.transform = `translate(${S.camDX*100}%,${S.camDY*100}%) rotate(${S.camRoll}deg)`; }
   function stopUnused() { const keep = H.step === 0 ? H.cams.map(d => d.deviceId) : H.step === 1 ? [H.front] : []; for (const [id, s] of Object.entries(H.streams)) if (!keep.includes(id)) { s.getTracks().forEach(t => t.stop()); delete H.streams[id]; } }
   function finishCams() {
-    if (H.front) { S.camId = H.front; localStorage.setItem('ovision-cam-chosen', '1'); S.mirror = false; }
+    if (H.front) { S.camId = H.front; S.usbOff = USBCAM.paired && !USBCAM.is(H.front); localStorage.setItem('ovision-cam-chosen', '1'); S.mirror = false; }
     S.lapId = H.lap || ''; save();
   }
   async function onClick(ev) {
@@ -15930,7 +16034,7 @@ const WEL = (() => {
       body: `<div class="wrow">${I.cam}<div><b>Camera</b><small>Shows you the room and sees your hands.</small></div></div><div class="wrow">${I.mic}<div><b>Microphone</b><small>For talking to oSiri and dictating notes.</small></div></div>`, links: [['nocam', 'Not now']] });
     if (C.state === 'blocked') return page({ h: 'The camera is switched off', p: 'Tap the icon to the left of the web address, open <b>Permissions</b>, and turn on <b>Camera</b>. Then try again.', body: `<div class="wrow">${I.cam}<div><b>Camera</b><small>Blocked in Chrome for this site.</small></div></div>`, go: 'Try again', goAct: 'allow', links: [['nocam', 'Go on without it']] });
     if (C.state === 'look') return page({ h: 'Looking for your camera', body: '<div class="wwait"><i></i><i></i><i></i></div>' });
-    if (C.state === 'none') return page({ h: 'Plug in your camera', p: 'oVision spots it by itself. There’s nothing to choose.', body: PLUG + '<div class="wwait"><i></i><i></i><i></i></div>', links: [...(C.back ? [['own', 'Use this phone’s camera']] : []), later] });
+    if (C.state === 'none') return page({ h: 'Plug in your camera', p: 'oVision spots it by itself. There’s nothing to choose.', body: PLUG + '<div class="wwait"><i></i><i></i><i></i></div>', links: [...(USBCAM.paired && USBCAM.G.state !== 'on' ? [['usbcam', 'Turn on the USB Cam app']] : []), ...(C.back ? [['own', 'Use this phone’s camera']] : []), later] });
     if (C.state === 'two') return page({ h: 'Which one looks ahead?', p: 'Tap the view from the front of your headset. The other one watches your lap.', body: `<div class="wcams">${C.list.filter(HW.isExt).slice(0, 2).map(d => `<button class="wcam" data-w="cam:${d.deviceId}"><video muted playsinline autoplay data-c="${d.deviceId}"></video><span>${esc(HW.nice(d))}</span></button>`).join('')}</div>`, links: [['nocam', 'Not now']] });
     return page({ h: lap ? 'Both cameras are ready' : 'Found your camera', p: lap ? 'Rest a hand in your lap. If the small picture is upside down, flip it.' : 'This is what you’ll see through the headset.', go: 'Continue', goAct: 'camok',
       body: `<div class="wcams ${lap ? 'duo' : ''}"><div class="wcam"><video muted playsinline autoplay data-c="${C.front}"></video>${OK}<span>${esc(front ? HW.nice(front) : '')}</span></div>${lap ? `<div class="wcam ${S.lapFlip ? 'up' : ''}"><video muted playsinline autoplay data-c="${C.lap}"></video><span>Lap</span></div>` : ''}</div><p class="wmsg" id="wMsg" role="status"></p>`,
@@ -15975,8 +16079,8 @@ const WEL = (() => {
   }
   function camSave() {
     const d = C.list.find(x => x.deviceId === C.front); if (!d) return;
-    if (S.camId !== C.front && /elp|32e4:/i.test(d.label) && S.camFov === DEF.camFov) S.camFov = 118;       // a head start for the lens this headset was made with; the headset measures the real one by itself
-    S.camId = C.front; S.lapId = C.lap || ''; S.mirror = false; localStorage.setItem('ovision-cam-chosen', '1'); save(); fit();
+    if (S.camId !== C.front && !USBCAM.is(C.front) && /elp|32e4:/i.test(d.label) && S.camFov === DEF.camFov) S.camFov = 118;       // a head start for the lens this headset was made with; the headset measures the real one by itself
+    S.camId = C.front; S.usbOff = USBCAM.paired && !USBCAM.is(C.front); S.lapId = C.lap || ''; S.mirror = false; localStorage.setItem('ovision-cam-chosen', '1'); save(); fit();
   }
 
   /* ---------- presses ---------- */
@@ -16005,6 +16109,7 @@ const WEL = (() => {
       case 'inside': close(); return start('stereo');
       case 'allow': return allow();
       case 'cam': C.front = x; C.lap = (C.list.filter(HW.isExt).find(d => d.deviceId !== x) || {}).deviceId || ''; C.state = 'found'; chime(); return render();
+      case 'usbcam': return USBCAM.wake();
       case 'own': C.own = true; C.front = C.back.deviceId; C.lap = ''; C.state = 'found'; return render();
       case 'replug': C.own = false; C.front = ''; C.sig = ''; return look();
       case 'swap': [C.front, C.lap] = [C.lap, C.front]; return render('still');
@@ -16051,11 +16156,11 @@ addEventListener('appinstalled', () => { $('#installBtn').hidden = true; toast('
 $('#installBtn').onclick = async () => { if (!installEvt) return; installEvt.prompt(); try { await installEvt.userChoice; } catch {} installEvt = null; $('#installBtn').hidden = true; };
 $('#goHand').onclick = () => start('mono');
 if (!window.isSecureContext) $('#setupErr').textContent = 'This page needs https:// (or localhost) for the camera to work.';
-layout(); syncSettings(); WEL.boot();
+USBCAM.boot(); layout(); syncSettings(); WEL.boot();
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { stopDictation(); if (CAM.rec) stopRecording(); } });
 
 /* test hooks */
-window.__ov = { WEL, HELLO, DESK, PILOT, FILES, UP, S, MUS, aimNow: () => computeAim(), TRC, BRAINS, PHONE, SN, FK, TR, FM, openWin, closeWin, WEB, SIRI, LLM, SND, VOICE, GES, CUBE, EGG, GS, UAPP, CC, BTD, CUBECORE, PYRACORE, LENS, UP, MUS, HW, SU, FOCUS, DRAW, BUILD, get handSrcs() { return handSrcs; }, qRot, WAR, DINO, EL, BP, TRK, ESC, RD, PET, SS, GES, DD, ST, TH, get LAP() { return LAP; }, get lapSrc() { return lapSrc; }, get stream() { return stream; }, MC, zlist, head, WIN, S, eyes, act0, pz, LK, CAM, V, NT, GL, setOrient: (a, b, g) => onOrient({ alpha: a, beta: b, gamma: g }), hands: processHands, recenter, act, showHome, showLock, lockTry: p => { LK.path = p.slice(); return submitPattern(); }, USERS,
+window.__ov = { USBCAM, WEL, HELLO, DESK, PILOT, FILES, UP, S, MUS, aimNow: () => computeAim(), TRC, BRAINS, PHONE, SN, FK, TR, FM, openWin, closeWin, WEB, SIRI, LLM, SND, VOICE, GES, CUBE, EGG, GS, UAPP, CC, BTD, CUBECORE, PYRACORE, LENS, UP, MUS, HW, SU, FOCUS, DRAW, BUILD, get handSrcs() { return handSrcs; }, qRot, WAR, DINO, EL, BP, TRK, ESC, RD, PET, SS, GES, DD, ST, TH, get LAP() { return LAP; }, get lapSrc() { return lapSrc; }, get stream() { return stream; }, MC, zlist, head, WIN, S, eyes, act0, pz, LK, CAM, V, NT, GL, setOrient: (a, b, g) => onOrient({ alpha: a, beta: b, gamma: g }), hands: processHands, recenter, act, showHome, showLock, lockTry: p => { LK.path = p.slice(); return submitPattern(); }, USERS,
   get media() { return media; }, get notes() { return notes; }, get noteSel() { return noteSel; },
   get hover() { return hovKey; }, get aim() { return { by: aim.by, key: aim.el && aim.el.dataset.k }; }, state: () => ({ count, playing, zoom: S.zoom, env: S.env, locked: locked(), lockMode: LK.mode }) };
 }
