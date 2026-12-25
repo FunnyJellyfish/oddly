@@ -6,7 +6,7 @@
      a wallet or glasses, which the quick finder doesn't know. A one-time download of about 150-300 MB, slower.
    In:  { type: 'init', kind: 'quick', mpUrl, wasm, model }
         { type: 'init', kind: 'deep', tfUrl, model, warm }   warm: false skips the first practice look (a download only)
-        { type: 'query', coco }        what the quick finder looks for (one of its 80 names)
+        { type: 'query', coco }        what the quick finder looks for (one of its 80 names, or a list of them)
         { type: 'query', prompts }     what the deep finder looks for ("a photo of keys", …)
         { type: 'frame', kind, bmp, id, t }   id: the frame's number, sent back with its answer
    Out: { type: 'ready', kind, delegate }   { type: 'fail', kind, error }   { type: 'progress', kind, p, mb, got }
@@ -51,10 +51,11 @@ async function initQuick(m) {
 }
 async function runQuick(bmp) {
   if (!Q.det || !Q.coco) return [];
-  if (Q.applied !== Q.coco) { await Q.det.setOptions({ categoryAllowlist: [Q.coco] }); Q.applied = Q.coco; }
+  const names = [].concat(Q.coco);
+  if (Q.applied !== Q.coco) { await Q.det.setOptions({ categoryAllowlist: names }); Q.applied = Q.coco; }
   const W = bmp.width, H = bmp.height, r = Q.det.detect(bmp), out = [];
   for (const d of (r && r.detections) || []) {
-    const c = (d.categories || []).find(x => x.categoryName === Q.coco); if (!c) continue;
+    const c = (d.categories || []).find(x => names.includes(x.categoryName)); if (!c) continue;
     const b = d.boundingBox; out.push([b.originX/W, b.originY/H, (b.originX + b.width)/W, (b.originY + b.height)/H, c.score]);
   }
   return nms(out.filter(sane));
