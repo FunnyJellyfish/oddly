@@ -246,7 +246,7 @@ body.gl .win{background:transparent;box-shadow:0 28px 60px rgba(0,0,0,.28)}
 .lockbtns{display:flex;justify-content:center;gap:10px;margin-top:8px;min-height:48px}
 
 
-/* ---------- Moneycraft ---------- */
+/* ---------- Coinquake ---------- */
 .mctut{width:500px;padding:18px 22px;text-align:left}
 .eye canvas.ar{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
 
@@ -630,7 +630,7 @@ body.mctut.mcplay .ghud{display:none}
 .mcw{width:560px;padding:26px 28px;text-align:center;font-family:var(--body)}
 .mcw .pix,.mcbar .pix{font-family:"Press Start 2P",var(--mono)}
 .mclogo{font:28px/1.25 "Press Start 2P",var(--mono);letter-spacing:1px;color:#ffd54a;text-shadow:3px 3px 0 #7a3b00,6px 6px 0 rgba(0,0,0,.35);margin:6px 0 4px}
-.mclogo span{color:#ff4d6a}
+.mclogo span{color:#ff7a3a}
 .mcw .tag{font:500 12px var(--mono);color:var(--dim);margin-bottom:14px}
 .mcw p{color:rgba(255,255,255,.88);font-size:16px;margin:10px auto 0;max-width:470px;text-align:left}
 .mcw .btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
@@ -646,9 +646,6 @@ body.mctut.mcplay .ghud{display:none}
 .mcitem b{font-weight:600}.mcitem small{display:block;color:var(--dim);font-size:13px}
 .mcitem .btnp{height:42px;min-width:0;padding:0 14px;font-size:14px}
 .mcitem .btnp.no{opacity:.4}
-.mcpad{display:grid;grid-template-columns:repeat(3,64px);gap:8px;justify-content:center;margin-top:12px}
-.mcpad .btnp{min-width:0;height:56px;padding:0;font:16px "Press Start 2P",var(--mono)}
-.mccode{font:14px "Press Start 2P",var(--mono);min-height:22px;margin-top:10px;color:#ffd54a}
 .mcbar{width:560px;padding:14px 18px}
 .mcrow{display:flex;align-items:center;gap:10px}
 .mcrow+.mcrow{margin-top:10px}
@@ -656,14 +653,15 @@ body.mctut.mcplay .ghud{display:none}
 .mcstat{display:flex;align-items:center;gap:6px;font:14px "Press Start 2P",var(--mono)}
 .mcstat i{width:18px;height:18px;display:inline-block}
 .mcstat i.cn{background:#ffd54a;border-radius:50%;box-shadow:inset -3px -3px 0 #c08a00}
-.mcstat i.rb{background:#ff2e55;transform:rotate(45deg) scale(.8);box-shadow:inset -3px -3px 0 #a0002a}
+.mcstat i.hs{background:#8ff5f0;clip-path:polygon(50% 0,92% 34%,74% 100%,26% 100%,8% 34%);box-shadow:inset -5px -4px 0 #38aebb}
 .mcitems .it{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.1);border-radius:12px;padding:6px 10px;font-size:14px;margin-right:6px}
 .mcbar .btnp{height:40px;padding:0 14px;font-size:14px}
 .mcprice{font:500 11px var(--mono);color:var(--dim);margin-top:8px;text-align:center}
 .ghud{position:absolute;left:0;right:0;top:6%;text-align:center;pointer-events:none;display:none;z-index:2}
 body.mcplay .ghud{display:block}
 .ghud .gt{display:inline-block;font:clamp(14px,4.6vh,22px) "Press Start 2P",var(--mono);background:rgba(0,0,0,.45);padding:8px 12px;border-radius:10px;text-shadow:2px 2px 0 #000}
-.ghud .gt.low{color:#ff5a6e;animation:blink 1s infinite}
+.ghud .gt{font-size:clamp(10px,3.2vh,16px)}.ghud .gt .qb{display:inline-block;vertical-align:middle;width:7em;height:.8em;margin:-.2em .7em 0;border:2px solid #fff;background:rgba(0,0,0,.4);overflow:hidden}.ghud .gt .qb b{display:block;height:100%;width:0;background:linear-gradient(90deg,#2ee9a5,#ffd54a 3.5em,#ff5a2e 7em) 0 0/7em 100% no-repeat}
+.ghud .gt.low{color:#ff7a5a;animation:blink 1s infinite}
 .ghud .go{margin-top:6px;font:600 clamp(10px,3.2vh,14px) var(--body);text-shadow:0 1px 3px #000;display:flex;align-items:center;justify-content:center;gap:8px}
 .ghud .arr{display:inline-block;width:18px;height:18px;transition:transform .1s}
 .gdmg{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 80px 30px rgba(255,0,40,.0);transition:box-shadow .25s;z-index:2}
@@ -1148,7 +1146,7 @@ body.mcplay .ghud{display:block}
   const REG = 'ov-users';
   const SHARED = /^(ov-users|ollm|ovision-hw-done|ovision-cam-chosen|ovision-autovr|ovision-finder|ovision-brains)$/;
   // the first user's keys have no prefix, and other pages on this website share the storage: only oVision's own get wiped
-  const MINE = /^(ovision|otheater|oweb-|osiri|ovapp:|opet|states-tut|escape-best|rd-|dino$|bp-|war-vr|focus$|airdraw|build-|ocube|egghop|gesture-says|couchcannon|balloonstd|moneycraft-|otranslate|ovwar:|friendmasks|stickynotes$|findkeys|talkrecap$)/;
+  const MINE = /^(ovision|otheater|oweb-|osiri|ovapp:|opet|states-tut|escape-best|rd-|dino$|bp-|war-vr|focus$|airdraw|build-|ocube|egghop|gesture-says|couchcannon|balloonstd|coinquake-|moneycraft-|otranslate|ovwar:|friendmasks|stickynotes$|findkeys|talkrecap$)/;
   const DBS = ['ovision', 'otheater', 'omusic', 'ofiles'];
   const rget = k => { try { return raw.get.call(ls, k); } catch { return null; } };
   const rset = (k, v) => { try { raw.set.call(ls, k, v); } catch {} };
@@ -1494,7 +1492,7 @@ function recenter(show = true) {
 const EYE_HTML = `<video class="cam" playsinline muted autoplay></video><canvas class="env2d"></canvas><canvas class="ar"></canvas>
 <div class="vp"></div><canvas class="hand"></canvas><div class="ret"></div><div class="vptr"></div><div class="pptr"></div><div class="pedge"><b></b></div><div class="vmic" data-on="vlisten"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div>
 <div class="estats" data-b="stats"></div><div class="etoast" data-b="toast"></div>
-<div class="gdmg" data-on="gdmg"></div><div class="ghud"><div class="gt" data-b="mct" data-on="mclow">4:00</div><div class="go"><svg class="arr" viewBox="0 0 20 20" data-arrow><path d="M10 2l7 14-7-4-7 4z" fill="#ffd54a"/></svg><span data-b="mco"></span></div></div>
+<div class="gdmg" data-on="gdmg"></div><div class="ghud"><div class="gt" data-on="mclow"><span>QUAKE</span><i class="qb"><b data-qbar></b></i><span data-b="mct">0%</span></div><div class="go"><svg class="arr" viewBox="0 0 20 20" data-arrow><path d="M10 2l7 14-7-4-7 4z" fill="#ffd54a"/></svg><span data-b="mco"></span></div></div>
 <div class="boot"><div class="in"><svg viewBox="0 0 1024 1024">${LOGO_G}</svg>
 <div class="wm">oVision UnPro</div><div class="by">by Oddly, Inc.</div><div class="prog"><i data-fill="bootbar"></i></div><div class="line" data-b="bootline"></div></div></div>`;
 const eyes = [0, 1].map(i => {
@@ -1719,7 +1717,7 @@ const ICON = {
   cal: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>',
   settings: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>',
   about: `<svg viewBox="0 0 1024 1024"><g fill="none" stroke-linecap="round" stroke-width="70"><path stroke="#fff" d="M225 435A297 297 0 0 1 799 435M799 589A297 297 0 0 1 225 589"/><path stroke="#2ee9a5" d="M450 361A222 190 0 0 0 450 662M574 361A222 190 0 0 1 574 662"/></g></svg>`,
-  moneycraft: '<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#7a4f26" d="M3 12h2v2H3zM5 10h2v2H5zM7 8h2v2H7z"/><path fill="#c9ced6" d="M8 2h4v2h2v4h-2V6h-2V4H8z"/><path fill="#ff2e55" d="M2 2h3v3H2z"/><path fill="#ffd54a" d="M11 10h3v3h-3z"/></svg>',
+  coinquake: '<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#4a3f4c" d="M5 7h6v2h1v2h1v2h1v2H2v-2h1v-2h1V9h1z"/><path fill="#ff8a2e" d="M6 7h4v1H9v3H8V9H7V8H6zM5 11h1v2H5zM11 12h1v2h-1z"/><path fill="#ffd54a" d="M6 1h4v1h1v3h-1v1H6V5H5V2h1z"/><path fill="#c08a00" d="M7 2h2v1H8v1h1v1H7z"/><path fill="#fff" d="M2 5h1v2H2zM13 5h1v2h-1zM0 8h1v2H0zM15 8h1v2h-1z"/></svg>',
   escape: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v3M21 12v2"/></svg>',
   btd: '<svg viewBox="0 0 24 24"><path d="M12 15.5v4.5" stroke="#fff" stroke-width="1.4" fill="none" stroke-linecap="round"/><ellipse cx="12" cy="9" rx="5.6" ry="6.6" fill="#fff"/><path d="M10.6 15.4h2.8l-1.4 1.6z" fill="#fff"/><ellipse cx="10" cy="6.6" rx="1.5" ry="2.2" fill="#e53935" opacity=".55"/><path d="M3 21h18" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".7"/></svg>',
   cannon: '<svg viewBox="0 0 24 24" fill="#fff"><path d="M3.6 13.4l11.6-6.7 2.3 4-11.6 6.7z"/><circle cx="8" cy="17" r="3.6"/><circle cx="8" cy="17" r="1.3" fill="#ff5e7e"/><path d="M18.8 4.4c1.6.3 2.5 1.3 2.3 2.6M19.8 2.2c2.5.5 3.8 2.2 3.4 4.3" stroke="#fff" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg>',
@@ -1760,7 +1758,7 @@ const APPS = [['desk', 'Desk', 'linear-gradient(135deg,#c08a55,#6a4529)'], ['cam
   ['notes', 'oNotes', 'linear-gradient(135deg,#ffd25a,#f7a400)'], ['clock', 'Clock', 'linear-gradient(135deg,#4a4a5e,#16161f)'],
   ['music', 'oMusic', 'linear-gradient(135deg,#ff6b7a,#d41a52)'], ['envs', 'Environments', 'linear-gradient(135deg,#5ad1ff,#2f6bff)'],
   ['cal', 'Calibrate', 'linear-gradient(135deg,#9b7bff,#5a2fe0)'], ['settings', 'Settings', 'linear-gradient(135deg,#9aa0ab,#5d636e)'],
-  ['about', 'About', 'linear-gradient(135deg,#2a2b48,#1b1c2e)'], ['moneycraft', 'Moneycraft', 'linear-gradient(135deg,#6fd34a,#2d8a2a)'],
+  ['about', 'About', 'linear-gradient(135deg,#2a2b48,#1b1c2e)'], ['coinquake', 'Coinquake', 'linear-gradient(135deg,#ffb03a,#b5301f 60%,#4b1d4f)'],
   ['defender', 'Desk Defender', 'linear-gradient(135deg,#ff5a6e,#7b1fa2)'], ['states', 'States', 'linear-gradient(135deg,#3fa9ff,#1d4fb8)'], ['theater', 'oTheater', 'linear-gradient(135deg,#ff9f43,#c0392b)'], ['web', 'oWeb', 'linear-gradient(135deg,#29c5f6,#2a5bd7)'], ['siri', 'oSiri', '#110d2f'], ['users', 'Users', 'linear-gradient(135deg,#2ee9a5,#1b8f9e)'],['solar', 'Solar System', 'linear-gradient(135deg,#1b2a6b,#6a3fbf)'], ['pet', 'oPet', 'linear-gradient(135deg,#ffb347,#ff5e7e)'], ['escape', 'Escape', 'linear-gradient(135deg,#2c3e50,#8e44ad)'], ['destroyer', 'Room Destroyer', 'linear-gradient(135deg,#ff512f,#3a1c71)'], ['dino', 'Dinosaurs', 'linear-gradient(135deg,#7bc043,#2e6b30)'], ['elements', 'Element Wall', 'linear-gradient(135deg,#26c6da,#3949ab)'], ['beat', 'Beat Pinch', 'linear-gradient(135deg,#ff3cac,#2b86c5)'], ['war', 'Iron Meridian', 'linear-gradient(135deg,#5b6b3a,#1d2416)'], ['build', 'Build Mode', 'linear-gradient(135deg,#f7971e,#c0392b)'], ['draw', 'Air Draw', 'linear-gradient(135deg,#8e2de2,#4a00e0)'], ['focus', 'Focus Room', 'linear-gradient(135deg,#3a7bd5,#1c3a5e)'], ['pilot', 'oSiri Parachute Failure', 'linear-gradient(135deg,#a9ffe2,#2ee9a5 45%,#14706a)'], ['upload', 'Upload', 'linear-gradient(135deg,#34d1bf,#1b7f9e)'], ['cube', 'oCube', 'linear-gradient(135deg,#ff7a14,#d8202c 55%,#1f62dc)'], ['egg', 'Egg Hop', 'linear-gradient(135deg,#ffd54a,#ff8a00)'], ['gsays', 'Gesture Says', 'linear-gradient(135deg,#2ee9a5,#7b4fff)'], ['transl', 'Translate', 'linear-gradient(135deg,#29c5f6,#7b4fff)'], ['fmask', 'Friend Masks', 'linear-gradient(135deg,#ffb347,#7b4fff)'], ['sticky', 'Sticky Notes', 'linear-gradient(135deg,#ffe066,#ff6fa3)'], ['cannon', 'Couch Cannon', 'linear-gradient(135deg,#ffd54a,#ff5e7e 60%,#7b4fff)'], ['btd', 'Balloons TD', 'linear-gradient(135deg,#ff6b6b,#e53935 55%,#2d8cff)'], ['fkeys', 'Find My Keys', 'linear-gradient(135deg,#35e06f,#ffd54a 55%,#ff4d5e)'], ['recap', 'Talk Recap', 'linear-gradient(135deg,#ff6fa3,#7b4fff 60%,#29c5f6)']];
 const ENVS = [['reality', 'Reality', 'Your room, live', 'linear-gradient(135deg,#30344a,#0d0e16)'],
   ['dusk', 'Dusk', 'Santa Barbara coast', 'linear-gradient(180deg,#3b2a6b,#ff7a59 70%,#1d3f7a 71%)'],
@@ -12178,10 +12176,10 @@ const DESK = (() => {
   const DW = 980, DH = 480, DIST = 760, TILT = -21*D2R, KEY = 'ovision-desk';
   const OWN = new Set(['dpilot', 'dspot', 'dheld']);
   // these have the whole view, or put things in the room themselves: they open the way they always did
-  const FULL = new Set(['moneycraft', 'defender', 'escape', 'destroyer', 'beat', 'war', 'build', 'cannon', 'btd']);
+  const FULL = new Set(['coinquake', 'defender', 'escape', 'destroyer', 'beat', 'war', 'build', 'cannon', 'btd']);
   const ROOM = new Set(['solar', 'dino', 'elements', 'elinfo', 'draw', 'cube', 'transl', 'fmask', 'fkeys', 'sticky', 'pet', 'focus', 'cal', 'recap', 'egg', 'gsays']);
   const P = { pos: {}, use: {}, seen: false };
-  try { const s = JSON.parse(localStorage.getItem(KEY) || '{}'); for (const x of ['pos', 'use']) if (s[x] && typeof s[x] === 'object') P[x] = s[x]; P.seen = !!s.room; } catch {}
+  try { const s = JSON.parse(localStorage.getItem(KEY) || '{}'); for (const x of ['pos', 'use']) if (s[x] && typeof s[x] === 'object') P[x] = s[x]; P.seen = !!s.room; if (P.use.moneycraft) { P.use.coinquake = P.use.coinquake || P.use.moneycraft; delete P.use.moneycraft; } } catch {}
   const store = () => { if (INSIDE) return; try { localStorage.setItem(KEY, JSON.stringify({ pos: P.pos, use: P.use, room: P.seen })); } catch {} };
   const G = { tab: 'all', page: 0, open: null, held: null, newT: Infinity, sig: '', t: 0, movies: [], mouse: { on: false, x: 0, y: 0, t: 0 } };
   const HELP = ['dhelp', 'Getting started', 'linear-gradient(135deg,#7b4fff,#2ee9a5)', '<span class="uemo">👋</span>'];
@@ -12571,7 +12569,7 @@ const WIN = {
     <div class="pgrid3" ${k('lockgrid')} data-lockgrid><svg class="lines" viewBox="0 0 300 300" data-b="locklines"></svg>${PDOTS}</div>
     <div class="lockbtns" data-b="lockbtns"></div></div>` },
 };
-/* ---------- Moneycraft windows ---------- */
+/* ---------- Coinquake windows ---------- */
 const HEART = c => `<svg viewBox="0 0 16 14" width="22" height="20"><path fill="${c}" d="M2 0h4v2h4V0h4v2h2v6h-2v2h-2v2h-2v2H6v-2H4v-2H2V8H0V2h2z"/></svg>`;
 Object.assign(WIN, {
   mcmenu: { html: () => `<div class="win mcw"><div data-b="mcmenu"></div></div>` },
@@ -12691,10 +12689,11 @@ Object.assign(WIN, {
   mcbar: { html: () => `<div class="win mcbar">
     <div class="mcrow"><span data-b="mchearts"></span><span class="mcsp"></span>
       <span class="mcstat"><i class="cn"></i><b data-b="mccoins">0</b></span>
-      <span class="mcstat"><i class="rb"></i><b data-b="mcrubies">0</b></span></div>
+      <span class="mcstat"><i class="hs"></i><b data-b="mcstones">0</b></span></div>
     <div class="mcrow mcitems"><span data-b="mcitems"></span><span class="mcsp"></span>
-      <div class="btnp hit" ${k('mc:eat', 'data-act="mc:eat"')}><span data-b="mceat">Eat bread</span></div>
       <div class="btnp hit" ${k('mc:pause', 'data-act="mc:pause"')}>Menu</div></div>
+    <div class="mcrow"><div class="btnp hit pri" ${k('mc:calm', 'data-act="mc:calm"')}><span data-b="mccalm">Calm the quake</span></div><span class="mcsp"></span>
+      <div class="btnp hit" ${k('mc:eat', 'data-act="mc:eat"')}><span data-b="mceat">Eat fish bun</span></div></div>
     <div class="mcprice" data-b="mcinfl"></div></div>` },
 });
 for (const [id, w] of Object.entries(WIN)) {
@@ -12746,7 +12745,7 @@ function placeInFront(w, dPitch = 0) { w.o = head.pos.slice(); w.yaw = head.yaw;
 function openWin(id) {
   if (!locked()) DESK.used(id);
   if (id.startsWith('u:')) { if (!locked()) UAPP.open(id.slice(2)); return; }   // an app you added
-  if (id === 'moneycraft') { if (!locked()) MC.launch(); return; }
+  if (id === 'coinquake') { if (!locked()) MC.launch(); return; }
   if (id === 'defender') { if (!locked()) DD.launch(); return; }
   if (id === 'escape') { if (!locked()) ESC.launch(); return; }
   if (id === 'destroyer') { if (!locked()) RD.launch(); return; }
@@ -13685,14 +13684,12 @@ addEventListener('keydown', e => {
   if (!head.gyro) { const s = .06; if (e.key === 'ArrowLeft') head.lookYaw += s; if (e.key === 'ArrowRight') head.lookYaw -= s; if (e.key === 'ArrowUp') head.lookPitch += s; if (e.key === 'ArrowDown') head.lookPitch -= s; }
 });
 addEventListener('keyup', e => { if (PKEYS.includes(e.key) && btnSrc.pinching) { btnSrc.pinching = false; pinchEnd(btnSrc); } });
-/* game keys: W A S D walk, Esc / P pause, and the classic code */
-const KEYS = new Set(); let kseq = [];
-const KMAP = { ArrowUp: 'U', ArrowDown: 'D', ArrowLeft: 'L', ArrowRight: 'R', b: 'B', B: 'B', a: 'A', A: 'A' };
-function keyAxis() { if (!MC.active) return; MC.inputAxis.y = (KEYS.has('w') ? 1 : 0) - (KEYS.has('s') ? 1 : 0); MC.inputAxis.x = (KEYS.has('d') ? 1 : 0) - (KEYS.has('a') && !KEYS.has('_kon') ? 1 : 0); }
+/* game keys: W A S D walk, Esc / P pause */
+const KEYS = new Set();
+function keyAxis() { if (!MC.active) return; MC.inputAxis.y = (KEYS.has('w') ? 1 : 0) - (KEYS.has('s') ? 1 : 0); MC.inputAxis.x = (KEYS.has('d') ? 1 : 0) - (KEYS.has('a') ? 1 : 0); }
 addEventListener('keydown', e => {
   if (!MC.active) return;
   const kk = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-  if (KMAP[e.key]) { kseq.push(KMAP[e.key]); if (kseq.length > 10) kseq.shift(); if (kseq.join('') === 'UUDDLRLRBA') { kseq = []; MC.konami(); } }
   if (['w', 'a', 's', 'd'].includes(kk)) { KEYS.add(kk); keyAxis(); }
   if (kk === 'Escape' || kk === 'p') MC.act('pause');
 });
@@ -13705,8 +13702,6 @@ function pollPad() {
     const p = [...pads].find(Boolean);
     if (p) { const ax = p.axes || [], dz = v => Math.abs(v) > .25 ? v : 0;
       if (!KEYS.size) { MC.inputAxis.x = dz(ax[0] || 0); MC.inputAxis.y = -dz(ax[1] || 0); }
-      const map = { 12: 'U', 13: 'D', 14: 'L', 15: 'R', 1: 'B', 0: 'A' };
-      for (const [bi, ch] of Object.entries(map)) { const pr = p.buttons[bi] && p.buttons[bi].pressed; if (pr && !padPrev[bi]) { kseq.push(ch); if (kseq.length > 10) kseq.shift(); if (kseq.join('') === 'UUDDLRLRBA') { kseq = []; MC.konami(); } } padPrev[bi] = pr; }
       const st = p.buttons[9] && p.buttons[9].pressed; if (st && !padPrev.st) MC.act('pause'); padPrev.st = st; }
   }
   if (down && !padDown) { Object.assign(btnSrc, { pinching: true, x: E0.w/2, y: E0.h/2 }); pinchStart(btnSrc); }
@@ -14087,21 +14082,23 @@ function drawLapPreview() {
 }
 
 /* =====================================================================
-   MONEYCRAFT — a fan-made tribute game inside oVision UnPro.
-   A small blocky island: a village, a ruby cave, and a volcano guarded by
-   a rock monster. Four minutes to claim the crown. Coins can be printed
-   at the Mint, but every print pushes prices up. Rubies are scarce and
-   keep their value.
+   COINQUAKE — print money, wake a volcano.
+   A small blocky island of puffins sits on a sleeping volcano. The Mint is
+   bolted to the ground, so every batch of coins shakes the island: a ripple
+   runs through the blocks, prices jump, the quake meter climbs and new lava
+   cracks open on the volcano. Hushstones are scarce and hum quietly: spend
+   them, or use one to calm the quake. Calm the Jitterbug, get the winch
+   handle it swallowed, cross the lava and drop the Big Cork in the crater
+   before the meter is full.
    ===================================================================== */
 const MC = (() => {
   const X = 48, Y = 28, Z = 48, SEA = 6;
-  const B = { AIR: 0, GRASS: 1, DIRT: 2, STONE: 3, COBBLE: 4, SAND: 5, LOG: 6, LEAVES: 7, PLANKS: 8, RUBY: 9, LAVA: 10, BASALT: 11, WATER: 12, GOLD: 13, BEDROCK: 14, BRICK: 15, MINT: 16, OBSIDIAN: 17, ROOF: 18, GRAVEL: 19 };
+  const B = { AIR: 0, GRASS: 1, DIRT: 2, STONE: 3, COBBLE: 4, SAND: 5, LOG: 6, LEAVES: 7, PLANKS: 8, HUSH: 9, LAVA: 10, BASALT: 11, WATER: 12, GOLD: 13, BEDROCK: 14, BRICK: 15, MINT: 16, OBSIDIAN: 17, ROOF: 18, GRAVEL: 19 };
   // atlas tiles: [top, side, bottom]
   const TILE = { 1: [0, 1, 2], 2: [2, 2, 2], 3: [3, 3, 3], 4: [4, 4, 4], 5: [5, 5, 5], 6: [7, 6, 7], 7: [8, 8, 8], 8: [9, 9, 9], 9: [10, 10, 10], 10: [11, 11, 11],
     11: [12, 12, 12], 12: [13, 13, 13], 13: [14, 14, 14], 14: [15, 15, 15], 15: [16, 16, 16], 16: [14, 17, 14], 17: [18, 18, 18], 18: [19, 19, 19], 19: [20, 20, 20] };
   const HARD = { 1: 1, 2: 1, 5: 1, 7: 1, 19: 1, 6: 2, 8: 2, 3: 3, 4: 3, 11: 3, 15: 3, 18: 2, 9: 4 };
-  const NAMES = { 1: 'Grass', 2: 'Dirt', 3: 'Stone', 4: 'Cobblestone', 5: 'Sand', 6: 'Log', 7: 'Leaves', 8: 'Planks', 9: 'Ruby ore', 11: 'Basalt', 15: 'Brick', 18: 'Roof', 19: 'Gravel' };
-  const COLOR = { 1: [.36, .66, .25], 2: [.52, .36, .22], 3: [.5, .5, .52], 4: [.45, .45, .47], 5: [.86, .8, .55], 6: [.45, .32, .18], 7: [.24, .52, .2], 8: [.72, .55, .32], 9: [.85, .1, .25], 11: [.25, .22, .24], 15: [.65, .3, .25], 18: [.62, .2, .18], 19: [.55, .52, .5] };
+  const COLOR = { 1: [.36, .66, .25], 2: [.52, .36, .22], 3: [.5, .5, .52], 4: [.45, .45, .47], 5: [.86, .8, .55], 6: [.45, .32, .18], 7: [.24, .52, .2], 8: [.72, .55, .32], 9: [.5, .92, .95], 11: [.25, .22, .24], 15: [.65, .3, .25], 18: [.62, .2, .18], 19: [.55, .52, .5] };
   const world = new Uint8Array(X*Y*Z);
   const idx = (x, y, z) => (y*Z + z)*X + x;
   const inb = (x, y, z) => x >= 0 && x < X && y >= 0 && y < Y && z >= 0 && z < Z;
@@ -14118,12 +14115,12 @@ const MC = (() => {
     return a + (b - a)*xf + (c - a)*zf + (a - b - c + d)*xf*zf; }
 
   // ---------- landmarks ----------
-  const VILLAGE = [19, 27], CAVE = [10, 11], VOLC = [37, 32], MOAT = [6.5, 8.6], VTOP = 15, GROUND = 8;
+  const VILLAGE = [19, 27], HOLLOW = [10, 11], VOLC = [37, 32], MOAT = [6.5, 8.6], RIM = 12, GROUND = 8;
   const SPAWN = [19.5, 9, 30.5];
-  let rubyCount = 0;
+  let stoneCount = 0;
 
   function generate() {
-    world.fill(0); rubyCount = 0;
+    world.fill(0); stoneCount = 0;
     const heights = [];
     for (let z = 0; z < Z; z++) for (let x = 0; x < X; x++) {
       const dx = (x - 24)/22, dz = (z - 24)/22, d = Math.hypot(dx, dz);
@@ -14131,11 +14128,11 @@ const MC = (() => {
       if (d > .78) h = Math.round(h - (d - .78)*22);
       // flatten the village
       if (Math.abs(x - VILLAGE[0]) <= 7 && Math.abs(z - VILLAGE[1]) <= 6) h = GROUND;
-      // the cave hill
-      const cd = Math.hypot(x - CAVE[0], z - CAVE[1]); if (cd < 8) h = Math.max(h, Math.round(GROUND + (8 - cd)*1.0));
+      // the hill around the Hollow
+      const cd = Math.hypot(x - HOLLOW[0], z - HOLLOW[1]); if (cd < 8) h = Math.max(h, Math.round(GROUND + (8 - cd)*1.0));
       // volcano: a 1:1 cone you can walk up, with a lava moat around its foot
       const vd = Math.hypot(x - VOLC[0], z - VOLC[1]);
-      if (vd < MOAT[0]) h = Math.max(GROUND, Math.min(VTOP, Math.round(GROUND + (MOAT[0] - vd))));
+      if (vd < MOAT[0]) h = Math.max(GROUND, Math.min(RIM + 1, Math.round(GROUND + (MOAT[0] - vd))));
       else if (vd < MOAT[1]) h = GROUND - 1;
       else if (vd < MOAT[1] + 2) h = GROUND;
       heights.push(h = Math.max(1, Math.min(Y - 2, h)));
@@ -14148,29 +14145,30 @@ const MC = (() => {
       if (vd >= MOAT[0] && vd < MOAT[1]) set(x, GROUND - 1, z, B.LAVA);
       for (let y = h + 1; y <= SEA; y++) set(x, y, z, B.WATER);
     }
-    // summit: a crater ring with a gold pedestal
-    for (let z = -3; z <= 3; z++) for (let x = -3; x <= 3; x++) { const r = Math.hypot(x, z); if (r < 3.3) { for (let y = VTOP - 1; y < Y; y++) set(VOLC[0] + x, y, VOLC[1] + z, B.AIR); set(VOLC[0] + x, VTOP - 2, VOLC[1] + z, r < 1.5 ? B.GOLD : B.BASALT); } }
+    // summit: a flat rim around an open crater, just big enough for the Big Cork
+    for (let z = -3; z <= 3; z++) for (let x = -3; x <= 3; x++) { const r = Math.hypot(x, z); if (r >= 3.3) continue; for (let y = RIM + 1; y < Y; y++) set(VOLC[0] + x, y, VOLC[1] + z, B.AIR);
+      if (r < 1.5) { set(VOLC[0] + x, RIM, VOLC[1] + z, B.AIR); set(VOLC[0] + x, RIM - 1, VOLC[1] + z, B.LAVA); } else set(VOLC[0] + x, RIM, VOLC[1] + z, B.BASALT); }
     // a few lava streaks on the slope (hazards to step around)
-    for (const [a, len] of [[0.6, 3], [2.4, 2], [4.1, 3]]) for (let i = 0; i < len; i++) { const r = 3.2 + i*1.0, x = Math.round(VOLC[0] + Math.cos(a)*r), z = Math.round(VOLC[1] + Math.sin(a)*r); let y = Y - 1; while (y > 0 && get(x, y, z) === B.AIR) y--; if (get(x, y, z) === B.BASALT || get(x, y, z) === B.STONE) set(x, y, z, B.LAVA); }
-    // cave: a winding tunnel into the hill with a chamber, rubies in the walls
-    const tunnel = [];
-    for (let t = 0; t <= 1; t += .02) { const x = CAVE[0] + 6 - t*8 + Math.sin(t*6)*1.3, z = CAVE[1] + 7.5 - t*7.5; tunnel.push([x, z]); }
-    for (const [tx, tz] of tunnel) for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) for (let y = GROUND + 1; y <= GROUND + 3; y++) { if (Math.hypot(dx, dz) > 1.3) continue; set(Math.round(tx + dx), y, Math.round(tz + dz), B.AIR); }
-    for (let z = -3; z <= 3; z++) for (let x = -3; x <= 3; x++) for (let y = GROUND + 1; y <= GROUND + 4; y++) if (Math.hypot(x, z*1.2) < 3.4) set(CAVE[0] - 2 + x, y, CAVE[1] + z, B.AIR);
+    for (const [a, len] of [[0.6, 2], [2.4, 2], [4.1, 2]]) streak(a, len);
+    // Hush Hollow: a winding canyon, open to the sky, with hushstones in its walls
+    const canyon = [];
+    for (let t = 0; t <= 1; t += .02) { const x = HOLLOW[0] + 6 - t*8 + Math.sin(t*6)*1.3, z = HOLLOW[1] + 7.5 - t*7.5; canyon.push([x, z]); }
+    for (const [tx, tz] of canyon) for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) for (let y = GROUND + 1; y < Y; y++) { if (Math.hypot(dx, dz) > 1.3) continue; set(Math.round(tx + dx), y, Math.round(tz + dz), B.AIR); }
+    for (let z = -3; z <= 3; z++) for (let x = -3; x <= 3; x++) for (let y = GROUND + 1; y < Y; y++) if (Math.hypot(x, z*1.2) < 3.4) set(HOLLOW[0] - 2 + x, y, HOLLOW[1] + z, B.AIR);
     for (let z = 0; z < Z; z++) for (let x = 0; x < X; x++) set(x, GROUND, z, get(x, GROUND, z) === B.AIR ? B.STONE : get(x, GROUND, z));
-    // rubies: stone next to cave air, deterministic picks
+    // hushstones: stone next to the canyon's air, deterministic picks
     const cand = [];
-    for (let z = 1; z < Z - 1; z++) for (let x = 1; x < X - 1; x++) for (let y = GROUND + 1; y <= GROUND + 4; y++) {
-      if (get(x, y, z) !== B.STONE || Math.hypot(x - CAVE[0], z - CAVE[1]) > 9) continue;
+    for (let z = 1; z < Z - 1; z++) for (let x = 1; x < X - 1; x++) for (let y = GROUND + 1; y <= GROUND + 3; y++) {
+      if (get(x, y, z) !== B.STONE || Math.hypot(x - HOLLOW[0], z - HOLLOW[1]) > 9) continue;
       if ([[1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1]].some(([a, b, c]) => get(x + a, y + b, z + c) === B.AIR && y <= GROUND + 3)) cand.push([x, y, z]);
     }
     cand.sort((a, b) => hash(a[0], a[2] + a[1]*50, 9) - hash(b[0], b[2] + b[1]*50, 9));
-    for (const [x, y, z] of cand.slice(0, 14)) { set(x, y, z, B.RUBY); rubyCount++; }
+    for (const [x, y, z] of cand.slice(0, 14)) { set(x, y, z, B.HUSH); stoneCount++; }
     // village: gravel paths, three houses, a well, the Mint
     for (let i = -7; i <= 7; i++) { set(VILLAGE[0] + i, GROUND, VILLAGE[1], B.GRAVEL); set(VILLAGE[0], GROUND, VILLAGE[1] + Math.round(i*.8), B.GRAVEL); }
-    // path from village to the volcano and the cave
+    // path from village to the volcano and the Hollow
     for (let t = 0; t <= 1; t += .03) { const x = Math.round(VILLAGE[0] + 7 + t*(VOLC[0] - MOAT[1] - 1.5 - VILLAGE[0] - 7)), z = Math.round(VILLAGE[1] + t*(VOLC[1] - 2 - VILLAGE[1])); if (get(x, GROUND, z) === B.GRASS) set(x, GROUND, z, B.GRAVEL); }
-    for (let t = 0; t <= 1; t += .03) { const x = Math.round(VILLAGE[0] - 2 - t*(VILLAGE[0] - 2 - CAVE[0] - 6)), z = Math.round(VILLAGE[1] - 6 - t*(VILLAGE[1] - 6 - CAVE[1] - 8)); if (get(x, GROUND, z) === B.GRASS) set(x, GROUND, z, B.GRAVEL); }
+    for (let t = 0; t <= 1; t += .03) { const x = Math.round(VILLAGE[0] - 2 - t*(VILLAGE[0] - 2 - HOLLOW[0] - 6)), z = Math.round(VILLAGE[1] - 6 - t*(VILLAGE[1] - 6 - HOLLOW[1] - 8)); if (get(x, GROUND, z) === B.GRASS) set(x, GROUND, z, B.GRAVEL); }
     const house = (cx, cz, door) => {
       for (let x = -2; x <= 2; x++) for (let z = -2; z <= 2; z++) for (let y = 1; y <= 4; y++) {
         const edge = Math.abs(x) === 2 || Math.abs(z) === 2, corner = Math.abs(x) === 2 && Math.abs(z) === 2;
@@ -14188,13 +14186,21 @@ const MC = (() => {
     for (let n = 0; n < 60; n++) {
       const x = 3 + Math.floor(hash(n, 3, 5)*42), z = 3 + Math.floor(hash(n, 7, 5)*42);
       if (Math.abs(x - VILLAGE[0]) < 9 && Math.abs(z - VILLAGE[1]) < 8) continue;
-      if (Math.hypot(x - VOLC[0], z - VOLC[1]) < MOAT[1] + 3 || Math.hypot(x - CAVE[0], z - CAVE[1]) < 9 || Math.hypot(x - 29, z - 25) < 4) continue;
+      if (Math.hypot(x - VOLC[0], z - VOLC[1]) < MOAT[1] + 3 || Math.hypot(x - HOLLOW[0], z - HOLLOW[1]) < 9 || Math.hypot(x - 30, z - 24.5) < 5) continue;
       let y = Y - 1; while (y > 0 && get(x, y, z) === B.AIR) y--;
       if (get(x, y, z) !== B.GRASS) continue;
       for (let i = 1; i <= 4; i++) set(x, y + i, z, B.LOG);
       for (let a = -2; a <= 2; a++) for (let c = -2; c <= 2; c++) for (let b = 3; b <= 5; b++) if (Math.abs(a) + Math.abs(c) + (b - 3) < 4 && get(x + a, y + b, z + c) === B.AIR) set(x + a, y + b, z + c, B.LEAVES);
     }
     return heights;
+  }
+
+  // lava running down the volcano from the rim, one line of blocks; returns true if it opened anything
+  function streak(a, len) {
+    let n = 0;
+    for (let i = 0; i < len; i++) { const r = 3.7 + i, x = Math.round(VOLC[0] + Math.cos(a)*r), z = Math.round(VOLC[1] + Math.sin(a)*r); let y = Y - 1; while (y > 0 && get(x, y, z) === B.AIR) y--;
+      if (get(x, y, z) === B.BASALT || get(x, y, z) === B.STONE) { set(x, y, z, B.LAVA); n++; } }
+    return n > 0;
   }
 
   // ---------- pixel texture atlas (16×16 tiles, 8 across) ----------
@@ -14212,7 +14218,7 @@ const MC = (() => {
     px(7, (i, j, r) => { const d = Math.hypot(i - 7.5, j - 7.5); return rgb(160, 122, 72, (Math.floor(d) % 3 === 0 ? -30 : 0) + (r - .5)*14); });  // log top
     px(8, (i, j, r) => r > .2 ? rgb(56, 128, 48, (r - .5)*60) : rgb(30, 80, 28));                         // leaves
     px(9, (i, j, r) => rgb(186, 142, 84, (j % 4 === 0 ? -34 : 0) + ((i + (j >> 2)*5) % 8 === 0 ? -20 : 0) + (r - .5)*16));   // planks
-    px(10, (i, j, r) => hash(i >> 1, j >> 1, 11) > .72 ? rgb(235, 30, 70, (r - .5)*40) : rgb(128, 128, 132, (r - .5)*36));   // ruby ore
+    px(10, (i, j, r) => { const d = Math.abs(i % 8 - 3.5)*1.6 + Math.abs((j + (i >> 3)*5) % 11 - 5); return d < 2.4 ? rgb(214, 255, 250, (r - .5)*20) : d < 4.6 ? rgb(92, 214, 222, (r - .5)*34) : rgb(116, 118, 130, (r - .5)*34); });   // hushstone: pale crystals in rock
     px(11, (i, j, r) => { const v = Math.sin(i*.7 + hash(j, 0, 2)*3) + Math.sin(j*.5); return v > .6 ? rgb(255, 214, 90, (r - .5)*20) : rgb(232, 90, 20, (r - .5)*30); });  // lava
     px(12, (i, j, r) => rgb(58, 50, 56, (r - .5)*30 + (hash(i >> 1, j >> 1, 12) > .85 ? 24 : 0)));       // basalt
     px(13, (i, j, r) => rgb(52, 110, 210, (r - .5)*20 + (Math.sin(i*.8 + j*.3) > .8 ? 30 : 0)));         // water
@@ -14230,11 +14236,17 @@ const MC = (() => {
   // ---------- GL resources ----------
   let gl = null, P_WORLD, P_ENT, P_SKY, atlasTex, vaoE, bufE, vaoSky, bufSky, chunks = new Map(), ready = false;
   const CH = 16;
+  // a quake never moves the camera (that would make you queasy): it moves the island. Rings of lifted ground run
+  // out from where it started (uW: x, z, radius, height), and the ground trembles when the meter is high (uQ: height, time).
+  const LIFT = `uniform vec4 uW[3]; uniform vec2 uQ;
+      float lift(vec2 p){ float y = 0.0; for (int i = 0; i < 3; i++) { float d = distance(p, uW[i].xy) - uW[i].z; y += uW[i].w*exp(-d*d*0.45); }
+        return y + uQ.x*sin(p.x*1.7 + uQ.y*29.0)*cos(p.y*1.3 + uQ.y*23.0); }
+      `;
   function initGL() {
     if (ready || !GL.ok) return; gl = GL.gl;
     P_WORLD = GL.prog(`#version 300 es
       in vec4 aP; in vec3 aT; uniform mat4 uPV; out vec3 vT; out float vL; out float vD;
-      void main(){ vT = aT; vL = aP.w; vec4 p = uPV * vec4(aP.xyz, 1.0); vD = p.w; gl_Position = p; }`,
+      ${LIFT}void main(){ vT = aT; vL = aP.w; vec4 p = uPV * vec4(aP.x, aP.y + lift(aP.xz), aP.z, 1.0); vD = p.w; gl_Position = p; }`,
       `#version 300 es
       precision mediump float; in vec3 vT; in float vL; in float vD; uniform sampler2D uA; uniform float uTime; uniform vec3 uFog; out vec4 o;
       void main(){ vec2 uv = vT.xy; float anim = vT.z;
@@ -14245,7 +14257,7 @@ const MC = (() => {
         o = vec4(mix(c, uFog, fog), 1.0); }`);
     P_ENT = GL.prog(`#version 300 es
       in vec3 aP; in vec4 aC; uniform mat4 uPV; out vec4 vC; out float vD;
-      void main(){ vC = aC; vec4 p = uPV * vec4(aP, 1.0); vD = p.w; gl_Position = p; }`,
+      ${LIFT}void main(){ vC = aC; vec4 p = uPV * vec4(aP.x, aP.y + lift(aP.xz), aP.z, 1.0); vD = p.w; gl_Position = p; }`,
       `#version 300 es
       precision mediump float; in vec4 vC; in float vD; uniform vec3 uFog; out vec4 o;
       void main(){ float fog = smoothstep(22.0, 46.0, vD); o = vec4(mix(vC.rgb, uFog, fog), vC.a); }`);
@@ -14253,11 +14265,12 @@ const MC = (() => {
       in vec2 aPos; uniform mat3 uR; uniform vec2 uT; out vec3 vDir;
       void main(){ vDir = uR * vec3(aPos.x*uT.x, aPos.y*uT.y, -1.0); gl_Position = vec4(aPos, 0.999, 1.0); }`,
       `#version 300 es
-      precision mediump float; in vec3 vDir; uniform vec3 uSun; out vec4 o;
+      precision mediump float; in vec3 vDir; uniform vec3 uSun; uniform float uH; out vec4 o;
       void main(){ vec3 d = normalize(vDir); float h = d.y;
         vec3 c = mix(vec3(0.62,0.80,0.98), vec3(0.24,0.48,0.92), clamp(h*1.6, 0.0, 1.0));
         c = mix(c, vec3(0.86,0.90,0.96), clamp(1.0 - abs(h)*7.0, 0.0, 1.0)*0.5);
         if (h < 0.0) c = mix(vec3(0.70,0.82,0.95), vec3(0.20,0.36,0.62), clamp(-h*3.0, 0.0, 1.0));
+        c = mix(c, vec3(0.80,0.34,0.20)*(0.75 + 0.35*clamp(1.0 - h, 0.0, 1.0)), uH);
         float s = max(dot(d, normalize(uSun)), 0.0);
         c += vec3(1.0,0.92,0.7) * (step(0.9975, s) * 0.9 + pow(s, 64.0)*0.35);
         o = vec4(c, 1.0); }`);
@@ -14322,22 +14335,34 @@ const MC = (() => {
   }
 
   // ---------- state ----------
-  const G = { active: false, phase: 'title', mode: 4, t: 0, hearts: 5, coins: 10, rubies: 0, prints: 0, infl: 1, pick: 'wood', bucket: 0, bread: 0,
-    talked: false, monsterDown: false, crown: false, hacked: false, best: {}, worldYaw: 0, msgT: 0 };
-  try { G.best = JSON.parse(localStorage.getItem('moneycraft-best') || '{}'); } catch {}
+  const G = { active: false, phase: 'title', mode: 'n', t: 0, quake: 0, hearts: 5, coins: 10, stones: 0, prints: 0, infl: 1, pick: 'wood', bucket: 0, bun: 0,
+    talked: false, bugDown: false, handle: false, corked: false, calmed: 0, mined: 0, score: 0, best: {}, worldYaw: 0 };
+  const MODES = { n: { name: 'Normal', rate: .22, jolt: 1 }, e: { name: 'Easy', rate: .11, jolt: .6 } };   // rate: how fast the quake grows by itself, in % a second
+  const BEST = 'coinquake-best', TUTK = 'coinquake-tut';
+  try { G.best = JSON.parse(localStorage.getItem(BEST) || '{}') || {}; } catch {}
+  try {   // this game's old saves: seconds left on a 4 or 8 minute clock become the same share of 1000 points
+    const raw = localStorage.getItem('moneycraft-best');
+    if (raw != null) { const o = JSON.parse(raw) || {}; for (const [was, now] of [[4, 'n'], [8, 'e']]) if (o[was] > 0) G.best[now] = Math.max(G.best[now] || 0, Math.min(1000, Math.round(o[was]/(was*60)*1000))); localStorage.setItem(BEST, JSON.stringify(G.best)); localStorage.removeItem('moneycraft-best'); }
+    localStorage.removeItem('moneycraft-tut');   // the rules changed, so the tutorial is worth seeing again
+  } catch {}
   const P = { pos: [...SPAWN], vel: [0, 0, 0], ground: false, walk: 0, safe: [...SPAWN], hurtT: 0, stepY: 0 };
-  const villagers = [
-    { id: 'elder', name: 'Elder Oak', role: 'Village elder', robe: [.92, .9, .86], trim: [.5, .4, .2], pos: [VILLAGE[0] - 5 + .5, GROUND + 1, VILLAGE[1] - 1.2 + .5] },
-    { id: 'smith', name: 'Flint', role: 'Blacksmith', robe: [.32, .24, .2], trim: [.55, .55, .58], pos: [VILLAGE[0] + 5 + .5, GROUND + 1, VILLAGE[1] - 1.2 + .5] },
-    { id: 'well', name: 'Brook', role: 'Well keeper', robe: [.25, .45, .8], trim: [.85, .85, .9], pos: [VILLAGE[0] + 3 + .5, GROUND + 1, VILLAGE[1] + 5 + .5] },
-    { id: 'baker', name: 'Bun', role: 'Baker', robe: [.95, .85, .62], trim: [.75, .45, .25], pos: [VILLAGE[0] - 5 + .5, GROUND + 1, VILLAGE[1] + 2.2 + .5] },
+  const folk = [
+    { id: 'mayor', name: 'Mayor Puddle', role: 'Mayor', scarf: [.55, .25, .75], pos: [VILLAGE[0] - 5 + .5, GROUND + 1, VILLAGE[1] - 1.2 + .5] },
+    { id: 'tools', name: 'Clank', role: 'Toolmaker', scarf: [.95, .5, .15], pos: [VILLAGE[0] + 5 + .5, GROUND + 1, VILLAGE[1] - 1.2 + .5] },
+    { id: 'well', name: 'Drizzle', role: 'Well keeper', scarf: [.2, .55, .95], pos: [VILLAGE[0] + 3 + .5, GROUND + 1, VILLAGE[1] + 5 + .5] },
+    { id: 'baker', name: 'Crumb', role: 'Baker', scarf: [.9, .3, .4], pos: [VILLAGE[0] - 5 + .5, GROUND + 1, VILLAGE[1] + 2.2 + .5] },
   ];
-  const monster = { pos: [29.5, GROUND + 1, 25.5], home: [29.5, GROUND + 1, 25.5], hp: 6, awake: false, throwT: 2, hitT: 0, yaw: 0, alive: true, dieT: 0 };
-  let rocks = [], pickups = [], parts = [], mining = { key: null, hits: 0 };
+  // The Jitterbug: a giant spring-legged beetle that coin quakes have wound up. It crouches, marks where it will land,
+  // hops there and is dizzy for a moment. That is when a tuning pick can hum it calm. Five hums and it nods off.
+  const HUMS = 5, BHOME = [31, GROUND + 1, 23.5];
+  const bug = { pos: [...BHOME], from: null, to: null, y: 0, state: 'doze', t: 0, hums: 0, got: 0, yaw: 0, hitT: 0 };
+  const CRATER = [VOLC[0] + .5, VOLC[1] + .5], HANG = RIM + 3.1;
+  const cork = { y: HANG, v: 0, down: false };
+  let waves = [], pickups = [], parts = [], mining = { key: null, hits: 0 };
   const SHOP = {
-    smith: [{ id: 'pick', name: 'Iron pickaxe', desc: 'Breaks stone faster. Strong enough to crack the Rock Monster.', coins: 30, rubies: 8 }],
-    well: [{ id: 'bucket', name: 'Water bucket', desc: 'Three pours. Pour on lava to cool it into stone.', coins: 12, rubies: 3 }],
-    baker: [{ id: 'bread', name: 'Bread', desc: 'Restores two hearts.', coins: 4, rubies: 1 }],
+    tools: [{ id: 'pick', name: 'Tuning pick', desc: 'Digs twice as fast, and its hum calms a Jitterbug.', coins: 30, stones: 8 }],
+    well: [{ id: 'bucket', name: 'Water bucket', desc: 'Three pours. Pour on lava to cool it into stone.', coins: 12, stones: 3 }],
+    baker: [{ id: 'bun', name: 'Fish bun', desc: 'Restores two hearts.', coins: 4, stones: 1 }],
   };
   const price = it => Math.ceil(it.coins * G.infl);
   const fmtT = s => { s = Math.max(0, Math.ceil(s)); return Math.floor(s/60) + ':' + String(s % 60).padStart(2, '0'); };
@@ -14347,11 +14372,16 @@ const MC = (() => {
   const SFX = {
     dig: () => tone(180 + Math.random()*60, .06, .04, 'square'),
     brk: () => { tone(140, .08, .05, 'square'); tone(90, .1, .04, 'square', .04); },
-    ruby: () => { tone(988, .08, .05); tone(1319, .12, .05, 'square', .08); },
+    stone: () => { tone(988, .08, .05); tone(1319, .12, .05, 'square', .08); },
     coin: () => { tone(1568, .06, .04); tone(2093, .1, .04, 'square', .06); },
     hurt: () => { tone(220, .12, .07, 'sawtooth'); tone(150, .16, .06, 'sawtooth', .08); },
-    clang: () => { tone(1800, .05, .05, 'square'); tone(1200, .08, .04, 'square', .03); },
-    roar: () => { for (let i = 0; i < 5; i++) tone(70 + i*12, .25, .07, 'sawtooth', i*.08); },
+    tok: () => { tone(420, .05, .05, 'square'); tone(300, .08, .04, 'square', .03); },
+    boing: () => { for (let i = 0; i < 6; i++) tone(180 + i*70, .07, .05, 'triangle', i*.035); },
+    thud: () => { tone(70, .3, .11, 'sine'); tone(48, .4, .1, 'sine', .05); },
+    hum: n => { const f = [262, 330, 392, 494, 587][n % 5]; tone(f, .5, .07, 'sine'); tone(f*1.5, .4, .03, 'sine', .04); },
+    quake: a => { for (let i = 0; i < 7; i++) tone(38 + Math.random()*34, .22, .05 + a*.05, 'sawtooth', i*.07); },
+    calm: () => { [784, 659, 523].forEach((f, i) => tone(f, .35, .05, 'sine', i*.1)); },
+    pop: () => { tone(900, .05, .09, 'square'); tone(130, .3, .12, 'sine', .03); tone(60, .5, .12, 'sine', .06); },
     win: () => [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, .25, .06, 'square', i*.12)),
     lose: () => [392, 330, 262, 196].forEach((f, i) => tone(f, .3, .06, 'square', i*.18)),
     splash: () => { for (let i = 0; i < 6; i++) tone(400 + Math.random()*600, .05, .03, 'triangle', i*.03); },
@@ -14362,8 +14392,18 @@ const MC = (() => {
     if (!ac || G.phase !== 'play') return;
     while (musicT < ac.currentTime + .2) { if (musicT < ac.currentTime) musicT = ac.currentTime + .02;
       const m = MEL[mStep % MEL.length]; blip(440*2**((m - 69)/12), musicT, .16, .018, 'square'); if (mStep % 4 === 0) blip(440*2**((m - 93)/12), musicT, .3, .03, 'triangle');
-      musicT += (G.mode === 4 && G.t < 30) ? .11 : .16; mStep++; }
+      musicT += .17 - .06*Math.min(1, G.quake/90); mStep++; }
   }
+
+  // a low rumble that grows with the quake
+  let rum = null;
+  function rumble(v) {
+    if (!ac) return;
+    if (!rum) { if (v <= 0) return; const len = ac.sampleRate*2, b = ac.createBuffer(1, len, ac.sampleRate), d = b.getChannelData(0); let y = 0; for (let i = 0; i < len; i++) { y = (y + (Math.random()*2 - 1)*.05)/1.02; d[i] = y*3*Math.min(1, i/2000, (len - i)/2000); }
+      const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = b; s.loop = true; f.type = 'lowpass'; f.frequency.value = 110; g.gain.value = 0; s.connect(f); f.connect(g); g.connect(ac.destination); s.start(); rum = { s, g }; }
+    rum.g.gain.setTargetAtTime(v, ac.currentTime, .15);
+  }
+  function hush() { if (rum) { try { rum.s.stop(); } catch {} rum = null; } }
 
   // ---------- messages ----------
   const say = (m, ms = 2600) => toast(m, ms);
@@ -14394,9 +14434,9 @@ const MC = (() => {
     const o = eyePos(), d = rayDir(pt);
     let best = null;
     const blk = raycast(o, d); if (blk) best = { kind: 'block', t: blk.t, ...blk };
-    for (const v of villagers) { const t = raySphere(o, d, [v.pos[0], v.pos[1] + .9, v.pos[2]], .75); if (t != null && t < 5 && (!best || t < best.t)) best = { kind: 'villager', t, v }; }
-    if (monster.alive) { const t = raySphere(o, d, [monster.pos[0], monster.pos[1] + 1.2, monster.pos[2]], 1.5); if (t != null && t < 6 && (!best || t < best.t)) best = { kind: 'monster', t }; }
-    if (!G.crown) { const c = [VOLC[0] + .5, VTOP - 1 + .6, VOLC[1] + .5], t = raySphere(o, d, c, .8); if (t != null && t < 5 && (!best || t < best.t)) best = { kind: 'crown', t }; }
+    for (const v of folk) { const t = raySphere(o, d, [v.pos[0], v.pos[1] + .75, v.pos[2]], .75); if (t != null && t < 5 && (!best || t < best.t)) best = { kind: 'folk', t, v }; }
+    { const up = bug.state === 'sleep' ? .5 : 1.1, t = raySphere(o, d, [bug.pos[0], bug.pos[1] + bug.y + up, bug.pos[2]], bug.state === 'sleep' ? .9 : 1.45); if (t != null && t < 6 && (!best || t < best.t)) best = { kind: 'bug', t }; }
+    if (!cork.down) { const t = raySphere(o, d, [CRATER[0], cork.y + .8, CRATER[1]], 1.7); if (t != null && t < 6 && (!best || t < best.t)) best = { kind: 'cork', t }; }
     return best;
   }
 
@@ -14442,7 +14482,7 @@ const MC = (() => {
     if (P.hurtT > 0 || G.phase !== 'play') return;
     G.hearts -= n; P.hurtT = 1.0; SFX.hurt(); onFlag('gdmg', true); setTimeout(() => onFlag('gdmg', false), 260);
     if (why) say(why, 1500);
-    if (G.hearts <= 0) { G.hearts = 5; G.t -= 15; P.pos = [...SPAWN]; P.vel = [0, 0, 0]; say('Knocked out! Back to the village (−15 seconds)', 2600); monster.awake = false; monster.pos = [...monster.home]; rocks = []; }
+    if (G.hearts <= 0) { G.hearts = 5; G.quake = Math.min(99, G.quake + 10); P.pos = [...SPAWN]; P.vel = [0, 0, 0]; P.target = null; say('Knocked out! Back to the village, and the quake grew while you napped.', 2800); if (bug.state !== 'sleep') Object.assign(bug, { pos: [...BHOME], y: 0, state: 'doze' }); }
     updateBar();
   }
 
@@ -14452,9 +14492,9 @@ const MC = (() => {
     const wasGoing = P.target; P.target = null;        // any new pinch stops an automatic walk
     const h = pick(pt);
     if (!h || (h.kind === 'block' && h.t > 4.6 && h.b !== B.MINT)) { goTo(pt, wasGoing); return; }
-    if (h.kind === 'villager') return talk(h.v);
-    if (h.kind === 'crown') return win();
-    if (h.kind === 'monster') return attack();
+    if (h.kind === 'folk') return talk(h.v);
+    if (h.kind === 'cork') return dropCork();
+    if (h.kind === 'bug') return tune();
     const { x, y, z, b } = h;
     if (b === B.MINT) return mint();
     if (b === B.LAVA) { if (G.bucket > 0) { pour(x, y, z); } else say('Too hot to touch. A water bucket would cool it.'); return; }
@@ -14462,13 +14502,13 @@ const MC = (() => {
       let best = null; for (let a = -2; a <= 2; a++) for (let c = -2; c <= 2; c++) for (let d = -2; d <= 0; d++) if (get(x + a, y + d, z + c) === B.LAVA) { const dd = a*a + c*c + d*d; if (!best || dd < best[3]) best = [x + a, y + d, z + c, dd]; }
       if (best && h.t < 6) { pour(best[0], best[1], best[2]); return; }
     }
-    const hard = HARD[b]; if (!hard) { if (b === B.GOLD) say('Solid gold. Climb on — the crown is just above.'); else if (b === B.BEDROCK) say('Bedrock. Unbreakable.'); return; }
+    const hard = HARD[b]; if (!hard) { if (b === B.BEDROCK) say('Bedrock. Unbreakable.'); return; }
     const key = x + ',' + y + ',' + z; if (mining.key !== key) mining = { key, hits: 0 };
     mining.hits++; SFX.dig(); spark(x + .5 + h.n[0]*.5, y + .5 + h.n[1]*.5, z + .5 + h.n[2]*.5, COLOR[b] || [.5, .5, .5], 3);
-    const need = G.pick === 'iron' ? Math.ceil(hard/2) : hard;
+    const need = G.pick === 'tuning' ? Math.ceil(hard/2) : hard;
     if (mining.hits >= need) {
       set(x, y, z, B.AIR); rebuildAt(x, z); G.broken = (G.broken || 0) + 1; SFX.brk(); spark(x + .5, y + .5, z + .5, COLOR[b] || [.5, .5, .5], 10); mining = { key: null, hits: 0 };
-      if (b === B.RUBY) { pickups.push({ pos: [x + .5, y + .5, z + .5], vy: 2.5, t: 0 }); }
+      if (b === B.HUSH) { pickups.push({ pos: [x + .5, y + .5, z + .5], vy: 2.5, t: 0 }); }
     }
   }
   // point at far ground and pinch: walk there on your own
@@ -14485,144 +14525,176 @@ const MC = (() => {
     if (wasGoing && Math.hypot(x + .5 - wasGoing[0], z + .5 - wasGoing[2]) < 2.5) { say('Stopped.', 900); return; }   // pinching the same spot again = stop
     P.target = [x + .5, y, z + .5]; P.tgtBest = Infinity; P.tgtT = 0; tone(660, .06, .03, 'square'); tone(990, .08, .03, 'square', .06);
   }
-  function attack() {
-    if (!monster.alive) return;
-    const d = Math.hypot(monster.pos[0] - P.pos[0], monster.pos[2] - P.pos[2]);
+  // the tuning pick only reaches a dizzy Jitterbug: dodge the landing first
+  function tune() {
+    if (bug.state === 'sleep') { say('Shh. The Jitterbug is finally asleep.', 1400); return; }
+    const d = Math.hypot(bug.pos[0] - P.pos[0], bug.pos[2] - P.pos[2]);
     if (d > 4.5) { say('Too far away. Get closer!', 1200); return; }
-    monster.awake = true;
-    if (G.pick !== 'iron') { SFX.clang(); say('Clang! Your wooden pickaxe bounces off. You need iron.', 2200); return; }
-    monster.hp--; monster.hitT = .35; SFX.brk(); spark(monster.pos[0], monster.pos[1] + 1.2, monster.pos[2], [.5, .5, .52], 14);
-    const away = [monster.pos[0] - P.pos[0], monster.pos[2] - P.pos[2]], al = Math.hypot(...away) || 1;
-    tryMoveMonster(away[0]/al*1.2, away[1]/al*1.2);
-    if (monster.hp <= 0) {
-      monster.alive = false; G.monsterDown = true; SFX.roar(); spark(monster.pos[0], monster.pos[1] + 1, monster.pos[2], [.45, .45, .48], 40);
-      for (let i = 0; i < 4; i++) pickups.push({ pos: [monster.pos[0] + (Math.random() - .5), monster.pos[1] + 1, monster.pos[2] + (Math.random() - .5)], vy: 3 + Math.random(), t: 0 });
-      say('The Rock Monster crumbles! It dropped rubies.', 3000); rocks = [];
-    } else say(`Crack! Rock Monster: ${'■'.repeat(monster.hp)}${'□'.repeat(6 - monster.hp)}`, 1400);
+    if (T.on) { say('It is snoozing. Leave it for the real game.', 1600); return; }
+    if (bug.state === 'doze') wake();
+    if (G.pick !== 'tuning') { SFX.tok(); say('Tok! A wooden pick does nothing. Clank sells one that hums.', 2200); return; }
+    if (bug.state !== 'dizzy') { SFX.tok(); say('Too jittery to tune! Step out of its circle, then tap it while it is dizzy.', 2200); return; }
+    SFX.hum(bug.hums); bug.hums++; bug.got++; bug.hitT = .4; ring(bug.pos[0], bug.pos[2], .12); spark(bug.pos[0], bug.pos[1] + 1.4, bug.pos[2], [.5, .95, .95], 14);
+    if (bug.hums >= HUMS) {
+      Object.assign(bug, { state: 'sleep', t: 0, y: 0 }); G.bugDown = true; G.handle = true; SFX.calm();
+      for (let i = 0; i < 3; i++) pickups.push({ pos: [bug.pos[0] + (Math.random() - .5), bug.pos[1] + 1, bug.pos[2] + (Math.random() - .5)], vy: 3 + Math.random(), t: 0 });
+      say('The Jitterbug nods off… and burps up the winch handle!', 3400);
+    } else { say(`Hmmm… ${'♪'.repeat(bug.hums)}${'·'.repeat(HUMS - bug.hums)}`, 1300); if (bug.got >= 2) hop(.55); }
     updateBar();
   }
+  function wake() { Object.assign(bug, { state: 'idle', t: 1.3 }); SFX.boing(); say('Boing! The Jitterbug is wide awake. Watch for its landing circle!', 2800); }
   function pour(x, y, z) {
     G.bucket--; SFX.splash(); let n = 0;
     for (let a = -1; a <= 1; a++) for (let c = -1; c <= 1; c++) for (let b = -1; b <= 1; b++) if (get(x + a, y + b, z + c) === B.LAVA) { set(x + a, y + b, z + c, B.OBSIDIAN); n++; }
-    rebuildAt(x, z); spark(x + .5, y + 1, z + .5, [.8, .85, .9], 16);
+    if (n && y <= GROUND - 1) cooled = true; rebuildAt(x, z); spark(x + .5, y + 1, z + .5, [.8, .85, .9], 16);
     say(n ? `Hiss! The lava cooled into stone. ${G.bucket} pour${G.bucket === 1 ? '' : 's'} left.` : 'Nothing to cool here.', 2200); updateBar();
   }
+  // ---------- the quake ----------
+  function ring(x, z, a) { waves.push({ x, z, r: 0, a }); if (waves.length > 3) waves.shift(); }
+  const CRACKS = [1.5, 5.3, .05, 3.75, 4.7, 2.0, 5.8, 1.05];   // where new lava opens; the side facing the village stays climbable
+  function crack() {
+    const a = CRACKS[G.prints - 1]; if (a == null || !streak(a, 3)) return false;
+    computeSky(); for (let cx = 1; cx <= 2; cx++) for (let cz = 1; cz <= 2; cz++) buildChunk(cx, cz);
+    for (let i = 0; i < 14; i++) spark(VOLC[0] + .5 + Math.cos(a)*(3 + i*.2), RIM, VOLC[1] + .5 + Math.sin(a)*(3 + i*.2), [1, .5, .12], 1); return true;
+  }
   function mint() {
-    if (G.hacked) { say('The Mint is jammed with worthless coins.'); return; }
-    G.prints++; G.coins += 25; G.infl *= 1.6; SFX.coin();
-    say(G.prints === 1 ? 'The Mint printed 25 coins! …and every coin price in the village just went up.' : `+25 coins. Prices are now ×${G.infl.toFixed(1)} what they were.`, 3200);
+    G.prints++; G.coins += 25; G.infl *= 1.6; SFX.coin(); SFX.quake(Math.min(1, G.prints/5));
+    ring(VILLAGE[0] + 2.5, VILLAGE[1] + 2.5, Math.min(.75, .34 + G.prints*.06)); G.quake = Math.min(T.on ? 60 : 100, G.quake + (5 + 2*G.prints)*MODES[G.mode].jolt); const c = !T.on && crack();
+    say(G.prints === 1 ? 'COINQUAKE! +25 coins, but the island shook, prices jumped and the volcano stirred.' : `+25 coins. Prices are ×${G.infl.toFixed(1)} now${c ? ', and new lava cracked open on the volcano' : ''}.`, 3200);
     updateBar(); if (shopOpen) renderShop(shopOpen);
   }
-  function konami() {
-    if (G.hacked || G.phase !== 'play') return;
-    G.hacked = true; G.coins = 999999; G.infl = 1e6; SFX.coin(); setTimeout(SFX.lose, 400);
-    say('Cheat code! 999,999 coins… and now nobody will take them. Prices are a million times higher.', 4200);
-    updateBar(); if (shopOpen) renderShop(shopOpen);
+  function calm() {
+    if (G.phase !== 'play') return;
+    if (!G.stones) { say('No hushstones. They grow in Hush Hollow, up north-west.'); return; }
+    if (G.quake < 1) { say('The island is already perfectly calm.'); return; }
+    G.stones--; G.calmed++; G.quake = Math.max(0, G.quake - 8); SFX.calm(); say(`Shhh… the hushstone hums and the island settles. Quake ${Math.round(G.quake)}%.`, 2000); updateBar(); if (shopOpen) renderShop(shopOpen);
   }
 
-  // ---------- villagers & shops ----------
+  // ---------- the puffins & their shops ----------
   let shopOpen = null;
   function talk(v) {
     G.talked = true; shopOpen = v.id; renderShop(v.id);
     const w = WIN.mcshop; placeInFront(w); w.s = 1; w.open = true; focusWin(w); updateBar();
   }
   function renderShop(id) {
-    const v = villagers.find(x => x.id === id); if (!v) return;
+    const v = folk.find(x => x.id === id); if (!v) return;
     let say_ = '';
-    if (id === 'elder') say_ = !G.monsterDown
-      ? 'The Crown of Moneycraft rests on top of the volcano. A rock monster guards the path, and a moat of lava rings the peak.<br><br>Bring an <b>iron pickaxe</b> from Flint and a <b>water bucket</b> from Brook. Pay with <b>rubies</b> from the cave up north-west, or with coins from the Mint by the well — but watch what happens to prices when coins are easy to make.'
-      : 'You beat the Rock Monster! Now cool the lava moat and climb to the crown. Hurry!';
-    if (id === 'smith') say_ = G.hacked ? 'Coins? I have a barrel of those now. Worthless. Rubies only.' : 'Iron is hard work. I take coins or rubies.';
-    if (id === 'well') say_ = 'Water from the deep well. Good for putting out fires… and lava.';
-    if (id === 'baker') say_ = 'Fresh bread, warm from the oven.';
+    if (id === 'mayor') say_ = !G.bugDown
+      ? 'The Mint is bolted to the ground, so every time it stamps out coins the whole island shakes. Now the volcano is waking up!<br><br>We built a <b>Big Cork</b> for this. Someone has to climb up and drop it in. But the <b>Jitterbug</b> swallowed the winch handle, so get a <b>tuning pick</b> from Clank to hum it to sleep, and a <b>water bucket</b> from Drizzle for the lava. Pay with <b>hushstones</b> from the Hollow, up north-west. Coins work too, but you know how those are made.'
+      : 'It is asleep? You got the handle? Then cool the lava, climb up and drop that cork before the whole island goes pop!';
+    if (id === 'tools') say_ = G.prints ? 'Careful, my shelves are still wobbling. Coins buy less after every shake, you know.' : 'I tune picks until they hum. Good for digging. Better for beetles.';
+    if (id === 'well') say_ = 'Cold water, straight from the deep. Lava hates it.';
+    if (id === 'baker') say_ = 'Fish buns! Warm outside, fish inside. Nobody has complained twice.';
     const items = (SHOP[id] || []).map(it => {
-      const pc = price(it), owned = (it.id === 'pick' && G.pick === 'iron');
-      const canC = !owned && !G.hacked && G.coins >= pc, canR = !owned && G.rubies >= it.rubies;
-      const cTxt = G.hacked ? 'No coins' : `${pc > 9999 ? '∞' : pc} coins`;
+      const pc = price(it), owned = (it.id === 'pick' && G.pick === 'tuning');
+      const canC = !owned && G.coins >= pc, canS = !owned && G.stones >= it.stones;
       return `<div class="mcitem"><div><b>${it.name}</b>${owned ? ' <small style="display:inline;color:var(--mint)">Owned</small>' : ''}<small>${it.desc}</small></div>
-        <div class="btnp hit ${canC ? '' : 'no'}" ${k('mcbuy:' + it.id + ':c', `data-act="mc:buy:${it.id}:c"`)}>${cTxt}</div>
-        <div class="btnp hit ${canR ? '' : 'no'}" ${k('mcbuy:' + it.id + ':r', `data-act="mc:buy:${it.id}:r"`)}>${it.rubies} rub${it.rubies === 1 ? 'y' : 'ies'}</div></div>`;
+        <div class="btnp hit ${canC ? '' : 'no'}" ${k('mcbuy:' + it.id + ':c', `data-act="mc:buy:${it.id}:c"`)}>${pc > 9999 ? 'Too many' : pc} coins</div>
+        <div class="btnp hit ${canS ? '' : 'no'}" ${k('mcbuy:' + it.id + ':s', `data-act="mc:buy:${it.id}:s"`)}>${it.stones} hushstone${it.stones === 1 ? '' : 's'}</div></div>`;
     }).join('');
-    const infl = id !== 'elder' && G.prints ? `<div class="mcprice" style="text-align:left;margin-top:10px">Coin prices are ×${G.infl > 9999 ? '1,000,000' : G.infl.toFixed(1)} since the Mint started printing. Ruby prices haven't changed.</div>` : '';
+    const infl = id !== 'mayor' && G.prints ? `<div class="mcprice" style="text-align:left;margin-top:10px">Coin prices are ×${G.infl.toFixed(1)} since the Mint started shaking the island. Hushstone prices haven't moved.</div>` : '';
     bindHTML('mcshop', `<h2>${v.name}</h2><div class="who">${v.role.toUpperCase()}</div><div class="say">${say_}</div>${items}${infl}
       <div class="btns" style="justify-content:flex-end"><div class="btnp hit" ${k('mc:closeshop', 'data-act="mc:closeshop"')}>Done</div></div>`);
     WIN.mcshop.box = null; WIN.mcshop.wsize = null; WIN.mcshop.layers = [];
   }
   function buy(id, cur) {
     const it = Object.values(SHOP).flat().find(x => x.id === id); if (!it) return;
-    if (id === 'pick' && G.pick === 'iron') return;
-    if (cur === 'c') { if (G.hacked) { say('Nobody accepts coins anymore.'); return; } const pc = price(it); if (G.coins < pc) { say(`Not enough coins (need ${pc}).`); return; } G.coins -= pc; }
-    else { if (G.rubies < it.rubies) { say(`Not enough rubies (need ${it.rubies}).`); return; } G.rubies -= it.rubies; }
-    if (id === 'pick') { G.pick = 'iron'; say('Iron pickaxe! Stone breaks faster, and the Rock Monster will feel it.'); }
+    if (id === 'pick' && G.pick === 'tuning') return;
+    if (cur === 'c') { const pc = price(it); if (G.coins < pc) { say(`Not enough coins (need ${pc}).`); return; } G.coins -= pc; }
+    else { if (G.stones < it.stones) { say(`Not enough hushstones (need ${it.stones}).`); return; } G.stones -= it.stones; }
+    if (id === 'pick') { G.pick = 'tuning'; say('Tuning pick! Digging is faster, and the Jitterbug will like the sound.'); }
     if (id === 'bucket') { G.bucket += 3; say('Water bucket: 3 pours. Pinch the lava to cool it.'); }
-    if (id === 'bread') { G.bread++; say('Bread added. Use "Eat bread" when you are hurt.'); }
+    if (id === 'bun') { G.bun++; say('Fish bun added. Eat it when you are hurt.'); }
     SFX.coin(); updateBar(); renderShop(shopOpen);
   }
 
   // ---------- effects ----------
   function spark(x, y, z, col, n) { for (let i = 0; i < n; i++) parts.push({ p: [x, y, z], v: [(Math.random() - .5)*4, Math.random()*4 + 1, (Math.random() - .5)*4], t: .7, c: col === COLOR[1] && Math.random() < .75 ? COLOR[2] : col }); }   // grass breaks into mostly dirt
-  function tryMoveMonster(dx, dz) {
-    const nx = monster.pos[0] + dx, nz = monster.pos[2] + dz, gx = Math.floor(nx), gz = Math.floor(nz);
-    let y = Y - 1; while (y > 0 && !solid(get(gx, y, gz)) && get(gx, y, gz) !== B.LAVA) y--;
-    if (get(gx, y, gz) === B.LAVA || get(gx, y, gz) === B.WATER || Math.abs(y + 1 - monster.pos[1]) > 1.1) return;
-    if (Math.hypot(nx - monster.home[0], nz - monster.home[2]) > 7) return;
-    monster.pos[0] = nx; monster.pos[2] = nz; monster.pos[1] += ((y + 1) - monster.pos[1])*.5;
+  // the ground under a spot, or null when it is lava, water or off the island
+  function groundAt(x, z) { const gx = Math.floor(x), gz = Math.floor(z); let y = Y - 1; while (y > 0 && !get(gx, y, gz)) y--; const b = get(gx, y, gz); return !b || b === B.LAVA || b === B.WATER || b === B.LEAVES ? null : y + 1; }
+  const reach = () => 2 + G.quake*.007;                   // how wide the Jitterbug lands: coin quakes wind it up
+  function hop(delay) {
+    const dx = P.pos[0] - bug.pos[0], dz = P.pos[2] - bug.pos[2], d = Math.hypot(dx, dz) || 1; let to = null;
+    for (const f of [1, .75, .5, .25]) { const l = Math.min(d, 6.5)*f, x = bug.pos[0] + dx/d*l, z = bug.pos[2] + dz/d*l, y = groundAt(x, z); if (y != null && Math.abs(y - bug.pos[1]) < 3 && Math.hypot(x - BHOME[0], z - BHOME[2]) < 8) { to = [x, y, z]; break; } }
+    Object.assign(bug, { state: 'wind', t: delay, wind: delay, from: [...bug.pos], to: to || [...bug.pos] });
+  }
+  function bugTick(dt) {
+    bug.hitT = Math.max(0, bug.hitT - dt); if (bug.state === 'sleep') { bug.t += dt; return; }
+    const dx = P.pos[0] - bug.pos[0], dz = P.pos[2] - bug.pos[2], d = Math.hypot(dx, dz);
+    if (bug.state === 'doze') { if (d < (G.pick === 'tuning' ? 4.6 : 3.4) && !T.on) wake(); return; }
+    if (bug.state !== 'air' && bug.state !== 'dizzy') { let e = Math.atan2(-dx, -dz) - bug.yaw; e = Math.atan2(Math.sin(e), Math.cos(e)); bug.yaw += e*Math.min(1, dt*8); }
+    bug.t -= dt;
+    if (bug.state === 'air') { const p = Math.min(1, 1 - bug.t/.7); for (let i = 0; i < 3; i++) bug.pos[i] = bug.from[i] + (bug.to[i] - bug.from[i])*p; bug.y = Math.sin(p*Math.PI)*3.4; }
+    if (bug.t > 0) return;
+    if (bug.state === 'idle') { if (d > 15) { Object.assign(bug, { state: 'doze', y: 0 }); return; } hop(1 - G.quake*.003); }
+    else if (bug.state === 'wind') { Object.assign(bug, { state: 'air', t: .7 }); SFX.boing(); }
+    else if (bug.state === 'air') { Object.assign(bug, { state: 'dizzy', t: 2.7, y: 0, got: 0 }); SFX.thud(); ring(bug.pos[0], bug.pos[2], .3); for (let i = 0; i < 12; i++) { const a = i/12*Math.PI*2; spark(bug.pos[0] + Math.cos(a)*1.5, bug.pos[1] + .1, bug.pos[2] + Math.sin(a)*1.5, [.62, .56, .46], 1); }
+      if (d < reach() && Math.abs(P.pos[1] - bug.pos[1]) < 2.2) hurt(1, 'Squashed! Step out of the circle next time.'); else if (d < 9 && G.pick === 'tuning' && !G.bugTip) { G.bugTip = 1; say('It is dizzy. Tap it now!', 1500); } }
+    else if (bug.state === 'dizzy') Object.assign(bug, { state: 'idle', t: .6 + Math.random()*.5 });
   }
 
   // ---------- update ----------
   const inputAxis = { x: 0, y: 0 };
   function update(dt) {
     if (!G.active) return;
-    music();
+    music(); if (G.phase !== 'pause') fx(dt);
+    if (G.phase === 'cork' || G.phase === 'erupt') { ending(dt); return; }
     if (G.phase !== 'play') return;
-    if (!T.on) G.t -= dt; P.hurtT = Math.max(0, P.hurtT - dt);
+    G.t += dt; if (!T.on) G.quake += dt*(MODES[G.mode].rate + (bug.state !== 'sleep' && bug.state !== 'doze' ? .06 : 0)); P.hurtT = Math.max(0, P.hurtT - dt);
     if (T.on) tutTick(dt);
-    if (G.t <= 0) { G.t = 0; lose(); return; }
+    if (G.quake >= 100) { G.quake = 100; erupt(); return; }
+    aftershocks(dt);
     movePlayer(dt);
     // pickups
     for (const p of pickups) { p.t += dt; p.vy -= 9*dt; p.pos[1] += p.vy*dt; const gb = get(Math.floor(p.pos[0]), Math.floor(p.pos[1] - .2), Math.floor(p.pos[2])); if (solid(gb) && p.vy < 0) { p.vy = 0; p.pos[1] = Math.floor(p.pos[1] - .2) + 1.2; }
-      const d = Math.hypot(p.pos[0] - P.pos[0], p.pos[1] - (P.pos[1] + .8), p.pos[2] - P.pos[2]); if (d < 1.6 || p.t > 6) { p.dead = true; G.rubies++; G.rubyMined = (G.rubyMined || 0) + 1; SFX.ruby(); say(`+1 ruby (${G.rubies})`, 900); updateBar(); } }
+      const d = Math.hypot(p.pos[0] - P.pos[0], p.pos[1] - (P.pos[1] + .8), p.pos[2] - P.pos[2]); if (d < 1.6 || p.t > 6) { p.dead = true; G.stones++; G.mined++; SFX.stone(); say(`+1 hushstone (${G.stones})`, 900); updateBar(); } }
     pickups = pickups.filter(p => !p.dead);
-    for (const p of parts) { p.t -= dt; p.v[1] -= 12*dt; for (let i = 0; i < 3; i++) p.p[i] += p.v[i]*dt; } parts = parts.filter(p => p.t > 0);
-    // rock monster
-    if (monster.alive) {
-      const dx = P.pos[0] - monster.pos[0], dz = P.pos[2] - monster.pos[2], d = Math.hypot(dx, dz);
-      if (!monster.awake && d < 8 && !T.on) { monster.awake = true; SFX.roar(); say('ROCK AND ROLL! The Rock Monster wakes up!', 2400); }
-      if (monster.awake) {
-        monster.yaw = Math.atan2(-dx, -dz);
-        if (d > 3.2 && d < 18) tryMoveMonster(dx/d*1.7*dt, dz/d*1.7*dt);
-        if (d > 16) { monster.awake = false; }
-        monster.throwT -= dt;
-        if (monster.throwT <= 0 && d < 16) {
-          monster.throwT = 2.6;
-          const from = [monster.pos[0], monster.pos[1] + 2.4, monster.pos[2]], to = [P.pos[0], P.pos[1] + 1, P.pos[2]], T = Math.max(.7, d/9);
-          rocks.push({ p: from, v: [(to[0] - from[0])/T, (to[1] - from[1])/T + 9*T/2, (to[2] - from[2])/T], t: 0 });
-        }
-      }
-      monster.hitT = Math.max(0, monster.hitT - dt);
-    }
-    for (const r of rocks) { r.t += dt; r.v[1] -= 9*dt; for (let i = 0; i < 3; i++) r.p[i] += r.v[i]*dt;
-      if (Math.hypot(r.p[0] - P.pos[0], r.p[1] - (P.pos[1] + 1), r.p[2] - P.pos[2]) < .9) { r.dead = true; hurt(1, 'Ouch! Hit by a rock.'); }
-      if (solid(get(Math.floor(r.p[0]), Math.floor(r.p[1]), Math.floor(r.p[2]))) || r.t > 4) { r.dead = true; spark(r.p[0], r.p[1] + .3, r.p[2], [.5, .5, .5], 5); } }
-    rocks = rocks.filter(r => !r.dead);
+    bugTick(dt);
     // shop closes when you walk away
-    if (shopOpen) { const v = villagers.find(x => x.id === shopOpen); if (Math.hypot(v.pos[0] - P.pos[0], v.pos[2] - P.pos[2]) > 6) closeShop(); }
+    if (shopOpen) { const v = folk.find(x => x.id === shopOpen); if (Math.hypot(v.pos[0] - P.pos[0], v.pos[2] - P.pos[2]) > 6) closeShop(); }
     hud();
+  }
+
+  // ripples and flying bits; these also run on the title screen and while the story ends
+  function fx(dt) {
+    for (const w of waves) w.r += 15*dt; waves = waves.filter(w => w.r < 44);
+    for (const p of parts) { p.t -= dt; p.v[1] -= (p.g ?? 12)*dt; for (let i = 0; i < 3; i++) p.p[i] += p.v[i]*dt; } parts = parts.filter(p => p.t > 0);
+    const live = G.phase === 'play' || G.phase === 'erupt'; if (live && parts.length < 160 && Math.random() < dt*(G.quake > 20 ? G.quake*.22 : 0)) ember(5 + G.quake*.05);
+    rumble(live ? Math.max(0, G.quake - 15)/85*.5 : 0);
+  }
+  function ember(up) { const a = Math.random()*Math.PI*2; parts.push({ p: [CRATER[0] + Math.cos(a)*.8, RIM, CRATER[1] + Math.sin(a)*.8], v: [Math.cos(a)*(1 + Math.random()*2), up + Math.random()*3, Math.sin(a)*(1 + Math.random()*2)], t: 1.7, c: Math.random() < .5 ? [1, .55, .12] : [1, .8, .3], g: 9, s: .16 }); }
+  let shockT = 8;
+  function aftershocks(dt) { if (G.quake < 35 || T.on) return; shockT -= dt; if (shockT > 0) return; shockT = 17 - G.quake*.1 + Math.random()*3; ring(CRATER[0], CRATER[1], .1 + G.quake*.003); SFX.quake(.1);
+    if (G.quake > 70 && !G.warned) { G.warned = 1; say('The volcano is about to blow! Use a hushstone or get that cork in.', 3000); } }
+  // the two endings: the cork goes in, or the top comes off
+  function dropCork() {
+    if (G.phase !== 'play' || cork.down) return;
+    if (T.on) { say('Save the Big Cork for the real game.', 1600); return; }
+    if (!G.handle) { say('The winch has no handle. The Jitterbug swallowed it!', 2400); return; }
+    cork.down = true; cork.v = 0; G.phase = 'cork'; G.endT = 0; G.landed = false; P.walk = 0; P.target = null; G.score = Math.round((100 - G.quake)*10) + G.stones*20; document.body.classList.remove('mcplay'); closeShop(); WIN.mcbar.open = false; SFX.tok();
+  }
+  function erupt() { G.phase = 'erupt'; G.endT = 0; P.walk = 0; P.target = null; document.body.classList.remove('mcplay'); closeShop(); WIN.mcbar.open = false; SFX.quake(1); ring(CRATER[0], CRATER[1], .8); say('KABOOM! The volcano blew its top!', 2600); }
+  function ending(dt) {
+    G.endT += dt;
+    if (G.phase === 'erupt') { if (G.endT > .25) cork.y += Math.min(G.endT, 1)*20*dt; for (let i = 0; i < 4 && parts.length < 260; i++) ember(11); if (Math.floor(G.endT/.7) !== Math.floor((G.endT - dt)/.7)) { ring(CRATER[0], CRATER[1], .6); SFX.quake(.8); } if (G.endT > 2.8) lose(); return; }
+    if (!G.landed) { cork.v += 20*dt; cork.y -= cork.v*dt; if (cork.y <= RIM - .75) { cork.y = RIM - .75; G.landed = true; G.endT = 0; G.q0 = G.quake; SFX.pop(); ring(CRATER[0], CRATER[1], .55);
+        for (let i = 0; i < 26; i++) { const a = i/26*Math.PI*2; parts.push({ p: [CRATER[0] + Math.cos(a)*1.6, RIM + 1.1, CRATER[1] + Math.sin(a)*1.6], v: [Math.cos(a)*2.4, 1.5 + Math.random()*2, Math.sin(a)*2.4], t: 1.2, c: [.92, .94, .96], g: 2, s: .24 }); } } return; }
+    G.quake = Math.max(0, G.q0*(1 - G.endT/1.4)); if (G.endT > 1.9) win();
   }
 
   // ---------- HUD & bar ----------
   function objective() {
     if (T.on) { const st = TUT[T.step]; return st ? [st.title, st.target ? st.target() : null] : ['Tutorial complete', null]; }
-    if (!G.talked) return ['Talk to Elder Oak in the village', villagers[0].pos];
-    if (G.pick !== 'iron') return [G.rubies >= 8 || (!G.hacked && G.coins >= price(SHOP.smith[0])) ? 'Buy an iron pickaxe from Flint' : 'Get 8 rubies from the cave (or coins) for an iron pickaxe', G.rubies >= 8 || G.coins >= price(SHOP.smith[0]) ? villagers[1].pos : [CAVE[0] + 4, GROUND + 1, CAVE[1] + 6]];
-    if (!G.monsterDown) return ['Defeat the Rock Monster by the volcano', monster.pos];
-    const cooled = (() => { for (let z = 0; z < Z; z++) for (let x = 0; x < X; x++) if (get(x, GROUND - 1, z) === B.OBSIDIAN) return true; return false; })();
-    if (!cooled) return [G.bucket ? 'Pour water on the lava moat to make a path' : 'Buy a water bucket from Brook', G.bucket ? [VOLC[0] - 8.5, GROUND, VOLC[1]] : villagers[2].pos];
-    return ['Climb the volcano and take the crown', [VOLC[0] + .5, VTOP, VOLC[1] + .5]];
+    const hollow = [HOLLOW[0] + 4, GROUND + 1, HOLLOW[1] + 6], can = it => G.stones >= it.stones || G.coins >= price(it), pickIt = SHOP.tools[0], wet = SHOP.well[0];
+    if (!G.talked) return ['Talk to Mayor Puddle in the village', folk[0].pos];
+    if (G.pick !== 'tuning') return can(pickIt) ? ['Buy a tuning pick from Clank', folk[1].pos] : [`Dig up hushstones in the Hollow (${G.stones} of ${pickIt.stones})`, hollow];
+    if (!G.bugDown) return [bug.state === 'dizzy' ? 'It is dizzy. Tap the Jitterbug!' : bug.state === 'wind' || bug.state === 'air' ? 'Step out of the circle!' : 'Hum the Jitterbug to sleep, near the volcano', bug.pos];
+    if (!cooled) return G.bucket ? ['Pour water on the lava moat to make a path', [VOLC[0] - 8.5, GROUND, VOLC[1]]] : can(wet) ? ['Buy a water bucket from Drizzle', folk[2].pos] : [`Dig up ${wet.stones} hushstones for a water bucket`, hollow];
+    return ['Climb the volcano and drop the Big Cork', [CRATER[0], RIM + 1, CRATER[1]]];
   }
-  let lastObj = 0;
+  let lastObj = 0, cooled = false;
   function hud() {
-    bind('mct', T.on ? 'PRACTICE' : fmtT(G.t)); onFlag('mclow', !T.on && G.t < 30);
+    bind('mct', Math.round(G.quake) + '%'); onFlag('mclow', G.quake >= 75); $$('[data-qbar]').forEach(b => { b.style.width = Math.round(G.quake) + '%'; });
     const now = performance.now(); if (now - lastObj < 200) return; lastObj = now;
     const [txt, tgt] = objective();
     $$('[data-arrow]').forEach(a => a.style.display = tgt ? '' : 'none');
@@ -14634,16 +14706,16 @@ const MC = (() => {
   }
   function updateBar() {
     bindHTML('mchearts', Array.from({ length: 5 }, (_, i) => HEART(i < G.hearts ? '#ff3b5c' : 'rgba(255,255,255,.2)')).join(''));
-    bind('mccoins', G.coins > 99999 ? '999,999' : String(G.coins)); bind('mcrubies', String(G.rubies));
-    bindHTML('mcitems', `<span class="it">⛏ ${G.pick === 'iron' ? 'Iron pick' : 'Wood pick'}</span>${G.bucket ? `<span class="it">🪣 ×${G.bucket}</span>` : ''}${G.bread ? `<span class="it">🍞 ×${G.bread}</span>` : ''}`);
-    bind('mceat', G.bread ? `Eat bread (${G.bread})` : 'No bread');
-    bind('mcinfl', G.hacked ? 'Coins are worthless after the cheat. Rubies still work.' : G.prints ? `Mint prints so far: ${G.prints} · coin prices ×${G.infl.toFixed(1)}` : 'Tip: coins from the Mint are easy to make. Watch the prices.');
+    bind('mccoins', String(G.coins)); bind('mcstones', String(G.stones));
+    bindHTML('mcitems', `<span class="it">⛏ ${G.pick === 'tuning' ? 'Tuning pick' : 'Wood pick'}</span>${G.bucket ? `<span class="it">🪣 ×${G.bucket}</span>` : ''}${G.bun ? `<span class="it">🐟 ×${G.bun}</span>` : ''}${G.handle ? '<span class="it">🔧 Winch handle</span>' : ''}`);
+    bind('mceat', G.bun ? `Eat fish bun (${G.bun})` : 'No fish buns'); bind('mccalm', G.stones ? 'Calm the quake (1 hushstone)' : 'No hushstones');
+    bind('mcinfl', G.prints ? `Coinquakes so far: ${G.prints} · coin prices ×${G.infl.toFixed(1)}` : 'Tip: the Mint makes coins fast. Watch the prices, and the volcano.');
   }
 
   // ---------- tutorial ----------
-  // A guided practice round: no timer, the Rock Monster sleeps, and each step finishes when you do it.
+  // A guided practice round: the volcano stays quiet, the Jitterbug sleeps, and each step finishes when you do it.
   const T = { on: false, step: 0, yawSum: 0, lastYaw: null, walkT: 0, downT: 0, broken0: 0, doneT: 0 };
-  let tutDone = false; try { tutDone = localStorage.getItem('moneycraft-tut') === '1'; } catch {}
+  let tutDone = false; try { tutDone = localStorage.getItem(TUTK) === '1'; } catch {}
   const BEACON = [VILLAGE[0] + .5, GROUND + 1, VILLAGE[1] - 3.5], MINTP = [VILLAGE[0] + 2.5, GROUND + 1, VILLAGE[1] + 2.5];
   const near = (a, r) => Math.hypot(a[0] - P.pos[0], a[2] - P.pos[2]) < r;
   const TUT = [
@@ -14653,21 +14725,23 @@ const MC = (() => {
       alt: 'Touch: tap that spot. Controller: press A while looking at it.', target: () => BEACON, check: () => near(BEACON, 1.7) },
     { title: 'Pinch and hold to walk', text: 'Now pinch and keep holding. You walk wherever you look. Let go to stop.',
       alt: 'Or push the controller stick, or hold W on a keyboard.', check: () => T.walkT > 1.3 },
-    { title: 'Look down', text: 'Your hearts, coins, rubies and tools live on the bar below you. Glance down at it.',
+    { title: 'Look down', text: 'Your hearts, coins, hushstones and tools live on the bar below you. Glance down at it.',
       alt: 'It follows you around, so it is always one look away.', check: () => T.downT > .5 },
     { title: 'Dig a block', text: 'Look at the ground near your feet and pinch. Soft blocks break in one pinch; stone takes a few.',
       alt: 'Anything farther than about 4 meters is a place to walk to instead.', check: () => (G.broken || 0) > T.broken0 },
-    { title: 'Talk to Elder Oak', text: 'Follow the yellow arrow to Elder Oak and pinch him. He explains your quest.',
-      alt: 'Pinch Done to close the conversation.', target: () => villagers[0].pos, check: () => G.talked && !shopOpen },
-    { title: 'Try the Mint', text: 'The gold block with an M prints free coins. Pinch it once and watch your coins on the bar below.',
-      alt: 'Printing is easy money… there is a catch.', target: () => MINTP, check: () => G.prints >= 1 },
-    { title: 'Check the prices', text: 'Visit Bun the baker, Flint or Brook and look at the coin prices. Every print pushed them up. Ruby prices never change.',
-      alt: 'Close the shop when you have seen it.', target: () => villagers[3].pos, check: () => T.sawPrices && !shopOpen },
+    { title: 'Meet Mayor Puddle', text: 'Follow the yellow arrow to the puffin in the top hat and pinch. The mayor explains the plan.',
+      alt: 'Pinch Done to close the conversation.', target: () => folk[0].pos, check: () => G.talked && !shopOpen },
+    { title: 'Try the Mint', text: 'The gold block with an M stamps free coins. Pinch it once, then watch the ground and the quake meter.',
+      alt: 'Easy money… there is a catch.', target: () => MINTP, check: () => G.prints >= 1 },
+    { title: 'Check the prices', text: 'Visit Crumb the baker, Clank or Drizzle and look at the coin prices. The quake pushed them up. Hushstone prices never move.',
+      alt: 'Close the shop when you have seen it.', target: () => folk[3].pos, check: () => T.sawPrices && !shopOpen },
+    { title: 'Calm the quake', text: 'You have one hushstone. Look down at your bar and pinch Calm the quake.',
+      alt: 'If the meter ever fills up, the volcano blows and the game is over.', check: () => G.calmed >= 1 },
   ];
   function beginTutorial() {
     Object.assign(T, { on: true, step: 0, yawSum: 0, lastYaw: head.yaw, walkT: 0, downT: 0, broken0: G.broken || 0, doneT: 0, sawPrices: false });
-    G.t = 8*60; const w = WIN.mctut; w.open = true; w.yaw = head.yaw; w.pitch = head.pitch + 10*D2R; w.s = .85; document.body.classList.add('mctut');
-    renderTut(); say('Practice round: no timer, and the Rock Monster is asleep.', 3200);
+    G.stones = 1; updateBar(); const w = WIN.mctut; w.open = true; w.yaw = head.yaw; w.pitch = head.pitch + 10*D2R; w.s = .85; document.body.classList.add('mctut');
+    renderTut(); say('Practice round: the volcano waits, and the Jitterbug is asleep.', 3200);
   }
   function renderTut(done = false) {
     const st = TUT[T.step]; if (!st) return;
@@ -14682,16 +14756,17 @@ const MC = (() => {
     let dy = head.yaw - (T.lastYaw ?? head.yaw); dy = Math.atan2(Math.sin(dy), Math.cos(dy)); T.yawSum += Math.abs(dy); T.lastYaw = head.yaw;
     if (P.walk > 0 || inputAxis.x || inputAxis.y) T.walkT += dt;
     T.downT = head.pitch < -26*D2R ? T.downT + dt : 0;
-    if (shopOpen && shopOpen !== 'elder' && G.prints) T.sawPrices = true;
+    if (shopOpen && shopOpen !== 'mayor' && G.prints) T.sawPrices = true;
     const st = TUT[T.step];
-    if (st && st.check()) { T.doneT = 1.1; renderTut(true); SFX.ruby(); }
+    if (st && st.check()) { T.doneT = 1.1; renderTut(true); SFX.stone(); }
   }
   function tutNext(skipped = false) {
     T.step++; T.doneT = 0;
     if (T.step === 2) T.walkT = 0;
     if (T.step === 4) T.broken0 = G.broken || 0;
+    if (TUT[T.step] && TUT[T.step].title === 'Calm the quake') { G.stones = Math.max(1, G.stones); G.quake = Math.max(12, G.quake); G.calmed = 0; updateBar(); }
     if (T.step >= TUT.length) {
-      T.on = false; tutDone = true; document.body.classList.remove('mctut'); try { localStorage.setItem('moneycraft-tut', '1'); } catch {}
+      T.on = false; tutDone = true; document.body.classList.remove('mctut'); try { localStorage.setItem(TUTK, '1'); } catch {}
       WIN.mctut.open = false; unfocus(WIN.mctut); WIN.mcbar.open = false; closeShop();
       G.phase = 'tutdone'; document.body.classList.remove('mcplay'); SFX.win(); menu('tutdone'); return;
     }
@@ -14702,50 +14777,44 @@ const MC = (() => {
   const btn = (key, label, cl = '') => `<div class="btnp hit ${cl}" ${k('mcm:' + key, `data-act="mc:${key}"`)}>${label}</div>`;
   function menu(kind) {
     let html = '';
-    const logo = `<div class="mclogo">MONEY<span>CRAFT</span></div>`;
+    const logo = `<div class="mclogo">COIN<span>QUAKE</span></div>`, hi = ['n', 'e'].filter(m => G.best[m]).map(m => `${m === 'n' ? '' : 'Easy: '}<b>${G.best[m]}</b>`).join(' · ');
+    const high = `<div class="mcprice" style="margin-top:12px;font-size:13px">${hi ? `High score: ${hi}` : 'No high score yet'}</div>`;
     if (kind === 'splash' || kind === 'title') vantage();
-    if (kind === 'splash') html = `<div class="tag" style="margin:2px 0 12px">A fan-made tribute game</div>
-      <div class="btns">${btn('menu', 'Start', 'pri')}${btn('quit', 'Back to oVision UnPro')}</div>
-      <div class="mcprice" style="margin-top:12px">Pinch anywhere to begin</div>`;
-    if (kind === 'title') html = `<div class="tag">A fan-made tribute game</div>
-      <p>Claim the crown on top of the volcano before time runs out. Mine rubies, trade with villagers, and get past the Rock Monster.</p>
-      <p style="color:var(--dim);font-size:14px"><b>Look</b> to aim. <b>Pinch</b> to mine, talk or attack. <b>Pinch on far ground</b> to walk there, or <b>pinch and hold</b> to walk where you're looking. A controller stick or W A S D also walks. Look down for your inventory.</p>
-      <div class="btns">${tutDone ? '' : btn('tutorial', 'Tutorial', 'pri')}${btn('start:4', 'Play · 4:00', tutDone ? 'pri' : '')}${btn('start:8', 'Relaxed · 8:00')}${tutDone ? btn('tutorial', 'Tutorial') : ''}${btn('quit', 'Back to oVision UnPro')}</div>
-      ${tutDone ? '' : '<div class="mcprice" style="margin-top:10px;color:var(--mint)">New here? The tutorial takes about two minutes and has no timer.</div>'}
-      <div class="mcprice" style="margin-top:12px">${G.best[4] ? `High score: <b>${fmtT(G.best[4])}</b> left on the clock` : 'No high score yet'}</div>`;
+    if (kind === 'splash') html = `<div class="tag" style="margin:2px 0 12px">Print money. Wake a volcano.</div>
+      <div class="btns">${btn('menu', 'Start', 'pri')}${btn('tutorial', 'Tutorial')}${btn('quit', 'Back to oVision UnPro')}</div>${high}
+      <div class="mcprice">Pinch anywhere to begin</div>`;
+    if (kind === 'title') html = `<div class="tag">Print money. Wake a volcano.</div>
+      <p>Every coin the Mint stamps shakes the island. Get past the Jitterbug, climb the volcano and drop the Big Cork in before the quake meter is full.</p>
+      <p style="color:var(--dim);font-size:14px"><b>Look</b> to aim. <b>Pinch</b> to dig, talk or tap. <b>Pinch on far ground</b> to walk there, or <b>pinch and hold</b> to walk where you're looking. A controller stick or W A S D also walks. Look down for your things.</p>
+      <div class="btns">${tutDone ? '' : btn('tutorial', 'Tutorial', 'pri')}${btn('start:n', 'Start', tutDone ? 'pri' : '')}${btn('start:e', 'Start · Easy')}${tutDone ? btn('tutorial', 'Tutorial') : ''}${btn('quit', 'Back to oVision UnPro')}</div>
+      ${tutDone ? '' : '<div class="mcprice" style="margin-top:10px;color:var(--mint)">New here? The tutorial takes about two minutes, and nothing erupts.</div>'}${high}`;
     if (kind === 'pause') html = T.on ? `${logo}<div class="big2">TUTORIAL PAUSED</div>
       <div class="btns">${btn('resume', 'Resume', 'pri')}${btn('tutorial', 'Start over')}${btn('tutexit', 'Leave tutorial')}</div>`
       : `${logo}<div class="big2">PAUSED</div>
-      <div class="btns">${btn('resume', 'Resume', 'pri')}${btn('restart', 'Restart')}${btn('cheats', 'Enter a code')}${btn('quit', 'Quit')}</div>`;
+      <div class="btns">${btn('resume', 'Resume', 'pri')}${btn('restart', 'Restart')}${btn('quit', 'Quit')}</div>`;
     if (kind === 'tutdone') html = `${logo}<div class="big2" style="color:var(--mint)">TUTORIAL DONE</div>
-      <p>You know the basics. In the real game you have four minutes to:</p>
-      <p style="margin-top:6px">1. Mine rubies in the cave to the north-west.<br>2. Buy an iron pickaxe from Flint.<br>3. Beat the Rock Monster near the volcano.<br>4. Buy a water bucket from Brook and cool the lava moat.<br>5. Climb the volcano and take the crown.</p>
-      <p style="color:var(--dim);font-size:14px">Coins from the Mint are tempting, but every print makes coin prices climb. Rubies keep their value.</p>
-      <div class="btns">${btn('start:4', 'Play · 4:00', 'pri')}${btn('start:8', 'Relaxed · 8:00')}${btn('quit', 'Back to oVision UnPro')}</div>`;
-    if (kind === 'cheats') html = `<div class="big2">ENTER CODE</div><div class="mccode" data-b="mccode">${code.join(' ') || '–'}</div>
-      <div class="mcpad">${btn('c:x0', '·', 'no')}${btn('c:U', '↑')}${btn('c:x1', '·', 'no')}${btn('c:L', '←')}${btn('c:D', '↓')}${btn('c:R', '→')}${btn('c:B', 'B')}${btn('c:x2', '·', 'no')}${btn('c:A', 'A')}</div>
-      <div class="btns">${btn('pause', 'Back')}</div>`;
+      <p>You know the basics. In the real game, before the quake meter fills up:</p>
+      <p style="margin-top:6px">1. Dig up hushstones in the Hollow to the north-west.<br>2. Buy a tuning pick from Clank.<br>3. Dodge the Jitterbug's landings and tap it while it is dizzy. It has the winch handle.<br>4. Buy a water bucket from Drizzle and cool the lava moat.<br>5. Climb the volcano and drop the Big Cork.</p>
+      <p style="color:var(--dim);font-size:14px">The Mint is tempting, but every batch shakes the island, raises prices and cracks open more lava. A calmer island means a higher score.</p>
+      <div class="btns">${btn('start:n', 'Start', 'pri')}${btn('start:e', 'Start · Easy')}${btn('quit', 'Back to oVision UnPro')}</div>`;
     if (kind === 'win' || kind === 'lose') {
       const won = kind === 'win';
-      html = `${logo}<div class="big2" style="color:${won ? '#ffd54a' : '#ff5a6e'}">${won ? 'YOU WIN!' : "TIME'S UP"}</div>
-        <div class="stats"><span>Time left</span><span>${fmtT(G.t)}</span><span>Rubies collected</span><span>${G.rubyMined || 0} of ${rubyCount + 4}</span>
-        <span>Coins printed</span><span>${G.hacked ? '999,999 (cheat)' : G.prints*25}</span><span>Coin prices rose</span><span>×${G.hacked ? '1,000,000' : G.infl.toFixed(1)}</span><span>Ruby prices rose</span><span>×1.0</span></div>
-        <p style="text-align:center">${G.prints || G.hacked ? 'Every time the Mint printed coins, prices went up. Rubies were scarce and hard to dig up, so their prices never moved.' : 'You never touched the Mint. Rubies are scarce and hard to dig up, which is why they kept their value the whole game.'}</p>
+      html = `${logo}<div class="big2" style="color:${won ? '#ffd54a' : '#ff7a5a'}">${won ? 'CORKED!' : 'IT BLEW!'}</div>
+        ${won ? `<div class="big2" style="font-size:26px">${G.score}</div><div class="mcprice" style="margin:-4px 0 6px${G.newBest ? ';color:var(--mint)' : ''}">${G.newBest ? 'New high score!' : `High score: ${G.best[G.mode]}`}</div>` : ''}
+        <div class="stats">${won ? `<span>Quake when you corked it</span><span>${Math.round(G.q0)}%</span><span>Hushstones left</span><span>${G.stones}</span>` : `<span>Hushstones found</span><span>${G.mined} of ${stoneCount + 3}</span>`}
+        <span>Time</span><span>${fmtT(G.t)}</span><span>Coins printed</span><span>${G.prints*25}</span><span>Coin prices rose</span><span>×${G.infl.toFixed(1)}</span><span>Hushstone prices rose</span><span>×1.0</span></div>
+        <p style="text-align:center">${G.prints ? 'Every batch of coins shook the island and pushed prices up. Hushstones are scarce and hard to dig up, so their prices never moved.' : won ? 'You never touched the Mint. The puffins are impressed. So is the volcano.' : 'The volcano stirs even without the Mint. Hushstones calm it: use one when the meter gets high.'}</p>
         <div class="btns">${btn('restart', 'Play again', 'pri')}${btn('quit', 'Back to oVision UnPro')}</div>`;
     }
     bindHTML('mcmenu', html); WIN.mcmenu.box = null; WIN.mcmenu.wsize = null; WIN.mcmenu.layers = [];
     const w = WIN.mcmenu; placeInFront(w); w.open = true; w.s = 1; focusWin(w);
     if (kind === 'splash' || kind === 'title') { w.pitch = (kind === 'splash' ? -16 : -20)*D2R; w.s = kind === 'splash' ? 1.05 : .92; }
   }
-  let code = [];
-  const KONAMI = ['U', 'U', 'D', 'D', 'L', 'R', 'L', 'R', 'B', 'A'];
-  function codeKey(c) { code.push(c); if (code.length > 10) code.shift(); bind('mccode', code.join(' '));
-    if (code.join() === KONAMI.join()) { code = []; resume(); konami(); } }
   function closeShop() { shopOpen = null; WIN.mcshop.open = false; unfocus(WIN.mcshop); }
 
   // ---------- flow ----------
   function launch() {
-    initGL(); if (!GL.ok) { toast('Moneycraft needs WebGL 2'); return; }
+    initGL(); if (!GL.ok) { toast('Coinquake needs WebGL 2'); return; }
     G.active = true; document.body.classList.add('mc');
     for (const w of Object.values(WIN)) if (!w.id.startsWith('mc') && w.id !== 'lock') w.open = false;
     generate(); rebuildAll(); G.phase = 'splash'; menu('splash'); audio(); if (ac) musicT = ac.currentTime + .4;
@@ -14753,53 +14822,54 @@ const MC = (() => {
   }
   function start(mode, tut = false) {
     T.on = false; document.body.classList.remove('mctut'); WIN.mctut.open = false; unfocus(WIN.mctut);
-    Object.assign(G, { mode, t: mode*60, hearts: 5, coins: 10, rubies: 0, prints: 0, infl: 1, pick: 'wood', bucket: 0, bread: 0, talked: false, monsterDown: false, crown: false, hacked: false, phase: 'play', rubyMined: 0 });
-    generate(); rebuildAll();
-    Object.assign(monster, { pos: [...monster.home], hp: 6, awake: false, throwT: 2, alive: true });
-    rocks = []; pickups = []; parts = []; code = []; mining = { key: null, hits: 0 };
-    P.pos = [...SPAWN]; P.vel = [0, 0, 0]; P.safe = [...SPAWN];
-    // face the elder at the start
-    const f = qRot(head.q, [0, 0, -1]), want = Math.atan2(-(villagers[0].pos[0] - SPAWN[0]), -(villagers[0].pos[2] - SPAWN[2]));
+    if (!MODES[mode]) mode = 'n';
+    Object.assign(G, { mode, t: 0, quake: tut ? 0 : 5, hearts: 5, coins: 10, stones: 0, prints: 0, infl: 1, pick: 'wood', bucket: 0, bun: 0, talked: false, bugDown: false, handle: false, calmed: 0, mined: 0, score: 0, q0: 0, newBest: false, warned: 0, bugTip: 0, phase: 'play' });
+    generate(); rebuildAll(); cooled = false; shockT = 8;
+    Object.assign(bug, { pos: [...BHOME], y: 0, state: 'doze', t: 0, hums: 0, got: 0, hitT: 0, yaw: Math.PI/2 }); Object.assign(cork, { y: HANG, v: 0, down: false });
+    waves = []; pickups = []; parts = []; mining = { key: null, hits: 0 };
+    P.pos = [...SPAWN]; P.vel = [0, 0, 0]; P.safe = [...SPAWN]; P.hurtT = 0; P.target = null; P.walk = 0;
+    // face the mayor at the start
+    const f = qRot(head.q, [0, 0, -1]), want = Math.atan2(-(folk[0].pos[0] - SPAWN[0]), -(folk[0].pos[2] - SPAWN[2]));
     G.worldYaw = want - Math.atan2(-f[0], -f[2]);
     WIN.mcmenu.open = false; unfocus(WIN.mcmenu);
     const bar = WIN.mcbar; bar.open = true; bar.yaw = head.yaw; bar.pitch = -40*D2R;
     updateBar(); audio(); if (ac) musicT = ac.currentTime + .1; document.body.classList.add('mcplay');
-    if (tut) beginTutorial(); else say('Find Elder Oak. Follow the yellow arrow.', 3000);
+    if (tut) beginTutorial(); else say('Find Mayor Puddle. Follow the yellow arrow.', 3000);
   }
-  function pause() { if (G.phase !== 'play') return; G.phase = 'pause'; document.body.classList.remove('mcplay'); P.walk = 0; menu('pause'); }
+  function pause() { if (G.phase !== 'play') return; rumble(0); G.phase = 'pause'; document.body.classList.remove('mcplay'); P.walk = 0; menu('pause'); }
   function resume() { G.phase = 'play'; document.body.classList.add('mcplay'); WIN.mcmenu.open = false; unfocus(WIN.mcmenu); if (ac) musicT = ac.currentTime + .05; }
   function win() {
-    if (G.phase !== 'play') return;
-    G.crown = true; G.phase = 'win'; SFX.win(); document.body.classList.remove('mcplay');
-    if (!G.best[G.mode] || G.t > G.best[G.mode]) { G.best[G.mode] = G.t; try { localStorage.setItem('moneycraft-best', JSON.stringify(G.best)); } catch {} }
-    closeShop(); WIN.mcbar.open = false; menu('win');
+    if (G.phase !== 'cork') return;
+    G.phase = 'win'; SFX.win(); G.newBest = G.score > (G.best[G.mode] || 0);
+    if (G.newBest) { G.best[G.mode] = G.score; try { localStorage.setItem(BEST, JSON.stringify(G.best)); } catch {} }
+    menu('win');
   }
-  function lose() { G.phase = 'lose'; document.body.classList.remove('mcplay'); SFX.lose(); closeShop(); WIN.mcbar.open = false; menu('lose'); }
+  function lose() { G.phase = 'lose'; rumble(0); SFX.lose(); menu('lose'); }
   function quit() {
-    G.active = false; G.phase = 'title'; document.body.classList.remove('mc', 'mcplay');
+    G.active = false; G.phase = 'title'; hush(); document.body.classList.remove('mc', 'mcplay');
     T.on = false; document.body.classList.remove('mctut'); for (const id of ['mcmenu', 'mcshop', 'mcbar', 'mctut']) { WIN[id].open = false; unfocus(WIN[id]); }
     P.walk = 0; showHome();
   }
   function act_(v) {
     const [a, b, c] = v.split(':');
-    if (a === 'start') return start(+b);
+    if (a === 'start') return start(b);
     if (a === 'menu') { if (G.phase === 'splash') { G.phase = 'title'; SFX.coin && SFX.coin(); menu('title'); } return; }
-    if (a === 'tutorial') return start(8, true);
+    if (a === 'tutorial') return start('e', true);
     if (a === 'tutskip') return tutNext(true);
     if (a === 'tutexit') { T.on = false; document.body.classList.remove('mctut'); WIN.mctut.open = false; unfocus(WIN.mctut); WIN.mcbar.open = false; closeShop(); G.phase = 'title'; document.body.classList.remove('mcplay'); menu('title'); return; }
     if (a === 'pause') return G.phase === 'pause' ? menu('pause') : pause();
     if (a === 'resume') return resume();
-    if (a === 'restart') return start(G.mode || 4);
+    if (a === 'restart') return start(G.mode);
     if (a === 'quit') return quit();
-    if (a === 'cheats') return menu('cheats');
-    if (a === 'c') return b.startsWith('x') ? null : codeKey(b);
+    if (a === 'calm') return calm();
     if (a === 'closeshop') return closeShop();
     if (a === 'buy') return buy(b, c);
-    if (a === 'eat') { if (!G.bread) { say('No bread. Bun the baker sells it.'); return; } if (G.hearts >= 5) { say('You are already at full health.'); return; } G.bread--; G.hearts = Math.min(5, G.hearts + 2); SFX.ruby(); updateBar(); return; }
+    if (a === 'eat') { if (!G.bun) { say('No fish buns. Crumb the baker sells them.'); return; } if (G.hearts >= 5) { say('You are already at full health.'); return; } G.bun--; G.hearts = Math.min(5, G.hearts + 2); SFX.stone(); updateBar(); return; }
   }
 
   // ---------- drawing ----------
-  const ebuf = [];
+  const QUAD = [0, 1, 2, 0, 2, 3];
+  let ebuf = new Float32Array(252*600), en = 0;
   function cube(x, y, z, sx, sy, sz, col, yaw = 0, cx = x, cz = z, a = 1) {
     const cs = Math.cos(yaw), sn = Math.sin(yaw);
     const pt = (px, py, pz) => { const lx = px - cx, lz = pz - cz; return [cx + lx*cs + lz*sn, py, cz - lx*sn + lz*cs]; };
@@ -14807,25 +14877,24 @@ const MC = (() => {
     const F = [[[x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0], 1], [[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1], .5],
       [[x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1], .8], [[x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0], .8],
       [[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1], .68], [[x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0], .68]];
-    for (const f of F) { const s = f[4], v = f.slice(0, 4).map(p => pt(...p)); for (const i of [0, 1, 2, 0, 2, 3]) ebuf.push(...v[i], col[0]*s, col[1]*s, col[2]*s, a); }
+    if (en + 252 > ebuf.length) { const b = new Float32Array(ebuf.length*2); b.set(ebuf); ebuf = b; }
+    for (const f of F) { const s = f[4], v = [pt(...f[0]), pt(...f[1]), pt(...f[2]), pt(...f[3])]; for (const i of QUAD) { const p = v[i]; ebuf[en++] = p[0]; ebuf[en++] = p[1]; ebuf[en++] = p[2]; ebuf[en++] = col[0]*s; ebuf[en++] = col[1]*s; ebuf[en++] = col[2]*s; ebuf[en++] = a; } }
   }
   // ---------- title screen: you float above the island; the name hangs in the sky in blocks ----------
-  const FONT = { M: '10001110111010110101100011000110001', O: '01110100011000110001100011000101110', N: '10001110011010110011100011000110001',
-    E: '11111100001000011110100001000011111', Y: '10001100010101000100001000010000100', C: '01110100011000010000100001000101110',
-    R: '11110100011000111110101001001010001', A: '01110100011000111111100011000110001', F: '11111100001000011110100001000010000',
-    T: '11111001000010000100001000010000100' };
-  const VANTAGE = [24, 15, 49], LOGO_C = [24, 22.2, 35.5];
+  const FONT = { C: '01110100011000010000100001000101110', O: '01110100011000110001100011000101110', I: '11111001000010000100001000010011111', N: '10001110011010110011100011000110001',
+    Q: '01110100011000110001101011001001101', U: '10001100011000110001100011000101110', A: '01110100011000111111100011000110001', K: '10001100101010011000101001001010001', E: '11111100001000011110100001000011111' };
+  const VANTAGE = [29, 16, 54], LOGO_C = [29, 23.4, 40.5];
   function vantage() {
     P.pos = [...VANTAGE]; P.vel = [0, 0, 0]; P.stepY = 0; P.walk = 0; P.target = null;
     const f = qRot(head.q, [0, 0, -1]), want = Math.atan2(-(LOGO_C[0] - VANTAGE[0]), -(LOGO_C[2] - VANTAGE[2]));
     G.worldYaw = want - Math.atan2(-f[0], -f[2]);
   }
   function buildLogo(t) {
-    const word = 'MONEYCRAFT', s = .22, cols = word.length*6 - 1, x0 = LOGO_C[0] - cols*s/2;
+    const word = 'COINQUAKE', s = .24, cols = word.length*6 - 1, x0 = LOGO_C[0] - cols*s/2;
     word.split('').forEach((ch, li) => {
-      const money = li < 5, col = money ? [1, .82, .28] : [1, .32, .44], shade = money ? [.5, .25, .02] : [.45, .08, .16], g = FONT[ch];
+      const coin = li < 4, col = coin ? [1, .82, .28] : [1, .42, .16], shade = coin ? [.5, .25, .02] : [.42, .1, .04], g = FONT[ch], jx = coin ? 0 : Math.sin(t*31 + li*2.1)*.035, jy = coin ? 0 : Math.sin(t*27 + li*3.7)*.05;   // the QUAKE half never sits still
       for (let r = 0; r < 7; r++) for (let c = 0; c < 5; c++) if (g[r*5 + c] === '1') {
-        const cx = li*6 + c, x = x0 + cx*s, y = LOGO_C[1] + (6 - r)*s + Math.sin(t*1.8 - cx*.18)*.14;
+        const cx = li*6 + c, x = x0 + cx*s + jx, y = LOGO_C[1] + (6 - r)*s + Math.sin(t*1.8 - cx*.18)*.14 + jy;
         cube(x, y, LOGO_C[2], s, s, s*1.6, col);
         cube(x + s*.3, y - s*.3, LOGO_C[2] - s*.9, s, s, s*1.2, shade);
       }
@@ -14836,33 +14905,72 @@ const MC = (() => {
       cube(x, 10 + ph*15, z, .55, .55, .1, [1, .8, .2], t*2.4 + i, x, z, a);
     }
   }
+  function drawBug(t) {
+    const st = bug.state, sleep = st === 'sleep', awake = !sleep && st !== 'doze', dizzy = st === 'dizzy', [x, gy, z] = bug.pos, yaw = bug.yaw + (dizzy ? Math.sin(t*5)*.25 : 0);
+    const wind = st === 'wind' ? 1 - bug.t/bug.wind : 0, jit = st === 'idle' ? Math.sin(t*38)*.05 : st === 'wind' ? Math.sin(t*52)*.03 : 0, leg = sleep ? .1 : st === 'doze' ? .3 : st === 'wind' ? .75 - wind*.5 : st === 'air' ? .95 : dizzy ? .25 : .75;
+    const y = gy + bug.y + leg + (sleep ? Math.sin(t*1.6)*.03 : 0), glow = bug.hitT > 0 ? .3 : 0, V = [.42 + glow, .2 + glow, .72 + glow], L = [.56 + glow, .32 + glow, .88], C = [1, .5, .42], S = [.72, .76, .84], c = (ox, oy, oz, sx, sy, sz, col, a = 1) => cube(x + ox + jit, y + oy, z + oz, sx, sy, sz, col, yaw, x + jit, z, a);
+    if (st === 'wind' || st === 'air') {   // where it will land
+      const [tx, ty, tz] = bug.to, r = reach(), hot = st === 'air' ? 1 : wind, col = [1, .62 - hot*.42, .16];
+      for (let i = 0; i < 28; i++) { const a = i/28*Math.PI*2 + t*1.5; cube(tx + Math.cos(a)*r, ty + .04, tz + Math.sin(a)*r, .26, .07, .26, col, -a); }
+      for (let i = 0; i < 12; i++) { const a = i/12*Math.PI*2 - t*2; cube(tx + Math.cos(a)*r*hot, ty + .04, tz + Math.sin(a)*r*hot, .15, .05, .15, col, -a); }
+    }
+    if (!sleep) for (const sx of [-1, 1]) for (const lz of [-.55, 0, .55]) for (let i = 0; i < 4; i++) c(sx*(.78 + (i % 2)*.1), -leg + i*leg/4, lz, .3 - (i === 0 ? 0 : .08), Math.min(.12, leg/4*.7), .3 - (i === 0 ? 0 : .08), i === 0 ? C : S);   // spring legs
+    c(0, 0, .1, 1.5, .5, 1.7, V); c(0, .06, .1, 1.62, .16, 1.5, C);                                        // body and its stripe
+    const open = dizzy ? .34 + Math.sin(t*9)*.04 : 0;                                                       // the shell pops open when it lands
+    for (const sx of [-1, 1]) { c(sx*(.4 + open*.6), .5 + open, .15, .74, .34, 1.4, L); c(sx*(.36 + open*.6), .84 + open, .15, .56, .16, 1.05, L); for (const [px, pz] of [[.42, -.25], [.26, .35], [.52, .55]]) c(sx*(px + open*.6), .8 + open + (px < .5 ? .21 : 0), pz, .2, .04, .2, [1, .84, .32]); }
+    if (open) c(0, .5, .15, .9, .2, 1.1, [.55, .95, .92]);
+    if (sleep) { c(0, .02, -.9, .8, .46, .3, V); c(-.2, .22, -1.06, .2, .04, .03, K0); c(.2, .22, -1.06, .2, .04, .03, K0);
+      for (let i = 0; i < 3; i++) { const p = (t*.35 + i/3) % 1, zz = .1 + p*.14, zx = x + .5 + Math.sin(p*5)*.2, zy = gy + 1.4 + p*1.5, a = Math.min(1, (1 - p)*2); for (const [ox, oy, w] of [[0, 3.6, 4.4], [.9, 2.7, 1.2], [0, 1.8, 1.2], [-.9, .9, 1.2], [0, 0, 4.4]]) cube(zx + ox*zz, zy + oy*zz, z, w*zz, zz*.9, .05, [1, 1, 1], yaw, x, z, a); }
+      return; }
+    c(0, .06, -.95, .92, .62, .46, V); c(0, .12, -1.2, .5, .16, .06, C);                                    // head and grin
+    for (const sx of [-1, 1]) {
+      if (awake) { c(sx*.26, .44, -1.16, .36, .38, .12, [1, 1, 1]); const w = dizzy ? [Math.cos(t*10)*.08, Math.sin(t*10)*.08] : [0, st === 'wind' ? -.06 : 0]; c(sx*.26 + w[0], .56 + w[1], -1.24, .14, .15, .05, K0); }
+      else c(sx*.26, .5, -1.19, .3, .05, .05, K0);
+      const s = Math.sin(t*(awake ? 14 : 2) + sx)*(awake ? .1 : .03); for (let i = 0; i < 3; i++) c(sx*(.24 + i*.08) + s*i*.5, .68 + i*.17, -1 - i*.06, .07, .17, .07, S); c(sx*.46 + s*1.6, 1.18, -1.18, .2, .2, .2, [1, .84, .32]);   // antennae
+    }
+    if (dizzy) for (let i = 0; i < 5; i++) { const a = i/5*Math.PI*2 + t*4; cube(x + Math.cos(a)*1.05, gy + 2.15 + Math.sin(t*6 + i)*.08, z + Math.sin(a)*1.05, .18, .18, .18, i % 2 ? [1, .88, .35] : [.55, .97, .95], t*5); }
+  }
+  const K0 = [.1, .1, .14];
+  // the crane on the rim, and the Big Cork on its rope
+  function drawCork(t) {
+    const [x, z] = CRATER, y = RIM + 1, wood = [.55, .38, .2], dark = [.4, .27, .14], c0 = [.8, .6, .38], c1 = [.7, .5, .3], top = y + 5.3;
+    for (const s of [-1, 1]) { cube(x, y, z + s*2.9, .34, 5.3, .34, wood); cube(x - .55, y, z + s*2.9, .24, 1.5, .24, dark); cube(x + .55, y, z + s*2.9, .24, 1.5, .24, dark); }
+    cube(x, top, z, .4, .36, 6.5, wood); cube(x, top - .32, z, .3, .34, .5, [.45, .47, .52]);
+    cube(x - .42, y + 1.5, z - 2.9, .5, .5, .5, [.45, .47, .52]);                                            // the winch, and its handle once you have it
+    if (G.handle) { const a = cork.down ? t*22 : 0, hy = y + 1.75; for (let i = 0; i < 3; i++) cube(x - .75, hy + Math.sin(a)*i*.17 - .05, z - 2.9 + Math.cos(a)*i*.17, .1, .1, .1, [1, .5, .42]); }
+    const by = cork.y + (cork.down ? 0 : Math.sin(t*1.4)*.06), sw = cork.down ? 0 : t*.12;
+    if (by + 1.85 < top && (!G.landed || !cork.down)) cube(x, by + 1.85, z, .1, Math.max(.05, top - .3 - by - 1.85), .1, [.85, .78, .6]);
+    cube(x, by, z, 1.9, .55, 1.9, c1, sw); cube(x, by + .5, z, 2.25, .75, 2.25, c0, sw); cube(x, by + 1.2, z, 2.5, .5, 2.5, c1, sw); cube(x, by + 1.7, z, .4, .16, .4, [.45, .47, .52], sw);
+    for (let i = 0; i < 8; i++) { const a = i*2.4 + sw, r = 1.13; cube(x + Math.cos(sw + i*Math.PI/2)*r, by + .62 + (i % 3)*.17, z + Math.sin(sw + i*Math.PI/2)*r, .1, .12, .1, dark, -a); }
+  }
+  function drawSmoke(t) {   // last, because you can see through it
+    if (cork.down && G.landed) return;
+    const [x, z] = CRATER, y = RIM + 1, q = G.active && G.phase !== 'splash' && G.phase !== 'title' ? G.quake/100 : .25, n = 5 + Math.round(q*13);
+    for (let i = 0; i < n; i++) { const p = (t*(.09 + q*.08) + i/n) % 1, g = .62 - q*.34, sz = .5 + p*(1.5 + q*1.6); cube(x + Math.sin(i*2.4)*(.5 + p*1.5) + p*3.2, y + p*(8 + q*5), z + Math.cos(i*2.4)*(.5 + p*1.2), sz, sz, sz, [g + q*.25*(1 - p), g, g], i + t*.2, undefined, undefined, Math.min(1, p*8)*(1 - p)*.75); }
+  }
   function buildEntities(t) {
-    ebuf.length = 0;
+    en = 0;
     if (G.phase === 'splash' || G.phase === 'title') buildLogo(t);
-    for (const v of villagers) {
-      const dx = P.pos[0] - v.pos[0], dz = P.pos[2] - v.pos[2], yaw = Math.atan2(dx, dz) + Math.PI, [x, y, z] = v.pos, bob = Math.sin(t*2 + x)*.03;
-      cube(x, y, z, .6, 1.05, .45, v.robe, yaw); cube(x, y + .55 + bob, z, .7, .18, .5, v.trim, yaw);
-      cube(x, y + 1.05 + bob, z, .5, .5, .5, [.86, .68, .52], yaw);
-      cube(x, y + 1.18 + bob, z - .3, .1, .18, .12, [.75, .55, .42], yaw, x, z);
-      cube(x - .12, y + 1.32 + bob, z - .26, .08, .06, .02, [.1, .1, .12], yaw, x, z); cube(x + .12, y + 1.32 + bob, z - .26, .08, .06, .02, [.1, .1, .12], yaw, x, z);
-      if (v.id === 'elder') cube(x, y + 1.55 + bob, z, .56, .08, .56, [.95, .95, .95], yaw);
-      if (v.id === 'baker') cube(x, y + 1.55 + bob, z, .44, .3, .44, [1, 1, 1], yaw);
+    // the puffins
+    const K = [.13, .14, .18], W = [.96, .96, .94], O = [.98, .48, .12];
+    for (const v of folk) {
+      const dx = P.pos[0] - v.pos[0], dz = P.pos[2] - v.pos[2], yaw = Math.atan2(dx, dz) + Math.PI, [x, y, z] = v.pos, bob = Math.abs(Math.sin(t*2.6 + x))*.05, flap = Math.max(0, Math.sin(t*1.3 + z*2))**6*Math.sin(t*22)*.12, c = (ox, oy, oz, sx, sy, sz, col) => cube(x + ox, y + oy, z + oz, sx, sy, sz, col, yaw, x, z);
+      c(-.17, 0, -.1, .2, .07, .34, O); c(.17, 0, -.1, .2, .07, .34, O);                                     // feet
+      c(0, .07 + bob, 0, .66, .72, .56, K); c(0, .1 + bob, -.09, .5, .62, .42, W);                         // back and belly
+      c(-.38, .22 + bob + flap, .02, .1, .48, .36, K); c(.38, .22 + bob + flap, .02, .1, .48, .36, K);     // wings
+      c(0, .76 + bob, 0, .6, .13, .56, v.scarf); c(.16, .52 + bob, -.31, .16, .28, .06, v.scarf);           // scarf
+      c(0, .87 + bob, 0, .54, .46, .5, K); c(-.2, .92 + bob, -.05, .18, .32, .44, W); c(.2, .92 + bob, -.05, .18, .32, .44, W);   // head and cheeks
+      c(0, .96 + bob, -.32, .2, .24, .18, [.32, .38, .5]); c(0, .97 + bob, -.45, .18, .2, .1, [.98, .8, .25]); c(0, .98 + bob, -.55, .16, .16, .14, O);   // the famous beak
+      c(-.2, 1.09 + bob, -.28, .08, .09, .03, K); c(.2, 1.09 + bob, -.28, .08, .09, .03, K);
+      if (v.id === 'mayor') { c(0, 1.33 + bob, 0, .64, .06, .6, [.16, .12, .22]); c(0, 1.39 + bob, 0, .4, .36, .38, [.16, .12, .22]); c(0, 1.41 + bob, 0, .42, .08, .4, v.scarf); }
+      if (v.id === 'tools') { c(-.16, 1.2 + bob, -.27, .2, .14, .06, [.6, .85, .95]); c(.16, 1.2 + bob, -.27, .2, .14, .06, [.6, .85, .95]); c(0, 1.24 + bob, 0, .58, .06, .54, [.45, .3, .18]); }
+      if (v.id === 'well') { c(0, 1.32 + bob, .03, .74, .06, .72, [1, .83, .2]); c(0, 1.38 + bob, 0, .46, .16, .44, [1, .83, .2]); }
+      if (v.id === 'baker') { c(0, 1.32 + bob, 0, .46, .14, .44, W); c(0, 1.46 + bob, 0, .56, .2, .54, [1, 1, 1]); }
     }
-    if (monster.alive) {
-      const [x, y, z] = monster.pos, yaw = monster.yaw, roll = monster.awake ? Math.sin(t*6)*.08 : Math.sin(t*1.5)*.03, sq = monster.hitT > 0 ? .9 : 1;
-      for (let a = -1; a <= 1; a++) for (let b = 0; b < 3; b++) for (let c = -1; c <= 1; c++) {
-        if (Math.abs(a) + Math.abs(c) + Math.abs(b - 1) > 2.5) continue;
-        const sh = .4 + hash(a + 3, b*7 + c, 21)*.22, hit = monster.hitT > 0 ? .25 : 0;
-        cube(x + a*.62, y + b*.62*sq + roll, z + c*.62, .64, .64, .64, [sh + hit, sh + hit*.3, sh*1.02], yaw, x, z);
-      }
-      cube(x - .3, y + 1.35 + roll, z - .95, .2, .16, .05, monster.awake ? [1, .55, .1] : [.35, .2, .1], yaw, x, z);
-      cube(x + .3, y + 1.35 + roll, z - .95, .2, .16, .05, monster.awake ? [1, .55, .1] : [.35, .2, .1], yaw, x, z);
-      cube(x - 1.2, y + .7 + roll + (monster.awake ? Math.sin(t*5)*.2 : 0), z, .55, .55, .55, [.45, .45, .47], yaw, x, z);
-      cube(x + 1.2, y + .7 + roll - (monster.awake ? Math.sin(t*5)*.2 : 0), z, .55, .55, .55, [.45, .45, .47], yaw, x, z);
-    }
-    for (const r of rocks) cube(r.p[0], r.p[1] - .17, r.p[2], .34, .34, .34, [.5, .48, .46], r.t*5);
-    for (const p of pickups) cube(p.pos[0], p.pos[1] - .15 + Math.sin(t*4 + p.pos[0])*.06, p.pos[2], .26, .26, .26, [.95, .1, .3], t*2.5);
-    for (const p of parts) cube(p.p[0], p.p[1], p.p[2], .1, .1, .1, p.c);
+    drawBug(t);
+    drawCork(t);
+    for (const p of pickups) cube(p.pos[0], p.pos[1] - .15 + Math.sin(t*4 + p.pos[0])*.06, p.pos[2], .24, .3, .24, [.55, .97, .95], t*2.5);
+    for (const p of parts) { const z = p.s || .1; cube(p.p[0], p.p[1], p.p[2], z, z, z, p.c); }
     if (T.on && TUT[T.step] && TUT[T.step].title === 'Walk to the beacon') {   // tutorial beacon
       const [bx, by, bz] = BEACON, pu = 1 + Math.sin(t*4)*.15;
       cube(bx, by, bz, .14, 3.2, .14, [1, .84, .3], 0, bx, bz, .55);
@@ -14873,19 +14981,16 @@ const MC = (() => {
       for (let i = 0; i < 10; i++) { const a = i/10*Math.PI*2 + t; cube(tx + Math.cos(a)*.42*pu, ty + .02, tz + Math.sin(a)*.42*pu, .12, .05, .12, [.18, .91, .65]); }
       cube(tx, ty, tz, .06, 1.6, .06, [.18, .91, .65], 0, tx, tz, .45);
     }
-    if (!G.crown) { const cx = VOLC[0] + .5, cy = VTOP - 1 + .25 + Math.sin(t*2)*.08, cz = VOLC[1] + .5, sp = t*1.2;
-      cube(cx, cy, cz, .7, .18, .7, [1, .82, .2], sp);
-      for (let i = 0; i < 4; i++) { const a = sp + i*Math.PI/2; cube(cx + Math.sin(a)*.28, cy + .18, cz + Math.cos(a)*.28, .14, .26, .14, [1, .85, .25], sp); }
-      cube(cx, cy + .2, cz, .16, .16, .16, [.95, .1, .3], sp); }
     // highlight the block you are aiming at
     if (G.phase === 'play' && aimHit && aimHit.kind === 'block' && aimHit.t < 4.6 && (HARD[aimHit.b] || aimHit.b === B.MINT || aimHit.b === B.LAVA)) {
       const { x, y, z } = aimHit, e = .02, w = .03, c = aimHit.b === B.LAVA ? [.6, .8, 1] : [1, 1, 1];
       for (const [ax, ay, az, sx, sy, sz] of [[.5, -e, -e, 1 + 2*e, w, w], [.5, 1 - w + e, -e, 1 + 2*e, w, w], [.5, -e, 1 + e, 1 + 2*e, w, w], [.5, 1 - w + e, 1 + e, 1 + 2*e, w, w],
         [-e, -e, .5, w, w, 1 + 2*e], [1 + e, -e, .5, w, w, 1 + 2*e], [-e, 1 - w + e, .5, w, w, 1 + 2*e], [1 + e, 1 - w + e, .5, w, w, 1 + 2*e],
         [-e, 0, -e, w, 1, w], [1 + e, 0, -e, w, 1, w], [-e, 0, 1 + e, w, 1, w], [1 + e, 0, 1 + e, w, 1, w]]) cube(x + ax, y + ay, z + az, sx, sy, sz, c);
-      if (mining.key === x + ',' + y + ',' + z) { const need = G.pick === 'iron' ? Math.ceil(HARD[aimHit.b]/2) : HARD[aimHit.b], p = mining.hits/need; cube(x + .5, y + 1.08, z + .5, .9*p, .06, .06, [1, .85, .2]); }
+      if (mining.key === x + ',' + y + ',' + z) { const need = G.pick === 'tuning' ? Math.ceil(HARD[aimHit.b]/2) : HARD[aimHit.b], p = mining.hits/need; cube(x + .5, y + 1.08, z + .5, .9*p, .06, .06, [1, .85, .2]); }
     }
-    return new Float32Array(ebuf);
+    drawSmoke(t);
+    return ebuf.subarray(0, en);
   }
   let aimHit = null, entData = null, entFrame = -1, frameNo = 0, timeS = 0;
   function drawEye(e, vx, vy, vw, vh) {
@@ -14895,23 +15000,25 @@ const MC = (() => {
     const Pm = [ax, 0, 0, 0, 0, ay, 0, 0, 0, 0, (f + n)/(n - f), -1, 0, 0, 2*f*n/(n - f), 0];
     const ep = eyePos(e.off/1000), qi = qConj(q), V = compose([0, 0, 0], qi, 1), t = qRot(qi, ep); V[12] = -t[0]; V[13] = -t[1]; V[14] = -t[2];
     const PV = new Float32Array(mMul(Pm, V));
-    const fog = [.72, .84, .96];
+    const sad = G.phase === 'splash' || G.phase === 'title' ? 0 : Math.max(0, G.quake - 30)/70*.72, fog = [.72, .84, .96].map((v, i) => v + ([.74, .34, .22][i] - v)*sad);   // the sky warns you too
     gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.clearColor(...fog, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     // sky
     gl.useProgram(P_SKY.p); gl.bindVertexArray(vaoSky); gl.depthMask(false);
     const m = compose([0, 0, 0], q, 1); gl.uniformMatrix3fv(P_SKY.u.uR, false, new Float32Array([m[0], m[1], m[2], m[4], m[5], m[6], m[8], m[9], m[10]]));
-    gl.uniform2f(P_SKY.u.uT, e.w/2/e.persp, e.h/2/e.persp); gl.uniform3f(P_SKY.u.uSun, .4, .55, -.7);
+    gl.uniform2f(P_SKY.u.uT, e.w/2/e.persp, e.h/2/e.persp); gl.uniform3f(P_SKY.u.uSun, .4, .55, -.7); gl.uniform1f(P_SKY.u.uH, sad);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.depthMask(true);
+    const W4 = new Float32Array(12); waves.forEach((w, i) => W4.set([w.x, w.z, w.r, w.a*Math.max(0, 1 - w.r/42)], i*4)); const trem = G.phase === 'erupt' ? .07 : G.phase === 'play' ? Math.max(0, G.quake - 50)/50*.03 : 0;
+    const shake = P => { gl.uniform4fv(P.u['uW[0]'], W4); gl.uniform2f(P.u.uQ, trem, timeS % 1000); };
     // world
-    gl.useProgram(P_WORLD.p); gl.uniformMatrix4fv(P_WORLD.u.uPV, false, PV); gl.uniform1f(P_WORLD.u.uTime, timeS); gl.uniform3f(P_WORLD.u.uFog, ...fog);
+    gl.useProgram(P_WORLD.p); shake(P_WORLD); gl.uniformMatrix4fv(P_WORLD.u.uPV, false, PV); gl.uniform1f(P_WORLD.u.uTime, timeS); gl.uniform3f(P_WORLD.u.uFog, ...fog);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, atlasTex); gl.uniform1i(P_WORLD.u.uA, 0);
     gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK); gl.frontFace(gl.CCW);
     for (const ch of chunks.values()) { if (!ch.n) continue; gl.bindVertexArray(ch.vao); gl.drawArrays(gl.TRIANGLES, 0, ch.n); }
     gl.disable(gl.CULL_FACE);
     // entities
-    gl.useProgram(P_ENT.p); gl.uniformMatrix4fv(P_ENT.u.uPV, false, PV); gl.uniform3f(P_ENT.u.uFog, ...fog);
+    gl.useProgram(P_ENT.p); shake(P_ENT); gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.uniformMatrix4fv(P_ENT.u.uPV, false, PV); gl.uniform3f(P_ENT.u.uFog, ...fog);
     gl.bindVertexArray(vaoE); if (entData && entData.length) gl.drawArrays(gl.TRIANGLES, 0, entData.length/7);
-    gl.bindVertexArray(null); gl.disable(gl.DEPTH_TEST);
+    gl.bindVertexArray(null); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST);
   }
   function frame(dt) {   // once per animation frame, before drawing
     if (!G.active) return;
@@ -14928,9 +15035,9 @@ const MC = (() => {
   const aimPoint = () => aimPt || [E0.w/2, E0.h/2];
 
   return {
-    get splash() { return G.active && G.phase === 'splash'; }, get active() { return G.active; }, get playing() { return G.active && G.phase === 'play'; }, G, P, monster, villagers,
-    launch, frame, drawEye, action, act: act_, codeKey, konami, pause, inputAxis, setAim: p => { aimPt = p; }, quit,
-    get world() { return world; }, get, B, VOLC, VTOP, GROUND, CAVE, MOAT, start, talk, buy, mint, win, raycast, eyePos,
+    get splash() { return G.active && G.phase === 'splash'; }, get active() { return G.active; }, get playing() { return G.active && G.phase === 'play'; }, G, P, bug, cork, folk,
+    launch, frame, drawEye, action, act: act_, pause, inputAxis, setAim: p => { aimPt = p; }, quit,
+    get world() { return world; }, get, B, VOLC, RIM, GROUND, HOLLOW, MOAT, start, talk, buy, mint, calm, tune, dropCork, raycast, eyePos,
     setWalk: v => { P.walk = v; if (v) P.target = null; }, T, TUT,
   };
 })();

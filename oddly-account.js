@@ -42,11 +42,12 @@
   const APPS = {
     ovision: {
       label: 'oVision UnPro', page: '/vision/',
-      keys: ['airdraw', 'bp-best', 'bp-tut', 'build-best', 'build-desk', 'balloonstd', 'build-tut', 'couchcannon', 'dino', 'egghop',
+      keys: ['airdraw', 'bp-best', 'bp-tut', 'build-best', 'build-desk', 'balloonstd', 'build-tut', 'coinquake-best', 'coinquake-tut', 'couchcannon', 'dino', 'egghop',
         'escape-best', 'findkeys', 'focus', 'gesture-says', 'moneycraft-best', 'moneycraft-tut', 'ocube', 'ocube-real',
         'ocube-tut', 'opet', 'osiri', 'otheater', 'otheater-pos', 'otheater-recent', 'otranslate', 'ovision-apps',
         'ovision-dd-best', 'ovision-dd-tut', 'ovision-notes', 'ovision-states', 'oweb-bk', 'rd-best', 'rd-tut',
         'states-tut', 'stickynotes', 'talkrecap', 'war-vr'],
+      // the moneycraft- names are Coinquake's old saves; oVision turns them into coinquake- ones when it opens
       // oVision can have several people on one headset; this backs up the headset's first oVision user
       // (their saves have plain names; other users' are filed under u:<id>:). Photos, videos and music
       // live in the headset's database, not here, and stay on the device.
@@ -211,7 +212,7 @@
   const SCORES = {
     'build-best': 'max', 'ovision-dd-best': 'max', 'rd-best': 'max',
     'bp_hi': 'max', 'g2048_hi': 'max', 'sj_hi': 'max', 'sn_hi': 'max',
-    'moneycraft-best': 'max-each', 'escape-best': 'min-each', 'bp-best': 'max-each-score',
+    'coinquake-best': 'max-each', 'moneycraft-best': 'max-each', 'escape-best': 'min-each', 'bp-best': 'max-each-score',
     'tw.record': 'max-fields',
   };
   const isNum = v => typeof v === 'number' && isFinite(v);
