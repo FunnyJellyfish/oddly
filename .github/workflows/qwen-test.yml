@@ -40,6 +40,3 @@ jobs:
           tail -3 /tmp/s.log
           cp vision/create-kit.js qwen-test/kit.js
           node qwen-test/gen.mjs ${{ matrix.name }} 1
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: '${{ matrix.name }}', path: out }
