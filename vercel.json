@@ -1,4 +1,13 @@
 {
+  "headers": [
+    {
+      "source": "/vision/(.*).apk",
+      "headers": [
+        { "key": "Content-Type", "value": "application/vnd.android.package-archive" },
+        { "key": "Content-Disposition", "value": "attachment" }
+      ]
+    }
+  ],
   "redirects": [
     {
       "source": "/",
