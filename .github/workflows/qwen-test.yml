@@ -27,7 +27,9 @@ jobs:
       - name: Get llama.cpp
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          gh release download -R ggml-org/llama.cpp -p '*bin-ubuntu-x64.tar.gz' -O /tmp/l.tgz || { gh release view -R ggml-org/llama.cpp --json assets -q '.assets[].name' | grep ubuntu; exit 1; }
+          U=$(gh api 'repos/ggml-org/llama.cpp/releases?per_page=15' --jq '[.[].assets[]|select(.name|test("bin-ubuntu-x64\\.(tar\\.gz|zip)$"))|.browser_download_url][0]'); echo "asset $U"
+          [ -n "$U" ] || { gh api 'repos/ggml-org/llama.cpp/releases?per_page=6' --jq '.[]|[.tag_name,(.assets|map(.name)|join(" "))]|@tsv'; exit 1; }
+          curl -fsSL -o /tmp/l.tgz "$U"
           mkdir /tmp/l && tar xzf /tmp/l.tgz -C /tmp/l && find /tmp/l -name llama-server
       - name: Write the apps
         run: |
