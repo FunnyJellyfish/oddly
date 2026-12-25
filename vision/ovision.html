@@ -411,16 +411,25 @@ body.gl .win{background:transparent;box-shadow:0 28px 60px rgba(0,0,0,.28)}
 .pfoot{display:flex;justify-content:space-between;gap:10px;margin-top:12px;font-size:12px;color:var(--dim)}.pbrain b,.prehome{color:var(--mint)}.pbrain,.prehome{padding:6px 4px}.pbrain.hov,.prehome.hov{color:#fff}
 .phelp{font-size:11.5px;color:var(--dim);margin-top:8px;line-height:1.5}
 
-.suw{width:780px;padding:24px 28px;text-align:center;font-family:var(--body)}
-.suw h2{margin:8px 0 4px;font-size:28px}.suw .sub{max-width:640px;margin:0 auto}
-.sudots{display:flex;gap:8px;justify-content:center}.suless{font:600 13px var(--mono);color:var(--mint);margin:4px 0 6px;letter-spacing:.04em}
-.sunav{display:flex;gap:14px;justify-content:center;margin:16px 0 4px}.sunav i{width:22px;height:22px;border-radius:50%;background:rgba(255,214,90,.35);box-shadow:inset 0 0 0 2px #ffd65a}.sunav i.on{background:#7dffaa;box-shadow:0 0 12px #7dffaa}
-.sunav.suhand{font-size:54px;margin:10px 0}.btnp.subig{height:64px;font-size:20px;padding:0 36px}.sudots i{width:30px;height:6px;border-radius:3px;background:rgba(255,255,255,.2)}.sudots i.on{background:var(--mint)}
-.sucams{display:flex;gap:22px;justify-content:center;margin-top:18px}
-.sucam{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px;border-radius:22px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 2px rgba(255,255,255,.12);transition:transform .15s}
-.sucam canvas{width:320px;height:240px;border-radius:14px;background:#111}.sucam b{font-size:17px;margin-top:4px}.sucam span{font-size:12.5px;color:var(--dim)}
+/* the headset's side of setup: a handwritten hello, then one small thing at a time */
+.suw{width:780px;padding:30px 34px 22px;text-align:center;font-family:var(--body)}.suw.bare{width:900px;background:transparent;box-shadow:none;text-shadow:0 2px 14px rgba(0,0,0,.6)}body.gl .suw.bare{box-shadow:none}.suw.slim{width:680px}
+.suw h2{margin:0;font-size:38px;letter-spacing:-.02em}.suw .sub{max-width:600px;margin:10px auto 0;font-size:20px;line-height:1.4;color:rgba(255,255,255,.82)}.suw .sub.sm{font-size:16px;margin:4px 0 0;max-width:none}
+.suhel{display:block;width:832px;height:400px;margin:0 auto}.suwel{font-size:24px;margin:2px 0 26px;color:rgba(255,255,255,.88)}
+.sulook{position:relative;overflow:hidden;height:72px;border-radius:36px;padding:0 44px;font-size:23px;font-weight:600;background:rgba(255,255,255,.18)}.sulook i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#7b4fff,#2ee9a5)}.sulook span{position:relative}
+.sudots{display:flex;gap:9px;justify-content:center;margin-bottom:18px}.sudots i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.28);transition:all .3s}.sudots i.on{background:#fff}.sudots i.now{width:28px;border-radius:5px;background:#fff}
+.suart{display:block;width:300px;height:150px;margin:18px auto 6px;overflow:visible}.suart .ltb{transform-box:fill-box}
+.suart .f1{animation:suf1 2.2s ease-in-out infinite}.suart .f2{animation:suf2 2.2s ease-in-out infinite}.suart .tap{transform-origin:150px 62px;animation:sutap 2.2s ease-out infinite}
+@keyframes suf1{0%,25%,75%,100%{transform:none}42%,58%{transform:translate(0,17px)}}@keyframes suf2{0%,25%,75%,100%{transform:none}42%,58%{transform:translate(0,-17px)}}@keyframes sutap{0%,40%{opacity:0;transform:scale(.3)}46%{opacity:.9}72%,100%{opacity:0;transform:scale(1.7)}}
+.suart .palm{transform-origin:150px 140px;animation:supalm 2.4s ease-in-out infinite}@keyframes supalm{0%,100%{transform:translateY(12px)}45%,70%{transform:none}}
+.btnp.subig{height:76px;font-size:23px;padding:0 48px;border-radius:38px;margin-top:8px}
+.sulights{display:flex;gap:26px;justify-content:center;margin:34px 0 26px}.sulights i{width:34px;height:34px;border-radius:50%;background:rgba(255,214,90,.25);box-shadow:inset 0 0 0 3px #ffd65a;transition:all .3s}.sulights i.on{background:#7dffaa;box-shadow:0 0 22px #7dffaa}
+.sucams{display:flex;gap:22px;justify-content:center;margin-top:22px}
+.sucam{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px;border-radius:26px;background:rgba(255,255,255,.07);transition:transform .15s}
+.sucam canvas{width:320px;height:240px;border-radius:18px;background:#111}.sucam span{font-size:14px;color:var(--dim)}
 .sucam.hov{box-shadow:inset 0 0 0 3px var(--mint);transform:scale(1.03)}
-.suset{text-align:left;margin-top:14px}.subtns{display:flex;gap:12px;justify-content:center;margin-top:18px}
+.suset{text-align:left;margin-top:14px}.subtns{display:flex;gap:12px;justify-content:center;margin-top:18px}.suw .subtns{gap:14px;margin-top:24px}.suw .subtns .btnp{height:58px;border-radius:29px;font-size:18px;padding:0 28px}
+.suqt{display:flex;gap:10px;justify-content:center;margin-top:18px}.suqt .btnp{height:44px;font-size:15px;background:none;box-shadow:none;color:rgba(255,255,255,.72)}
+.sutest{display:flex;align-items:center;justify-content:center;gap:26px;margin:24px 0 4px}.sutest svg{width:150px;height:150px}.sutest div{text-align:left;line-height:1.35}.sutest b{display:block;font-size:30px}.sutest span{display:block;font-size:19px}.sutest small{font-size:13px}
 .trks{font-size:12.5px;color:var(--dim);margin:-4px 0 6px 4px}
 /* Dinosaurs */
 .dinow{width:520px;padding:22px 24px;font-family:var(--body)}.dhead{display:flex;align-items:baseline;gap:12px}
@@ -999,14 +1008,53 @@ body.mcplay .ghud{display:block}
 #setup .uman p{margin:6px 2px 0;font-size:12px;max-width:none}
 .ubrain{margin-top:10px;padding:10px 14px;border-radius:14px;background:rgba(123,79,255,.16);font-size:13.5px;text-align:left}.ubrain.ok{background:rgba(46,233,165,.14)}.ubrain.bad{background:rgba(255,120,80,.16)}
 .ubrain small{display:block;color:var(--dim);margin-top:3px}.ucur{display:block;color:#cfc2ff}.ucur:empty{display:none}.ubar{display:block;height:6px;border-radius:3px;background:rgba(255,255,255,.12);margin-top:7px;overflow:hidden}.ubar i{display:block;height:100%;background:linear-gradient(90deg,#ff4fd8,#7b4fff,#2ee9ff);transition:width .3s}
-#newuser{position:fixed;inset:0;z-index:40;display:flex;overflow-y:auto;background:radial-gradient(ellipse at 50% 20%,#30285a,var(--navy) 70%);padding:20px max(20px,env(safe-area-inset-right)) 20px max(20px,env(safe-area-inset-left))}#newuser[hidden]{display:none}
-.nucard{margin:auto;width:100%;max-width:520px;text-align:center;color:#fff;font-family:var(--body)}
-.nucard .logo{width:64px;height:64px;border-radius:18px}.nucard h1{font:650 32px/1.1 var(--disp);margin:10px 0 0}.nucard p{color:var(--dim);margin:10px auto 0;font-size:14.5px}.nucard .nunote{color:var(--mint)}
-.nuname{display:block;text-align:left;margin-top:18px;font-size:13px;color:var(--dim)}.nuname input{display:block;width:100%;margin-top:6px;padding:13px 16px;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);color:#fff;font:500 18px var(--body);outline:none}.nuname input:focus{border-color:var(--mint)}
-.nuemo{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px}.nuemo button{width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);font-size:22px}.nuemo button.on{border-color:var(--mint);background:rgba(46,233,165,.22);transform:scale(1.08)}
-.nubrain{display:flex;gap:12px;align-items:flex-start;text-align:left;margin-top:16px;padding:14px;border-radius:16px;background:linear-gradient(135deg,rgba(123,79,255,.2),rgba(46,233,255,.08));border:1px solid rgba(255,255,255,.12);font-size:14.5px}
-.nubrain input{width:22px;height:22px;margin-top:1px;accent-color:#7b4fff;flex:none}.nubrain small{display:block;color:var(--dim);font-size:12.5px;margin-top:4px}.nubrain.off{opacity:.6}
-.nuvr{margin-top:14px;background:none;border:0;color:var(--mint);font:500 14px var(--body);text-decoration:underline;text-underline-offset:3px}
+/* ---------- the welcome: what every new user sees first, on the phone (one thing per screen) ---------- */
+#wel{position:fixed;inset:0;z-index:45;display:flex;flex-direction:column;overflow:hidden;background:#101126;color:#fff;font-family:var(--body);touch-action:pan-y;transition:opacity .4s}
+#wel[hidden]{display:none}html.welcoming #wel{display:flex!important}html.welcoming #setup{visibility:hidden}
+#wel.bye{opacity:0;pointer-events:none}
+.waur{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.waur i{position:absolute;width:130vmax;height:130vmax;left:50%;top:50%;margin:-65vmax;border-radius:50%;background:radial-gradient(circle,rgba(123,79,255,.42),rgba(123,79,255,0) 60%);animation:waur 19s ease-in-out infinite alternate}
+.waur i+i{background:radial-gradient(circle,rgba(46,233,165,.2),rgba(46,233,165,0) 58%);animation:waur2 23s ease-in-out infinite alternate}
+@keyframes waur{from{transform:translate(-34%,-36%)}to{transform:translate(-12%,-44%) scale(1.12)}}@keyframes waur2{from{transform:translate(38%,40%)}to{transform:translate(16%,46%) scale(1.15)}}
+.wtop{position:relative;z-index:2;flex:none;display:flex;justify-content:space-between;align-items:center;height:52px;padding:max(6px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left))}
+.wtop button{min-width:44px;height:44px;padding:0 12px;border:0;border-radius:22px;background:none;color:rgba(255,255,255,.8);font:500 16px var(--body)}.wtop button svg{width:24px;height:24px;display:block}.wtop button[hidden]{display:block;visibility:hidden}
+.wscroll{position:relative;flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;padding:0 max(24px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left))}
+.wpage{margin:0 auto;width:100%;max-width:460px;min-height:100%;display:flex;flex-direction:column;text-align:center;animation:wnext .55s cubic-bezier(.2,.8,.2,1) both}.wpage.back{animation-name:wprev}.wpage.still{animation:none}
+@keyframes wnext{from{opacity:0;transform:translateX(46px)}}@keyframes wprev{from{opacity:0;transform:translateX(-46px)}}
+.whead{flex:none;padding-top:1vh}.whead .wic{width:62px;height:62px;margin:0 auto 14px;display:block;color:#a98bff}
+.wpage h1{font:650 34px/1.1 var(--disp);letter-spacing:-.02em;margin:0;outline:none}.wpage .whead p{margin:12px auto 0;max-width:400px;font-size:17px;line-height:1.42;color:rgba(255,255,255,.74)}
+.wbody{flex:1 0 auto;display:flex;flex-direction:column;gap:12px;padding:22px 0}.wbody::before{content:"";flex:1}.wbody::after{content:"";flex:2}.p-hello .wbody::after{flex:1}
+.wfoot{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px}
+.wgo{width:100%;max-width:360px;height:54px;border:0;border-radius:27px;background:#fff;color:#17182c;font:600 18px var(--body);transition:transform .15s,opacity .2s}.wgo:active{transform:scale(.97)}.wgo[disabled]{opacity:.32}
+.wlink{min-height:44px;padding:0 16px;border:0;background:none;color:#bda8ff;font:500 16px var(--body)}
+.wpage.p-hello{max-width:none}.p-hello .wbody{padding:0;gap:0}.p-hello canvas{width:min(92vw,860px);height:min(48vw,450px,58vh);margin:0 auto;display:block}
+.p-hello .wwel{font-size:18px;color:rgba(255,255,255,.72);margin:6px 0 26px;font-weight:400}
+@media (max-width:560px){.p-hello canvas{height:56vw}}
+.wname{width:100%;height:60px;border:0;border-radius:18px;padding:0 20px;background:rgba(255,255,255,.1);color:#fff;font:600 22px var(--body);text-align:center;outline:none;user-select:text}.wname:focus{box-shadow:0 0 0 2px #a98bff}.wname::placeholder{color:rgba(255,255,255,.55)}
+.wface{width:92px;height:92px;margin:0 auto;border-radius:50%;display:grid;place-items:center;font-size:48px;background:rgba(255,255,255,.1)}
+.wemo{display:grid;grid-template-columns:repeat(6,48px);justify-content:center;gap:8px}.wemo button{width:48px;height:48px;border:0;border-radius:50%;background:rgba(255,255,255,.07);font-size:23px;transition:transform .15s}.wemo button.on{background:rgba(169,139,255,.4);box-shadow:0 0 0 2px #a98bff;transform:scale(1.06)}
+.wmsg{min-height:20px;font-size:15px;color:#ffc46b;margin:0}
+.wrow{display:flex;align-items:center;gap:14px;text-align:left;padding:14px 16px;border-radius:20px;background:rgba(255,255,255,.08)}.wrow>svg{width:28px;height:28px;flex:none;color:#a98bff}.wrow>div{flex:1;min-width:0}.wrow b{display:block;font-size:16.5px;font-weight:600}.wrow small{display:block;margin-top:2px;font-size:14px;line-height:1.35;color:rgba(255,255,255,.68)}
+.wrow button{flex:none;min-width:84px;height:44px;padding:0 16px;border:0;border-radius:22px;background:rgba(255,255,255,.16);color:#fff;font:600 15px var(--body)}.wok{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--mint);color:#06281d}.wok svg{width:17px;height:17px}
+.wrow .wsw{min-width:0;width:58px;height:44px;padding:0;background:none;position:relative}.wsw::before{content:"";position:absolute;left:3px;right:3px;top:6px;height:32px;border-radius:16px;background:rgba(255,255,255,.22);transition:background .2s}.wsw::after{content:"";position:absolute;left:6px;top:9px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .22s cubic-bezier(.3,1.3,.6,1)}.wsw[aria-checked=true]::before{background:#22c58a}.wsw[aria-checked=true]::after{transform:translateX(20px)}
+.wcams{display:flex;gap:14px;justify-content:center;align-items:flex-start}.wcam{position:relative;flex:1;min-width:0;max-width:400px;padding:0;border:0;background:none;color:#fff;font:inherit}
+.wcam video{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:24px;background:#05060d;box-shadow:0 18px 50px rgba(0,0,0,.4)}.wcam span{display:block;margin-top:8px;font-size:14.5px;color:rgba(255,255,255,.72)}.wcam .wok{position:absolute;right:12px;top:12px;margin:0;animation:wpop .5s cubic-bezier(.3,1.6,.5,1) .35s both}.wcam.up video{transform:rotate(180deg)}button.wcam:active video{transform:scale(.98)}
+.wcams.duo .wcam:nth-child(2){flex:.62}@keyframes wpop{from{transform:scale(0)}}
+.wart{width:min(300px,80%);height:auto;margin:0 auto;display:block;overflow:visible}
+.wart .wplug{animation:wplug 2.6s cubic-bezier(.5,0,.2,1) infinite}@keyframes wplug{0%,14%{transform:translateX(-46px)}48%,84%{transform:none}100%{transform:translateX(-46px)}}
+.wart .wlit{opacity:0;animation:wlit 2.6s linear infinite}@keyframes wlit{0%,46%{opacity:0}54%,82%{opacity:1}92%,100%{opacity:0}}
+.wart .wslide{animation:wslide 3.4s cubic-bezier(.5,0,.15,1) infinite}@keyframes wslide{0%,16%{transform:translateY(-78px)}56%,88%{transform:none}100%{transform:translateY(-78px)}}
+.wart .wglow{opacity:0;animation:wglow 3.4s linear infinite}@keyframes wglow{0%,54%{opacity:0}64%,86%{opacity:1}97%,100%{opacity:0}}
+.wwait{display:flex;gap:7px;justify-content:center}.wwait i{width:8px;height:8px;border-radius:50%;background:#fff;opacity:.25;animation:wwait 1.2s infinite}.wwait i:nth-child(2){animation-delay:.2s}.wwait i:nth-child(3){animation-delay:.4s}@keyframes wwait{30%{opacity:1}}
+/* a phone on its side: words on the left, the thing to do on the right */
+@media (orientation:landscape) and (max-height:560px){
+  .wtop{height:44px}.wpage:not(.p-hello){max-width:840px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:1fr auto;column-gap:36px;text-align:left}
+  .wpage:not(.p-hello) .whead{align-self:center;padding:0}.whead .wic{margin:0 0 10px;width:46px;height:46px}.wpage h1{font-size:30px}.wpage .whead p{margin:8px 0 0;font-size:15.5px}
+  .wpage:not(.p-hello) .wbody{grid-column:2;grid-row:1/3;padding:0 0 8px}.wbody::after{flex:1}.wpage:not(.p-hello) .wfoot{align-items:flex-start;padding-top:10px}.wlink{padding:0 4px}.wface{display:none}
+  .wcam video{max-height:52vh}.wart{max-height:62vh}.p-hello canvas{height:min(48vw,56vh)}.p-hello .wwel{margin:0 0 12px}
+}
+@media (prefers-reduced-motion:reduce){.wpage,.waur i,.wart *,.wcam .wok{animation:none!important}.wart .wlit,.wart .wglow{opacity:1}}
+.suagain{margin-top:10px;min-height:44px;border:0;background:none;color:#bda8ff;font:500 15px var(--body)}
 .vuw{width:780px;padding:14px 16px 16px;font-family:var(--body)}
 .vuhead{display:flex;align-items:baseline;gap:12px;margin-bottom:10px}.vuhead h2{margin:0;font:700 24px var(--disp)}.vuwho{color:var(--mint);font-size:15px}
 .vubody{position:relative;border-radius:18px;background:rgba(10,11,20,.5)}.vubody .scroller{height:330px}.vubody .inner{padding:12px 14px 16px}
@@ -1025,8 +1073,6 @@ body.mcplay .ghud{display:block}
 .vubr{display:flex;gap:12px;align-items:flex-start;margin-top:10px;padding:11px 13px;border-radius:14px;background:rgba(123,79,255,.15);font-size:14.5px}.vubr i{font-style:normal;font-size:20px;line-height:1}.vubr small{display:block;color:var(--dim);font-size:12.5px;margin-top:2px}.vubr.on{background:rgba(123,79,255,.3)}.vubr.off{opacity:.55}.vubr.hov{filter:brightness(1.2)}
 .vubtns{display:flex;gap:10px;justify-content:flex-end;margin-top:12px}.vubtns .btnp{min-width:120px;text-align:center}
 .vukb{display:none;padding:10px 4px 0}.vukb.on{display:block}
-.nuerr{color:#ffb547;min-height:18px;margin-top:10px;font-size:14px}
-.nubtns{display:flex;gap:10px;justify-content:center;margin-top:6px}.nubtns button{padding:13px 22px;border-radius:14px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.08);color:#fff;font:600 16px var(--body)}.nubtns button.pri{background:linear-gradient(135deg,#2ee9a5,#1fb38a);border:0;color:#062a1e;min-width:180px}
 #setup .install b{color:var(--mint)}#setup .install span{color:var(--dim);font-size:13px}#setup .install[hidden]{display:none}
 @media(max-width:520px){.modes{grid-template-columns:1fr}}
 #setup{touch-action:pan-y;-webkit-overflow-scrolling:touch}
@@ -1061,9 +1107,10 @@ body.mcplay .ghud{display:block}
   <div class="modes">
     <button class="pri" id="goHeadset"><b>Headset</b><span>Two views, one per eye. Start, then slide the phone into the headset.</span></button>
     <button id="goHand"><b>Handheld</b><span>One full-screen view, for testing without a headset.</span></button>
-    <button id="goHW" class="hwgo"><b>🔧 Hardware Setup</b><span>Do this first: pick and line up your cameras, set your lens, then install.</span></button>
+    <button id="goHW" class="hwgo"><b>🔧 Hardware Setup</b><span>Fine-tune it: level your cameras, set the exact lens and your height.</span></button>
   </div>
   <div class="err" id="setupErr"></div>
+  <button class="suagain" id="goSetup" hidden>Run the setup again</button>
   <button class="install" id="folderBtn" hidden><b>📁 See your files in the headset</b><span>Choose a folder once. After that, Upload works without taking the phone out.</span></button>
   <button class="install" id="installBtn" hidden><b>Install oVision UnPro</b><span>Adds it to your home screen. It opens fullscreen and works offline.</span></button>
   <ul>
@@ -1080,7 +1127,7 @@ body.mcplay .ghud{display:block}
 <div id="vr"><canvas id="gl"></canvas>
 <div class="eye" id="eye0"></div>
 <div class="eye off" id="eye1"></div></div>
-<div id="newuser" hidden></div>
+<div id="wel" hidden></div>
 
 <script>
 /* =====================================================================
@@ -1149,6 +1196,10 @@ body.mcplay .ghud{display:block}
   const find = id => reg.users.find(u => u.id === id);
   // someone who already drew their pattern on the start screen and picked another user: that user's next start skips the lock once
   let passed = false; try { passed = sessionStorage.getItem('ov-pass') === curId; sessionStorage.removeItem('ov-pass'); } catch {}
+  // someone new: show the welcome, and keep the start page from flashing up before it. When oVision is already inside a headset (?vr), the greeting happens there
+  const q = s => matchMedia(`(display-mode: ${s})`).matches, vr = rget('ovision-hw-done') && rget('ovision-autovr') !== '0' && (/[?&]vr\b/.test(location.search) || (legacy && (q('fullscreen') || q('standalone'))));
+  const welcome = window.top === window && !vr && (!reg.users.length || !!(find(reg.cur) || {}).step);
+  if (welcome) document.documentElement.classList.add('welcoming');
   window.OVU = {
     passed,
     pass(id) { try { sessionStorage.setItem('ov-pass', id); } catch {} },
@@ -1159,12 +1210,15 @@ body.mcplay .ghud{display:block}
     get fresh() { return !reg.users.length; },
     legacy: legacy && !reg.users.length,
     // a new user. Starts with a copy of the current user's headset settings (lens, cameras, eye spacing), nothing else.
-    create(name, emoji, brain) {
+    create(name, emoji, brain, step) {
       const id = find('u0') || reg.users.length ? 'u' + Date.now().toString(36) : 'u0';
-      const u = { id, name: String(name).trim().slice(0, 24) || 'User', emoji: emoji || '🙂', made: Date.now() };
+      const u = { id, name: String(name).trim().slice(0, 24) || 'User', emoji: emoji || '🙂', made: Date.now() }; if (step) u.step = step;
       if (id !== 'u0') try { const s = JSON.parse(rget(prefix + 'ovision') || 'null'); if (s) { const hw = {}; for (const f of HWSET) if (f in s) hw[f] = s[f]; rset(pre(id) + 'ovision', JSON.stringify(hw)); } } catch {}
       reg.users.push(u); reg.cur = id; if (brain) reg.brain = id; saveReg(); return u;
     },
+    // the welcome screen a new user got to (WEL); empty once they're through, and never there for anyone made before it existed
+    setStep(v) { const u = find(reg.cur); if (!u) return; if (v) u.step = v; else delete u.step; saveReg(); },
+    get welcome() { return welcome; },
     switchTo(id) { if (!find(id)) return false; reg.cur = id; saveReg(); return true; },
     rename(id, name, emoji) { const u = find(id); if (!u) return; if (name != null) u.name = String(name).trim().slice(0, 24) || u.name; if (emoji) u.emoji = emoji; saveReg(); },
     // erase one user's oVision things (true: it's the user in use, so reload to finish)
@@ -11232,67 +11286,182 @@ const BTD = (() => {
 })();
 
 /* =====================================================================
-   FIRST-RUN SETUP — runs once (and again from Settings).
-   1. Cameras: in the dark Midnight (void) room, both camera feeds float side by side.
-      Pinch the one that sees straight ahead; the other becomes the lap camera.
-   2. Basics: the room switches to passthrough reality for lens spacing, view size,
-      pinch sensitivity and lap camera flip.
-   (Between 1 and 2: How to use oVision UnPro, a hands-on lesson in looking, pinching, dragging and going Home.)
-   3. Screen lock: hands over to the pattern lock setup.
+   HELLO — the big handwritten greeting. Every letter is drawn here as one movement of a pen, in oVision's
+   own hand: down strokes press harder, the colour runs through the logo's violet and mint, and the last
+   letter swings back under the word. Used on the phone (WEL) and in the headset (SU).
+   ===================================================================== */
+const HELLO = (() => {
+  // each letter is one pen movement: [x, y] points in letter heights, baseline at 0; the last number is how far the pen moves on.
+  // "dot" / "acc" are drawn after the word, the way people do.
+  const L = {
+    h: { p: [[.22,.42],[.55,1.15],[.74,1.86],[.66,2.24],[.45,2.2],[.33,1.72],[.27,.9],[.2,.02],[.27,.46],[.52,.88],[.8,.97],[.95,.72],[.95,.3],[1.07,.02],[1.3,.1]], w: 1.42 },
+    e: { p: [[.2,.24],[.5,.52],[.66,.82],[.52,1.02],[.28,.92],[.16,.55],[.24,.16],[.5,-.02],[.78,.08]], w: .92 },
+    l: { p: [[.2,.4],[.46,1.1],[.62,1.85],[.5,2.26],[.3,2.12],[.2,1.5],[.2,.6],[.33,.06],[.56,.02]], w: .74 },
+    o: { p: [[.13,.3],[.17,.66],[.38,.94],[.6,1],[.42,.97],[.18,.7],[.14,.3],[.4,-.02],[.72,.1],[.88,.48],[.8,.84],[.6,.99],[.6,.8],[.84,.72],[1.08,.82]], w: 1.2, up: .82 },
+    a: { p: [[.13,.3],[.16,.62],[.36,.92],[.64,1],[.82,.9],[.6,1],[.34,.93],[.15,.62],[.16,.22],[.4,-.01],[.66,.2],[.82,.62],[.88,.96],[.84,.5],[.9,.08],[1.1,.04]], w: 1.28 },
+    c: { p: [[.13,.3],[.17,.64],[.4,.95],[.62,.98],[.76,.8],[.62,.98],[.4,.95],[.17,.64],[.16,.26],[.4,-.02],[.72,.06]], w: .92 },
+    i: { p: [[.16,.34],[.36,.92],[.33,.5],[.37,.1],[.56,.02]], w: .74, dot: [.42, 1.42] },
+    b: { p: [[.2,.4],[.46,1.1],[.62,1.85],[.5,2.26],[.3,2.12],[.2,1.5],[.17,.6],[.24,.1],[.5,-.02],[.78,.22],[.8,.66],[.58,.86],[.68,.72],[.95,.78]], w: 1.08, up: .84 },
+    n: { p: [[.12,.4],[.28,.94],[.27,.5],[.25,.02],[.32,.5],[.55,.9],[.8,.94],[.92,.66],[.92,.26],[1.04,.02],[1.24,.08]], w: 1.36 },
+    j: { p: [[.16,.34],[.38,.94],[.36,.2],[.27,-.7],[.06,-1.02],[-.1,-.8],[.08,-.42],[.44,-.06],[.62,.06]], w: .74, dot: [.44, 1.42] },
+    u: { p: [[.12,.4],[.26,.94],[.24,.4],[.38,.02],[.64,.12],[.82,.6],[.88,.94],[.85,.45],[.93,.06],[1.12,.04]], w: 1.28 },
+    r: { p: [[.12,.4],[.3,.98],[.34,1.06],[.46,.9],[.7,.9],[.68,.5],[.74,.08],[.94,.02]], w: 1.08 },
+  };
+  const WORDS = ['hello', 'hola', 'bonjour', 'ciao', 'hallo', 'olá', 'aloha'];
+  const SLANT = .2, cache = {};
+  function spline(P, out, pen) {                         // Catmull-Rom through every point, evenly spaced
+    for (let i = 0; i < P.length - 1; i++) {
+      const a = P[Math.max(0, i - 1)], b = P[i], c = P[i + 1], d = P[Math.min(P.length - 1, i + 2)], len = Math.hypot(c[0] - b[0], c[1] - b[1]), n = Math.max(3, Math.ceil(len/.035));
+      for (let j = i ? 1 : 0; j <= n; j++) { const t = j/n, u = t*t, v = u*t, f = k => .5*(2*b[k] + (c[k] - a[k])*t + (2*a[k] - 5*b[k] + 4*c[k] - d[k])*u + (3*b[k] - a[k] - 3*c[k] + d[k])*v); out.push([f(0), f(1), pen]); }
+    }
+  }
+  function path(word) {
+    if (cache[word]) return cache[word];
+    const main = [], extra = []; let x = 0, last = null;
+    for (const raw of word) {
+      const ch = raw.normalize('NFD'), g = L[ch[0]]; if (!g) continue;
+      if (!last) main.push([x - .28, .1]);
+      g.p.forEach((p, i) => { if (last && last.up && i === 0) { if (!/[aoc]/.test(ch[0])) main.push([x + p[0]*.6, .7]); return; } main.push([x + p[0], p[1]]); });
+      if (g.dot) extra.push([[x + g.dot[0], g.dot[1]], [x + g.dot[0] + .03, g.dot[1] - .02]]);
+      if (g.bar) extra.push(g.bar.map(p => [x + p[0], p[1]]));
+      if (ch[1]) extra.push([[x + .52, 1.34], [x + .82, 1.72]]);
+      x += g.w; last = g;
+    }
+    // the tail: off the last letter, round, and back under the whole word
+    const W = x;
+    const J = word.includes('j');                        // the tail stops short of a j's own tail
+    main.push(...(last.up ? [[W + .3, .9], [W + .44, .44], [W + .02, -.56]] : [[W + .16, .2], [W + .4, .24], [W + .38, -.2], [W - .1, -.54]]), ...(J ? [[W*.76, -.62], [W*.6, -.5]] : [[W*.6, -.66], [W*.3, -.5], [W*.12, -.56]]));
+    const pts = []; spline(main, pts, 0); extra.forEach((s, i) => spline(s, pts, i + 1));
+    let x0 = 9, x1 = -9, yA = 9, yB = -9;
+    for (const p of pts) { p[0] += p[1]*SLANT; x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); yA = Math.min(yA, p[1]); yB = Math.max(yB, p[1]); }
+    // pen pressure: down strokes press harder, and the tail thins out
+    let len = 0; const wid = [], at = [0];
+    for (let i = 1; i < pts.length; i++) { const d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]), jump = pts[i][2] !== pts[i - 1][2]; len += jump ? .5 : d; at.push(len); wid[i] = jump || d < 1e-6 ? null : (pts[i - 1][1] - pts[i][1])/d; }
+    let w = 0; const press = pts.map((p, i) => { const v = wid[i] == null ? 0 : wid[i]; w += (v - w)*.16; return .125 + .05*w; });
+    const nTail = pts.filter(p => p[2] === 0).length; for (let i = 0; i < nTail; i++) { const k = (nTail - i)/90; if (k < 1) press[i] *= .25 + .75*k; }
+    return cache[word] = { pts, at, len, press, box: [x0, x1, yA, yB] };
+  }
+  const STOPS = [[0, [123,79,255]], [.38, [214,96,255]], [.68, [70,190,255]], [1, [46,233,165]]];
+  const colAt = t => { for (let i = 1; i < STOPS.length; i++) if (t <= STOPS[i][0]) { const [a, A] = STOPS[i - 1], [b, B] = STOPS[i], k = (t - a)/(b - a); return `rgb(${A.map((v, j) => Math.round(v + (B[j] - v)*k)).join()})`; } return 'rgb(46,233,165)'; };
+  // draw word into a canvas context w × h; k = how much is written (0..1)
+  function draw(c, w, h, word, k, alpha = 1) {
+    const P = path(word), [x0, x1, yA, yB] = P.box, s = Math.min(w*.9/(x1 - x0), h*.86/(yB - yA)), ox = w/2 - (x0 + x1)/2*s, oy = h/2 + (yA + yB)/2*s, to = P.len*k;
+    c.clearRect(0, 0, w, h); c.globalAlpha = alpha; c.lineCap = 'round'; c.lineJoin = 'round';
+    for (let i = 1; i < P.pts.length && P.at[i] <= to; i++) { const a = P.pts[i - 1], b = P.pts[i]; if (a[2] !== b[2]) continue;
+      c.strokeStyle = colAt((b[0] - x0)/(x1 - x0)); c.lineWidth = P.press[i]*s; c.beginPath(); c.moveTo(ox + a[0]*s, oy - a[1]*s); c.lineTo(ox + b[0]*s, oy - b[1]*s); c.stroke(); }
+    c.globalAlpha = 1;
+  }
+  // where the show is t seconds in: each word is written, held, then fades for the next
+  const WRITE = 2.1, HOLD = 1.7, FADE = .5, ONE = WRITE + HOLD + FADE, ease = x => x < .5 ? 2*x*x : 1 - (2 - 2*x)**2/2;
+  function at(t) { t = Math.max(0, t); const i = Math.floor(t/ONE), u = t - i*ONE; return { word: WORDS[i % WORDS.length], k: ease(Math.min(1, u/WRITE)), alpha: u > WRITE + HOLD ? Math.max(0, 1 - (u - WRITE - HOLD)/FADE) : 1 }; }
+  const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // on the phone's page: keeps going until the canvas leaves the page
+  function play(cv, keep) {
+    const c = cv.getContext('2d'), t0 = performance.now(); let key = '';
+    const f = () => { if (!cv.isConnected) return; const d = Math.min(2.5, devicePixelRatio || 1), w = Math.round(cv.clientWidth*d), h = Math.round(cv.clientHeight*d), n = calm() ? { word: 'hello', k: 1, alpha: 1 } : at((performance.now() - t0)/1000 - .35), k = [w, h, n.word, n.k.toFixed(4), n.alpha.toFixed(2)].join();
+      if (k !== key) { key = k; if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } draw(c, w, h, n.word, Math.max(0, n.k), n.alpha); } keep(requestAnimationFrame(f)); };
+    f();
+  }
+  return { draw, path, at, play, calm, WORDS };
+})();
+
+/* =====================================================================
+   FIRST-RUN SETUP, in the headset — runs once for every user (and again from Settings).
+   1. Hello: the handwritten greeting hangs in the dark. It follows you until the headset is on, and looking at the
+      button for a moment starts the rest, before anyone has learned to pinch.
+   2. Cameras: only asked when two are plugged in and nobody said yet which one looks ahead (the phone's part, WEL, usually has).
+   3. How to use oVision UnPro: four things to try, one at a time. If your pinch is seen but never quite closes, the pinch setting adapts.
+   4. Fit: is it sharp, and is it one picture? The old sliders are behind Fine-tune.
+   5. Screen lock: hands over to the pattern lock setup.
+   Each step is read out loud too (Voice turns that off): small text is the hardest thing to read in a new headset.
    ===================================================================== */
 const SU = (() => {
   const KEY = 'ovision-setup-done';
-  const G = { active: false, step: 'nav', nav: 0, orbs: [0, 0, 0], navYaw: 0, navO: [0, 0, 0], lockStep: false, prevEnv: 'reality', picked: 0, busy: false };
+  const G = { active: false, step: 'nav', nav: 0, orbs: [0, 0, 0], navYaw: 0, navO: [0, 0, 0], lockStep: false, prevEnv: 'reality', picked: 0, busy: false,
+    then: null, greeted: false, t0: 0, dwell: 0, lost: 0, last: 0, voice: true, said: '', pinch: new Map(), missed: [] };
   const needed = () => !localStorage.getItem(KEY);
-  const dots = n => `<div class="sudots">${[0, 1, 2, 3].map(i => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</div>`;
+  const dots = () => `<div class="sudots">${[0, 1, 2, 3].map(i => `<i class="${i === G.nav ? 'now' : i < G.nav ? 'on' : ''}"></i>`).join('')}</div>`;
   const sl = (key, lo, hi, label) => row(label, `<div class="sl hit" ${k('su:sl:' + key, `data-slider="${key}" data-min="${lo}" data-max="${hi}"`)}><i></i></div><span class="v" data-b="v:${key}"></span>`);
   const tg = (key, label) => `<div class="row hit" ${k('su:tog:' + key, `data-act="tog:${key}"`)}><label>${label}</label><div class="tog" data-tog="${key}"></div></div>`;
   const btn = (key, label, cls = '') => `<div class="btnp hit ${cls}" ${k('su:' + key, `data-act="su:${key}"`)}>${label}</div>`;
   const live = v => v && v.readyState >= 2 && v.videoWidth;
+  const quiet = (...x) => `<div class="suqt">${x.join('')}${window.speechSynthesis ? btn('voice', G.voice ? 'Voice on' : 'Voice off') : ''}</div>`;
+  const myName = () => { const U = window.OVU, u = U && U.cur; return u ? u.name.split(' ')[0] : ''; };
+  function hush() { try { window.speechSynthesis && speechSynthesis.cancel(); } catch {} }
+  function say(id, text) { if (G.said === id) return; G.said = id; hush(); if (!G.voice || !window.speechSynthesis) return; try { const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = 1; speechSynthesis.speak(u); } catch {} }
+
+  // simple line drawings: two fingertips closing, a drag along a track, an open hand
+  const FINGERS = '<circle class="tap" cx="150" cy="62" r="34" stroke="#7dffcf" stroke-width="5"/><g class="f1"><path d="M96 8c30 4 46 14 52 32" stroke="#fff" stroke-width="26"/></g><g class="f2"><path d="M96 124c28-2 46-14 52-38" stroke="#fff" stroke-width="26"/></g>';
+  const PALM = '<g class="palm" stroke="#fff" stroke-width="19"><path d="M112 78V34M137 70V18M162 72V24M186 82V44M92 104L68 82"/><path d="M150 84c-30 0-44 14-44 32 0 20 16 32 40 32s42-12 42-34c0-20-14-30-38-30z" fill="#fff" stroke="none"/></g>';
+  const art = d => `<svg class="suart" viewBox="0 0 300 150" fill="none" stroke-linecap="round">${d}</svg>`;
+  function lessons() {
+    return [
+      { h: 'Look around', p: 'Find the three glowing lights. Look right at each one.', body: `<div class="sulights">${G.orbs.map(o => `<i class="${o ? 'on' : ''}"></i>`).join('')}</div>` },
+      { h: 'Look, then pinch', p: 'Look at the button. Tap your thumb and finger together.', body: art(FINGERS) + btn('navpinch', 'Pinch me', 'pri subig'), foot: 'A tap on the screen or a controller button works too.' },
+      { h: 'Pinch and drag', p: 'Keep your fingers together and pull this all the way to the right.', body: `<div class="suset" style="margin:44px 0 30px">${sl('suTut', 0, 1, 'Drag me')}</div>` },
+      { h: 'Go Home', p: 'Hold up an open hand for a moment. That opens your apps from anywhere.', body: art(PALM) + `<div class="subtns">${btn('navlater', 'I’ll try it later')}</div>` },
+    ][G.nav];
+  }
+  const TALK = ['Look around. Find the three glowing lights, and look right at each one.', 'Now, look at the button, and tap your thumb and finger together.', 'Pinch the slider, keep your fingers together, and pull it all the way to the right.', 'Last one. Hold up an open hand to go Home.'];
 
   function render() {
-    let h = '';
-    if (G.step === 'nav') {
-      const L = [
-        ['Look around', 'oVision UnPro follows your head. Turn and look up to find the <b>three glowing lights</b> around you. Each turns green when you look right at it.', `<div class="sunav">${G.orbs.map(o => `<i class="${o ? 'on' : ''}"></i>`).join('')}</div>`],
-        ['Pinch to click', 'To press something, <b>look at it</b> (or point your hand at it) and <b>pinch</b>: touch your thumb and index finger together, then let go. Tapping the screen or the controller button works too.', btn('navpinch', '👌 Pinch me', 'pri subig')],
-        ['Pinch and drag', 'Pinch, keep your fingers together, and move your hand (or your head) to drag. <b>Pull this slider all the way to the right.</b>', `<div class="suset">${sl('suTut', 0, 1, 'Drag me →')}</div>`],
-        ['Going Home', 'Wherever you are, <b>hold up an open hand</b> facing the camera for a moment to open the Home screen with all your apps. (Pinching and holding on empty space works too.) <b>Try it now.</b>', `<div class="sunav suhand">🖐</div>${btn('navlater', 'I’ll try it later')}`],
-      ][G.nav];
-      h = `${dots(2)}<h2>How to use oVision UnPro</h2><div class="suless">Lesson ${G.nav + 1} of 4 · <b>${L[0]}</b></div><div class="sub">${L[1]}</div>${L[2]}
-        <div class="subtns">${btn('skip', 'Skip setup')}${btn('navskip', 'Skip the lessons')}</div>`;
+    const w = WIN.setup, bare = G.step === 'hello'; let h = '';
+    $$('.suw').forEach(x => { x.classList.toggle('bare', bare); x.classList.toggle('slim', G.step === 'nav'); }); w.noGlass = bare; w.s = { nav: 1.28, cams: 1.1, fit: 1.12 }[G.step] || 1;      // big enough to read through any lens
+    if (G.step === 'hello') {
+      const n = myName();
+      h = `<canvas class="suhel" data-suhello width="1248" height="600"></canvas><div class="suwel">Welcome to oVision UnPro${n ? ', ' + esc(n) : ''}</div><div class="btnp hit sulook" ${k('su:begin', 'data-act="su:begin"')}><i data-fill="sulook"></i><span>Look here to begin</span></div>`;
+      say('hello', `Hello${n ? ', ' + n : ''}. Welcome to oh Vision. When you’re comfortable, look at the button under the greeting.`);
+    } else if (G.step === 'nav') {
+      const L = lessons();
+      h = `${dots()}<h2>${L.h}</h2><div class="sub">${L.p}</div>${L.body}${L.foot ? `<div class="sub sm" style="margin-top:14px">${L.foot}</div>` : ''}
+        ${quiet(btn('navskip', 'Skip the tour'))}`;
+      say('nav' + G.nav, TALK[G.nav]);
     } else if (G.step === 'cams') {
       const two = !!LAP.stream;
-      h = `${dots(1)}<h2>Welcome to oVision UnPro</h2>
-        <div class="sub">${two ? 'Which camera looks <b>straight ahead</b>? Look at it and pinch. The other one becomes your lap camera.'
-          : stream ? 'Only one camera is plugged in, so it will be your front camera. Plug in a second camera and it becomes your lap camera automatically.'
-          : 'No camera found yet. You can still use oVision UnPro in a virtual environment and plug cameras in later.'}</div>
-        <div class="sucams">${stream ? `<div class="sucam hit" ${k('su:pick:0', 'data-act="su:pick:0"')}><canvas data-suprev="0" width="320" height="240"></canvas><b>Camera A</b><span data-b="su:lab0"></span></div>` : ''}
-        ${two ? `<div class="sucam hit" ${k('su:pick:1', 'data-act="su:pick:1"')}><canvas data-suprev="1" width="320" height="240"></canvas><b>Camera B</b><span data-b="su:lab1"></span></div>` : ''}</div>
-        <div class="subtns">${btn('skip', 'Skip setup')}${two ? '' : btn('next', 'Continue', 'pri')}</div>`;
+      h = `<h2>${two ? 'Which one looks ahead?' : stream ? 'Camera found' : 'No camera yet'}</h2>
+        <div class="sub">${two ? 'Look at the view from the front of your headset and pinch, or tap the screen.'
+          : stream ? 'This one shows you the room. Plug in a second and it watches your lap.'
+          : 'That’s fine. oVision works in a virtual place, and finds a camera when you plug one in.'}</div>
+        <div class="sucams">${stream ? `<div class="sucam hit" ${k('su:pick:0', 'data-act="su:pick:0"')}><canvas data-suprev="0" width="320" height="240"></canvas><span data-b="su:lab0"></span></div>` : ''}
+        ${two ? `<div class="sucam hit" ${k('su:pick:1', 'data-act="su:pick:1"')}><canvas data-suprev="1" width="320" height="240"></canvas><span data-b="su:lab1"></span></div>` : ''}</div>
+        ${two ? '' : `<div class="subtns">${btn('next', 'Continue', 'pri')}</div>`}${quiet(btn('skip', 'Skip setup'))}`;
+      say('cams', two ? 'Two cameras are plugged in. Which one looks straight ahead?' : 'Pinch, or tap the screen, to continue.');
+    } else if (G.step === 'fit') {
+      const lap = !!LAP.stream, duo = S.mode === 'stereo';
+      h = `<h2>Is this sharp?</h2><div class="sub">${duo ? 'You should see one ring, not two. If it’s doubled, nudge it until it joins up.' : 'You can change the size and view any time in Settings.'}</div>
+        <div class="sutest"><svg viewBox="0 0 1024 1024">${LOGO_G.replace(/ class="[^"]*"/g, '')}</svg><div><b>Clear as day</b><span>Can you read this line?</span><small>And this tiny one? Show-off.</small></div></div>
+        ${duo ? `<div class="subtns" style="margin-top:12px">${btn('ipd:-10', '‹ Closer together')}${btn('ipd:10', 'Further apart ›')}</div>` : ''}
+        ${lap ? `<div class="lapbox"><canvas class="lapprev" data-lapprev width="160" height="120"></canvas><div class="lapside"><div class="sub sm">Rest a hand in your lap. Upside down? Flip it.</div>${tg('lapFlip', 'Flip lap camera')}</div></div>` : ''}
+        <div class="subtns">${btn('fine', 'Fine-tune')}${btn('next', 'Looks good', 'pri')}</div>${quiet()}`;
+      say('fit', duo ? 'Almost done. Is this sharp? You should see one ring, not two. If it’s doubled, nudge it until it joins up.' : 'Almost done. If this looks good, pinch the button.');
     } else if (G.step === 'basics') {
-      h = `${dots(3)}<h2>The basics</h2><div class="sub">You're looking at your room now. Adjust these until everything looks sharp and comfortable. You can change them later in Settings.</div>
-        <div class="suset"><div class="sect lbl">FIELD OF VIEW CHECK</div><div class="sub">Look at something with a sharp corner, like a picture frame, and pinch <b>Pin marker</b>. Turn your head left and right. If the real thing slides away from the marker, move the slider until they stay together.</div>
+      h = `<h2>Fine-tune</h2><div class="sub sm">Adjust until everything looks sharp and comfortable. All of this is in Settings too.</div>
+        <div class="suset"><div class="sect lbl">FIELD OF VIEW CHECK</div><div class="sub sm">Look at something with a sharp corner, like a picture frame, and pinch <b>Pin marker</b>. Turn your head left and right. If the real thing slides away from the marker, move the slider until they stay together.</div>
           <div class="subtns" style="margin:6px 0">${btn('pin', ALIGN.pinned ? '📍 Move marker here' : '📍 Pin marker')}</div>${sl('camFov', 40, 130, 'Field of view')}
-          <div class="sect lbl" style="margin-top:10px">COMFORT</div>${sl('ipd', 260, 560, 'Lens spacing')}${sl('lens', 0, .6, 'Lens correction')}${sl('eyeSize', 0.6, 1, 'View size')}${sl('pinchOn', 0.15, 0.6, 'Pinch sensitivity')}
-        ${LAP.stream ? `<div class="lapbox"><canvas class="lapprev" data-lapprev width="160" height="120"></canvas><div class="lapside"><div class="sect lbl">LAP CAMERA</div>
-          <div class="sub">Rest a hand in your lap. If it looks upside down, flip it.</div>${tg('lapFlip', 'Flip lap camera')}</div></div>` : ''}</div>
-        <div class="subtns">${btn('back', 'Back')}${btn('next', 'Next', 'pri')}</div>`;
+          <div class="sect lbl" style="margin-top:10px">COMFORT</div>${sl('ipd', 260, 560, 'Lens spacing')}${sl('lens', 0, .6, 'Lens correction')}${sl('eyeSize', 0.6, 1, 'View size')}${sl('pinchOn', 0.15, 0.6, 'Pinch sensitivity')}</div>
+        <div class="subtns" style="margin-top:14px">${btn('back', 'Back')}${btn('next', 'Done', 'pri')}</div>`;
     }
     bindHTML('sumain', h);
-    const w = WIN.setup; w.box = null; w.wsize = null; w.layers = [];
+    w.box = null; w.wsize = null; w.layers = [];
     syncSettings();
   }
-  function show() { const w = WIN.setup; placeInFront(w); w.s = 1; w.open = true; focusWin(w); render(); }
-  async function begin() {
+  function show() { const w = WIN.setup; placeInFront(w); w.open = true; focusWin(w); render(); }
+  // then: what comes after the hello instead of the lessons (a brand-new phone makes its first user there)
+  function begin(then) {
     if (G.active) return;
-    G.active = true; G.step = 'cams'; G.prevEnv = S.env;
+    Object.assign(G, { active: true, prevEnv: S.env === 'void' ? 'reality' : S.env, then: typeof then === 'function' ? then : null, said: '', missed: [] });
     for (const w of Object.values(WIN)) if (w.open && w.id !== 'setup') { w.open = false; unfocus(w); }
-    S.env = 'void'; syncSettings();
-    if (localStorage.getItem('ovision-hw-done') && stream) { goNav(); ensureLap(true).catch(() => {}); return; }
+    S.env = 'void'; syncSettings(); G.cams = ensureLap(true).catch(() => {});
+    if (G.greeted) { G.greeted = false; return greeted(); }
+    G.step = 'hello'; G.t0 = performance.now(); G.dwell = 0; G.lost = 0; show();
+  }
+  async function greeted() {
+    if (G.then) { const go = G.then; G.then = null; G.active = false; G.greeted = true; hush(); WIN.setup.open = false; unfocus(WIN.setup); return go(); }
+    const known = localStorage.getItem('ovision-hw-done') || localStorage.getItem('ovision-cam-chosen');
+    G.step = 'cams'; if (known && stream) return goNav();
+    await G.cams; if (!G.active || G.step !== 'cams') return;
+    if (stream && !LAP.stream) return goNav();              // one camera: nothing to ask
     show();
-    await ensureLap(true).catch(() => {});
-    if (G.active && G.step === 'cams') render();
   }
   async function pick(i) {
     if (G.busy) return; G.busy = true;
@@ -11310,15 +11479,15 @@ const SU = (() => {
     G.busy = false;
   }
   function goNav() { G.step = 'nav'; G.nav = 0; G.orbs = [0, 0, 0]; G.navYaw = head.yaw; G.navO = head.pos.slice(); S.suTut = 0; S.env = stream ? 'reality' : (G.prevEnv === 'reality' ? 'dusk' : G.prevEnv); save(); show(); }
-  function goBasics() { G.step = 'basics'; S.env = stream ? 'reality' : (G.prevEnv === 'reality' ? 'dusk' : G.prevEnv); save(); show(); }
+  function goFit() { G.step = 'fit'; S.env = stream ? 'reality' : (G.prevEnv === 'reality' ? 'dusk' : G.prevEnv); save(); show(); }
   function finish() {
-    ALIGN.clear(); localStorage.setItem(KEY, '1');
+    ALIGN.clear(); hush(); localStorage.setItem(KEY, '1'); if (window.OVU && OVU.cur && OVU.cur.step) OVU.setStep('');
     G.active = false; WIN.setup.open = false; unfocus(WIN.setup);
     if (hasLock()) { DESK.arrive(); toast('Setup complete'); return; }
     G.lockStep = true; LK.fromSettings = false; showLock('setup1');
   }
   function navNext() { G.nav++; [660, 990].forEach((f, i) => setTimeout(() => chimeT(f), i*90));
-    if (G.nav >= 4) { toast('Nice! Now let’s fine-tune the view.'); return goBasics(); } render(); }
+    if (G.nav >= 4) return goFit(); render(); }
   const chimeT = f => { if (!audio()) return; const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime; o.frequency.value = f; g.gain.setValueAtTime(.05, t); g.gain.exponentialRampToValueAtTime(.0001, t + .25); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + .3); };
   function act(v) {
     if (v === 'navpinch' && G.step === 'nav' && G.nav === 1) return navNext();
@@ -11326,14 +11495,38 @@ const SU = (() => {
     if (v === 'pin') { ALIGN.pin(); return render(); }
     if (v === 'navskip') { G.nav = 3; return navNext(); }
     if (v.startsWith('pick:')) return pick(+v.slice(5));
+    if (v === 'begin') { if (G.step !== 'hello') return; chime(); return greeted(); }
+    if (v === 'voice') { G.voice = !G.voice; if (G.voice) G.said = ''; else hush(); return render(); }
+    if (v.startsWith('ipd:')) { S.ipd = clamp(S.ipd + +v.slice(4), 260, 560); save(); layout(); return syncSettings(); }
+    if (v === 'fine') { G.step = 'basics'; return render(); }
     if (v === 'next') return G.step === 'cams' ? goNav() : finish();
-    if (v === 'back') { G.step = 'cams'; S.env = 'void'; syncSettings(); show(); return; }
+    if (v === 'back') { G.step = 'fit'; return render(); }
     if (v === 'skip') { if (stream && S.env === 'void') S.env = 'reality'; save(); syncSettings(); return finish(); }
+  }
+  // the hello, drawn once for both eyes; it comes back in front of you until you've stopped fitting the headset
+  let ink = null, inkKey = '';
+  function helloFrame() {
+    const now = performance.now(), dt = Math.min(.1, (now - (G.last || now))/1000), w = WIN.setup; G.last = now;
+    if (angleTo(w) < 30*D2R) G.lost = 0; else if (!G.lost) G.lost = now; else if (now - G.lost > 600) { G.lost = 0; G.dwell = 0; placeInFront(w); }
+    const n = HELLO.calm() ? { word: 'hello', k: 1, alpha: 1 } : HELLO.at((now - G.t0)/1000 - .8), key = [n.word, n.k.toFixed(3), n.alpha.toFixed(2)].join(), cs = $$('[data-suhello]');
+    if (key !== inkKey || cs.some(c => !c.dataset.on)) { inkKey = key; if (!ink) { ink = document.createElement('canvas'); ink.width = 1248; ink.height = 600; } HELLO.draw(ink.getContext('2d'), 1248, 600, n.word, n.k, n.alpha);
+      for (const c of cs) { c.dataset.on = 1; const g = c.getContext('2d'); g.clearRect(0, 0, 1248, 600); g.drawImage(ink, 0, 0); } }
+    G.dwell = hovKey === 'su:begin' && now - G.t0 > 1500 ? G.dwell + dt : Math.max(0, G.dwell - dt*2); fill('sulook', Math.min(100, G.dwell/1.4*100)); if (G.dwell >= 1.4) { G.dwell = 0; act('begin'); }
+  }
+  // someone whose fingers close but never quite reach the pinch setting: after two tries, meet them there
+  function learnPinch() {
+    hands.forEach((h, i) => { const p = G.pinch.get(i) || { lo: 9, hi: 0 }, r = h.ratio; G.pinch.set(i, p); if (!(r >= 0)) return;
+      if (h.pinching) { p.lo = 9; p.hi = 0; return; }                                                      // that one counted
+      if (p.lo === 9) { p.hi = Math.max(p.hi, r); if (r < .57 && p.hi > .75) p.lo = r; return; }          // closing…
+      p.lo = Math.min(p.lo, r); if (r > .75) { if (p.lo > S.pinchOn) G.missed.push(p.lo); p.lo = 9; p.hi = r; } });   // …and open again without a pinch
+    if (G.missed.length >= 2) { S.pinchOn = clamp(Math.max(...G.missed) + .05, .4, .6); G.missed = []; save(); syncSettings(); chime(); toast('Got it. I’ve adjusted to your pinch, so try once more.', 3600); }
   }
   const orbDir = i => dirOf(G.navYaw + [55, -55, 0][i]*D2R, [8, 8, 42][i]*D2R);
   function frame() {
     if (!G.active) return;
+    if (G.step === 'hello') return helloFrame();
     if (G.step === 'nav') {
+      if (G.nav === 1) learnPinch();
       if (G.nav === 0) { const f = head.fwd || qRot(head.q, [0, 0, -1]); G.orbs.forEach((o, i) => { if (o) return; const d = orbDir(i); if (f[0]*d[0] + f[1]*d[1] + f[2]*d[2] > Math.cos(9*D2R)) { G.orbs[i] = 1; chimeT(520 + i*130); render(); if (G.orbs.every(Boolean)) setTimeout(navNext, 500); } }); }
       if (G.nav === 2 && (S.suTut || 0) > .95) { S.suTut = 0; navNext(); }
       return;
@@ -11360,7 +11553,7 @@ const SU = (() => {
   }
   // an open hand during the last lesson
   setTimeout(() => GES.on(ev => { if (ev.name === 'open' && G.active && G.step === 'nav' && G.nav === 3) { toast('That’s it! That opens Home anytime.'); navNext(); } }), 0);
-  const lockDone = () => { if (G.lockStep) { G.lockStep = false; toast('Setup complete. Welcome to oVision UnPro!'); } };
+  const lockDone = () => { if (G.lockStep) { G.lockStep = false; const n = myName(); toast(`You’re all set${n ? ', ' + n : ''}. Welcome to oVision UnPro!`); } };
   return { drawEye, get active() { return G.active; }, get step() { return G.step; }, get nav() { return G.nav; }, G, get lockStep() { return G.lockStep; }, needed, begin, act, frame, lockDone, render };
 })();
 
@@ -12352,7 +12545,7 @@ const WIN = {
     ${toggle('stats', 'Show stats')}${actRow('rerunsetup', 'Run setup again', 'Start')}${actRow('recenter2', 'Recenter', 'Now')}${actRow('reset', 'Reset display settings', 'Reset')}
     <div style="height:20px"></div></div></div></div>${WCTL('settings')}` },
   about: { html: () => `<div class="win about"><div class="top"><svg viewBox="0 0 1024 1024">${LOGO_STATIC}</svg>
-    <div><h2>oVision UnPro 3.0</h2><div class="sub">Spatial interface for phone headsets, by Oddly, Inc.</div></div></div>
+    <div><h2>oVision UnPro 3.1</h2><div class="sub">Spatial interface for phone headsets, by Oddly, Inc.</div></div></div>
     <div class="spec"><div><span>Camera</span><span data-b="ab:cam">–</span></div><div><span>Video</span><span data-b="ab:res">–</span></div><div><span>Lap camera</span><span data-b="ab:lap">–</span></div><div><span>Room tracking</span><span data-b="ab:trk">–</span></div>
     <div><span>Hand tracking</span><span data-b="ab:hands">–</span></div><div><span>Glass renderer</span><span data-b="ab:gl">–</span></div>
     <div><span>Library</span><span data-b="ab:lib">–</span></div><div><span>Storage used</span><span data-b="ab:store">–</span></div>
@@ -15283,7 +15476,7 @@ async function start(mode) {
   const many = window.OVU && OVU.users.length > 1, passed = window.OVU && OVU.passed;
   const carryOn = () => { if (hasLock() && !passed) showLock('locked'); else if (many && !passed) showLock('pick'); else if (SU.needed()) SU.begin(); else if (passed && hasLock()) DESK.arrive(); else if (LK.cfg && LK.cfg.off) DESK.arrive(); else showLock('setup1'); };
   // a brand-new phone: make the first user right here in the headset, then the usual start
-  if (window.OVU && OVU.fresh) USERS.firstRun(carryOn); else carryOn();
+  if (window.OVU && OVU.fresh) SU.begin(() => USERS.firstRun(carryOn)); else carryOn();
   eyes.forEach(e => e.boot.classList.add('gone'));
 }
 /* =====================================================================
@@ -15401,7 +15594,7 @@ const HW = (() => {
     if (t.dataset.hw === 'auto') localStorage.setItem('ovision-autovr', t.checked ? '1' : '0');
   }
   addEventListener('DOMContentLoaded', () => {});
-  return { open, close, onClick, onInput, H, isExt };
+  return { open, close, onClick, onInput, H, isExt, nice };
 })();
 
 /* =====================================================================
@@ -15472,7 +15665,7 @@ const BRAINS = (() => {
    ===================================================================== */
 const USERS = (() => {
   const EMO = ['🦊', '🐼', '🐸', '🦄', '🐙', '🐯', '🐧', '🦖', '🚀', '🌈', '⚡', '🎧'];
-  const G = { manage: false, pick: EMO[Math.floor(Math.random()*EMO.length)], prog: null, err: '' };
+  const G = { manage: false, prog: null, err: '' };
   const U = window.OVU;
   const reload = vr => location.replace(location.pathname + (vr ? '?vr' : ''));
   // switching to someone without a pattern shouldn't stop at the "who's using oVision?" screen; someone with one still draws it
@@ -15482,9 +15675,9 @@ const USERS = (() => {
   const needAny = () => BRAINS.need().length > 0, WHO = 'every app';
   function dlText() {
     const list = BRAINS.need();
-    if (!list.length) return { title: 'AI models: already on this phone ✓', for: '', small: 'Every app will use them right away.' };
+    if (!list.length) return { title: 'AI models: already on this phone ✓', for: '', size: '', small: 'Every app will use them right away.' };
     const all = list.length === BRAINS.ITEMS.filter(i => i.can()).length;
-    return { title: 'Download the AI models', for: ' for ' + (all ? 'every app' : BRAINS.apps(list)),
+    return { title: 'Download the AI models', size: BRAINS.size(BRAINS.mb(list)), for: ' for ' + (all ? 'every app' : BRAINS.apps(list)),
       small: `${all ? BRAINS.apps(list) + ': ' : ''}${BRAINS.size(BRAINS.mb(list))}, once for the whole phone. They run privately on the phone and work offline. Use Wi-Fi.` };
   }
   const pct = () => Math.round(G.prog*100);
@@ -15502,38 +15695,10 @@ const USERS = (() => {
         <button data-u="ren:${u.id}">Rename</button><button data-u="clr:${u.id}">Clear data</button><button class="warn" data-u="del:${u.id}">Delete</button></div>`).join('')}
         <p>Clear data erases that user’s photos, videos, music, notes, apps, game scores, chats and settings on this phone. The headset setup and the AI models stay.</p></div>` : ''}${brain}`;
   }
-  function form() {
-    const box = $('#newuser'); if (!U) return;
-    const fresh = U.fresh, can = needAny(), T = dlText();
-    box.hidden = false; document.body.classList.add('nuopen');
-    box.innerHTML = `<div class="nucard"><svg class="logo" viewBox="0 0 1024 1024">${LOGO_STATIC}</svg>
-      <h1>${fresh ? 'Welcome to oVision UnPro' : 'Add a user'}</h1>
-      <p>${fresh ? 'First, make your user. Everyone who uses this phone gets their own oVision: settings, photos, music, games and chats.' : 'They get their own settings, photos, music, games and chats. The headset setup is shared.'}</p>
-      ${U.legacy ? '<p class="nunote">Everything already saved in oVision on this phone will belong to this user.</p>' : ''}
-      <label class="nuname">Name<input id="nuName" maxlength="24" placeholder="Your name" autocomplete="off"></label>
-      <div class="nuemo">${EMO.map(e => `<button data-u="emo:${e}" class="${e === G.pick ? 'on' : ''}">${e}</button>`).join('')}</div>
-      <label class="nubrain"><input type="checkbox" id="nuBrain" checked ${can ? '' : 'disabled'}>
-        <span><b>${T.title}</b>${T.for}
-        <small>${T.small}</small></span></label>
-      <div class="nuerr" id="nuErr"></div>
-      <div class="nubtns">${fresh ? '' : '<button data-u="cancel">Cancel</button>'}<button class="pri" data-u="make">${fresh ? 'Create my user' : 'Create user'}</button></div>
-      ${fresh ? '<button class="nuvr" data-u="cancel">Or make it inside the headset →</button>' : ''}</div>`;
-    setTimeout(() => { const i = $('#nuName'); if (i) i.focus(); }, 50);
-  }
-  function make() {
-    const name = ($('#nuName').value || '').trim();
-    if (!name) { $('#nuErr').textContent = 'Type a name first.'; $('#nuName').focus(); return; }
-    if (U.users.some(u => u.name.toLowerCase() === name.toLowerCase())) { $('#nuErr').textContent = 'There’s already a user with that name.'; return; }
-    const b = $('#nuBrain'), brain = !!(b && b.checked && !b.disabled);
-    U.create(name, G.pick, brain); reload(false);
-  }
   function onClick(ev) {
     const b = ev.target.closest('[data-u]'); if (!b || !U) return;
     const v = b.dataset.u, i = v.indexOf(':'), a = i < 0 ? v : v.slice(0, i), id = i < 0 ? '' : v.slice(i + 1), who = U.users.find(u => u.id === id);
-    if (a === 'new') return form();
-    if (a === 'cancel') { $('#newuser').hidden = true; document.body.classList.remove('nuopen'); return; }
-    if (a === 'emo') { G.pick = id; $$('#newuser .nuemo button').forEach(x => x.classList.toggle('on', x.dataset.u === v)); return; }
-    if (a === 'make') return make();
+    if (a === 'new') return WEL.open('hello', { add: true });
     if (a === 'manage') { G.manage = !G.manage; return bar(); }
     if (a === 'go') { if (U.cur && U.cur.id === id) return; noLockPass(id); U.switchTo(id); return reload(false); }
     if (!who) return;
@@ -15662,17 +15827,211 @@ const USERS = (() => {
   function closed() { if (overLock) { overLock = false; V.mode = 'list'; return setTimeout(() => showLock(LK.mode), 0); }
     if (V.mode === 'first') setTimeout(() => { if (V.mode === 'first') openWin('users'); }, 300); }   // the first user has to be made before anything else
   // a brand-new phone that went straight into the headset: make the first user there, then carry on starting up
-  function firstRun(then) { firstDone = then; const nu = $('#newuser'); if (nu) nu.hidden = true; document.body.classList.remove('nuopen');
+  function firstRun(then) { firstDone = then;
     Object.assign(V, { mode: 'first', name: '', emo: EMO[Math.floor(Math.random()*EMO.length)], brain: true }); openWin('users'); vrender(); }
   function boot() {
-    $('#users') && $('#users').addEventListener('click', onClick); $('#newuser').addEventListener('click', onClick);
-    $('#newuser').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'nuName') make(); });
-    if (!U) return;
-    if (U.fresh) form(); else { bar(); rows(); if (U.takeBrain()) brainNow(); }
+    $('#users') && $('#users').addEventListener('click', onClick);
+    if (!U || U.fresh) return;
+    bar(); rows(); if (U.takeBrain()) brainNow();
   }
-  return { boot, act, rows, form, opened, closed, firstRun, vrender, addFromLock, get overLock() { return overLock; }, get blocking() { return V.mode === 'first' && WIN.users.open; }, get G() { return G; }, V };
+  return { boot, act, rows, bar, reload, brainNow, needAny, dlText, EMO, opened, closed, firstRun, vrender, addFromLock, get overLock() { return overLock; }, get blocking() { return V.mode === 'first' && WIN.users.open; }, get G() { return G; }, V };
 })();
 USERS.boot();
+
+/* =====================================================================
+   WELCOME — the first thing a new user sees, on the phone: a handwritten hello, then one easy thing per screen.
+   It runs for the first person on a phone and again for everyone added later, skipping whatever that phone already knows.
+     hello    the greeting, writing itself in a few languages
+     you      a name and a face
+     cameras  one tap for every permission, then the camera is found by itself the moment it's plugged in
+     extras   the optional things together: AI models, a folder, installing, an Oddly ID
+     go       slide the phone in; the headset part (SU) carries on from there
+   Which screen a new user got to is kept with the list of users (OVU.step), so closing the page loses nothing.
+   Nobody who was already using oVision is sent here; "Run the setup again" on the start page opens it on purpose.
+   ===================================================================== */
+const WEL = (() => {
+  const U = window.OVU, box = $('#wel');
+  const G = { on: false, step: '', back: [], again: false, add: false, face: '', ai: null, raf: 0, msg: '' };
+  const C = { state: 'ask', list: [], front: '', lap: '', streams: {}, timer: 0, mic: null, busy: false, own: false, sig: '' };
+  const ico = d => `<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const OK = '<i class="wok">' + ico('<path d="M6 15l5.5 5.5L22 8"/>') + '</i>';
+  const I = { cam: ico('<rect x="3" y="8" width="22" height="13" rx="6"/><circle cx="14" cy="14.5" r="3.5"/>'), mic: ico('<rect x="10.5" y="3" width="7" height="13" rx="3.5"/><path d="M6 13a8 8 0 0 0 16 0M14 21v4"/>'),
+    ai: ico('<path d="M14 4l2.3 6.700L23 13l-6.7 2.300L14 22l-2.3-6.700L5 13l6.7-2.300zM22.5 20v4M20.5 22h4"/>'), folder: ico('<path d="M3 9a2.5 2.5 0 0 1 2.5-2.500h5l2.5 3h9.500A2.5 2.5 0 0 1 25 12v8a2.5 2.5 0 0 1-2.5 2.500h-17A2.5 2.5 0 0 1 3 20z"/>'),
+    add: ico('<rect x="7" y="3" width="14" height="22" rx="3.5"/><path d="M14 9.500v8M10.5 14.500l3.5 3.5 3.5-3.5"/>'), id: ico('<path d="M8.5 21.500a5.5 5.5 0 0 1-.6-11A7 7 0 0 1 21 11.700a5 5 0 0 1-1 9.800z"/>'), back: ico('<path d="M17 6l-8 8 8 8"/>'), spark: ico('<path d="M4.5 14a9.5 9.5 0 0 1 19 0M23.5 14a9.5 9.5 0 0 1-19 0"/><path d="M11.5 9.500c-3 2-3 7 0 9M16.5 9.500c3 2 3 7 0 9"/>') };
+  const phoneKnown = () => !!localStorage.getItem('ovision-cam-chosen') && !!S.camId;
+  const who = () => U && U.cur;
+  // what's worth showing this person: nothing the phone already has
+  const extras = () => { const a = USERS.dlText(), OID = window.OddlyAccount, X = [];
+    if (USERS.needAny()) X.push('ai');
+    if (FILES.can && !FILES.G.roots.length) X.push('folder');
+    if (installEvt) X.push('install');
+    if (OID && OID.configured && who() && who().id === 'u0' && !OID.state().signedIn && !G.again) X.push('id');
+    return X; };
+  let shown = [];                // the rows stay put once shown, with a tick when they're done
+  const STEPS = ['hello', 'you', 'cameras', 'extras', 'go'];
+  const skip = async s => s === 'you' ? !!who() && !G.add : s === 'cameras' ? !G.again && phoneKnown() && await allowed('camera') : s === 'extras' ? !(shown = extras()).length : false;
+  const allowed = async n => { try { return (await navigator.permissions.query({ name: n })).state === 'granted'; } catch { return false; } };
+
+  function open(step, o = {}) {
+    if (!U) return;
+    Object.assign(G, { on: true, back: [], again: !!o.again, add: !!o.add, msg: '', ai: null, face: USERS.EMO[Math.floor(Math.random()*USERS.EMO.length)] });
+    C.state = 'ask'; box.hidden = false; box.classList.remove('bye');
+    if (!box.firstElementChild) box.innerHTML = `<div class="waur"><i></i><i></i></div><div class="wtop"><button data-w="back" aria-label="Back">${I.back}</button><button data-w="cancel">Cancel</button></div><div class="wscroll"></div>`;
+    show(step);
+    document.documentElement.classList.remove('welcoming');
+    $('#setup').style.visibility = 'hidden';
+  }
+  function close() {
+    G.on = false; G.step = ''; camsOff(); cancelAnimationFrame(G.raf); $('#setup').style.visibility = '';
+    box.classList.add('bye'); setTimeout(() => { if (!G.on) box.hidden = true; }, 420);
+  }
+  const done = () => { if (U.cur && U.cur.step) U.setStep(''); };
+
+  async function next() { let i = STEPS.indexOf(G.step) + 1; while (i < STEPS.length - 1 && await skip(STEPS[i])) i++; const from = G.step; show(STEPS[i]); G.back.push(from); top(); }
+  function show(step, dir = '') {
+    if (G.step === 'cameras' && step !== 'cameras') camsOff();
+    G.step = step; G.msg = '';
+    if (U.cur && U.cur.step && step !== 'hello' && step !== 'you') U.setStep(step);
+    if (step === 'extras' && !shown.length) shown = extras();
+    render(dir); if (step === 'cameras') camsStart();
+  }
+  function top() { box.querySelector('[data-w=back]').hidden = !G.back.length; box.querySelector('[data-w=cancel]').hidden = !(G.again || G.add); }
+
+  /* ---------- the screens ---------- */
+  const page = ({ icon = '', h, p = '', body = '', go = '', goAct = 'next', off = false, links = [] }) => `<div class="whead">${icon ? `<div class="wic">${icon}</div>` : ''}<h1 tabindex="-1">${h}</h1>${p ? `<p>${p}</p>` : ''}</div>
+    <div class="wbody">${body}</div><div class="wfoot">${go ? `<button class="wgo" data-w="${goAct}" ${off ? 'disabled' : ''}>${go}</button>` : ''}${links.map(([a, t]) => `<button class="wlink" data-w="${a}">${t}</button>`).join('')}</div>`;
+  const PLUG = `<svg class="wart" viewBox="0 0 300 170" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="186" y="14" width="78" height="142" rx="17" stroke="#fff" stroke-width="4"/><rect x="196" y="26" width="58" height="118" rx="8" fill="rgba(169,139,255,.16)"/>
+    <g class="wlit"><circle cx="225" cy="85" r="19" fill="#2ee9a5"/><path d="M216 86l6 6 12-14" stroke="#06281d" stroke-width="4"/></g>
+    <g class="wplug" stroke="#a98bff" stroke-width="4"><path d="M36 60C36 85 60 85 90 85h50"/><rect x="138" y="74" width="26" height="22" rx="5" fill="#a98bff"/><path d="M164 85h18" stroke-width="10" stroke-linecap="butt"/><rect x="12" y="20" width="48" height="40" rx="12"/><circle cx="36" cy="40" r="9"/></g></svg>`;
+  const SLIDE = `<svg class="wart" viewBox="0 0 300 190" fill="none" stroke-linecap="round" stroke-linejoin="round"><ellipse class="wglow" cx="150" cy="132" rx="136" ry="54" fill="rgba(46,233,165,.2)"/>
+    <g class="wslide"><rect x="82" y="72" width="136" height="72" rx="12" fill="#17182c" stroke="#fff" stroke-width="4"/><rect x="91" y="81" width="57" height="54" rx="6" fill="rgba(169,139,255,.5)"/><rect x="152" y="81" width="57" height="54" rx="6" fill="rgba(46,233,165,.42)"/></g>
+    <path d="M58 104c0-8 5-13 13-13h158c8 0 13 5 13 13v43c0 16-10 26-26 26h-26c-10 0-13-4-19-12-5-7-9-9-21-9s-16 2-21 9c-6 8-9 12-19 12H84c-16 0-26-10-26-26z" fill="#24264a" stroke="#a98bff" stroke-width="4"/><path d="M58 112c-18 2-30 7-40 16M242 112c18 2 30 7 40 16" stroke="#a98bff" stroke-width="4"/></svg>`;
+
+  function html() {
+    const s = G.step, u = who(), name = u ? esc(u.name.split(' ')[0]) : '';
+    if (s === 'hello') return `<div class="wbody"><canvas data-hello role="img" aria-label="hello"></canvas><div class="wwel">${G.add ? 'There’s room for one more in oVision UnPro' : 'Welcome to oVision UnPro'}</div></div><div class="wfoot"><button class="wgo" data-w="next">Get started</button></div>`;
+    if (s === 'you') return page({ h: G.add ? 'Who’s joining?' : 'What’s your name?', go: 'Continue', goAct: 'make', off: true,
+      p: G.add ? 'You get your own settings, photos, games and chats. The headset is already set up for you.' : U.legacy ? 'Everything already saved in oVision on this phone will be yours.' : 'Everyone who uses this headset gets their own oVision.',
+      body: `<div class="wface">${G.face}</div><input class="wname" id="wName" maxlength="24" placeholder="Your name" autocomplete="off" autocapitalize="words" enterkeyhint="next" aria-label="Your name"><p class="wmsg" id="wMsg" role="status"></p><div class="wemo">${USERS.EMO.map(e => `<button data-w="face:${e}" class="${e === G.face ? 'on' : ''}" aria-label="Use ${e}">${e}</button>`).join('')}</div>`,
+      links: U.fresh && !U.legacy ? [['inside', 'Set up in the headset instead']] : [] });
+    if (s === 'cameras') return camHtml();
+    if (s === 'extras') { const T = USERS.dlText(), mobile = onMobile();
+      const R = { ai: () => `<div class="wrow">${I.ai}<div><b>AI helpers</b><small>For oSiri, Translate and more. ${T.size.replace('a', 'A')}, downloaded while you play. ${mobile ? 'You’re on mobile data, so it’s off for now.' : 'Best on Wi-Fi.'}</small></div><button class="wsw" role="switch" aria-checked="${G.ai}" data-w="ai" aria-label="Download the AI helpers"></button></div>`,
+        folder: () => `<div class="wrow">${I.folder}<div><b>${FILES.G.roots.length ? esc(FILES.G.roots[0].name) + ' is ready' : 'Your photos and files'}</b><small>${FILES.G.roots.length ? 'Find it under Upload on your desk.' : 'Pick a folder once and open it inside the headset.'}</small></div>${FILES.G.roots.length ? OK : '<button data-w="folder">Choose</button>'}</div>`,
+        install: () => `<div class="wrow">${I.add}<div><b>Add to Home screen</b><small>Opens full screen, straight into the headset.</small></div>${installEvt ? '<button data-w="install">Add</button>' : OK}</div>`,
+        id: () => `<div class="wrow">${I.id}<div><b>Been here before?</b><small>Sign in with your Oddly ID to bring your saves back.</small></div><button data-w="id">Sign in</button></div>` };
+      return page({ h: 'Nice to have', p: 'All optional. You can come back for any of it.', body: shown.map(x => R[x]()).join('') + `<p class="wmsg" role="status">${esc(G.msg)}</p>`, go: 'Continue', goAct: 'extras' }); }
+    return page({ h: name ? `You’re ready, ${name}` : 'You’re ready', p: 'Tap Start, then slide the phone into your headset. A one-minute tour is waiting inside.', body: SLIDE, go: 'Start', goAct: 'start', links: [['hand', 'No headset? Hold the phone instead'], ['later', 'Not now']] });
+  }
+  function camHtml() {
+    const front = C.list.find(d => d.deviceId === C.front), lap = C.list.find(d => d.deviceId === C.lap);
+    const later = ['nocam', C.back ? 'Go on without it' : 'I’ll plug it in later'];
+    if (C.state === 'ask') return page({ h: 'Say yes just once', p: 'Chrome will ask now, so nothing pops up when the phone is inside your headset. If it offers a choice, pick the one for <b>every visit</b>.', go: C.busy ? 'Waiting for your OK…' : 'Continue', goAct: 'allow', off: C.busy,
+      body: `<div class="wrow">${I.cam}<div><b>Camera</b><small>Shows you the room and sees your hands.</small></div></div><div class="wrow">${I.mic}<div><b>Microphone</b><small>For talking to oSiri and dictating notes.</small></div></div>`, links: [['nocam', 'Not now']] });
+    if (C.state === 'blocked') return page({ h: 'The camera is switched off', p: 'Tap the icon to the left of the web address, open <b>Permissions</b>, and turn on <b>Camera</b>. Then try again.', body: `<div class="wrow">${I.cam}<div><b>Camera</b><small>Blocked in Chrome for this site.</small></div></div>`, go: 'Try again', goAct: 'allow', links: [['nocam', 'Go on without it']] });
+    if (C.state === 'look') return page({ h: 'Looking for your camera', body: '<div class="wwait"><i></i><i></i><i></i></div>' });
+    if (C.state === 'none') return page({ h: 'Plug in your camera', p: 'oVision spots it by itself. There’s nothing to choose.', body: PLUG + '<div class="wwait"><i></i><i></i><i></i></div>', links: [...(C.back ? [['own', 'Use this phone’s camera']] : []), later] });
+    if (C.state === 'two') return page({ h: 'Which one looks ahead?', p: 'Tap the view from the front of your headset. The other one watches your lap.', body: `<div class="wcams">${C.list.filter(HW.isExt).slice(0, 2).map(d => `<button class="wcam" data-w="cam:${d.deviceId}"><video muted playsinline autoplay data-c="${d.deviceId}"></video><span>${esc(HW.nice(d))}</span></button>`).join('')}</div>`, links: [['nocam', 'Not now']] });
+    return page({ h: lap ? 'Both cameras are ready' : 'Found your camera', p: lap ? 'Rest a hand in your lap. If the small picture is upside down, flip it.' : 'This is what you’ll see through the headset.', go: 'Continue', goAct: 'camok',
+      body: `<div class="wcams ${lap ? 'duo' : ''}"><div class="wcam"><video muted playsinline autoplay data-c="${C.front}"></video>${OK}<span>${esc(front ? HW.nice(front) : '')}</span></div>${lap ? `<div class="wcam ${S.lapFlip ? 'up' : ''}"><video muted playsinline autoplay data-c="${C.lap}"></video><span>Lap</span></div>` : ''}</div><p class="wmsg" id="wMsg" role="status"></p>`,
+      links: [...(lap ? [['flip', 'Flip the lap camera'], ['swap', 'Swap them']] : []), ...(C.own ? [['replug', 'Use a plug-in camera instead']] : [])] });
+  }
+  const onMobile = () => { const c = navigator.connection; return !!c && (c.type === 'cellular' || c.saveData === true); };
+  function render(dir = '') {
+    if (!G.on) return; if (G.ai == null) G.ai = !onMobile() && !G.again;
+    const w = box.querySelector('.wscroll'); w.innerHTML = `<div class="wpage p-${G.step} ${dir}">${html()}</div>`; if (dir !== 'still') w.scrollTop = 0; top();
+    w.querySelectorAll('video[data-c]').forEach(v => attach(v, v.dataset.c));
+    cancelAnimationFrame(G.raf); if (G.step === 'hello') HELLO.play($('canvas', w), r => { G.raf = r; });
+    if (dir !== 'still' && G.step !== 'hello') { const f = G.step === 'you' && innerHeight > 560 ? $('#wName') : $('h1', w); setTimeout(() => f && f.isConnected && f.focus({ preventScroll: true }), G.step === 'you' ? 350 : 30); }
+  }
+
+  /* ---------- cameras: found, not chosen ---------- */
+  function camsOff() { clearInterval(C.timer); C.timer = 0; for (const s of Object.values(C.streams)) s.then(x => x.getTracks().forEach(t => t.stop())).catch(() => {}); C.streams = {}; if (navigator.mediaDevices) navigator.mediaDevices.removeEventListener('devicechange', look); }
+  async function attach(v, id) {
+    const s = C.streams[id] || (C.streams[id] = navigator.mediaDevices.getUserMedia({ video: { deviceId: { exact: id }, width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 24 } } }));
+    try { v.srcObject = await s; await v.play().catch(() => {}); } catch (e) { console.warn(e); delete C.streams[id]; const m = $('#wMsg'); if (m) m.textContent = 'That camera isn’t sending a picture. Unplug it and plug it back in.'; }
+  }
+  async function camsStart() { C.sig = ''; if (await allowed('camera')) begin(); else if (C.state !== 'ask' && C.state !== 'blocked') { C.state = 'ask'; render('still'); } }
+  function begin() { if (G.step !== 'cameras') return; C.state = 'look'; render('still'); look(); clearInterval(C.timer); C.timer = setInterval(look, 1200); navigator.mediaDevices.addEventListener('devicechange', look); }   // some phones never say that a camera was plugged in, so look now and then too
+  async function allow() {
+    if (C.busy) return; if (!navigator.mediaDevices) { C.state = 'blocked'; return render('still'); }
+    C.busy = true; render('still'); let ok = false;
+    const ask = async o => { const s = await navigator.mediaDevices.getUserMedia(o); s.getTracks().forEach(t => t.stop()); };
+    try { await ask({ video: true, audio: true }); ok = true; } catch (e) { console.warn(e);
+      try { await ask({ video: true }); ok = true; } catch (e2) { console.warn(e2); ok = e2.name === 'NotFoundError'; if (ok) await ask({ audio: true }).catch(() => {}); } }
+    C.busy = false; if (G.step !== 'cameras') return; if (ok) return begin(); C.state = 'blocked'; render('still');
+  }
+  async function look() {
+    if (G.step !== 'cameras' || C.state === 'ask' || C.state === 'blocked') return;
+    let list = []; try { list = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput' && d.deviceId); } catch {}
+    const sig = list.map(d => d.deviceId).join(); if (G.step !== 'cameras' || sig === C.sig) return; C.sig = sig; C.list = list;
+    const ext = list.filter(HW.isExt), has = id => list.some(d => d.deviceId === id); C.back = list.find(d => !HW.isExt(d) && /back|rear|environment/i.test(d.label)) || list.find(d => !HW.isExt(d));
+    for (const id of Object.keys(C.streams)) if (!has(id)) delete C.streams[id];
+    if (C.own && has(C.front) && !ext.length) return;
+    C.own = false; if (!has(C.front)) C.front = ''; if (!has(C.lap)) C.lap = '';
+    if (!C.front && S.camId && ext.some(d => d.deviceId === S.camId)) { C.front = S.camId; C.lap = ext.some(d => d.deviceId === S.lapId && S.lapId !== S.camId) ? S.lapId : ''; }   // the ones this headset already uses
+    if (!ext.length) C.state = 'none'; else if (ext.length === 1) { C.front = ext[0].deviceId; C.lap = ''; C.state = 'found'; } else if (C.front && C.lap) C.state = 'found'; else { C.front = C.lap = ''; C.state = 'two'; }
+    render(); if (C.state === 'found') chime();
+  }
+  function camSave() {
+    const d = C.list.find(x => x.deviceId === C.front); if (!d) return;
+    if (S.camId !== C.front && /elp|32e4:/i.test(d.label) && S.camFov === DEF.camFov) S.camFov = 118;       // a head start for the lens this headset was made with; the headset measures the real one by itself
+    S.camId = C.front; S.lapId = C.lap || ''; S.mirror = false; localStorage.setItem('ovision-cam-chosen', '1'); save(); fit();
+  }
+
+  /* ---------- presses ---------- */
+  function make() {
+    const i = $('#wName'), name = (i.value || '').trim(), m = $('#wMsg'); if (!name) return i.focus();
+    if (U.users.some(u => u.name.toLowerCase() === name.toLowerCase())) { m.textContent = 'There’s already someone here with that name.'; return i.focus(); }
+    const first = U.fresh, old = U.legacy; i.blur(); U.create(name, G.face, false, old ? '' : 'cameras');
+    if (!first) { document.documentElement.classList.add('welcoming'); return USERS.reload(false); }      // a new person's things live under their own name, so the page starts again as them and carries on here
+    USERS.bar(); USERS.rows(); if (old) { U.setStep(''); return close(); }
+    G.back = []; next().then(() => { G.back = []; top(); });
+  }
+  function finish(mode) {
+    done(); if (G.again) localStorage.removeItem('ovision-setup-done');      // they asked for all of it again, so the tour in the headset too
+    if (mode === 'stereo' && phoneKnown()) localStorage.setItem('ovision-hw-done', '1');
+    if (!hasLock()) U.passed = true;                                        // no need to ask who's there: it's whoever just tapped Start
+    close(); if (mode) start(mode);
+  }
+  async function onClick(ev) {
+    const b = ev.target.closest('[data-w]'); if (!b || b.disabled || b.hidden) return; const v = b.dataset.w, a = v.split(':')[0], x = v.slice(a.length + 1);
+    switch (a) {
+      case 'next': return next();
+      case 'back': { const p = G.back.pop(); if (p) show(p, 'back'); return; }
+      case 'cancel': return close();
+      case 'face': G.face = x; $('.wface', box).textContent = x; box.querySelectorAll('.wemo button').forEach(y => y.classList.toggle('on', y.dataset.w === v)); return;
+      case 'make': return make();
+      case 'inside': close(); return start('stereo');
+      case 'allow': return allow();
+      case 'cam': C.front = x; C.lap = (C.list.filter(HW.isExt).find(d => d.deviceId !== x) || {}).deviceId || ''; C.state = 'found'; chime(); return render();
+      case 'own': C.own = true; C.front = C.back.deviceId; C.lap = ''; C.state = 'found'; return render();
+      case 'replug': C.own = false; C.front = ''; C.sig = ''; return look();
+      case 'swap': [C.front, C.lap] = [C.lap, C.front]; return render('still');
+      case 'flip': S.lapFlip = !S.lapFlip; save(); return render('still');
+      case 'camok': camSave(); return next();
+      case 'nocam': return next();
+      case 'ai': G.ai = !G.ai; b.setAttribute('aria-checked', G.ai); return;
+      case 'folder': try { await FILES.pick(); $('#folderBtn').hidden = true; } catch (e) { if (e && e.name !== 'AbortError') G.msg = 'Android didn’t allow that folder. Try Camera, Pictures or Music.'; } return render('still');
+      case 'install': if (!installEvt) return; { const e = installEvt; e.prompt(); try { const r = await e.userChoice; if (r && r.outcome === 'dismissed') return; } catch {} installEvt = null; $('#installBtn').hidden = true; } return render('still');
+      case 'id': location.href = window.OddlyAccount.accountPage; return;
+      case 'extras': if (shown.includes('ai') && G.ai) USERS.brainNow(); return next();
+      case 'start': return finish('stereo');
+      case 'hand': return finish('mono');
+      case 'later': return finish('');
+    }
+  }
+  function boot() {
+    box.addEventListener('click', onClick);
+    box.addEventListener('input', e => { if (e.target.id === 'wName') { $('.wgo', box).disabled = !e.target.value.trim(); $('#wMsg').textContent = ''; } });
+    box.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'wName') { e.preventDefault(); make(); } });
+    $('#goSetup').onclick = () => open('hello', { again: true }); $('#goSetup').hidden = !U || U.fresh;
+    if (!U || !U.welcome) return document.documentElement.classList.remove('welcoming');
+    FILES.load().catch(() => {}).then(async () => { if (started) return; const s = U.cur && STEPS.includes(U.cur.step) ? U.cur.step : U.legacy ? 'you' : 'hello';
+      let i = STEPS.indexOf(s); while (i > 1 && i < 4 && await skip(STEPS[i])) i++; open(STEPS[i]); });
+  }
+  return { boot, open, close, next, look, G, C, get on() { return G.on; } };
+})();
 
 $('#goHW').onclick = () => HW.open();
 $('#up').addEventListener('click', e => UP.onClick(e)); $('#up').addEventListener('change', e => UP.onChange(e));
@@ -15682,7 +16041,7 @@ if (FILES.can) FILES.load().then(r => { $('#folderBtn').hidden = !!r.length; });
 $('#folderBtn').onclick = () => FILES.pick().then(n => { $('#folderBtn').innerHTML = `<b>📁 ${n.replace(/[<&]/g, '')} is ready ✓</b><span>Find it under Upload on your desk.</span>`; }).catch(e => { if (e && e.name !== 'AbortError') $('#setupErr').textContent = 'Android didn’t allow that folder. Try Camera, Pictures or Music.'; });
 // opened from the home-screen icon after Hardware Setup: skip the start page and go straight into the headset
 { const app = matchMedia('(display-mode: fullscreen)').matches || matchMedia('(display-mode: standalone)').matches || /[?&]vr\b/.test(location.search);
-  if (app && localStorage.getItem('ovision-hw-done') && localStorage.getItem('ovision-autovr') !== '0') addEventListener('load', () => setTimeout(() => { if (!started) start('stereo'); }, 60)); }
+  if (app && !(window.OVU && OVU.welcome) && localStorage.getItem('ovision-hw-done') && localStorage.getItem('ovision-autovr') !== '0') addEventListener('load', () => setTimeout(() => { if (!started) start('stereo'); }, 60)); }
 /* installable app: offline worker + an Install button when Chrome offers one */
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1'))
   addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(e => console.warn('offline mode unavailable', e)));
@@ -15692,11 +16051,11 @@ addEventListener('appinstalled', () => { $('#installBtn').hidden = true; toast('
 $('#installBtn').onclick = async () => { if (!installEvt) return; installEvt.prompt(); try { await installEvt.userChoice; } catch {} installEvt = null; $('#installBtn').hidden = true; };
 $('#goHand').onclick = () => start('mono');
 if (!window.isSecureContext) $('#setupErr').textContent = 'This page needs https:// (or localhost) for the camera to work.';
-layout(); syncSettings();
+layout(); syncSettings(); WEL.boot();
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { stopDictation(); if (CAM.rec) stopRecording(); } });
 
 /* test hooks */
-window.__ov = { DESK, PILOT, FILES, UP, S, MUS, aimNow: () => computeAim(), TRC, BRAINS, PHONE, SN, FK, TR, FM, openWin, closeWin, WEB, SIRI, LLM, SND, VOICE, GES, CUBE, EGG, GS, UAPP, CC, BTD, CUBECORE, PYRACORE, LENS, UP, MUS, HW, SU, FOCUS, DRAW, BUILD, get handSrcs() { return handSrcs; }, qRot, WAR, DINO, EL, BP, TRK, ESC, RD, PET, SS, GES, DD, ST, TH, get LAP() { return LAP; }, get lapSrc() { return lapSrc; }, get stream() { return stream; }, MC, zlist, head, WIN, S, eyes, act0, pz, LK, CAM, V, NT, GL, setOrient: (a, b, g) => onOrient({ alpha: a, beta: b, gamma: g }), hands: processHands, recenter, act, showHome, showLock, lockTry: p => { LK.path = p.slice(); return submitPattern(); }, USERS,
+window.__ov = { WEL, HELLO, DESK, PILOT, FILES, UP, S, MUS, aimNow: () => computeAim(), TRC, BRAINS, PHONE, SN, FK, TR, FM, openWin, closeWin, WEB, SIRI, LLM, SND, VOICE, GES, CUBE, EGG, GS, UAPP, CC, BTD, CUBECORE, PYRACORE, LENS, UP, MUS, HW, SU, FOCUS, DRAW, BUILD, get handSrcs() { return handSrcs; }, qRot, WAR, DINO, EL, BP, TRK, ESC, RD, PET, SS, GES, DD, ST, TH, get LAP() { return LAP; }, get lapSrc() { return lapSrc; }, get stream() { return stream; }, MC, zlist, head, WIN, S, eyes, act0, pz, LK, CAM, V, NT, GL, setOrient: (a, b, g) => onOrient({ alpha: a, beta: b, gamma: g }), hands: processHands, recenter, act, showHome, showLock, lockTry: p => { LK.path = p.slice(); return submitPattern(); }, USERS,
   get media() { return media; }, get notes() { return notes; }, get noteSel() { return noteSel; },
   get hover() { return hovKey; }, get aim() { return { by: aim.by, key: aim.el && aim.el.dataset.k }; }, state: () => ({ count, playing, zoom: S.zoom, env: S.env, locked: locked(), lockMode: LK.mode }) };
 }
