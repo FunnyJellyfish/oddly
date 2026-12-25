@@ -173,6 +173,7 @@ export function makeCreate(o) {
     catch (e) { console.warn('create: brain download', e); G.dl = -1; G.why = 'The download stopped. Check the Wi-Fi and the phone’s free space, then try again.'; if (G.st === 'get') { G.last = ''; draw(); } }
   }
   function start(force) {
+    if (G.idea.trim().length < 3) return go('home');
     const big = !force && KIT.tooBig(G.idea); if (big) { G.big = big; return go('big'); }
     if (!LLM.cpuOk) { G.big = { why: 'This browser can’t run Qwen.', site: true, none: true }; return go('big'); }
     if (!LLM.has(BRAIN) && !G.fake) { G.why = ''; return G.dl >= 0 ? go('get') : go('get'); }
