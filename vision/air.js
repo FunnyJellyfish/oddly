@@ -5,7 +5,7 @@
      pinch                       click. Two quick ones: double click (a window's bar: big, and back again; a photo: zoom)
      pinch and move              drag
      two fingers, moving         scroll, with a flick to glide
-     two fingers, up and down    right click: a little menu (on the Mac window, the Mac's own)
+     lift a second finger, drop  right click: a little menu (on the Mac window, the Mac's own)
 
    The idea of a pointing finger as the mouse comes from the Manitas library (github.com/nacmartin/manitas). None of its code
    is used: it brings a second hand model, and it tells a pointing finger by its tip being nearer the camera than the
@@ -83,8 +83,8 @@ export function makeAir(o) {
   }
   function ring(x, y) { for (const e of eyes) { const i = $('i', e.aptr); i.classList.remove('go'); void i.offsetWidth; i.classList.add('go'); } G.rung = now(); }
 
-  // where a joint is on screen. More reach moves the arrow further than your hand, so your arm can stay lower.
-  function spot(p) { const [x, y] = o.toEye(E0, p), g = S.airReach || 1; if (g <= 1.01) return [x, y]; const w = E0.w, h = E0.h; return [w/2 + (x - w/2)*g, h/2 + (y - h/2)*g - (g - 1)*h*.24]; }
+  // where a joint is on screen (the arrow floats at the windows' distance, so each eye sees it a little to one side of the finger). More reach moves the arrow further than your hand, so your arm can stay lower.
+  function spot(p) { let [x, y] = o.toEye(E0, p); x += o.retDX(E0); const g = S.airReach || 1; if (g <= 1.01) return [x, y]; const w = E0.w, h = E0.h, mid = h*(.5 + Math.min(.3, .42*(g - 1))); return [w/2 + (x - w/2)*g, h/2 + (y - mid)*g]; }
   const palmOf = lm => spot([0, 5, 9, 13, 17].reduce((a, j) => ({ x: a.x + lm[j].x/5, y: a.y + lm[j].y/5 }), { x: 0, y: 0 }));
   const allowed = () => S.air !== false && o.free();
   function start(st, src, pt) {
@@ -221,11 +221,11 @@ export function makeAir(o) {
       { id: 'double', h: 'Double click', p: 'Two quick pinches on the parcel. On the bar under a window, this makes it big, and small again.' },
       { id: 'drag', h: 'Drag', p: 'Pinch the parcel, keep your fingers together, and drop it in the tray.' },
       { id: 'scroll', h: 'Scroll', p: 'Hold up two fingers and slide them up. Fold them to bring your hand back. There’s something at the bottom of the list.' },
-      { id: 'right', h: 'Right click', p: 'Point at the parcel, then put a second finger up and down again. Pick something from the menu.' }];
+      { id: 'right', h: 'Right click', p: 'Point at the parcel, then lift a second finger and drop it again. Pick something from the menu.' }];
     const L = { step: -1, done: false, lit: [0, 0, 0], n: 0, pull: null, note: 0, okT: 0, t: 0, wait: 0 };
     const win = () => o.WIN.air, B = (id, l, c = '') => `<div class="btnp hit ${c}" ${k('air:' + id, `data-act="air:${id}"`)}>${l}</div>`;
     const html = () => `<div class="win airw"><div data-b="airbody"></div></div>${WCTL('air')}`;
-    const CARD = [['point', 'One finger', 'moves the arrow'], ['click', 'Pinch', 'click'], ['double', 'Pinch twice', 'double click'], ['drag', 'Pinch and move', 'drag'], ['scroll', 'Two fingers, sliding', 'scroll'], ['right', 'Two fingers, up and down', 'right click']];
+    const CARD = [['point', 'One finger', 'moves the arrow'], ['click', 'Pinch', 'click'], ['double', 'Pinch twice', 'double click'], ['drag', 'Pinch and move', 'drag'], ['scroll', 'Slide two fingers', 'scroll'], ['right', 'Lift a second finger', 'right click']];
     const ROWS = ['Tape', 'String', 'Stamps', 'Labels', 'Scissors', 'Bubble wrap', 'A smaller box', 'A box for that box', 'Marker', 'Twine', 'Receipt', 'Return address', 'Somebody else’s mail'];
     const PARCEL = '<svg viewBox="0 0 64 56"><path d="M4 14L32 4l28 10v28L32 52 4 42z" fill="#c9925a"/><path d="M4 14l28 10 28-10L32 4z" fill="#e2b27a"/><path d="M32 24v28" stroke="#8a5d33" stroke-width="2"/><path d="M17 9l28 10v9l-6-2v-5L11 11z" fill="#fff" opacity=".85"/></svg>';
     function task(id) {

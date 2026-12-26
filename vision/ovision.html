@@ -2665,7 +2665,7 @@ const WEB = (() => {
         else if (type === 'move') t.dispatchEvent(new P('pointermove', o));
         else if (type === 'up') { t.dispatchEvent(new P('pointerup', o)); t.dispatchEvent(new M('mouseup', o)); }
         else if (type === 'click') t.dispatchEvent(new M('click', o));
-        else if (type === 'scroll') (d.scrollingElement || d.documentElement).scrollBy(0, y);
+        else if (type === 'scroll') (d.scrollingElement || d.documentElement).scrollBy({ top: y, behavior: 'instant' });      // follows your hand, also on pages that like to glide
       } catch (e) { console.warn('oweb', e); }
     }
   }
@@ -12418,6 +12418,7 @@ const DESK = (() => {
       <i>📌</i><span>Pull a <b>sticky note</b> off and it’s pinned to that spot in your room.</span>
       <i>🪟</i><span>Under every window: <b>✕</b> closes it, <b>–</b> puts it away on the desk, the <b>bar</b> moves it, <b>⤡</b> pulls it bigger.</span>
       <i>🖐</i><span>Hold up an <b>open hand</b> for Home, with all your apps.</span>
+      <i>☝</i><span>Hold up <b>one finger</b> for a mouse arrow. The Air Fingers app teaches the rest.</span>
       <i>🪂</i><span><b>oSiri Parachute Failure</b> flies around and does things for you. Tell it what you want.</span></div>
       <div class="subtns" style="margin-top:16px"><div class="btnp hit pri" ${k('desk:helpok', 'data-act="close:dhelp"')}>Got it</div></div></div>${WCTL('dhelp')}`,
   };
