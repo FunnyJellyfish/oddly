@@ -3286,7 +3286,7 @@ const SIRI = (() => {
     if (G.err === 'nogpu' || !LLM.supported) return `<div class="sicard"><b>🧠 No brain on this browser</b><p>oSiri's thinking needs a newer browser, like Chrome. Headset commands like "open oMusic" still work.</p></div>`;
     if (LLM.loadingKey) return `<div class="sicard"><b>🧠 ${LLM.has(LLM.loadingKey) ? 'Waking up' : 'Downloading'} the ${LLM.MODELS[LLM.loadingKey].name} brain… <span data-b="siriprog">${Math.round(G.prog*100)}%</span></b>
       <div class="siprog"><i data-siribar style="width:${Math.round(G.prog*100)}%"></i></div><p>${LLM.has(LLM.loadingKey) ? 'Loading from this phone.' : 'Only the first time. After this, it works offline.'}</p></div>`;
-    return `<div class="sicard"><b>🧠 ${G.err === 'error' ? "Couldn't load the brain. Check your internet and try again." : 'Give oSiri a brain'}</b>
+    return `<div class="sicard"><b>🧠 ${G.err === 'error' ? (LLM.has(LLM.pick) ? "The phone didn't have room to wake the brain. Close other apps and try again, or pick Quick." : "Couldn't load the brain. Check your internet and try again.") : 'Give oSiri a brain'}</b>
       <p>It's a small AI model that runs privately on your phone. ${Object.values(LLM.MODELS).some((m, i) => LLM.has(Object.keys(LLM.MODELS)[i])) ? '' : 'It downloads once, then works offline. '}Commands like "open oMusic" already work.</p>
       <div class="sibtns">${Object.entries(LLM.MODELS).map(([id, m]) => `<div class="sibtn hit" ${k('siri:get:' + id, `data-act="siri:get:${id}"`)}><b>${m.name}</b><small>${LLM.has(id) ? 'Downloaded' : '~' + LLM.mb(id) + ' MB'} · ${m.note}</small></div>`).join('')}</div></div>`;
   }
