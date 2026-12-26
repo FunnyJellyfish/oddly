@@ -89,7 +89,7 @@ export function makeAir(o) {
   const allowed = () => S.air !== false && o.free();
   function start(st, src, pt) {
     Object.assign(G, { on: true, st, src, x: pt[0], y: pt[1], dx: pt[0], dy: pt[1], vx: 0, vy: 0, since: now(), used: false, phase: 'free', hist: [], two: null, glide: null, gone: 0, held: false });
-    if (!S.airSeen && o.settled()) { S.airSeen = true; o.save(); toast('That’s your arrow. Pinch to click. Open Air Fingers on Home for the rest.', 5200); }
+    if (!S.airSeen && o.settled()) { S.airSeen = true; o.save(); if (!o.teaching()) toast('That’s your arrow. Pinch to click. Open Air Fingers on Home for the rest.', 5200); }
   }
   function stop() { if (!G.on) return; G.on = false; G.st = null; if (G.src) G.src.air = false; G.src = null; G.two = null; G.held = false; paintArrow(); }
 

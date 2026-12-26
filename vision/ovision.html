@@ -421,6 +421,7 @@ body.gl .win{background:transparent;box-shadow:0 28px 60px rgba(0,0,0,.28)}
 .suart .f1{animation:suf1 2.2s ease-in-out infinite}.suart .f2{animation:suf2 2.2s ease-in-out infinite}.suart .tap{transform-origin:150px 62px;animation:sutap 2.2s ease-out infinite}
 @keyframes suf1{0%,25%,75%,100%{transform:none}42%,58%{transform:translate(0,17px)}}@keyframes suf2{0%,25%,75%,100%{transform:none}42%,58%{transform:translate(0,-17px)}}@keyframes sutap{0%,40%{opacity:0;transform:scale(.3)}46%{opacity:.9}72%,100%{opacity:0;transform:scale(1.7)}}
 .suart .palm{transform-origin:150px 140px;animation:supalm 2.4s ease-in-out infinite}@keyframes supalm{0%,100%{transform:translateY(12px)}45%,70%{transform:none}}
+.suair{display:flex;align-items:center;justify-content:center;gap:34px;margin-top:14px}.suair canvas{width:170px;height:170px;border-radius:26px;background:rgba(255,255,255,.07)}.suw .suhint{color:#ffd54a;min-height:22px;margin-top:12px}
 .btnp.subig{height:76px;font-size:23px;padding:0 48px;border-radius:38px;margin-top:8px}
 .sulights{display:flex;gap:26px;justify-content:center;margin:34px 0 26px}.sulights i{width:34px;height:34px;border-radius:50%;background:rgba(255,214,90,.25);box-shadow:inset 0 0 0 3px #ffd65a;transition:all .3s}.sulights i.on{background:#7dffaa;box-shadow:0 0 22px #7dffaa}
 .sucams{display:flex;gap:22px;justify-content:center;margin-top:22px}
@@ -11422,7 +11423,7 @@ const HELLO = (() => {
    1. Hello: the handwritten greeting hangs in the dark. It follows you until the headset is on, and looking at the
       button for a moment starts the rest, before anyone has learned to pinch.
    2. Cameras: only asked when two are plugged in and nobody said yet which one looks ahead (the phone's part, WEL, usually has).
-   3. How to use oVision UnPro: four things to try, one at a time. If your pinch is seen but never quite closes, the pinch setting adapts.
+   3. How to use oVision UnPro: five things to try, one at a time (the Air Fingers one is left out when there's no camera to see a hand). If your pinch is seen but never quite closes, the pinch setting adapts.
    4. Fit: is it sharp, and is it one picture? The old sliders are behind Fine-tune.
    5. Screen lock: hands over to the pattern lock setup.
    Each step is read out loud too (Voice turns that off): small text is the hardest thing to read in a new headset.
@@ -11432,7 +11433,8 @@ const SU = (() => {
   const G = { active: false, step: 'nav', nav: 0, orbs: [0, 0, 0], navYaw: 0, navO: [0, 0, 0], lockStep: false, prevEnv: 'reality', picked: 0, busy: false,
     then: null, greeted: false, t0: 0, dwell: 0, lost: 0, last: 0, voice: true, said: '', pinch: new Map(), missed: [] };
   const needed = () => !localStorage.getItem(KEY);
-  const dots = () => `<div class="sudots">${[0, 1, 2, 3].map(i => `<i class="${i === G.nav ? 'now' : i < G.nav ? 'on' : ''}"></i>`).join('')}</div>`;
+  const noAir = () => !stream || handsFailed || S.air === false;
+  const dots = () => `<div class="sudots">${(noAir() ? [0, 1, 2, 4] : [0, 1, 2, 3, 4]).map(i => `<i class="${i === G.nav ? 'now' : i < G.nav ? 'on' : ''}"></i>`).join('')}</div>`;
   const sl = (key, lo, hi, label) => row(label, `<div class="sl hit" ${k('su:sl:' + key, `data-slider="${key}" data-min="${lo}" data-max="${hi}"`)}><i></i></div><span class="v" data-b="v:${key}"></span>`);
   const tg = (key, label) => `<div class="row hit" ${k('su:tog:' + key, `data-act="tog:${key}"`)}><label>${label}</label><div class="tog" data-tog="${key}"></div></div>`;
   const btn = (key, label, cls = '') => `<div class="btnp hit ${cls}" ${k('su:' + key, `data-act="su:${key}"`)}>${label}</div>`;
@@ -11451,10 +11453,12 @@ const SU = (() => {
       { h: 'Look around', p: 'Find the three glowing lights. Look right at each one.', body: `<div class="sulights">${G.orbs.map(o => `<i class="${o ? 'on' : ''}"></i>`).join('')}</div>` },
       { h: 'Look, then pinch', p: 'Look at the button. Tap your thumb and finger together.', body: art(FINGERS) + btn('navpinch', 'Pinch me', 'pri subig'), foot: 'A tap on the screen or a controller button works too.' },
       { h: 'Pinch and drag', p: 'Keep your fingers together and pull this all the way to the right.', body: `<div class="suset" style="margin:44px 0 30px">${sl('suTut', 0, 1, 'Drag me')}</div>` },
+      { h: 'Your finger is a mouse', p: 'Hold up one finger and fold the others. Put the arrow on the button, then pinch.', body: `<div class="suair"><canvas data-suair width="264" height="264"></canvas>${btn('navair', 'Click me', 'pri subig')}</div><div class="sub sm suhint" data-b="suairhint"></div>`,
+        foot: `Slide two fingers to scroll. For a right click, lift a second finger and drop it.<div class="subtns">${btn('navairlater', 'I’ll try it later')}</div>` },
       { h: 'Go Home', p: 'Hold up an open hand for a moment. That opens your apps from anywhere.', body: art(PALM) + `<div class="subtns">${btn('navlater', 'I’ll try it later')}</div>` },
     ][G.nav];
   }
-  const TALK = ['Look around. Find the three glowing lights, and look right at each one.', 'Now, look at the button, and tap your thumb and finger together.', 'Pinch the slider, keep your fingers together, and pull it all the way to the right.', 'Last one. Hold up an open hand to go Home.'];
+  const TALK = ['Look around. Find the three glowing lights, and look right at each one.', 'Now, look at the button, and tap your thumb and finger together.', 'Pinch the slider, keep your fingers together, and pull it all the way to the right.', 'Your finger can be a mouse, too. Hold up one finger and fold the others. Put the arrow on the button, and pinch.', 'Last one. Hold up an open hand to go Home.'];
 
   function render() {
     const w = WIN.setup, bare = G.step === 'hello'; let h = '';
@@ -11538,14 +11542,18 @@ const SU = (() => {
     if (hasLock()) { DESK.arrive(); toast('Setup complete'); return; }
     G.lockStep = true; LK.fromSettings = false; showLock('setup1');
   }
-  function navNext() { G.nav++; [660, 990].forEach((f, i) => setTimeout(() => chimeT(f), i*90));
-    if (G.nav >= 4) return goFit(); render(); }
+  function navNext() { G.nav++; if (G.nav === 3) { G.airTry = 0; G.airT = performance.now(); if (noAir()) G.nav++; } [660, 990].forEach((f, i) => setTimeout(() => chimeT(f), i*90));
+    if (G.nav >= 5) return goFit(); render(); }
   const chimeT = f => { if (!audio()) return; const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime; o.frequency.value = f; g.gain.setValueAtTime(.05, t); g.gain.exponentialRampToValueAtTime(.0001, t + .25); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + .3); };
   function act(v) {
     if (v === 'navpinch' && G.step === 'nav' && G.nav === 1) return navNext();
-    if (v === 'navlater' && G.step === 'nav' && G.nav === 3) return navNext();
+    if (v === 'navair' && G.step === 'nav' && G.nav === 3) {      // looked at it and pinched, without the arrow: say so once, then let it count
+      const a = act0.src; if (a && /^hand/.test(a.id) && !a.air && !G.airTry) { G.airTry = performance.now(); chimeT(520); return; }
+      return navNext(); }
+    if (v === 'navairlater' && G.step === 'nav' && G.nav === 3) return navNext();
+    if (v === 'navlater' && G.step === 'nav' && G.nav === 4) return navNext();
     if (v === 'pin') { ALIGN.pin(); return render(); }
-    if (v === 'navskip') { G.nav = 3; return navNext(); }
+    if (v === 'navskip') { G.nav = 4; return navNext(); }
     if (v.startsWith('pick:')) return pick(+v.slice(5));
     if (v === 'begin') { if (G.step !== 'hello') return; chime(); return greeted(); }
     if (v === 'voice') { G.voice = !G.voice; if (G.voice) G.said = ''; else hush(); return render(); }
@@ -11578,7 +11586,11 @@ const SU = (() => {
     if (!G.active) return;
     if (G.step === 'hello') return helloFrame();
     if (G.step === 'nav') {
-      if (G.nav === 1) learnPinch();
+      if (G.nav === 1 || G.nav === 3) learnPinch();
+      if (G.nav === 3) {
+        const t = performance.now(); if (t - (G.airD || 0) > 32) { G.airD = t; for (const c of $$('[data-suair]')) AIR.LEARN.sketch(c, 'click', t - G.airT); }
+        bind('suairhint', AIR.on ? 'There’s your arrow. Put it on the button and pinch.' : G.airTry && t - G.airTry < 6000 ? 'That works too. Now try it with one finger up.' : hands.length ? 'One finger straight, the others folded.' : 'Hold your hand up in front of the camera.');
+      }
       if (G.nav === 0) { const f = head.fwd || qRot(head.q, [0, 0, -1]); G.orbs.forEach((o, i) => { if (o) return; const d = orbDir(i); if (f[0]*d[0] + f[1]*d[1] + f[2]*d[2] > Math.cos(9*D2R)) { G.orbs[i] = 1; chimeT(520 + i*130); render(); if (G.orbs.every(Boolean)) setTimeout(navNext, 500); } }); }
       if (G.nav === 2 && (S.suTut || 0) > .95) { S.suTut = 0; navNext(); }
       return;
@@ -11604,9 +11616,9 @@ const SU = (() => {
       if (o) { c.strokeStyle = '#fff'; c.lineWidth = 3; c.beginPath(); c.moveTo(sx - R*.4, sy); c.lineTo(sx - R*.1, sy + R*.35); c.lineTo(sx + R*.45, sy - R*.35); c.stroke(); } });
   }
   // an open hand during the last lesson
-  setTimeout(() => GES.on(ev => { if (ev.name === 'open' && G.active && G.step === 'nav' && G.nav === 3) { toast('That’s it! That opens Home anytime.'); navNext(); } }), 0);
+  setTimeout(() => GES.on(ev => { if (ev.name === 'open' && G.active && G.step === 'nav' && G.nav === 4) { toast('That’s it! That opens Home anytime.'); navNext(); } }), 0);
   const lockDone = () => { if (G.lockStep) { G.lockStep = false; const n = myName(); toast(`You’re all set${n ? ', ' + n : ''}. Welcome to oVision UnPro!`); } };
-  return { drawEye, get active() { return G.active; }, get step() { return G.step; }, get nav() { return G.nav; }, G, get lockStep() { return G.lockStep; }, needed, begin, act, frame, lockDone, render };
+  return { drawEye, get active() { return G.active; }, get step() { return G.step; }, get nav() { return G.nav; }, get airTime() { return G.active && G.step === 'nav' && G.nav === 3; }, G, get lockStep() { return G.lockStep; }, needed, begin, act, frame, lockDone, render };
 })();
 
 /* =====================================================================
@@ -12526,9 +12538,9 @@ const MAC = makeMac({ $, $$, k, esc, WCTL, clamp, D2R, eyes, qRot, qConj, qMul, 
 /* ================= Air Fingers (air.js): a pointing finger is a mouse ================= */
 const AIR = makeAir({ $, $$, k, WCTL, clamp, D2R, eyes, qRot, retDX, toggle, S, save: () => save(), bind: (b, t) => bind(b, t), bindHTML: (b, h) => bindHTML(b, h), onFlag: (f, v) => onFlag(f, v), cls: (a, b, c) => cls(a, b, c), toast: (m, t) => toast(m, t),
   get WIN() { return WIN; }, get head() { return head; }, euro: (...a) => euro(...a), toEye: (e, p) => toEye(e, p), angleTo: w => angleTo(w), closeWin: id => closeWin(id), sync: () => syncSettings(), chime: () => chime(), click: () => click(), pop: () => click(), act: (a, el) => act(a, el),
-  aim: () => aim, hands: () => hands, failed: () => handsFailed, busy: () => !!act0.src, own: m => { act0.mode = m; }, settled: () => booted, wheel: (...a) => airWheel(...a), right: p => airRight(p), dbl: (el, p) => airDouble(el, p), menuPick: id => airPick(id),
+  aim: () => aim, hands: () => hands, failed: () => handsFailed, busy: () => !!act0.src, own: m => { act0.mode = m; }, settled: () => booted, teaching: () => SU.active, wheel: (...a) => airWheel(...a), right: p => airRight(p), dbl: (el, p) => airDouble(el, p), menuPick: id => airPick(id),
   // games and lessons that read your hands themselves keep them
-  free: () => !locked() && !SU.active && !USERS.blocking && (!DESK.gaming || TH.imm) && !GS.playing && !EGG.playing && !CUBE.realOn && !CUBE.realBusy });
+  free: () => !locked() && (!SU.active || SU.airTime) && !USERS.blocking && (!DESK.gaming || TH.imm) && !GS.playing && !EGG.playing && !CUBE.realOn && !CUBE.realBusy });
 const WIN = {
   desk: { noGlass: true, tilt: -21*D2R, dist: 760, html: DESK.html.desk }, dheld: { noGlass: true, html: DESK.html.dheld }, dhelp: { html: DESK.html.dhelp }, upload: { html: FILES.html },
   create: { html: () => CYO.html() }, mac: { html: () => MAC.html() }, macpop: { noGlass: true, zz: 70, html: () => MAC.popHTML() },
@@ -13743,7 +13755,7 @@ function airWheel(pt, dx, dy) {                               // dx, dy: how far
 function airRight(pt) {
   const el = targetAt(...pt), hit = under(...pt); if (hit && hit.closest('[data-macv]') && MAC.right(pt)) return;
   if (el && el.dataset.rc === 'air') return AIR.menu(pt, AIR.learnMenu());
-  let w = winAt(...pt); if (w && (DESK.OWN.has(w.id) || w.id === 'vorb')) w = null; if (TH.imm) return;
+  let w = winAt(...pt); if (w && (DESK.OWN.has(w.id) || w.id === 'vorb')) w = null; if (TH.imm || SU.active) return;
   const a = el && el.dataset.act || '', it = []; airPick.w = w;
   if (w && w.id === 'home') { if (a.startsWith('open:')) it.push(['#', esc((el.textContent || '').trim())], ['act:' + a, 'Open'], ['-']); it.push(['act:recenter', 'Face this way'], ['nohome', 'Close Home']); }
   else if (w && w.id === 'desk') { if (el && el.dataset.dobj) it.push(['#', esc(el.dataset.name || (el.textContent || '').trim() || 'Desk')], ['act:desk:obj:' + el.dataset.dobj, 'Open'], ['-']); it.push(['act:desk:newst', 'New sticky note'], ['act:open:upload', 'Add files'], ['act:desk:tidy', 'Tidy up'], ['-'], ['act:close:desk', 'Close the desk']); }
