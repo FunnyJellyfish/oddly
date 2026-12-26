@@ -1,0 +1,51 @@
+name: Shared brain test
+on:
+  push:
+    branches: [claude/project-thread-rq3o5q]
+    paths: ['qwen-test/**', '.github/workflows/qwen-test.yml']
+permissions:
+  contents: read
+concurrency:
+  group: qwen-test
+  cancel-in-progress: true
+env:
+  GET: |
+    declare -A U=( [qwen25-05]=bartowski/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/Qwen2.5-0.5B-Instruct-Q4_0.gguf [llama-1]=bartowski/Llama-3.2-1B-Instruct-GGUF/resolve/main/Llama-3.2-1B-Instruct-Q4_0.gguf [qwen3-06]=unsloth/Qwen3-0.6B-GGUF/resolve/main/Qwen3-0.6B-Q4_0.gguf [lfm-350]=LiquidAI/LFM2.5-350M-GGUF/resolve/main/LFM2.5-350M-Q4_0.gguf [coder-15]=bartowski/Qwen2.5.1-Coder-1.5B-Instruct-GGUF/resolve/main/Qwen2.5.1-Coder-1.5B-Instruct-Q4_0.gguf [qwen3-17]=unsloth/Qwen3-1.7B-GGUF/resolve/main/Qwen3-1.7B-Q4_0.gguf [qwen35-08]=unsloth/Qwen3.5-0.8B-GGUF/resolve/main/Qwen3.5-0.8B-Q4_0.gguf [lfm-12]=LiquidAI/LFM2.5-1.2B-Instruct-GGUF/resolve/main/LFM2.5-1.2B-Instruct-Q4_0.gguf )
+    A=$(gh api 'repos/ggml-org/llama.cpp/releases?per_page=15' --jq '[.[].assets[]|select(.name|test("bin-ubuntu-x64\\.(tar\\.gz|zip)$"))|.browser_download_url][0]')
+    curl -fsSL -o /tmp/l.tgz "$A"; mkdir -p /tmp/l && tar xzf /tmp/l.tgz -C /tmp/l
+jobs:
+  ask:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        model: [qwen25-05, llama-1, qwen3-06, lfm-350, coder-15, qwen3-17, qwen35-08, lfm-12]
+        seed: [1, 2]
+    name: ask (${{ matrix.model }}-${{ matrix.seed }}, x)
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ask it everything
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          eval "$GET"
+          curl -fsSL -o /tmp/m.gguf "https://huggingface.co/${U[${{ matrix.model }}]}"; ls -l /tmp/m.gguf | awk '{print "SIZE", $5}'
+          S=$(find /tmp/l -name llama-server | head -1)
+          LD_LIBRARY_PATH=$(dirname $S) $S -m /tmp/m.gguf -c 4096 -np 1 --port 8080 --jinja >/tmp/s.log 2>&1 &
+          for i in $(seq 90); do curl -sf http://127.0.0.1:8080/health >/dev/null && break; sleep 1; done
+          node qwen-test/run.mjs ${{ matrix.model }} ${{ matrix.seed }}
+  speed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    name: speed (speed, x)
+    steps:
+      - name: All on one computer, one processor thread
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          eval "$GET"
+          S=$(find /tmp/l -name llama-bench | head -1); export LD_LIBRARY_PATH=$(dirname $S)
+          for m in qwen25-05 llama-1 qwen3-06 lfm-350 coder-15 qwen3-17 qwen35-08 lfm-12; do
+            curl -fsSL -o /tmp/m.gguf "https://huggingface.co/${U[$m]}" || { echo "NOFILE $m"; continue; }
+            echo "SPEED $m $(stat -c %s /tmp/m.gguf) $($S -m /tmp/m.gguf -t 1 -p 256 -n 32 -r 2 -o csv 2>/dev/null | cut -d, -f1-200 | tail -2 | tr '\n' '|')"
+            $S -m /tmp/m.gguf -t 1 -p 256 -n 32 -r 2 2>/dev/null | grep -E 'pp|tg' | sed "s/^/ROW $m /"
+          done
