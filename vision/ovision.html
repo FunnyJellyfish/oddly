@@ -2896,7 +2896,8 @@ const LLM = (() => {
       const sizes = async () => { const l = []; for (let i = 0; i < 4; i++) { try { l.push(await w.saveSlotState(i)); } catch { l.push(null); } } return l; };
       const before = (await sizes()).map(d => d ? d.byteLength : 0);
       await w.createChatCompletion({ messages: fixed, max_tokens: 1, temperature: 0, cache_prompt: true, abortSignal }); if (abortSignal.aborted) { read.delete(who); return; }
-      const after = await sizes(), n = after.findIndex((d, i) => d && d.byteLength !== before[i]); if (n >= 0) await MIND.put(who, text, after[n]);
+      // it picks a slot by itself: the one it just filled is the biggest that changed (an empty one is a few bytes)
+      const mem = (await sizes()).filter((d, i) => d && d.byteLength !== before[i] && d.byteLength > 1e5).sort((a, b) => b.byteLength - a.byteLength)[0]; if (mem) await MIND.put(who, text, mem);
     } catch (e) { if (abortSignal.aborted) { read.delete(who); return; } console.warn('brain: could not keep what it read', who, e); }          // it only saves time: the question works without it
   }
   // give the graphics chip back before the processor brain takes over (and the other way round)
