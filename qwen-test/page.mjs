@@ -14,7 +14,7 @@ if (part === 'think') {
   const n = await pg.evaluate(async () => { const n = [0, 0]; await Promise.all([__ov.LLM.fetchOnly('maker', () => n[0]++), __ov.LLM.fetchOnly('pilot', () => n[1]++)]); return n; }); say('two apps asked at once, progress calls', n); say('files', await scan());
   say('first question ever', await ask('What is the capital of Australia?')); say('second', await ask('Why is the sky blue?')); say('third', await ask('How many legs does a spider have?'));
   say('kept', (await scan()).files.filter(f => /ovmind/.test(f)));
-  const pilot = q => pg.evaluate(async q => { const P = __ov.PILOT; const t = performance.now(); P.go(q); await new Promise(r => setTimeout(r, 500)); while (P.busy()) await new Promise(r => setTimeout(r, 100)); return { q, ms: Math.round(performance.now() - t), steps: P.G.steps.map(s => s.t + ':' + s.s), a: P.G.answer }; }, q);
+  const pilot = q => pg.evaluate(async q => { const P = __ov.PILOT; const t = performance.now(); P.go(q); await new Promise(r => setTimeout(r, 500)); while (P.busy) await new Promise(r => setTimeout(r, 100)); return { q, ms: Math.round(performance.now() - t), steps: P.G.steps.map(s => s.t + ':' + s.s), a: P.G.answer }; }, q);
   await pg.evaluate(() => document.querySelector('#goHand').click()); await new Promise(r => setTimeout(r, 2500));
   say('parachute 1', await pilot('I can not find my wallet anywhere')); say('parachute 2', await pilot('write a haiku about snow'));
   const recap = () => pg.evaluate(async () => { const t = performance.now(), r = await __ov.TRC._t.writeTodos('Your library books are overdue.\nOh no. I will return them after school.\nAnd please empty the dishwasher when you get home.'); return { ms: Math.round(performance.now() - t), r }; });

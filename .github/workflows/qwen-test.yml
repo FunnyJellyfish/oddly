@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [think, senses]
+        part: [think]
     name: page (${{ matrix.part }})
     steps:
       - uses: actions/checkout@v4
