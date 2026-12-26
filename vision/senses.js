@@ -324,7 +324,9 @@ export function makeSenses({ PHONE, MP_URL, MP_WASM, audio }) {
     const all = [...quick.length ? await look('quick', quick, 640) : [], ...deep.length ? await look('deep', deep, 768) : []];
     return all.map(d => ({ name: d[5], box: d.slice(0, 4), score: d[4] })).sort((a, b) => b.score - a.score);
   }
-  const faces = pic => once('faces', openFaces, async F => { await F.engine(); need(F.ready, 'face finder'); return (await F.detect(await createImageBitmap(pic))).map(p => ({ left: [p[0], p[1]], right: [p[2], p[3]], mouth: [p[4], p[5]] })); });
+  const faces = pic => once('faces', openFaces, async F => { await F.engine(); need(F.ready, 'face finder');
+    let f = []; for (let i = 0; i < 3 && !f.length; i++) f = await F.detect(await createImageBitmap(pic));        // it's made for film: a single picture can take it a second look
+    return f.map(p => ({ left: [p[0], p[1]], right: [p[2], p[3]], mouth: [p[4], p[5]] })); });
   const read = (pic, lang = 'en') => once('words', openWords, async R => {
     const w = await R.open(LANGS[lang] || lang), { data } = await w.recognize(pic, {}, { blocks: true, text: true }), W = pic.width, H = pic.height, lines = [];
     for (const b of data.blocks || []) for (const p of b.paragraphs || []) for (const l of p.lines || []) if (l.text.trim()) lines.push({ text: l.text.trim(), box: [l.bbox.x0/W, l.bbox.y0/H, l.bbox.x1/W, l.bbox.y1/H], score: (l.confidence || 0)/100 });

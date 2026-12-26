@@ -2829,7 +2829,7 @@ const LLM = (() => {
   const MODELS = {
     main: { name: 'Smart', base: 'Qwen2.5-Coder-1.5B-Instruct', mb: 880, cpuMb: 938, ctx: 4096, note: 'Best answers, every app uses it',
       gguf: { repo: 'bartowski/Qwen2.5.1-Coder-1.5B-Instruct-GGUF', files: ['Qwen2.5.1-Coder-1.5B-Instruct-Q4_0.gguf', 'Qwen2.5.1-Coder-1.5B-Instruct-Q4_K_M.gguf'] } },
-    quick: { name: 'Quick', base: 'Qwen2.5-0.5B-Instruct', mb: 300, cpuMb: 350, ctx: 2048, note: 'Faster, but gets more wrong',
+    quick: { name: 'Quick', base: 'Qwen2.5-0.5B-Instruct', mb: 300, cpuMb: 347, ctx: 2048, note: 'Faster, but gets more wrong',
       gguf: { repo: 'bartowski/Qwen2.5-0.5B-Instruct-GGUF', files: ['Qwen2.5-0.5B-Instruct-Q4_0.gguf', 'Qwen2.5-0.5B-Instruct-Q4_K_M.gguf'] } },
   };
   // the other apps that think. They always use the shared brain on the processor, whatever oSiri is set to
@@ -2999,9 +2999,9 @@ const LLM = (() => {
   };
   const locked = fn => { const r = busy.then(fn, fn).catch(lost); busy = r.catch(() => {}); return r; };
   const need = () => { if (!engine || !loaded) throw new Error('not loaded'); return engine; };
-  let writer = null, last = null, nodT = 0;
+  let writer = null, last = null, nodT = 0, busyNow = false;
   // nobody has asked it anything for five minutes: give its memory back (about 1 GB). It wakes up by itself when it's needed
-  function nod() { clearTimeout(nodT); nodT = setTimeout(() => { if (engine === CPU && !writer && !loading) locked(async () => { if (engine === CPU) await dropCpu(); }); else nod(); }, 3e5); }
+  function nod() { clearTimeout(nodT); nodT = setTimeout(() => { if (engine === CPU && !writer && !busyNow && !loading) locked(async () => { if (engine === CPU) await dropCpu(); }); else nod(); }, 3e5); }
   async function write(messages, o, onText, who) {
     writer = last = who; nod();
     try { return await write1(messages, o, onText, who); } finally { writer = null; nod(); }
@@ -3054,6 +3054,8 @@ const LLM = (() => {
       catch (e) { if (e.message !== 'moved' || tries > 1) throw e; }   // oSiri took the slot back in between: load it again
     }
   }
+  // read an app's instructions while you're still thinking about what to say, so your first question doesn't wait for them
+  const prime = (who, fixed) => loaded === 'main' && engine === CPU && !read.has(who) && !busyNow ? locked(async () => { if (loaded === 'main' && engine === CPU) { const ac = new AbortController(); cpuStop = ac; busyNow = true; try { await recall(who, fixed, ac.signal); } finally { busyNow = false; if (cpuStop === ac) cpuStop = null; } } }).catch(() => {}) : null;
   // new-user setup: download a brain without loading it (the processor brain can; the graphics-chip brain is loaded once to download it)
   async function fetchOnly(key, onProg) {
     const where = chipFor(key);
@@ -3098,7 +3100,7 @@ const LLM = (() => {
     if (loaded === k && loadedChip === c) await locked(async () => { if (c === 'cpu') await dropCpu(); else await dropGpu(); });
     delete P.have[(c === 'cpu' ? 'cpu:' : '') + k]; store();
   }
-  return { MODELS, ROLES, RETIRED, load, chat, stream, borrow, fetchOnly, fetchCopy, stop, rest, files, forget, supported: cpuOk || gpuOk, gpuOk, cpuOk,
+  return { MODELS, ROLES, RETIRED, load, chat, stream, borrow, prime, fetchOnly, fetchCopy, stop, rest, files, forget, supported: cpuOk || gpuOk, gpuOk, cpuOk,
     // what oSiri and oPet see: their own pick, in the place they think. The shared brain busy somewhere else reads as "nothing loaded"
     get loaded() { return loaded === pickOk(P.pick) && loadedChip === chip() ? loaded : null; }, get loadingKey() { return loadingKey === pickOk(P.pick) ? loadingKey : null; },
     get writer() { return writer; }, get busy() { return !!loading; }, get pick() { return pickOk(P.pick); }, set pick(k) { k = pickOk(k); if (k !== P.pick) P.auto = false; P.pick = k; store(); },
@@ -3226,6 +3228,7 @@ const SIRI = (() => {
     G.err = ''; G.prog = 0; LLM.pick = key; render();
     try { await LLM.load(key, p => { G.prog = p; bind('siriprog', Math.round(p*100) + '%'); $$('[data-siribar]').forEach(b => b.style.width = Math.round(p*100) + '%'); }); }
     catch (e) { console.warn(e); G.err = e && e.message === 'nogpu' ? 'nogpu' : 'error'; }
+    if (!G.err && G.live == null) LLM.prime('siri', [{ role: 'system', content: prompt() }]);
     render();
   }
 
@@ -15679,9 +15682,9 @@ const BRAINS = (() => {
     { id: 'hands', ic: '🖐', name: 'the hand finder', title: 'Seeing your hands', apps: [], uses: 'Pinching and Air Fingers, everywhere', mb: () => 8, files: url(MODEL), can: () => !!window.caches, has: () => { const v = PHONE.get('hands'); return v === undefined ? !!PHONE.get('small') : !!v; }, get: p => SENSES.keep(MODEL, p).then(() => PHONE.set('hands')), setup: true, fixed: true },
     sense('things', 12, url(SENSES.MODELS.things), { ic: '👀', name: 'the thing finder', title: 'Spotting everyday things', apps: ['Find My Keys', 'Mac'] }),
     sense('faces', 4, url(SENSES.MODELS.faces), { ic: '🙂', name: 'the face finder', title: 'Finding faces', apps: ['Friend Masks'] }),
-    sense('names', 150, { hf: SENSES.MODELS.names }, { ic: '🔍', name: 'the finder that knows names', title: 'Finding anything you name', apps: ['Find My Keys'] }),
-    sense('speech', 65, { hf: SENSES.MODELS.speech }, { ic: '👂', name: 'the ears', title: 'Writing down speech', apps: ['Talk Recap'] }),
-    sense('words', 25, { tess: SENSES.READ }, { ic: '📖', name: 'the text readers', title: 'Reading text in ten languages', apps: ['Translate'] }),
+    sense('names', 158, { hf: SENSES.MODELS.names }, { ic: '🔍', name: 'the finder that knows names', title: 'Finding anything you name', apps: ['Find My Keys'] }),
+    sense('speech', 67, { hf: SENSES.MODELS.speech }, { ic: '👂', name: 'the ears', title: 'Writing down speech', apps: ['Talk Recap'] }),
+    sense('words', 27, { tess: SENSES.READ }, { ic: '📖', name: 'the text readers', title: 'Reading text in ten languages', apps: ['Translate'] }),
   ];
   const join = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
   for (const i of ITEMS) i.uses = i.uses || 'Used by ' + join(i.apps);

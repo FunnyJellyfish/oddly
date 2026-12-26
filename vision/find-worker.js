@@ -39,7 +39,7 @@ function nms(list, max = 8, over = .45) {
   return out;
 }
 // no box covering most of the picture: that's a guess about the whole room, not a thing
-const sane = d => d[2] - d[0] > .008 && d[3] - d[1] > .008 && (d[2] - d[0])*(d[3] - d[1]) < .6;
+const sane = d => real(d) && (d[2] - d[0])*(d[3] - d[1]) < .6, real = d => d[2] - d[0] > .008 && d[3] - d[1] > .008;       // (a picture asked about by itself can be a close-up)
 
 // several names asked for at once: boxes of different things may overlap (a cup on a book)
 const each = list => [...new Set(list.map(d => d[5]))].flatMap(n => nms(list.filter(d => d[5] === n)));
@@ -62,7 +62,7 @@ async function runQuick(bmp, want) {
     const c = (d.categories || []).find(x => names.includes(x.categoryName)); if (!c) continue;
     const b = d.boundingBox; out.push([b.originX/W, b.originY/H, (b.originX + b.width)/W, (b.originY + b.height)/H, c.score, c.categoryName]);
   }
-  return want ? each(out.filter(sane)) : nms(out.filter(sane));
+  return want ? each(out.filter(real)) : nms(out.filter(sane));
 }
 
 /* ---------- deep finder ---------- */
@@ -103,7 +103,7 @@ async function runDeep(bmp, want) {
   const x = cv.getContext('2d', { willReadFrequently: true }); x.drawImage(bmp, 0, 0);
   const img = new D.RawImage(x.getImageData(0, 0, W, H).data, W, H, 4).rgb();
   const r = await D.det(img, prompts, { threshold: .06, percentage: true });
-  const all = (r || []).map(o => [o.box.xmin, o.box.ymin, o.box.xmax, o.box.ymax, o.score, want ? want[prompts.indexOf(o.label)] : o.label]).filter(sane);
+  const all = (r || []).map(o => [o.box.xmin, o.box.ymin, o.box.xmax, o.box.ymax, o.score, want ? want[prompts.indexOf(o.label)] : o.label]).filter(want ? real : sane);
   return want ? each(all) : nms(all);
 }
 
