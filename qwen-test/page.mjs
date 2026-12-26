@@ -9,23 +9,26 @@ async function open() { if (pg) await pg.close(); pg = await b.newPage(); pg.on(
 await open(); await pg.evaluate(() => { localStorage.setItem('ov-users', JSON.stringify({ users: [{ id: 'u0', name: 'Pat', emoji: '🙂', made: 1 }], cur: 'u0', wipe: [] })); }); await open();
 const scan = () => pg.evaluate(async () => { const L = await __ov.BRAINS.look(); return { total: L.total, sizes: L.sizes, files: L.files.map(f => (f.box || f.at) + ' ' + f.key.split('/').slice(-3).join('/') + ' ' + f.size), has: __ov.BRAINS.ITEMS.filter(i => i.has()).map(i => i.id) }; });
 const ask = q => pg.evaluate(async q => { const S = __ov.SIRI, L = __ov.LLM; S.G.speak = false; const t = performance.now(); let first = 0; const iv = setInterval(() => { if (!first && S.G.live) first = performance.now() - t; }, 50); await S.ask(q); while (S.G.live != null || S.G.st === 'think' || L.busy || S.G.msgs[S.G.msgs.length - 1].role === 'user' || /one moment|still loading/.test(S.G.msgs[S.G.msgs.length - 1].content)) await new Promise(r => setTimeout(r, 100)); clearInterval(iv); return { q, first: Math.round(first), all: Math.round(performance.now() - t), a: S.G.msgs[S.G.msgs.length - 1].content.slice(0, 220) }; }, q);
-if (part === 'think') {
-  say('isolated', await pg.evaluate(() => crossOriginIsolated));
-  const n = await pg.evaluate(async () => { const n = [0, 0]; await Promise.all([__ov.LLM.fetchOnly('maker', () => n[0]++), __ov.LLM.fetchOnly('pilot', () => n[1]++)]); return n; }); say('two apps asked at once, progress calls', n); say('files', await scan());
-  say('first question ever', await ask('What is the capital of Australia?')); say('second', await ask('Why is the sky blue?')); say('third', await ask('How many legs does a spider have?'));
-  say('kept', (await scan()).files.filter(f => /ovmind/.test(f)));
-  const pilot = q => pg.evaluate(async q => { const P = __ov.PILOT; const t = performance.now(); P.go(q); await new Promise(r => setTimeout(r, 500)); while (P.busy) await new Promise(r => setTimeout(r, 100)); return { q, ms: Math.round(performance.now() - t), steps: P.G.steps.map(s => s.t + ':' + s.s), a: P.G.answer }; }, q);
-  await pg.evaluate(() => document.querySelector('#goHand').click()); await new Promise(r => setTimeout(r, 2500));
-  say('parachute 1', await pilot('I can not find my wallet anywhere')); say('parachute 2', await pilot('write a haiku about snow'));
-  const recap = () => pg.evaluate(async () => { const t = performance.now(), r = await __ov.TRC._t.writeTodos('Your library books are overdue.\nOh no. I will return them after school.\nAnd please empty the dishwasher when you get home.'); return { ms: Math.round(performance.now() - t), r }; });
-  say('recap 1', await recap()); say('recap 2', await recap());
-  say('oSiri after the others', await ask('What is 12 times 7?'));
-  await open(); say('--- opened again'); say('first question after a restart', await ask('Who wrote Romeo and Juliet?')); say('second', await ask('What do bees make?')); say('recap after a restart', await recap());
-  say('stop works', await pg.evaluate(async () => { const S = __ov.SIRI; S.ask('Tell me a very long story about a whale'); while (!S.G.live) await new Promise(r => setTimeout(r, 100)); const t = performance.now(); S.act ? __ov.LLM.stop() : 0; while (__ov.LLM.writer) await new Promise(r => setTimeout(r, 20)); return Math.round(performance.now() - t); }));
-  say('make an app', await pg.evaluate(async () => { const t = performance.now(), r = await __ov.CYO.make('a counter for glasses of water'); return { ok: r.ok, why: r.why, name: r.name, tries: (r.tries || []).length, ms: Math.round(performance.now() - t) }; }));
-  say('removing while it thinks', await pg.evaluate(() => { __ov.SIRI.ask('Tell me a story'); return new Promise(r => setTimeout(() => r(__ov.BRAINS.inUse(__ov.BRAINS.ITEMS[0])), 1500)); }));
-  await pg.evaluate(async () => { __ov.LLM.stop(); while (__ov.LLM.writer) await new Promise(r => setTimeout(r, 50)); });
-  say('removed, bytes', await pg.evaluate(() => __ov.BRAINS.remove(__ov.BRAINS.ITEMS[0]))); say('after', await scan()); say('oSiri without it', await pg.evaluate(async () => { await __ov.SIRI.ask('What is gravity?'); return __ov.SIRI.G.msgs.slice(-1)[0].content; }));
+const lim = (n, p, ms = 240000) => Promise.race([p, new Promise(r => setTimeout(() => r('TOOK TOO LONG'), ms))]).then(r => { say(n, r); return r; }, e => say(n, 'ERR ' + e.message));
+const pilot = q => pg.evaluate(async q => { const P = __ov.PILOT; const t = performance.now(); P.go(q); await new Promise(r => setTimeout(r, 500)); while (P.busy) { if (P.G.st === 'review') return { q, review: P.G.review.text }; await new Promise(r => setTimeout(r, 100)); } return { q, ms: Math.round(performance.now() - t), steps: P.G.steps.map(s => s.t + ':' + s.s), a: P.G.answer }; }, q);
+const recap = () => pg.evaluate(async () => { const t = performance.now(), r = await __ov.TRC._t.writeTodos('Your library books are overdue.\nOh no. I will return them after school.\nAnd please empty the dishwasher when you get home.'); return { ms: Math.round(performance.now() - t), r }; });
+const hand = async () => { await pg.evaluate(() => document.querySelector('#goHand').click()); await new Promise(r => setTimeout(r, 2500)); };
+if (part !== 'senses') { await pg.evaluate(() => __ov.LLM.fetchOnly('maker', () => {})); say('downloaded'); }
+if (part === 'siri') {
+  await lim('first question ever', ask('What is the capital of Australia?')); await lim('second', ask('Why is the sky blue?'));
+  await open(); say('--- opened again'); await lim('first question after a restart', ask('Who wrote Romeo and Juliet?')); await lim('second', ask('What do bees make?'));
+  await open(); say('--- opened again, oSiri window open for a while first'); await pg.evaluate(() => __ov.openWin('siri')); await new Promise(r => setTimeout(r, 15000)); await lim('first question', ask('How many legs does a spider have?'));
+  await lim('stop', pg.evaluate(async () => { const S = __ov.SIRI; S.ask('Tell me a very long story about a whale'); while (!S.G.live) await new Promise(r => setTimeout(r, 100)); const t = performance.now(); __ov.LLM.stop(); while (__ov.LLM.writer) await new Promise(r => setTimeout(r, 20)); return Math.round(performance.now() - t) + ' ms to stop'; }));
+  await lim('pet', pg.evaluate(async () => { __ov.openWin('pet'); const t = performance.now(); const r = await __ov.LLM.chat([{ role: 'system', content: 'You are Ember, a small fox. Speak in one short sentence.' }, { role: 'user', content: 'Are you hungry?' }], { max_tokens: 40, temperature: .8 }); return [Math.round(performance.now() - t), r]; }));
+  say('kept', (await scan()).files);
+  await lim('in use while it thinks', pg.evaluate(() => { __ov.SIRI.ask('Tell me a story'); return new Promise(r => setTimeout(() => r(__ov.BRAINS.inUse(__ov.BRAINS.ITEMS[0])), 1500)); })); await pg.evaluate(async () => { __ov.LLM.stop(); while (__ov.LLM.writer) await new Promise(r => setTimeout(r, 50)); });
+  await lim('removed, bytes', pg.evaluate(() => __ov.BRAINS.remove(__ov.BRAINS.ITEMS[0]))); say('after', await scan()); await lim('oSiri without it', pg.evaluate(async () => { await __ov.SIRI.ask('What is gravity?'); return __ov.SIRI.G.msgs.slice(-1)[0].content; }));
+} else if (part === 'work') {
+  await hand(); await lim('recap 1', recap()); await lim('parachute 1', pilot('I can not find my wallet anywhere')); await lim('parachute 2', pilot('write a haiku about snow')); await lim('recap 2', recap()); await lim('oSiri after the others', ask('What is 12 times 7?'));
+  await open(); await hand(); say('--- opened again'); await lim('parachute after a restart', pilot('show me videos about volcanoes')); await lim('recap after a restart', recap());
+} else if (part === 'app') {
+  await lim('make an app', pg.evaluate(async () => { const t = performance.now(), r = await __ov.CYO.make('a counter for glasses of water'); return { ok: r.ok, why: r.why, name: r.name, tries: (r.tries || []).length, ms: Math.round(performance.now() - t) }; }), 9e5);
+  say('kept', (await scan()).files);
 } else {
   const items = part === 'setup' ? null : 1;
   const r = await pg.evaluate(async () => { const B = __ov.BRAINS, out = {}; for (const it of B.need().filter(i => i.id !== 'main')) { const t = performance.now(); let p = 0; try { await B.fetch(it, f => { p = f; }); out[it.id] = 'ok ' + Math.round(performance.now() - t) + 'ms p=' + p; } catch (e) { out[it.id] = 'FAIL ' + e.message; } } return out; }); say('downloads', r); say('files', await scan());
@@ -37,6 +40,7 @@ if (part === 'think') {
   await go('faces', `(async () => __ov.SENSES.faces(await ${pic}))()`);
   await go('read Spanish', `__ov.SENSES.read(${words}, 'es')`);
   await go('listen', `(async () => { const got = {}; const l = await __ov.SENSES.listen({ line: (id, t, f) => { got[id] = t + (f ? ' .' : ' …'); } }); await l.ready; await new Promise(r => setTimeout(r, 14000)); await l.flush(); l.off(); return got; })()`);
+  await go('translate reads a sign', `(async () => { __ov.openWin('transl'); const w = await __ov.TR._t.reader(); const r = !!w.recognize; __ov.closeWin('transl'); return r; })()`);
   for (const id of ['things', 'faces', 'names', 'speech', 'words']) say('remove ' + id, await pg.evaluate(async id => { const it = __ov.BRAINS.ITEMS.find(i => i.id === id); return [__ov.BRAINS.inUse(it), await __ov.BRAINS.remove(it), it.has()]; }, id)); say('after', await scan());
 }
 await b.close(); s.close(); process.exit(0);

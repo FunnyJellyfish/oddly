@@ -11,11 +11,11 @@ concurrency:
 jobs:
   page:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 18
     strategy:
       fail-fast: false
       matrix:
-        part: [think]
+        part: [siri, work, app, senses]
     name: page (${{ matrix.part }})
     steps:
       - uses: actions/checkout@v4
