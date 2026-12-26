@@ -13603,7 +13603,8 @@ let handSrcs = [];
 
 function computeAim(hands = true) {
   if (DESK.G.mouse.on) { const p = DESK.mousePx(); return { pt: p, by: 'point', src: mouseSrc, el: targetAt(...p) }; }
-  if (hands && AIR.on) { const p = AIR.px(), el = targetAt(...p); if (el) AIR.G.used = true; if (AIR.G.used) return { pt: p, by: 'point', src: AIR.G.src, el }; }      // the arrow at your fingertip. Until it has touched something, your head still aims
+  if (hands && AIR.on) { const p = AIR.px(); let el = targetAt(...p); if (!el) { const m = E0.h*.02; for (const [x, y] of [[0, -m], [0, m], [-m, 0], [m, 0]]) if (el = targetAt(p[0] + x, p[1] + y)) break; }      // near enough counts, for thin things like a window's bar
+    if (el) AIR.G.used = true; if (AIR.G.used) return { pt: p, by: 'point', src: AIR.G.src, el }; }      // the arrow at your fingertip. Until it has touched something, your head still aims
   if (hands && S.handCursor) for (const s of handSrcs) { const t = targetAt(s.x, s.y); if (t) return { pt: [s.x, s.y], by: 'point', src: s, el: t }; }
   const c = center(); return { pt: c, by: 'head', el: targetAt(...c) };
 }
@@ -13681,7 +13682,7 @@ function pinchMove(src) {
     if (act0.pan && pz.s > 1.01 && (act0.mode === 'pan' || act0.moved > 12)) {
       if (act0.mode !== 'pan') { act0.mode = 'pan'; cls(act0.key, 'press', false); }
       pz.x = act0.px0 + dx*1.4; pz.y = act0.py0 + dy*1.4; applyPZ();
-    } else if (act0.scroll && (act0.mode === 'scroll' || Math.abs(dy) > 14)) {
+    } else if (act0.scroll && (act0.mode === 'scroll' || Math.abs(dy) > (src.air ? 26 : 14))) {      // with the arrow two fingers scroll, so a click may wobble more
       if (act0.mode !== 'scroll') { act0.mode = 'scroll'; cls(act0.key, 'press', false); act0.dy0 = dy; }
       scrollTo(act0.scroll, act0.st0 - (dy - act0.dy0)*1.5);
     } else if (act0.moved > 44) { cls(act0.key, 'press', false); act0.mode = 'cancel'; }

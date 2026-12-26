@@ -147,8 +147,10 @@ export function makeAir(o) {
           if (G.phase === 'free') { ride(110); x = K[0] + G.off[0]; y = K[1] + G.off[1]; }
           if (G.last && t - G.last.t < 520 && Math.hypot(x - G.last.x, y - G.last.y) < E0.h*.07) { x = G.last.x; y = G.last.y; }      // the second half of a double click lands on the first
           G.phase = 'held'; G.p0 = [x, y]; G.m0 = M0.slice(); for (const q of ['aMx', 'aMy']) delete st[q]; eu('aMx', M0[0]); eu('aMy', M0[1]); G.last = { t, x, y }; G.glide = null; ring();
+        } else if (t - G.last.t < 110) { G.m0 = M0.slice(); for (const q of ['aMx', 'aMy']) delete st[q]; eu('aMx', M0[0]); eu('aMy', M0[1]);      // the fingers are still settling together
         } else { const mx = eu('aMx', M0[0]) - G.m0[0], my = eu('aMy', M0[1]) - G.m0[1], far = Math.hypot(mx, my), dead = E0.h*.012;         // a click has a little stillness in it, a drag follows your hand
-          if (G.moved || far > dead*2) { G.moved = G.moved || [mx, my]; const q = Math.max(0, 1 - far/(dead*12)); x = G.p0[0] + mx - G.moved[0]*q; y = G.p0[1] + my - G.moved[1]*q; } }
+          const letting = (st.rv > .0014 && r.pinch > S.pinchOn*.45) || r.pinch > S.pinchOn;                                       // fingers coming apart pull the hand about: hold still for the let go
+          if (!letting && (G.moved || far > dead*2)) { G.moved = G.moved || [mx, my]; const q = Math.max(0, 1 - far/(dead*12)); x = G.p0[0] + mx - G.moved[0]*q; y = G.p0[1] + my - G.moved[1]*q; } }
       } else {
         if (G.phase === 'held') { G.phase = 'open'; G.from = t; G.off = [G.x - K[0], G.y - K[1]]; G.moved = null; }
         const closing = (st.rv < -.0022 && r.pinch < 1) || r.pinch < closeAt;
@@ -162,7 +164,7 @@ export function makeAir(o) {
       }
     }
     G.held = s.pinching;
-    const dt = t - G.at; if (dt > 0 && dt < 200 && G.phase === 'free') { G.vx += ((x - G.x)/dt - G.vx)*.6; G.vy += ((y - G.y)/dt - G.vy)*.6; } else { G.vx = 0; G.vy = 0; }
+    const dt = t - G.at; if (dt > 0 && dt < 8) { /* two answers on top of each other say nothing about speed */ } else if (dt > 0 && dt < 200 && G.phase === 'free') { G.vx += ((x - G.x)/dt - G.vx)*.6; G.vy += ((y - G.y)/dt - G.vy)*.6; } else { G.vx = 0; G.vy = 0; }
     G.at = t; G.x = clamp(x, -E0.w*.1, E0.w*1.1); G.y = clamp(y, -E0.h*.1, E0.h*1.1);
     G.hist.push({ t, x: G.x, y: G.y, k: K }); while (G.hist.length > 2 && t - G.hist[0].t > 420) G.hist.shift();
 
@@ -178,7 +180,7 @@ export function makeAir(o) {
   function frame(dt) {
     if (G.on && now() - G.seen > 1600) stop();                       // the hand model went quiet
     if (G.glide) { const g = G.glide; g.v *= Math.exp(-dt*3); if (Math.abs(g.v) < .03 || !o.wheel(g.p, 0, g.v*dt*1000)) G.glide = null; }
-    if (G.on) { const a = G.phase === 'free' ? Math.min(70, Math.max(0, now() - G.at)) : 0, q = 1 - Math.exp(-dt*(G.phase === 'free' ? 34 : 60)); G.dx += (G.x + G.vx*a - G.dx)*q; G.dy += (G.y + G.vy*a - G.dy)*q; }
+    if (G.on) { const a = G.phase === 'free' ? Math.min(70, Math.max(0, now() - G.at)) : 0, q = 1 - Math.exp(-dt*(G.phase === 'free' ? 34 : 60)), most = E0.h*.045, l = Math.hypot(G.vx*a, G.vy*a), m = l > most ? most/l : 1; G.dx += (G.x + G.vx*a*m - G.dx)*q; G.dy += (G.y + G.vy*a*m - G.dy)*q; }
     paintArrow(); menuFrame(); LEARN.frame(dt);
   }
   const GAIN = 2.6;
@@ -192,8 +194,8 @@ export function makeAir(o) {
   }
   // after a press ends: was it the second of two quick ones on the same thing?
   function lifted(src, a) {
-    if (!src.air) return; const key = a.key || '', t = now(), quick = t - a.t < 420 && a.moved < E0.h*.05;
-    if (quick && key && key === TAP.key && t - TAP.t < 650) { TAP.key = ''; o.dbl(a.el, [src.x, src.y]); } else { TAP.key = quick ? key : ''; TAP.t = t; }
+    if (!src.air) return; const key = a.key || '', t = now(), quick = t - a.t < 520 && a.moved < E0.h*.05;
+    if (quick && key && key === TAP.key && t - TAP.t < 800) { TAP.key = ''; o.dbl(a.el, [src.x, src.y]); } else { TAP.key = quick ? key : ''; TAP.t = t; }
   }
 
   /* ---------- the right click menu ---------- */
