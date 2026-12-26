@@ -20,32 +20,18 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        model: [qwen25-05, llama-1, qwen3-06, lfm-350, coder-15, qwen3-17, qwen35-08, lfm-12]
         seed: [1, 2]
-    name: ask (${{ matrix.model }}-${{ matrix.seed }}, x)
+        what: ['coder-15 p1', 'coder-15 p2', 'qwen25-05 p1,p2', 'qwen25-05 p2old chat,talk,pet', 'llama-1 p2old chat,talk,pet', 'qwen3-06 p2old pilot', 'lfm-350 p2old recap']
+    name: ask (${{ matrix.what }}-${{ matrix.seed }})
     steps:
       - uses: actions/checkout@v4
       - name: Ask it everything
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           eval "$GET"
-          curl -fsSL -o /tmp/m.gguf "https://huggingface.co/${U[${{ matrix.model }}]}"; ls -l /tmp/m.gguf | awk '{print "SIZE", $5}'
+          set -- ${{ matrix.what }}
+          curl -fsSL -o /tmp/m.gguf "https://huggingface.co/${U[$1]}"; ls -l /tmp/m.gguf | awk '{print "SIZE", $5}'
           S=$(find /tmp/l -name llama-server | head -1)
           LD_LIBRARY_PATH=$(dirname $S) $S -m /tmp/m.gguf -c 4096 -np 1 --port 8080 --jinja >/tmp/s.log 2>&1 &
           for i in $(seq 90); do curl -sf http://127.0.0.1:8080/health >/dev/null && break; sleep 1; done
-          node qwen-test/run.mjs ${{ matrix.model }} ${{ matrix.seed }}
-  speed:
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    name: speed (speed, x)
-    steps:
-      - name: All on one computer, one processor thread
-        env: { GH_TOKEN: '${{ github.token }}' }
-        run: |
-          eval "$GET"
-          S=$(find /tmp/l -name llama-bench | head -1); export LD_LIBRARY_PATH=$(dirname $S)
-          for m in qwen25-05 llama-1 qwen3-06 lfm-350 coder-15 qwen3-17 qwen35-08 lfm-12; do
-            curl -fsSL -o /tmp/m.gguf "https://huggingface.co/${U[$m]}" || { echo "NOFILE $m"; continue; }
-            echo "SPEED $m $(stat -c %s /tmp/m.gguf) $($S -m /tmp/m.gguf -t 1 -p 256 -n 32 -r 2 -o csv 2>/dev/null | cut -d, -f1-200 | tail -2 | tr '\n' '|')"
-            $S -m /tmp/m.gguf -t 1 -p 256 -n 32 -r 2 2>/dev/null | grep -E 'pp|tg' | sed "s/^/ROW $m /"
-          done
+          node qwen-test/run.mjs $1 ${{ matrix.seed }} $2 $3
