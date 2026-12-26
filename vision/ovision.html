@@ -1106,6 +1106,8 @@ a.suagain{display:inline-flex;align-items:center;padding:0 6px;text-decoration:n
 .vuemos{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.vue{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:24px;background:rgba(255,255,255,.07)}.vue.on{background:rgba(46,233,165,.28);box-shadow:inset 0 0 0 2px var(--mint)}.vue.hov{background:rgba(255,255,255,.2)}
 .vubr{display:flex;gap:12px;align-items:flex-start;margin-top:10px;padding:11px 13px;border-radius:14px;background:rgba(123,79,255,.15);font-size:14.5px}.vubr i{font-style:normal;font-size:20px;line-height:1}.vubr small{display:block;color:var(--dim);font-size:12.5px;margin-top:2px}.vubr.on{background:rgba(123,79,255,.3)}.vubr.off{opacity:.55}.vubr.hov{filter:brightness(1.2)}
 .vubtns{display:flex;gap:10px;justify-content:flex-end;margin-top:12px}.vubtns .btnp{min-width:120px;text-align:center}
+.stow .vubody .scroller{height:400px}.sto{flex-wrap:nowrap}.sto>i{font-style:normal;font-size:26px;width:34px;text-align:center}.sto .vun small{white-space:normal;display:block}.sto .vuin{white-space:nowrap}.sto .ubar{display:block;height:5px;margin-top:6px;border-radius:9px;background:rgba(255,255,255,.14);overflow:hidden}.sto .ubar i{display:block;height:100%;background:var(--mint)}.stokeep{color:var(--dim);font-size:13px;padding:0 8px;white-space:nowrap}
+.stobar{height:14px;border-radius:9px;background:rgba(255,255,255,.14);overflow:hidden}.stobar i{display:block;height:100%;background:linear-gradient(90deg,#7b4fff,var(--mint))}.stokey{display:flex;gap:22px;margin:9px 2px 12px;font-size:14px;color:var(--dim)}.stokey b{color:#fff;font-weight:600}.stokey i{display:inline-block;width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.3);margin-right:7px}.stokey i.a{background:var(--mint)}
 .vukb{display:none;padding:10px 4px 0}.vukb.on{display:block}
 #setup .install b{color:var(--mint)}#setup .install span{color:var(--dim);font-size:13px}#setup .install[hidden]{display:none}
 @media(max-width:520px){.modes{grid-template-columns:1fr}}
@@ -1278,6 +1280,9 @@ import { makeMac } from './mac.js';
 import { makeAir } from './air.js';
 import * as KIT from './create-kit.js';
 import { makeCreate } from './create.js';
+import { makeStore, makeMind } from './brains.js';
+import { makeSenses } from './senses.js';
+import { makeStorage, storageHTML } from './storage.js';
 {
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -2801,9 +2806,15 @@ const PHONE = {
   set(k, v = 1) { try { const s = this.all(); s[k] = v; localStorage.setItem('ovision-brains', JSON.stringify(s)); } catch {} },
 };
 
+const STORE = makeStore();                // finds, measures and deletes model files (brains.js)
+const SENSES = makeSenses({ PHONE, MP_URL, MP_WASM, audio: () => audio() });      // seeing and hearing, for any app (senses.js)
+
 /* =====================================================================
-   LLM — one small open-source language model that runs on the phone. oSiri and oPet share it.
-   Downloaded once, then kept by the browser and usable offline.
+   LLM — one open-source language model that runs on the phone, shared by every app that thinks: oSiri, oPet,
+   oSiri Parachute Failure, Create your Own! and Talk Recap. Downloaded once, then kept by the browser and usable offline.
+   It used to be a brain per app (five of them, about 2.7 GB). Asked each app's own questions, this one, made for writing
+   code, answered better than the brain each app had, so one download does for all of them. It writes more slowly than
+   the smallest ones did; Quick is still there for oSiri and oPet for anyone who'd rather have speed.
    Two places it can think:
    - "Smooth" (the default): the phone's processor (wllama, llama.cpp built for the web), in its own
      worker. It never touches the graphics chip, so the headset view, the camera and hand tracking
@@ -2812,39 +2823,44 @@ const PHONE = {
    - "Fast": the graphics chip (WebLLM), in its own worker (llm-worker.js). Answers come quicker, but
      the view can stutter while it writes. Answers come one piece at a time, with a couple of headset
      frames drawn between pieces. A browser that can't run it in a worker runs it here instead.
+     Only oSiri and oPet use it there. It's a copy of its own, in a form the graphics chip reads.
    ===================================================================== */
 const LLM = (() => {
   const MODELS = {
-    quick: { name: 'Quick', base: 'Qwen2.5-0.5B-Instruct', mb: 300, cpuMb: 350, note: 'Fast, simple answers',
-      gguf: { repo: 'bartowski/Qwen2.5-0.5B-Instruct-GGUF', files: ['Qwen2.5-0.5B-Instruct-Q4_0.gguf', 'Qwen2.5-0.5B-Instruct-Q4_K_M.gguf'] } },
-    smart: { name: 'Smart', base: 'Llama-3.2-1B-Instruct', mb: 700, cpuMb: 770, note: 'Better answers, a bit slower',
-      gguf: { repo: 'bartowski/Llama-3.2-1B-Instruct-GGUF', files: ['Llama-3.2-1B-Instruct-Q4_0.gguf', 'Llama-3.2-1B-Instruct-Q4_K_M.gguf'] } },
-  };
-  // other apps' brains: always on the processor (never the graphics chip), and not in oSiri's brain list.
-  // They borrow the one brain slot while they work; oSiri's own brain comes back the next time it's asked something.
-  const EXTRA = {
-    pilot: { name: 'oSiri Parachute Failure', base: 'Qwen3-0.6B', cpuMb: 382, ctx: 2048,
-      gguf: { repo: 'unsloth/Qwen3-0.6B-GGUF', files: ['Qwen3-0.6B-Q4_0.gguf', 'Qwen3-0.6B-Q4_K_M.gguf'] } },
-    // Create your Own!'s Qwen: made for writing code. It writes one small page (create-kit.js), so it gets a longer memory
-    maker: { name: 'Create your Own! Qwen', base: 'Qwen2.5-Coder-1.5B-Instruct', cpuMb: 938, ctx: 3072,
+    main: { name: 'Smart', base: 'Qwen2.5-Coder-1.5B-Instruct', mb: 880, cpuMb: 938, ctx: 4096, note: 'Best answers, every app uses it',
       gguf: { repo: 'bartowski/Qwen2.5.1-Coder-1.5B-Instruct-GGUF', files: ['Qwen2.5.1-Coder-1.5B-Instruct-Q4_0.gguf', 'Qwen2.5.1-Coder-1.5B-Instruct-Q4_K_M.gguf'] } },
-    recap: { name: 'Talk Recap writer', base: 'LFM2.5-350M', cpuMb: 230, ctx: 4096,
-      gguf: { repo: 'LiquidAI/LFM2.5-350M-GGUF', files: ['LFM2.5-350M-Q4_0.gguf', 'LFM2.5-350M-Q4_K_M.gguf'] } },
+    quick: { name: 'Quick', base: 'Qwen2.5-0.5B-Instruct', mb: 300, cpuMb: 347, ctx: 2048, note: 'Faster, but gets more wrong',
+      gguf: { repo: 'bartowski/Qwen2.5-0.5B-Instruct-GGUF', files: ['Qwen2.5-0.5B-Instruct-Q4_0.gguf', 'Qwen2.5-0.5B-Instruct-Q4_K_M.gguf'] } },
   };
-  const ALL = { ...MODELS, ...EXTRA };
+  // the other apps that think. They always use the shared brain on the processor, whatever oSiri is set to
+  const ROLES = { pilot: 'main', maker: 'main', recap: 'main' };
+  // brains earlier versions downloaded, one per app. Nothing uses them any more, so Storage and tidy() can find them
+  const RETIRED = [
+    { name: 'oSiri’s old Smart brain', gguf: ['Llama-3.2-1B-Instruct-Q4_0.gguf', 'Llama-3.2-1B-Instruct-Q4_K_M.gguf'], webllm: 'Llama-3.2-1B-Instruct' },
+    { name: 'Parachute Failure’s old brain', gguf: ['Qwen3-0.6B-Q4_0.gguf', 'Qwen3-0.6B-Q4_K_M.gguf'] },
+    { name: 'Talk Recap’s old writer', gguf: ['LFM2.5-350M-Q4_0.gguf', 'LFM2.5-350M-Q4_K_M.gguf'] },
+  ];
   const LIB = 'https://esm.run/@mlc-ai/web-llm@0.2';
   const WL = 'https://cdn.jsdelivr.net/npm/@wllama/wllama@4.0.0/esm';   // the processor brain (MIT)
   const P = (() => { try { return JSON.parse(localStorage.getItem('ollm') || '{}'); } catch { return {}; } })();
   P.have = P.have || {};
   const store = () => { if (INSIDE) return; try { localStorage.setItem('ollm', JSON.stringify(P)); } catch {} };
+  // from a brain per app to one for all: Create your Own!'s is the shared one now. Until it's on this phone, oSiri keeps using Quick if that is
+  if (!(P.v >= 2)) {
+    if (P.have['cpu:maker']) P.have['cpu:main'] = true;
+    for (const k of ['cpu:maker', 'cpu:pilot', 'cpu:recap', 'cpu:smart', 'smart']) delete P.have[k];
+    const got = k => P.have['cpu:' + k] || P.have[k]; P.auto = !P.have['cpu:main'] && !!got('quick'); P.pick = P.auto ? 'quick' : 'main'; P.v = 2; store();
+  }
   let lib = null, engine = null, loaded = null, loading = null, loadingKey = null, busy = Promise.resolve(), progs = new Set();
-  const pickOk = k => MODELS[k] ? k : 'quick';
-  const keyOk = k => ALL[k] ? k : pickOk(k);
+  const pickOk = k => MODELS[k] ? k : 'main';
+  const keyOk = k => ROLES[k] || pickOk(k);
   const gpuOk = !!navigator.gpu, cpuOk = typeof WebAssembly === 'object';
   // where it thinks: 'cpu' (Smooth, the default) or 'gpu' (Fast); the graphics chip only where the browser has one
   const chip = () => (P.chip === 'gpu' && gpuOk) || !cpuOk ? 'gpu' : 'cpu';
-  const chipFor = k => EXTRA[k] ? 'cpu' : chip();
-  const haveKey = (k, c = chipFor(keyOk(k))) => (c === 'cpu' ? 'cpu:' : '') + keyOk(k);
+  const chipFor = k => ROLES[k] ? 'cpu' : chip();
+  const haveKey = (k, c = chipFor(k)) => (c === 'cpu' ? 'cpu:' : '') + keyOk(k);
+  // it's on the phone now: note it, and if oSiri was only on Quick while waiting for the shared one, move it over
+  const got = (key, where) => { P.have[haveKey(key, where)] = true; if (keyOk(key) === 'main' && P.auto) { P.auto = false; P.pick = 'main'; } store(); };
   const quiet = { debug() {}, log() {}, warn: (...a) => console.warn(...a), error: (...a) => console.error(...a) };
   const urlOf = (g, file) => `https://huggingface.co/${g.repo}/resolve/main/${file}`;
   let loadedChip = null;
@@ -2852,22 +2868,37 @@ const LLM = (() => {
   /* ---------- the processor brain (wllama runs it in a worker of its own) ---------- */
   const CPU = { cpu: true };                // stands in for the engine while wllama holds the model
   let wlLib = null, wl = null, cpuStop = null;
-  async function dropCpu() { const w = wl; wl = null; if (cpuStop) try { cpuStop.abort(); } catch {} if (w) try { await w.exit(); } catch {} if (engine === CPU) { engine = null; loaded = null; } }
+  async function dropCpu() { const w = wl; wl = null; read.clear(); if (cpuStop) try { cpuStop.abort(); } catch {} if (w) try { await w.exit(); } catch {} if (engine === CPU) { engine = null; loaded = null; } }
   async function loadCpu(key, cb) {
     wlLib = wlLib || await import(`${WL}/index.js`);
     await dropCpu();
-    const m = ALL[key].gguf;
+    const m = MODELS[key].gguf;
     let last = null;
     for (const file of m.files) {          // the usual file first; a second one in case it ever moves
       const w = new wlLib.Wllama({ default: `${WL}/wasm/wllama.wasm` }, { suppressNativeLog: true, allowOffline: true, logger: quiet });
       try {
         // n_gpu_layers 0: everything on the processor, and the worker never even opens the graphics chip
-        await w.loadModelFromUrl(urlOf(m, file), { n_ctx: ALL[key].ctx || 2048, n_gpu_layers: 0,
+        await w.loadModelFromUrl(urlOf(m, file), { n_ctx: MODELS[key].ctx, n_gpu_layers: 0,
           progressCallback: ({ loaded: a, total: b }) => cb(b ? Math.min(1, a / b) : 0) });
         wl = w; return;
       } catch (e) { last = e; console.warn('oSiri brain:', file, e); try { await w.exit(); } catch {} }
     }
     throw last || new Error('load failed');
+  }
+  // The start of an app's questions never changes (its instructions and examples: o.fixed says how many messages that is).
+  // Read once, the brain's memory of it is saved (makeMind in brains.js) and put back whenever the brain wakes up
+  const MIND = makeMind(MODELS.main.gguf.files[0] + ' ' + WL), SLOT = { siri: 0, pilot: 1, recap: 2, maker: 3 }, read = new Set();
+  async function recall(who, fixed, abortSignal) {
+    if (!wl || loaded !== 'main' || !(who in SLOT) || !fixed.length || read.has(who) || !wl.saveSlotState) return; read.add(who);
+    const w = wl, text = JSON.stringify(fixed).replace(/Today is [^"]*"/, '"');
+    try {
+      const kept = await MIND.get(who, text); if (kept) { await w.restoreSlotState(kept, SLOT[who]); return; }
+      const sizes = async () => { const l = []; for (let i = 0; i < 4; i++) { try { l.push(await w.saveSlotState(i)); } catch { l.push(null); } } return l; };
+      const before = (await sizes()).map(d => d ? d.byteLength : 0);
+      await w.createChatCompletion({ messages: fixed, max_tokens: 1, temperature: 0, cache_prompt: true, abortSignal }); if (abortSignal.aborted) { read.delete(who); return; }
+      // it picks a slot by itself: the one it just filled is the biggest that changed (an empty one is a few bytes)
+      const mem = (await sizes()).filter((d, i) => d && d.byteLength !== before[i] && d.byteLength > 1e5).sort((a, b) => b.byteLength - a.byteLength)[0]; if (mem) await MIND.put(who, text, mem);
+    } catch (e) { if (abortSignal.aborted) { read.delete(who); return; } console.warn('brain: could not keep what it read', who, e); }          // it only saves time: the question works without it
   }
   // give the graphics chip back before the processor brain takes over (and the other way round)
   async function dropGpu() {
@@ -2914,11 +2945,10 @@ const LLM = (() => {
   async function breathe(ms) { for (let i = ms > 60 ? 3 : 2; i--;) await frame(); }
 
   async function load(key, onProg) {
-    key = EXTRA[key] ? key : pickOk(key || P.pick);
+    const where = chipFor(key); key = keyOk(key || P.pick);
     if (onProg) progs.add(onProg);
     try {
       while (loading) { await loading.catch(() => {}); }
-      const where = chipFor(key);
       if (loaded === key && engine && loadedChip === where) return engine;
       loadingKey = key;
       loading = (async () => {
@@ -2926,8 +2956,9 @@ const LLM = (() => {
         await busy;                               // let an answer being written finish (or be stopped) first
         if (where === 'cpu') {
           await dropGpu(); loaded = null;
+          if (DL.has(key)) await coming(key, cb).catch(() => {});       // it's already on its way: wait for that download
           await loadCpu(key, cb);
-          engine = CPU; loaded = key; loadedChip = 'cpu'; if (MODELS[key]) P.pick = key; P.have[haveKey(key, 'cpu')] = true; store();
+          engine = CPU; loaded = key; loadedChip = 'cpu'; got(key, 'cpu'); nod();
           return engine;
         }
         if (!gpuOk) throw new Error('nogpu');
@@ -2936,7 +2967,7 @@ const LLM = (() => {
         if (w) {
           try {
             loaded = null; await call('load', { lib: LIB, base: MODELS[key].base }, cb);
-            engine = WORKER; loaded = key; loadedChip = 'gpu'; P.pick = key; P.have[key] = true; store();
+            engine = WORKER; loaded = key; loadedChip = 'gpu'; got(key, 'gpu');
             return engine;
           } catch (e) {
             if (!W) throw e;                      // the worker itself stopped: ask again to start a new one
@@ -2951,7 +2982,7 @@ const LLM = (() => {
         const cb2 = p => cb((p && p.progress) || 0);
         if (engine && engine !== WORKER) { loaded = null; engine.setInitProgressCallback(cb2); await engine.reload(id); }
         else engine = await lib.CreateMLCEngine(id, { initProgressCallback: cb2 });
-        loaded = key; loadedChip = 'gpu'; P.pick = key; P.have[key] = true; store();
+        loaded = key; loadedChip = 'gpu'; got(key, 'gpu');
         return engine;
       })();
       return await loading;
@@ -2969,15 +3000,23 @@ const LLM = (() => {
   };
   const locked = fn => { const r = busy.then(fn, fn).catch(lost); busy = r.catch(() => {}); return r; };
   const need = () => { if (!engine || !loaded) throw new Error('not loaded'); return engine; };
-  async function write(messages, o, onText) {
-    const e = need();
-    let s = '';
+  let writer = null, last = null, nodT = 0;
+  // nobody has asked it anything for five minutes: give its memory back (about 1 GB). It wakes up by itself when it's needed
+  function nod() { clearTimeout(nodT); nodT = setTimeout(() => { if (engine === CPU && !writer && !ahead && !loading) locked(async () => { if (engine === CPU) await dropCpu(); }); else nod(); }, 3e5); }
+  async function write(messages, o, onText, who) {
+    writer = last = who; nod();
+    try { return await write1(messages, o, onText, who); } finally { writer = null; nod(); }
+  }
+  async function write1(messages, o, onText, who) {
+    const e = need(), fixed = (o && o.fixed) || 0;
+    let s = ''; if (o) { o = { ...o }; delete o.fixed; }
     if (e === CPU) {
       // the processor brain sends each piece as it's written; it thinks in its own worker on the processor,
       // so nothing here has to wait for the headset (the answer on screen is still updated once a frame at most)
       const ac = new AbortController(); cpuStop = ac;
       try {
-        await wl.createChatCompletion({ ...(o || {}), messages, stream: true, cache_prompt: true, abortSignal: ac.signal,
+        if (fixed) await recall(who, messages.slice(0, fixed), ac.signal);
+        if (!ac.signal.aborted) await wl.createChatCompletion({ ...(o || {}), messages, stream: true, cache_prompt: true, abortSignal: ac.signal,
           onData: c => { const d = c && c.choices && c.choices[0] && c.choices[0].delta && c.choices[0].delta.content; if (d) { s += d; if (onText) onText(s); } } });
       } catch (err) { if (!ac.signal.aborted) throw err; }   // stopped on purpose: keep what it wrote
       finally { if (cpuStop === ac) cpuStop = null; }
@@ -3004,30 +3043,66 @@ const LLM = (() => {
     }
     return s;
   }
-  // another app borrowed the brain slot: put oSiri's own brain back first (it loads from the phone)
-  const mine = async () => { if (loaded && EXTRA[loaded]) await load(P.pick); };
-  const chat = async (messages, o = {}) => { await mine(); return locked(() => write(messages, o, null)); };
-  const stream = async (messages, o, onText) => { await mine(); return locked(() => write(messages, o, onText)); };
-  // another app's brain (Talk Recap's writer): loads it into the slot, then writes with it
-  async function borrow(key, messages, o, onText, onProg) {
+  // oSiri and oPet can be set to another brain or chip than the other apps use, and the brain may be napping: get theirs ready first
+  const mine = async () => { if (engine ? loaded !== pickOk(P.pick) || loadedChip !== chip() : P.have[haveKey(P.pick)]) await load(P.pick); };
+  const chat = async (messages, o = {}) => { cutIn('pet'); await mine(); return locked(() => write(messages, o, null, 'pet')); };
+  const stream = async (messages, o, onText) => { cutIn('siri'); await mine(); return locked(() => write(messages, o, onText, 'siri')); };
+  // the other apps (see ROLES): the shared brain on the processor
+  async function borrow(who, messages, o, onText, onProg) {
+    cutIn(who);
     for (let tries = 0; ; tries++) {
-      await load(key, onProg);
-      try { return await locked(() => { if (loaded !== key) throw new Error('moved'); return write(messages, o, onText); }); }
+      await load(who, onProg);
+      try { return await locked(() => { if (loaded !== keyOk(who) || loadedChip !== chipFor(who)) throw new Error('moved'); return write(messages, o, onText, who); }); }
       catch (e) { if (e.message !== 'moved' || tries > 1) throw e; }   // oSiri took the slot back in between: load it again
     }
   }
+  // read an app's instructions before you ask it anything, so your first question doesn't wait for them. A real question from
+  // another app cuts in: what was read so far isn't lost
+  let ahead = null;
+  const prime = (who, fixed) => loaded === 'main' && engine === CPU && !read.has(who) && !ahead ? locked(async () => {
+    if (loaded !== 'main' || engine !== CPU || writer) return; const ac = new AbortController(); ahead = { who, ac }; cpuStop = ac;
+    try { await recall(who, fixed, ac.signal); } finally { ahead = null; if (cpuStop === ac) cpuStop = null; nod(); }
+  }).catch(() => {}) : null;
+  const cutIn = who => { if (ahead && ahead.who !== who) ahead.ac.abort(); };
+  // the shared brain has just been downloaded: wake it once and let it read every app's instructions. That's a minute or
+  // two of quiet reading in the background, only ever once, and every app answers sooner from its first question on
+  // It waits for any other downloads, so the phone never does two big things at once
+  const LEARN = 1;                         // one higher when any app's instructions change, so phones read them again
+  let teach = { list: () => [], wait: () => false };       // set further down, once the apps are there. list(): [[who, their fixed messages], ...]
+  const learnSoon = () => setTimeout(() => teach.wait() ? learnSoon() : learn(), 4000);
+  async function learn() {
+    if (!P.have['cpu:main'] || loading || writer || (engine && engine !== CPU)) return;
+    try {
+      await load('maker'); const list = teach.list(); for (const [who, fixed] of list) { if (writer || loaded !== 'main') return; await prime(who, fixed); }
+      if (list.every(([who]) => read.has(who))) { P.learnt = LEARN; store(); }
+    } catch (e) { console.warn('brain: reading ahead', e); }
+  }
   // new-user setup: download a brain without loading it (the processor brain can; the graphics-chip brain is loaded once to download it)
   async function fetchOnly(key, onProg) {
-    key = keyOk(key);
+    const where = chipFor(key);
     if (P.have[haveKey(key)]) { if (onProg) onProg(1); return; }
-    if (chipFor(key) !== 'cpu') { await load(key, onProg); return; }
+    if (where !== 'cpu') { await load(key, onProg); return; }
+    if (loading && loadingKey === keyOk(key) && loadedChip !== 'gpu') { if (onProg) progs.add(onProg); try { await loading; } catch {} finally { if (onProg) progs.delete(onProg); } if (P.have[haveKey(key)]) return; }
+    return coming(keyOk(key), onProg);
+  }
+  // Storage: the processor's copy of a brain, wherever oSiri thinks right now
+  const fetchCopy = (k, onProg) => P.have['cpu:' + k] ? Promise.resolve(onProg && onProg(1)) : coming(k, onProg);
+  // several apps share a brain, so two of them can ask for it at once: they get the same download
+  const DL = new Map();
+  function coming(k, onProg) {
+    let d = DL.get(k);
+    if (!d) { d = { fns: new Set(), p: 0 }; DL.set(k, d); d.done = download(k, p => { d.p = p; for (const f of d.fns) try { f(p); } catch {} }).finally(() => DL.delete(k)); }
+    if (onProg) { d.fns.add(onProg); onProg(d.p); }
+    return d.done;
+  }
+  async function download(key, onProg) {
     wlLib = wlLib || await import(`${WL}/index.js`);
-    const g = ALL[key].gguf, mm = new wlLib.ModelManager({ logger: quiet, allowOffline: true });
+    const g = MODELS[key].gguf, mm = new wlLib.ModelManager({ logger: quiet, allowOffline: true });
     let last = null;
     for (const file of g.files) {
       try {
         await mm.getModelOrDownload({ url: urlOf(g, file) }, { progressCallback: ({ loaded: a, total: b }) => { if (onProg) onProg(b ? Math.min(1, a/b) : 0); } });
-        P.have[haveKey(key)] = true; store(); return;
+        got(key, 'cpu'); if (key === 'main') learnSoon(); return;
       } catch (e) { last = e; console.warn('brain download:', file, e); }
     }
     throw last || new Error('download failed');
@@ -3037,17 +3112,24 @@ const LLM = (() => {
     if (engine === WORKER) { if (W) W.postMessage({ type: 'stop' }); return; }
     try { engine && engine.interruptGenerate(); } catch {}
   };
-  // give a big borrowed brain's memory back when its app is done with it
-  const rest = k => loaded === k && engine === CPU ? locked(async () => { if (loaded === k && engine === CPU) await dropCpu(); }) : null;
-  return { MODELS, EXTRA, load, chat, stream, borrow, fetchOnly, stop, rest, supported: cpuOk || gpuOk, gpuOk, cpuOk,
-    // oSiri and oPet only see their own brains here: another app's brain in the slot reads as "nothing loaded"
-    get loaded() { return MODELS[loaded] ? loaded : null; }, get loadingKey() { return MODELS[loadingKey] ? loadingKey : null; },
-    get slot() { return loaded; }, get pick() { return pickOk(P.pick); }, set pick(k) { P.pick = pickOk(k); store(); },
+  // an app that needed a lot of the brain's memory is done: let it nap, unless someone else has asked it something since
+  const rest = who => last === who && engine === CPU ? locked(async () => { if (last === who && engine === CPU) await dropCpu(); }) : null;
+  // Storage: which files a brain has, one copy for each place it can think. Letting one go wakes it out of memory first
+  const files = (k, c) => ({ ...(c === 'gpu' ? { webllm: MODELS[k].base } : { gguf: MODELS[k].gguf.files }), ...(k === 'main' && c !== 'gpu' ? { mind: true } : {}) });
+  async function forget(k, c) {
+    if (loading) await loading.catch(() => {});
+    if (loaded === k && loadedChip === c) await locked(async () => { if (c === 'cpu') await dropCpu(); else await dropGpu(); });
+    delete P.have[(c === 'cpu' ? 'cpu:' : '') + k]; if (k === 'main' && c === 'cpu') delete P.learnt; store();
+  }
+  return { MODELS, ROLES, RETIRED, load, chat, stream, borrow, prime, learn, learnSoon, get learnt() { return P.learnt === LEARN; }, set teach(t) { teach = t; }, fetchOnly, fetchCopy, stop, rest, files, forget, supported: cpuOk || gpuOk, gpuOk, cpuOk,
+    // what oSiri and oPet see: their own pick, in the place they think. The shared brain busy somewhere else reads as "nothing loaded"
+    get loaded() { return loaded === pickOk(P.pick) && loadedChip === chip() ? loaded : null; }, get loadingKey() { return loadingKey === pickOk(P.pick) ? loadingKey : null; },
+    get writer() { return writer; }, get busy() { return !!loading; }, get pick() { return pickOk(P.pick); }, set pick(k) { k = pickOk(k); if (k !== P.pick) P.auto = false; P.pick = k; store(); },
     get chip() { return chip(); }, set chip(c) { P.chip = c === 'gpu' ? 'gpu' : 'cpu'; store(); },
     get inWorker() { return engine === WORKER; }, get onCpu() { return engine === CPU; },
-    has: k => !!P.have[haveKey(k)],
-    mb: k => { k = keyOk(k); return ALL[k][chipFor(k) === 'cpu' ? 'cpuMb' : 'mb']; },
-    useEngine(e, key = 'quick') { engine = e; loaded = key; } };   // tests put a stand-in model here
+    has: (k, c) => !!P.have[haveKey(k, c)],
+    mb: (k, c) => MODELS[keyOk(k)][(c || chipFor(k)) === 'cpu' ? 'cpuMb' : 'mb'],
+    useEngine(e, key = 'main') { engine = e; loaded = key; loadedChip = chip(); P.pick = pickOk(key); } };   // tests put a stand-in model here
 })();
 
 /* =====================================================================
@@ -3075,12 +3157,12 @@ const SIRI = (() => {
     // instead of rereading everything for each question ("what time is it" is a headset command that answers straight away)
     const now = new Date().toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
     return 'You are oSiri, the friendly, upbeat voice assistant inside oVision UnPro, a headset that turns a phone into mixed-reality glasses. ' +
-      'You run entirely on the phone with no internet, so you cannot check news, weather, prices or anything live: say so briefly, and suggest saying "search the web for ..." instead. ' +
+      'You run entirely on the phone with no internet, so you cannot know the weather, news, prices, scores or anything live. Never make one up: say you can\'t check that, and suggest saying "search the web for ..." instead. ' +
       'Your words are read out loud: answer in 1 to 3 short, clear sentences unless asked for more. No markdown, no emoji, no lists unless asked. ' +
       'Keep everything kind and family-friendly. If you are not sure of a fact, say so rather than guessing. ' +
-      `Today is ${now}. ` +
       `The headset's apps are: ${APPS.map(a => a[1]).join(', ')}. ` +
-      'If the user wants the headset to do something, tell them the exact words to say, such as "open oMusic", "search YouTube for cats", "search the web for volcanoes", "take a photo", "play music" or "go home".';
+      'You can\'t press things yourself. If the user wants the headset to do something, tell them the exact words to say, such as "open oMusic", "search YouTube for cats", "search the web for volcanoes", "take a photo", "play music" or "go home". ' +
+      `Today is ${now}.`;                    // last, so everything before it stays the same from day to day (see LLM: what it already read)
   }
   // what the model writes, made fit to show and to say
   const tidy = s => s.replace(/\*\*|__|`/g, '').replace(/^#+\s*/gm, '').replace(/^\s*[-*]\s+/gm, '• ').trim();
@@ -3144,7 +3226,7 @@ const SIRI = (() => {
     const my = ++G.gen; G.st = 'think'; G.live = ''; spoken = 0; render();
     let hist = history(); while (hist.length && hist[0].role !== 'user') hist.shift();
     try {
-      const full = await LLM.stream([{ role: 'system', content: prompt() }, ...hist], { max_tokens: LLM.loaded === 'smart' ? 220 : 160, temperature: .7 }, s => {
+      const full = await LLM.stream([{ role: 'system', content: prompt() }, ...hist], { max_tokens: LLM.loaded === 'main' ? 220 : 160, temperature: .7, fixed: 1 }, s => {
         if (my !== G.gen) return;
         G.live = tidy(s); if (G.st === 'think' && !G.speak) { G.st = 'write'; orb(); }
         showLive(); speakNew(G.live, false);
@@ -3167,6 +3249,7 @@ const SIRI = (() => {
     G.err = ''; G.prog = 0; LLM.pick = key; render();
     try { await LLM.load(key, p => { G.prog = p; bind('siriprog', Math.round(p*100) + '%'); $$('[data-siribar]').forEach(b => b.style.width = Math.round(p*100) + '%'); }); }
     catch (e) { console.warn(e); G.err = e && e.message === 'nogpu' ? 'nogpu' : 'error'; }
+    if (!G.err && G.live == null) LLM.prime('siri', [{ role: 'system', content: prompt() }]);
     render();
   }
 
@@ -3224,7 +3307,7 @@ const SIRI = (() => {
     if (G.err === 'nogpu' || !LLM.supported) return `<div class="sicard"><b>🧠 No brain on this browser</b><p>oSiri's thinking needs a newer browser, like Chrome. Headset commands like "open oMusic" still work.</p></div>`;
     if (LLM.loadingKey) return `<div class="sicard"><b>🧠 ${LLM.has(LLM.loadingKey) ? 'Waking up' : 'Downloading'} the ${LLM.MODELS[LLM.loadingKey].name} brain… <span data-b="siriprog">${Math.round(G.prog*100)}%</span></b>
       <div class="siprog"><i data-siribar style="width:${Math.round(G.prog*100)}%"></i></div><p>${LLM.has(LLM.loadingKey) ? 'Loading from this phone.' : 'Only the first time. After this, it works offline.'}</p></div>`;
-    return `<div class="sicard"><b>🧠 ${G.err === 'error' ? "Couldn't load the brain. Check your internet and try again." : 'Give oSiri a brain'}</b>
+    return `<div class="sicard"><b>🧠 ${G.err === 'error' ? (LLM.has(LLM.pick) ? "The phone didn't have room to wake the brain. Close other apps and try again, or pick Quick." : "Couldn't load the brain. Check your internet and try again.") : 'Give oSiri a brain'}</b>
       <p>It's a small AI model that runs privately on your phone. ${Object.values(LLM.MODELS).some((m, i) => LLM.has(Object.keys(LLM.MODELS)[i])) ? '' : 'It downloads once, then works offline. '}Commands like "open oMusic" already work.</p>
       <div class="sibtns">${Object.entries(LLM.MODELS).map(([id, m]) => `<div class="sibtn hit" ${k('siri:get:' + id, `data-act="siri:get:${id}"`)}><b>${m.name}</b><small>${LLM.has(id) ? 'Downloaded' : '~' + LLM.mb(id) + ' MB'} · ${m.note}</small></div>`).join('')}</div></div>`;
   }
@@ -3285,7 +3368,7 @@ const SIRI = (() => {
   function summon(rest) { if (!WIN.siri.open) openWin('siri'); else focusWin(WIN.siri); if (rest && rest.trim()) ask(rest); else setTimeout(listen, 250); }
   // after you've been talking to oSiri, things you say that aren't commands go to it
   const wants = () => WIN.siri.open && zlist.filter(w => w.open && w.id !== 'home' && w.id !== 'lock' && w.id !== 'vorb').pop() === WIN.siri && !G.mic;
-  return { act, opened, closed, kbHTML, ask, summon, wants, G, render, setOrb };
+  return { act, opened, closed, kbHTML, ask, summon, wants, G, fixed: () => [{ role: 'system', content: prompt() }], render, setOrb };
 })();
 
 /* ---------- the voice orb: while voice commands are on, a little orb floats low on your left.
@@ -3555,7 +3638,7 @@ const SS = (() => {
    command, it guesses, and if you reward the right guess (Good job, thumbs
    up or a treat) it gets more likely to do that next time.
    Talk to it with the mic or the quick chips. Optional "smart brain": a small
-   open-source language model (Qwen2.5 0.5B) that runs on the phone itself.
+   open-source language model (the shared brain, see LLM) that runs on the phone itself.
    ===================================================================== */
 const PET = (() => {
   const SPECIES = {
@@ -3713,9 +3796,9 @@ const PET = (() => {
   }
   function prompt() {
     const n = D.needs, sp = S();
-    return `You are ${D.name}, a small ${sp.label.toLowerCase()} who lives as a virtual pet in ${D.user || 'your human'}'s room, seen through their oVision UnPro headset. ` +
+    return `You are ${D.name}, a small ${sp.label.toLowerCase()} who lives in ${D.user || 'your human'}'s room. You eat, sleep, dream and play like a real animal. ` +
       `You are playful, curious, loyal and a little silly. Speak in 1 or 2 short, simple sentences (under 25 words), like a cute pet who can talk, and sometimes add "${sp.say}". ` +
-      `Keep everything kind and family-friendly. Never say you are an AI or a language model. ` +
+      `Keep everything kind and family-friendly. Stay in character: you are never an AI, an assistant or a virtual pet. ` +
       `How you feel right now (0 bad to 10 great): food ${Math.round(n.hunger/10)}, energy ${Math.round(n.energy/10)}, fun ${Math.round(n.fun/10)}, love ${Math.round(n.love/10)}. ` +
       (D.facts.length ? `Things you remember about your human: ${D.facts.join(' ')} ` : '') +
       `Tricks you know: ${Object.keys(D.q).filter(knows).map(w => TRICKS[w]).join(', ') || 'none yet'}. ` +
@@ -4057,7 +4140,7 @@ const PET = (() => {
     bind('petfloor', 'Floor: ' + FLOORS[D.floor][0]);
     const tr = actionsFor().map(w => { const n = stars(w); return `<div class="ptrick hit ${n === 3 ? 'known' : ''}" ${k('pt:' + w, `data-act="pet:cmd:${w}"`)}>${TRICKS[w]}<span>${'★'.repeat(n)}${'☆'.repeat(3 - n)}</span></div>`; }).join('');
     bindHTML('pettricks', tr);
-    const bs = { off: `Smart brain: off · <b>Turn on</b>`, confirm: 'Download about 280 MB once? <b>Tap again</b>', loading: 'Loading smart brain…', on: 'Smart brain: on', nogpu: "Smart brain isn't supported on this browser", error: 'Smart brain failed · <b>Retry</b>' }[brainState];
+    const bs = { off: `Smart brain: off · <b>Turn on</b>`, confirm: LLM.has(LLM.pick) ? 'Wake it up? <b>Tap again</b>' : `Download about ${LLM.mb(LLM.pick)} MB once? <b>Tap again</b>`, loading: 'Loading smart brain…', on: 'Smart brain: on', nogpu: "Smart brain isn't supported on this browser", error: 'Smart brain failed · <b>Retry</b>' }[brainState];
     bindHTML('petbrain', bs); bind('petrehome', delArm ? 'Sure? Tap again' : 'Adopt a different pet');
   }
   function drawPreviews() {
@@ -7805,7 +7888,6 @@ const TR = (() => {
     ['zh', 'Chinese', '🇨🇳', 'chi_sim', ['紧急出口']], ['ja', 'Japanese', '🇯🇵', 'jpn', ['非常口']],
     ['ko', 'Korean', '🇰🇷', 'kor', ['비상구']], ['en', 'English', '🇺🇸', 'eng', ['EMERGENCY', 'EXIT']]];
   const L = id => LANGS.find(l => l[0] === id) || LANGS[0];
-  const CDN = 'https://cdn.jsdelivr.net/npm', TV = '7.0.0';
   const BOX = { w: .8, h: .52 };                   // the reading area: the middle of your view, inside the green corners
   const G = { active: false, phase: 'menu', from: 'es', to: 'en', pick: null, paused: false, count: 0, tutDone: false, tut: 0, recent: [] };
   try { const s = JSON.parse(localStorage.getItem('otranslate') || '{}');
@@ -7815,53 +7897,7 @@ const TR = (() => {
   const tone = (f, t = 0, d = .08, g = .04, type = 'sine') => { if (audio()) blip(f, ac.currentTime + t, d, g, type); };
 
   /* ---------- text reader (Tesseract) ---------- */
-  const OCR = { worker: null, lang: null, loading: null, want: null, prog: 0, err: '', ready: false };
-  let scriptP = null;
-  const loadScript = () => scriptP || (scriptP = new Promise((res, rej) => {
-    if (window.Tesseract) return res();
-    const s = document.createElement('script'); s.src = `${CDN}/tesseract.js@${TV}/dist/tesseract.min.js`; s.crossOrigin = 'anonymous';
-    s.onload = res; s.onerror = () => { scriptP = null; rej(new Error('script')); }; document.head.appendChild(s);
-  }));
-  async function reader() {
-    const lang = L(G.from)[3];
-    if (OCR.worker && OCR.lang === lang) return OCR.worker;
-    if (OCR.loading && OCR.want === lang) return OCR.loading;
-    OCR.want = lang; OCR.ready = false; OCR.prog = 0; OCR.err = '';
-    const p = (async () => {
-      await loadScript();
-      if (OCR.worker) { const old = OCR.worker; OCR.worker = null; old.terminate().catch(() => {}); }
-      const w = await Tesseract.createWorker(lang, 1, {
-        workerPath: `${CDN}/tesseract.js@${TV}/dist/worker.min.js`, corePath: `${CDN}/tesseract.js-core@${TV}`,
-        langPath: `${CDN}/@tesseract.js-data/${lang}/4.0.0_best_int`,
-        logger: m => { if (m && /load|init/i.test(m.status || '') && OCR.want === lang) OCR.prog = m.progress || 0; } });
-      await w.setParameters({ tessedit_pageseg_mode: '3' });
-      if (OCR.want !== lang) { w.terminate().catch(() => {}); throw new Error('changed'); }
-      OCR.worker = w; OCR.lang = lang; OCR.ready = true; PHONE.set('read:' + lang); return w;
-    })();
-    OCR.loading = p;
-    try { return await p; }
-    catch (e) { if (OCR.want === lang && e.message !== 'changed') OCR.err = navigator.onLine === false ? 'offline' : 'load'; throw e; }
-    finally { if (OCR.loading === p) OCR.loading = null; }
-  }
-
-  // new-user setup: every language's text reader, once for the whole phone (Tesseract keeps each in the phone's storage).
-  // One at a time, each in a reader that's let go straight after
-  const readersHave = () => LANGS.every(l => PHONE.get('read:' + l[3]));
-  async function prefetch(onP) {
-    const todo = LANGS.filter(l => !PHONE.get('read:' + l[3])); if (!todo.length) { if (onP) onP(1); return; }
-    await loadScript();
-    const fails = [];
-    for (let i = 0; i < todo.length; i++) {
-      const lang = todo[i][3];
-      try {
-        const w = await Tesseract.createWorker(lang, 1, { workerPath: `${CDN}/tesseract.js@${TV}/dist/worker.min.js`, corePath: `${CDN}/tesseract.js-core@${TV}`,
-          langPath: `${CDN}/@tesseract.js-data/${lang}/4.0.0_best_int`, logger: m => { if (onP && m && /load/i.test(m.status || '')) onP((i + (m.progress || 0)*.9)/todo.length); } });
-        PHONE.set('read:' + lang); w.terminate().catch(() => {});
-      } catch (e) { console.warn('translate reader download:', lang, e); fails.push(lang); }
-      if (onP) onP((i + 1)/todo.length);
-    }
-    if (fails.length) throw new Error('readers: ' + fails.join(', '));
-  }
+  const OCR = SENSES.openWords(), reader = () => OCR.open(L(G.from)[3]);
 
   /* ---------- clean-up worker: camera crop in, plain grey PGM picture out (off the main thread) ---------- */
   function prepWorker() {
@@ -8295,7 +8331,7 @@ const TR = (() => {
   function closed() { G.active = false; labels = []; sign = null; G.phase = 'menu'; try { speechSynthesis.cancel(); } catch {}
     for (const e of eyes) { const c = e.actx; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, e.ar.width, e.ar.height); } }
   const html = () => `<div class="win trw"><div class="trbody" data-b="trbody"></div></div>${WCTL('transl')}`;
-  return { html, act, opened, closed, frame, drawEye, G, prefetch, LANGS, get has() { return readersHave(); }, get labels() { return labels; }, get live() { return G.active && (G.phase === 'live' || (G.phase === 'tut' && G.tut === 2)); },
+  return { html, act, opened, closed, frame, drawEye, G, LANGS, sleep: () => OCR.shutdown(), get labels() { return labels; }, get live() { return G.active && (G.phase === 'live' || (G.phase === 'tut' && G.tut === 2)); },
     _t: { units, clean, keyOf, sim, place, pixDir, viewMap, reader, translate, prepWorker } };
 })();
 
@@ -8313,9 +8349,7 @@ const FM = (() => {
     { id: 'stupid', name: 'Stephen Stupid', short: 'Stupid', src: 'masks/stephen-stupid.webp', le: [.3105, .538], re: [.6319, .5133], mo: [.5012, .7741], col: '#ff9f43' },
     { id: 'vincenzo', name: 'Vincenzo', short: 'Vincenzo', src: 'masks/vincenzo.webp', le: [.3247, .551], re: [.5964, .5235], mo: [.4812, .7745], col: '#ffd54a' }];
   const PRACTICE = { src: 'masks/practice.jpg', w: 480, h: 544, face: [.4033, .3853, .6, .3676, .52, .5544] };   // the practice photo and its face, if the finder misses it
-  const MODEL = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
   const CROP = { w: .8, h: .86 };                 // faces are looked for in this middle part of your view
-  const PTS = [[33, 133, 159, 145], [263, 362, 386, 374], [13], [10], [152]];
   const G = { active: false, phase: 'menu', pick: 'mix', best: 0, total: 0, photos: 0, tutDone: false, tut: 0, next: 0 };
   try { const s = JSON.parse(localStorage.getItem('friendmasks') || '{}');
     if (s.pick === 'mix' || CH.some(c => c.id === s.pick)) G.pick = s.pick; G.best = s.best | 0; G.total = s.total | 0; G.photos = s.photos | 0; G.tutDone = !!s.tut; } catch {}
@@ -8334,58 +8368,8 @@ const FM = (() => {
   }
   const loadPics = () => { CH.forEach(c => img(c.src)); img(PRACTICE.src); };
 
-  /* ---------- the face finder (worker, or this page if workers can't run it) ---------- */
-  const FE = { w: null, main: null, ready: false, loading: null, err: '', delegate: '', lastT: 0, ms: 0 };
-  let pend = null;
-  const pack = list => (list || []).map(lm => { const o = []; for (const ids of PTS) { let x = 0, y = 0; for (const i of ids) { x += lm[i].x; y += lm[i].y; } o.push(x/ids.length, y/ids.length); } return o; });
-  function startWorker() {
-    return new Promise((res, rej) => {
-      let w; try { w = new Worker('face-worker.js', { type: 'module' }); } catch (e) { rej(e); return; }
-      const fail = err => { clearTimeout(to); w.terminate(); rej(err instanceof Error ? err : new Error(String(err))); };
-      const to = setTimeout(() => fail('face worker took too long to start'), 60000);
-      w.onerror = e => { e.preventDefault && e.preventDefault(); fail(e.message || 'face worker error'); };
-      w.onmessage = ({ data: m }) => {
-        if (m.type === 'ready') { clearTimeout(to); FE.w = w; FE.delegate = m.delegate + ' worker'; w.onerror = e => console.warn('face worker', e.message); res(); }
-        else if (m.type === 'fail') fail(m.error);
-        else if (m.type === 'faces') { FE.ms = FE.ms*.8 + m.ms*.2; const p = pend; pend = null; if (p) p(m.faces || []); }
-      };
-      w.postMessage({ type: 'init', mpUrl: MP_URL, wasm: MP_WASM, model: MODEL });
-    });
-  }
-  async function startMain() {
-    const V = await import(MP_URL), files = await V.FilesetResolver.forVisionTasks(MP_WASM);
-    const opts = d => ({ baseOptions: { modelAssetPath: MODEL, delegate: d }, runningMode: 'VIDEO', numFaces: 4, minFaceDetectionConfidence: .45, minFacePresenceConfidence: .5, minTrackingConfidence: .5 });
-    try { FE.main = await V.FaceLandmarker.createFromOptions(files, opts('GPU')); FE.delegate = 'GPU'; }
-    catch { FE.main = await V.FaceLandmarker.createFromOptions(files, opts('CPU')); FE.delegate = 'CPU'; }
-  }
-  function engine() {
-    if (FE.ready) return Promise.resolve();
-    if (FE.loading) return FE.loading;
-    FE.err = '';
-    const p = (async () => {
-      try { await startWorker(); } catch (e) { console.warn('face worker unavailable, finding faces on this page', e); await startMain(); }
-      FE.ready = true;
-      if (!G.active) shutdown();                           // closed while it was loading
-    })();
-    FE.loading = p.catch(e => { FE.err = navigator.onLine === false ? 'offline' : 'load'; console.warn('face finder', e); }).finally(() => { FE.loading = null; });
-    return FE.loading;
-  }
-  function shutdown() {
-    if (FE.w) FE.w.terminate(); if (FE.main) try { FE.main.close(); } catch {}
-    FE.w = FE.main = null; FE.ready = false; if (pend) { pend([]); pend = null; }
-  }
-  function detect(bmp) {
-    const t = Math.max(performance.now(), FE.lastT + 1); FE.lastT = t;
-    if (FE.w) return new Promise(res => {
-      const to = setTimeout(() => { if (pend === done) { pend = null; res([]); } }, 4000);    // never wait forever on a stuck worker
-      const done = f => { clearTimeout(to); res(f); }; pend = done;
-      FE.w.postMessage({ type: 'frame', bmp, t }, [bmp]);
-    });
-    if (FE.main) { const t0 = performance.now(); let f = [];
-      try { f = pack(FE.main.detectForVideo(bmp, t).faceLandmarks); } catch (e) { console.warn('face finder', e); }
-      bmp.close && bmp.close(); FE.ms = FE.ms*.8 + (performance.now() - t0)*.2; return Promise.resolve(f); }
-    bmp.close && bmp.close(); return Promise.resolve([]);
-  }
+  /* ---------- the face finder (senses.js) ---------- */
+  const FE = SENSES.openFaces({ wanted: () => G.active }), engine = FE.engine, shutdown = FE.shutdown, detect = FE.detect;
 
   /* ---------- faces: one per friend, pinned to where they were seen ---------- */
   let faces = [], fid = 0, gone = [], puffs = [];
@@ -8650,8 +8634,8 @@ const FM = (() => {
   function closed() { G.active = false; faces = []; gone = []; puffs = []; poster = null; snap = null; G.phase = 'menu'; shutdown();
     for (const e of eyes) { const c = e.actx; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, e.ar.width, e.ar.height); } }
   const html = () => `<div class="win trw fmw"><div class="trbody" data-b="fmbody"></div></div>${WCTL('fmask')}`;
-  return { html, act, opened, closed, frame, drawEye, pinch, G, CH, MODEL, get faces() { return faces; }, get live() { return G.active && G.phase === 'live'; },
-    _t: { place, drawMask, mirrored, pack, alpha, get FE() { return FE; } } };
+  return { html, act, opened, closed, frame, drawEye, pinch, G, CH, get faces() { return faces; }, get live() { return G.active && G.phase === 'live'; },
+    _t: { place, drawMask, mirrored, alpha, get FE() { return FE; } } };
 })();
 /* =====================================================================
    FIND MY KEYS — say what you lost, look around, and it gets a box the moment it comes into view.
@@ -8663,9 +8647,6 @@ const FM = (() => {
    from, so they stay on the thing as you turn your head.
    ===================================================================== */
 const FK = (() => {
-  const QUICK_MODEL = 'https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite2/float16/1/efficientdet_lite2.tflite';
-  const TF_URL = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/transformers.min.js';
-  const DEEP_MODEL = 'Xenova/owlvit-base-patch32';
   const CROP = { w: .92, h: .92 };                // the part of your view that is searched
   // How sure a box has to be for each colour. The two finders score differently: the deep finder's scores run much lower.
   const TH = { quick: { g: .58, y: .36, r: .18 }, deep: { g: .24, y: .13, r: .07 } };
@@ -8703,20 +8684,12 @@ const FK = (() => {
     { id: 'spoon', name: 'Spoon', em: '🥄', ref: 'the spoon', coco: 'spoon', say: ['spoon'] },
     { id: 'bowl', name: 'Bowl', em: '🥣', ref: 'the bowl', coco: 'bowl', say: ['bowl'] }];
   const PICK = 12;                                // the first 12 are in the list you pinch from
-  const G = { active: false, run: 0, phase: 'menu', tut: 0, tutDone: false, item: null, t0: 0, best: 0, found: 0, deepOK: false, recent: [],
+  const G = { active: false, run: 0, phase: 'menu', tut: 0, tutDone: false, item: null, t0: 0, best: 0, found: 0, get deepOK() { return SENSES.has('names'); }, recent: [],
     heard: '', interim: '', msg: '', last: null, sawGreen: false, sawYellow: false, tutHeard: null };
   try { const s = JSON.parse(localStorage.getItem('findkeys') || '{}');
-    G.best = s.best | 0; G.found = s.found | 0; G.deepOK = !!s.deep; G.tutDone = !!s.tut; } catch {}
-  // the deep finder is downloaded once for the whole phone, so every user can use it (and new users don't download it again)
-  const SHARE = 'ovision-finder';
-  const phoneHas = () => { try { return localStorage.getItem(SHARE) === '1'; } catch { return false; } };
-  const markPhone = () => { try { localStorage.setItem(SHARE, '1'); } catch {} };
-  if (G.deepOK) markPhone(); else G.deepOK = phoneHas();
-  // downloaded before this was shared: look for it in the phone's saved model files
-  if (!G.deepOK && window.caches) caches.open('transformers-cache').then(c => c.keys()).then(ks => {
-    if (ks.some(r => /owlvit-base-patch32\/resolve\/[^/]+\/onnx\/.+\.onnx/.test(r.url))) { markPhone(); G.deepOK = true; }
-  }).catch(() => {});
-  const store = () => { if (G.deepOK) markPhone(); try { localStorage.setItem('findkeys', JSON.stringify({ best: G.best, found: G.found, deep: G.deepOK, tut: G.tutDone })); } catch {} };
+    G.best = s.best | 0; G.found = s.found | 0; G.tutDone = !!s.tut;
+    if (s.deep && PHONE.get('names') === undefined) PHONE.set('names'); } catch {}       // downloaded when this was still each user's own note
+  const store = () => { try { localStorage.setItem('findkeys', JSON.stringify({ best: G.best, found: G.found, tut: G.tutDone })); } catch {} };
   const tone = (f, t = 0, d = .08, g = .04, type = 'sine') => { if (audio()) blip(f, ac.currentTime + t, d, g, type); };
   const nrm = v => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0]/l, v[1]/l, v[2]/l]; };
   const angle = (a, b) => Math.acos(clamp(a[0]*b[0] + a[1]*b[1] + a[2]*b[2], -1, 1));
@@ -8744,80 +8717,9 @@ const FK = (() => {
     return { id: 'any:' + name, name: name[0].toUpperCase() + name.slice(1), em: '🔍', ref: 'your ' + name, deep: ['a photo of ' + name.replace(/^(?:a|an|the) /, ''), name] };
   }
 
-  /* ---------- the finders (one worker, each finder loaded only when needed) ---------- */
-  const FE = { w: null, ready: { quick: false, deep: false }, loading: {}, err: { quick: '', deep: '' }, delegate: {}, ms: { quick: 0, deep: 0 }, prog: -1, mb: 0, got: 0, wait: {}, reqs: new Map(), seq: 0, lastProg: 0 };
-  function worker() {
-    if (FE.w) return FE.w;
-    const w = new Worker('find-worker.js', { type: 'module' });
-    w.onerror = e => { e.preventDefault && e.preventDefault(); console.warn('find worker', e.message); for (const k of ['quick', 'deep']) if (FE.wait[k]) FE.wait[k].rej(new Error(e.message || 'find worker error')); };
-    w.onmessage = ({ data: m }) => {
-      if (m.type === 'ready') { FE.ready[m.kind] = true; FE.delegate[m.kind] = m.delegate; if (m.kind === 'deep' && !G.deepOK) { G.deepOK = true; store(); } if (FE.wait[m.kind]) FE.wait[m.kind].res(); }
-      else if (m.type === 'fail') { if (FE.wait[m.kind]) FE.wait[m.kind].rej(new Error(m.error)); }
-      else if (m.type === 'progress') { FE.prog = m.p; FE.mb = m.mb; FE.got = m.got || 0; FE.lastProg = performance.now(); }
-      else if (m.type === 'dets') {
-        FE.ms[m.kind] = FE.ms[m.kind] ? FE.ms[m.kind]*.8 + m.ms*.2 : m.ms;
-        // each answer goes back to the frame it was asked about (and so to that frame's head position), never to a newer one
-        const r = FE.reqs.get(m.id); if (r) { FE.reqs.delete(m.id); r(m.dets || []); }
-      }
-    };
-    FE.w = w; return w;
-  }
-  function engine(kind) {
-    if (FE.ready[kind]) return Promise.resolve();
-    if (FE.loading[kind]) return FE.loading[kind];
-    FE.err[kind] = ''; if (kind === 'deep') { FE.prog = -1; FE.lastProg = performance.now(); }
-    const p = new Promise((res, rej) => {
-      let w; try { w = worker(); } catch (e) { rej(e); return; }
-      // the deep finder is a big download: only give up if it stops moving for a while
-      const lim = kind === 'quick' ? 60000 : 120000, iv = setInterval(() => { if (performance.now() - (kind === 'deep' ? FE.lastProg : t0) > lim) { clearInterval(iv); rej(new Error(kind + ' finder took too long')); } }, 2000), t0 = performance.now();
-      FE.wait[kind] = { res: () => { clearInterval(iv); res(); }, rej: e => { clearInterval(iv); rej(e); } };
-      w.postMessage(kind === 'quick' ? { type: 'init', kind, mpUrl: MP_URL, wasm: MP_WASM, model: QUICK_MODEL } : { type: 'init', kind, tfUrl: TF_URL, model: DEEP_MODEL });
-    });
-    FE.loading[kind] = p.then(() => { if (!G.active) shutdown(); })
-      .catch(e => { FE.err[kind] = navigator.onLine === false ? 'offline' : 'load'; console.warn('find my keys: ' + kind + ' finder', e); if (FE.w && !FE.ready.quick && !FE.ready.deep) shutdown(); })
-      .finally(() => { FE.loading[kind] = null; FE.wait[kind] = null; });
-    return FE.loading[kind];
-  }
-  function shutdown() {
-    if (FE.w) FE.w.terminate(); FE.w = null; FE.ready = { quick: false, deep: false }; FE.prog = -1;
-    for (const k of ['quick', 'deep']) if (FE.wait[k]) FE.wait[k].rej(new Error('closed'));
-    for (const r of FE.reqs.values()) r([]); FE.reqs.clear();
-  }
-  // new-user setup: download both finders once for the whole phone, alongside the AI brain, then let them go.
-  // onP gets how far the deep finder's download is (0..1)
-  function prefetch(onP) {
-    return new Promise((res, rej) => {
-      let w; try { w = new Worker('find-worker.js', { type: 'module' }); } catch (e) { rej(e); return; }
-      let last = performance.now();
-      const end = e => { clearInterval(iv); try { w.terminate(); } catch {} e ? rej(e) : res(); };
-      const iv = setInterval(() => { if (performance.now() - last > 120000) end(new Error('the finder download stopped')); }, 2000);
-      w.onerror = e => { e.preventDefault && e.preventDefault(); end(new Error(e.message || 'find worker error')); };
-      w.onmessage = ({ data: m }) => {
-        last = performance.now();
-        if (m.type === 'progress' && m.mb) onP && onP(Math.min(1, m.got/m.mb));
-        else if (m.type === 'fail') end(new Error(m.error));
-        else if (m.type === 'ready' && m.kind === 'quick') w.postMessage({ type: 'init', kind: 'deep', tfUrl: TF_URL, model: DEEP_MODEL, warm: false });
-        else if (m.type === 'ready') { G.deepOK = true; store(); onP && onP(1); end(); }
-      };
-      w.postMessage({ type: 'init', kind: 'quick', mpUrl: MP_URL, wasm: MP_WASM, model: QUICK_MODEL });
-    });
-  }
-  function query(it) {
-    if (!FE.w || !it) return;
-    FE.w.postMessage(it.coco ? { type: 'query', coco: it.coco } : { type: 'query', prompts: it.deep });
-  }
-  function detect(kind, bmp) {
-    if (!FE.w || !FE.ready[kind]) { bmp.close && bmp.close(); return Promise.resolve([]); }
-    return new Promise(res => {
-      // every frame gets its own number, so a slow answer can only ever land on the frame it belongs to.
-      // A first look with the deep finder can take a long while on a phone, so wait for it rather than send more frames
-      // into a busy finder; only give up if the finder looks stuck (and then drop its answer if it turns up after all).
-      const id = ++FE.seq, lim = kind === 'quick' ? 4000 : Math.max(90000, FE.ms.deep*4);
-      const to = setTimeout(() => { if (FE.reqs.get(id) === done) { FE.reqs.delete(id); res([]); } }, lim);
-      const done = d => { clearTimeout(to); res(d); }; FE.reqs.set(id, done);
-      FE.w.postMessage({ type: 'frame', kind, bmp, id, t: performance.now() }, [bmp]);
-    });
-  }
+  /* ---------- the finders (senses.js) ---------- */
+  const FE = SENSES.openThings({ wanted: () => G.active }), engine = FE.engine, shutdown = FE.shutdown, detect = FE.detect;
+  const query = it => it && FE.query(it.coco ? { coco: it.coco } : { prompts: it.deep });
 
   /* ---------- boxes, pinned where they were seen ---------- */
   let boxes = [], bid = 0, ghost = null, rings = [];
@@ -9145,7 +9047,7 @@ const FK = (() => {
   function closed() { G.active = false; stopListen(); boxes = []; ghost = null; rings = []; G.phase = 'menu'; shutdown(); try { speechSynthesis.cancel(); } catch {}
     for (const e of eyes) { const c = e.actx; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, e.ar.width, e.ar.height); } }
   const html = () => `<div class="win trw fkw"><div class="trbody" data-b="fkbody"></div></div>${WCTL('fkeys')}`;
-  return { html, act, opened, closed, frame, drawEye, pinch, voice, G, ITEMS, prefetch, QUICK_MODEL, get has() { return G.deepOK; }, get boxes() { return boxes; }, get live() { return G.active && G.phase === 'live'; },
+  return { html, act, opened, closed, frame, drawEye, pinch, voice, G, ITEMS, get boxes() { return boxes; }, get live() { return G.active && G.phase === 'live'; },
     _t: { parse, place, level, shown, redOn, keepGhost, TH, RED_AFTER, get ghost() { return ghost; }, get FE() { return FE; }, get status() { return status; } } };
 })();
 
@@ -9601,14 +9503,13 @@ const SN = (() => {
    passes through the page that draws the headset view. Talk said while the ears are still downloading is kept
    and written down once they're ready. If the ears can't run on this phone, Chrome's own speech recognition
    is used instead (it needs internet).
-   To-dos: the writer (LFM2.5-350M through the shared brain slot, see LLM) reads the talk and lists who needs
+   To-dos: the shared brain (see LLM) reads the talk and lists who needs
    to do what. If the writer can't run, simple rules pick out sentences like "I'll send it Friday".
    Keeping them: pin the to-dos around you as sticky notes, or save the whole recap in oNotes. The last 20
    recaps stay in the app too (each user has their own).
    ===================================================================== */
 const TRC = (() => {
-  const TF_URL = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/transformers.min.js';
-  const EARS = 'onnx-community/moonshine-base-ONNX', EARS_MB = 65, KEY = 'talkrecap', MAXL = 400, KEEP = 20;
+  const EARS_MB = 65, KEY = 'talkrecap', MAXL = 400, KEEP = 20;
   const G = { active: false, phase: 'menu', tut: 0, tutDone: false, made: 0, found: 0, list: [], lines: [], ver: 0, paused: false, t0: 0, ms: 0, lastT: 0,
     msg: '', how: '', level: 0, levelT: 0, view: null, saved: {}, writing: '', wpart: null, wprog: -1, wdl: -1, arm: 0, armT: 0, run: 0, cs: 0 };
   try { const s = JSON.parse(localStorage.getItem(KEY) || '{}'); G.tutDone = !!s.tut; G.made = s.made | 0; G.found = s.found | 0;
@@ -9616,93 +9517,12 @@ const TRC = (() => {
   const store = () => { try { localStorage.setItem(KEY, JSON.stringify({ tut: G.tutDone, made: G.made, found: G.found, list: G.list.slice(0, KEEP) })); } catch {} };
   const tone = (f, t = 0, d = .08, g = .04, type = 'sine') => { if (audio()) blip(f, ac.currentTime + t, d, g, type); };
   const mmss = ms => { const s = Math.max(0, Math.floor(ms/1000)); return Math.floor(s/60) + ':' + String(s % 60).padStart(2, '0'); };
-  const earsHave = () => !!PHONE.get('ears');
+  const earsHave = () => SENSES.has('speech');
   const writerHave = () => LLM.has('recap');
 
-  /* ---------- the ears (a worker of their own) ---------- */
-  const E = { w: null, state: 'off', prog: -1, mb: 0, got: 0, ready: null, last: 0, flushed: null, ms: 0, sess: 0 };
-  function earsDone() { const f = E.flushed; E.flushed = null; if (f) f(); }
-  function ears() {
-    if (E.ready) return E.ready;
-    E.state = 'loading'; E.prog = -1; E.mb = E.got = 0; E.last = performance.now();
-    const sess = ++E.sess;                 // each worker numbers its lines from 1, so lines are kept apart by worker
-    const p = new Promise((res, rej) => {
-      let w; try { w = new Worker('recap-worker.js', { type: 'module' }); } catch (e) { rej(e); return; }
-      E.w = w;
-      const iv = setInterval(() => { if (E.state === 'loading' && performance.now() - E.last > 120000) fail(new Error('the ears download stopped')); }, 2000);
-      const fail = e => { clearInterval(iv); if (E.w === w) { try { w.terminate(); } catch {} E.w = null; E.ready = null; E.state = 'fail'; } earsDone(); rej(e); };
-      w.onerror = e => { if (e && e.preventDefault) e.preventDefault(); fail(new Error((e && e.message) || 'ears worker error')); };
-      w.onmessage = ({ data: m }) => {
-        if (E.w !== w || !m) return;
-        if (m.type === 'progress') { E.last = performance.now(); E.prog = m.p; E.mb = m.mb; E.got = m.got; }
-        else if (m.type === 'ready') { clearInterval(iv); E.state = 'ready'; E.ms = m.ms || 0; PHONE.set('ears'); res(); }
-        else if (m.type === 'fail') fail(new Error(m.error));
-        else if (m.type === 'level') { G.level = m.v; G.levelT = performance.now(); }
-        else if (m.type === 'line') gotLine(sess + ':' + m.id, m.text, m.final);
-        else if (m.type === 'flushed') earsDone();
-      };
-      w.postMessage({ type: 'init', tfUrl: TF_URL, model: EARS });
-    });
-    E.ready = p; p.catch(e => console.warn('talk recap: ears', e));
-    return p;
-  }
-  function earsOff() { const w = E.w; E.w = null; E.ready = null; E.state = 'off'; if (w) try { w.terminate(); } catch {} earsDone(); }
-  // finish what's being said and wait until it's all written down (at most 25 s)
-  const flushEars = () => new Promise(res => { if (!E.w) return res(); const prev = E.flushed; E.flushed = () => { if (prev) prev(); res(); }; E.w.postMessage({ type: 'flush' }); setTimeout(earsDone, 25000); });
-
-  // new-user setup: download the ears once for the whole phone (the writer is downloaded through LLM.fetchOnly)
-  function prefetch(onP) {
-    if (earsHave()) { if (onP) onP(1); return Promise.resolve(); }
-    return new Promise((res, rej) => {
-      let w; try { w = new Worker('recap-worker.js', { type: 'module' }); } catch (e) { rej(e); return; }
-      let last = performance.now();
-      const end = e => { clearInterval(iv); try { w.terminate(); } catch {} e ? rej(e) : res(); };
-      const iv = setInterval(() => { if (performance.now() - last > 120000) end(new Error('the ears download stopped')); }, 2000);
-      w.onerror = e => { if (e && e.preventDefault) e.preventDefault(); end(new Error((e && e.message) || 'ears worker error')); };
-      w.onmessage = ({ data: m }) => {
-        last = performance.now();
-        if (m.type === 'progress' && m.mb) { if (onP) onP(Math.min(1, m.got/m.mb)); }
-        else if (m.type === 'ready') { PHONE.set('ears'); if (onP) onP(1); end(); }
-        else if (m.type === 'fail') end(new Error(m.error));
-      };
-      w.postMessage({ type: 'init', tfUrl: TF_URL, model: EARS, warm: false });
-    });
-  }
-
-  /* ---------- the microphone ---------- */
-  const MIC = { stream: null, src: null, node: null, sp: null, mod: null };
-  async function micOn() {
-    const c = audio(); if (!c) throw Object.assign(new Error('no audio'), { name: 'NoAudio' });
-    MIC.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
-    MIC.src = c.createMediaStreamSource(MIC.stream);
-    try {
-      if (!c.audioWorklet || typeof AudioWorkletNode === 'undefined') throw new Error('no AudioWorklet');
-      MIC.mod = MIC.mod || c.audioWorklet.addModule('recap-worklet.js');
-      await MIC.mod;
-      const node = new AudioWorkletNode(c, 'ov-recap-mic', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1] });
-      const ch = new MessageChannel();
-      node.port.postMessage({ port: ch.port1 }, [ch.port1]);       // the pieces go straight to the ears, never through this page
-      E.w.postMessage({ type: 'mic', port: ch.port2 }, [ch.port2]);
-      MIC.src.connect(node); node.connect(c.destination);          // it only sends silence out; being connected keeps it running
-      MIC.node = node;
-    } catch (e) {
-      MIC.mod = null; console.warn('talk recap: no AudioWorklet, listening the older way', e);
-      const sp = c.createScriptProcessor(4096, 1, 1), step = c.sampleRate/16000;
-      let buf = new Float32Array(1600), n = 0, acc = 0, an = 0, t = 0;
-      sp.onaudioprocess = ev => { const x = ev.inputBuffer.getChannelData(0);
-        for (let i = 0; i < x.length; i++) { acc += x[i]; an++; t++;
-          if (t >= step) { t -= step; buf[n++] = acc/an; acc = 0; an = 0; if (n === 1600) { if (E.w) E.w.postMessage({ type: 'chunk', x: buf }, [buf.buffer]); buf = new Float32Array(1600); n = 0; } } } };
-      MIC.src.connect(sp); sp.connect(c.destination); MIC.sp = sp;
-    }
-  }
-  function micOff() {
-    for (const n of [MIC.src, MIC.node, MIC.sp]) if (n) try { n.disconnect(); } catch {}
-    if (MIC.sp) MIC.sp.onaudioprocess = null;
-    if (MIC.stream) MIC.stream.getTracks().forEach(t => { try { t.stop(); } catch {} });
-    MIC.stream = MIC.src = MIC.node = MIC.sp = null;
-    if (E.w) E.w.postMessage({ type: 'stop' });
-    G.level = 0;
-  }
+  /* ---------- the ears and the microphone (senses.js) ---------- */
+  const E = SENSES.openEars({ line: (id, text, final) => gotLine(id, text, final), level: v => { G.level = v; G.levelT = performance.now(); } });
+  const MIC = E.mic, ears = E.start, earsOff = E.off, flushEars = E.flush, micOn = E.micOn, micOff = () => { E.micOff(); G.level = 0; };
 
   /* ---------- Chrome's speech recognition (only when the ears can't run here) ---------- */
   const CS = { r: null, on: false, restarts: 0 };
@@ -9763,7 +9583,7 @@ const TRC = (() => {
     if (G.phase !== 'live') return;
     G.paused = on; G.level = 0;
     if (G.how === 'chrome') { if (on) chromeOff(); else chromeOn(); }
-    else if (E.w) E.w.postMessage({ type: 'pause', on });
+    else E.pause(on);
     tone(on ? 520 : 780, 0, .06);
   }
   function stopAll() { G.run++; micOff(); chromeOff(); earsOff(); voiceOn(); }
@@ -9792,6 +9612,10 @@ const TRC = (() => {
   const SYS = 'You read the transcript of a conversation and list its to-dos: things someone agreed to do, was asked to do, or has to remember. ' +
     'Write each one as a short instruction that starts with a verb. Keep names, days and times that were said. ' +
     'One per line, each starting with "- ". At most 8. If there are no to-dos, write only "- None".';
+  // two finished ones to copy: a talk with to-dos in it, and one without
+  const ONE = t => `Transcript:\n${t}\n\nTo-dos:`;
+  const SHOW = [['Did you see the new bakery?\nYes! I will order the bread for Sunday.\nGreat, and can you ask Lena about the chairs?\nSure. The door squeaks, by the way.\nI\'ll oil it tonight.', '- Order the bread for Sunday\n- Ask Lena about the chairs\n- Oil the squeaky door tonight'],
+    ['That soup was amazing.\nRight? The noodles were my favorite.\nMine too.', '- None']].flatMap(([t, a]) => [{ role: 'user', content: ONE(t) }, { role: 'assistant', content: a }]);
   function parts(text, max = 6000) {          // a long talk is read in parts (the writer reads about 4,000 words at a time)
     const out = []; let cur = '';
     for (const l of text.split('\n')) { if (cur && cur.length + l.length + 1 > max) { out.push(cur); cur = ''; } cur = cur ? cur + '\n' + l : l.slice(0, max); }
@@ -9816,8 +9640,8 @@ const TRC = (() => {
     const ps = parts(text), all = []; let none = 0;
     for (let i = 0; i < ps.length; i++) {
       G.wpart = ps.length > 1 ? [i + 1, ps.length] : null; G.writing = '';
-      const out = await LLM.borrow('recap', [{ role: 'system', content: SYS }, { role: 'user', content: `Transcript:\n${ps[i]}\n\nTo-dos:` }],
-        { max_tokens: 240, temperature: .1 }, s => { G.writing = s; G.wprog = -1; }, p => { G.wprog = writerHave() ? -1 : p; });
+      const out = await LLM.borrow('recap', [{ role: 'system', content: SYS }, ...SHOW, { role: 'user', content: ONE(ps[i]) }],
+        { fixed: 1 + SHOW.length, max_tokens: 240, temperature: .1 }, s => { G.writing = s; G.wprog = -1; }, p => { G.wprog = writerHave() ? -1 : p; });
       const got = parseTodos(out); if (!got.length && /\bnone\b/i.test(out)) none++;
       all.push(...got);
     }
@@ -9976,8 +9800,8 @@ const TRC = (() => {
     } else if (G.phase !== 'writing') { if (G.phase !== 'done') G.phase = 'menu'; }
   }
   const html = () => `<div class="win trw rcw"><div class="trbody" data-b="rcbody"></div></div>${WCTL('recap')}`;
-  return { html, act, opened, closed, frame, voice, prefetch, G, E,
-    get hasEars() { return earsHave(); }, get live() { return G.phase === 'live' && !G.paused; },
+  return { html, act, opened, closed, frame, voice, G, E, fixed: () => [{ role: 'system', content: SYS }, ...SHOW],
+    get live() { return G.phase === 'live' && !G.paused; },
     _t: { parseTodos, guess, parts, gotLine, transcript, writeTodos, status, body, clean, MIC } };
 })();
 /* =====================================================================
@@ -11847,7 +11671,7 @@ function refreshHome() { const w = WIN.home; if (!w.els[0]) return; bindHTML('ho
    How it thinks:
    - Plain commands ("open oNotes and put it on the left") are understood right here, with no waiting.
      The first part can start while you're still talking.
-   - Anything else goes to a small Qwen on the phone (Qwen3 0.6B, on the processor through LLM, so the view
+   - Anything else goes to the shared Qwen on the phone (see LLM, on the processor through LLM, so the view
      stays smooth). It doesn't see pixels: it reads a short list of what's open and what can be pressed, and
      writes a few commands. A grammar limits it to commands that exist, and each line runs as soon as it's written.
    - Every command is checked against what is really on the screen before the pointer moves.
@@ -11973,13 +11797,19 @@ const PILOT = (() => {
     ['Front: Settings\nOn screen: Screen size, View, Frosted glass (off), Show stats (off)\nTask: make the windows look frosted', 'turn on "Frosted glass"\ndone'],
     ['Front: nothing\nTask: I want to relax with some music', 'open oMusic\npress "Play"\ndone'],
     ['Front: oNotes\nTask: how many days are in a leap year', 'say "A leap year has 366 days."\ndone'],
+    ['Front: nothing\nTask: I can\'t find my glasses', 'open Find My Keys\ndone'],
+    ['Front: Settings\nOn screen: Screen size, View, Frosted glass (off), Show stats (off)\nTask: I want to see whales on video', 'youtube "whales"\ndone'],
+    ['Front: oMusic\nOn screen: Pause, Next song, Previous song, Volume\nTask: not this song', 'press "Next song"\ndone'],
+    ['Front: nothing\nTask: what sound does an owl make', 'say "An owl hoots."\ndone'],
   ];
   const appNames = () => APPS.filter(a => a[0] !== 'upload').map(a => a[1]);
-  const sysText = () => `You work a computer by writing commands, one per line.\nopen APP\nclose, minimize, maximize, move left, move right, move behind, move front\npress "NAME" for something on the screen\nturn on "NAME", turn off "NAME"\ntype "TEXT" writes in the open app\nweb "WORDS", youtube "WORDS"\nscroll down, scroll up\nsay "TEXT" answers the user\nEnd with done. End with look if you must see the new screen first.\nApps: ${appNames().join(', ')}`;
+  const sysText = () => `You work a computer by writing commands, one per line.\nopen APP\nclose, minimize, maximize, move left, move right, move behind, move front\npress "NAME" for something on the screen\nturn on "NAME", turn off "NAME"\ntype "TEXT" writes in the open app\nweb "WORDS", youtube "WORDS"\nscroll down, scroll up\nsay "TEXT" answers the user\nEnd with done. End with look if you must see the new screen first.\nQuestions are answered with say. Apps are opened only when they help.\nApps: ${appNames().join(', ')}\n${HELPS}`;
+  // what the less obvious apps are for, so it can pick one from what you need
+  const HELPS = 'Find My Keys looks for lost things. Translate reads signs in other languages. Focus Room helps you study. Air Draw is for drawing. oPhotos has your pictures. oTheater plays videos. Solar System shows planets. Element Wall is chemistry. Talk Recap writes down a talk. oSiri and oPet can chat.';
   const messages = user => [{ role: 'system', content: sysText() }, ...EX.flatMap(([u, a]) => [{ role: 'user', content: u }, { role: 'assistant', content: a }]), { role: 'user', content: user }];
   // only these lines can be written at all, with the app names that really exist
   const grammar = () => `root ::= line ("\\n" line){0,5} "\\n" end\nend ::= "done" | "look"\nline ::= "open " app | "close" | "minimize" | "maximize" | "move left" | "move right" | "move behind" | "move front" | "press " str | "turn on " str | "turn off " str | "type " str | "web " str | "youtube " str | "scroll down" | "scroll up" | "say " str\nstr ::= "\\"" [^"\\n]+ "\\""\napp ::= ${[...appNames(), ...UAPP.list.map(a => a.name)].map(n => JSON.stringify(n.replace(/["\\]/g, ''))).join(' | ')}`;
-  const OPTS = () => ({ max_tokens: 130, temperature: .15, top_p: .9, grammar: grammar(), chat_template_kwargs: { enable_thinking: false } });
+  const OPTS = () => ({ fixed: 1 + EX.length*2, max_tokens: 130, temperature: .15, top_p: .9, grammar: grammar(), chat_template_kwargs: { enable_thinking: false } });
   function lineToStep(l) {
     l = l.trim(); let m; if (!l) return null; if (l === 'done' || l === 'look') return { do: l };
     if (m = l.match(/^open (.+)$/)) { const a = DESK.list().find(x => norm(x[1]) === norm(m[1])) || [app(m[1])]; return a[0] ? { do: 'open', arg: a[0] } : null; }
@@ -12117,7 +11947,7 @@ const PILOT = (() => {
     for (;;) {
       while (!queue.list.length && !queue.closed) { await nap(40); check(my); } if (queue.off) return bad; const s = queue.list.shift(); if (!s) return bad; if (s.do === 'done' || s.do === 'look') { queue.end = s.do; continue; }
       const row = { t: TITLE(s), s: 'now' }; if (s.do === 'open' && !G.teach && G.steps.some(x => x.t === row.t) && cur() && cur() === winOf(s.arg)) continue; if (s.do !== 'say') G.steps.push(row); if (G.st !== 'think' || queue.closed) G.st = G.teach ? 'teach' : 'run'; draw();
-      const r = await doStep(s, my); check(my); row.s = r === true ? 'ok' : 'bad'; if (r !== true) { bad++; if (typeof r === 'string') row.t = r; if (s.model) queue.missed = s.arg; if (s.own && (s.model || bad > 1)) { queue.off = true; try { if (!queue.closed && LLM.slot === 'pilot') LLM.stop(); } catch {} } } draw();
+      const r = await doStep(s, my); check(my); row.s = r === true ? 'ok' : 'bad'; if (r !== true) { bad++; if (typeof r === 'string') row.t = r; if (s.model) queue.missed = s.arg; if (s.own && (s.model || bad > 1)) { queue.off = true; try { if (!queue.closed && LLM.writer === 'pilot') LLM.stop(); } catch {} } } draw();
       if (s.do === 'open' && DESK.FULL.has(s.arg) && !G.teach) { if (queue.list.length || !queue.closed) G.answer = 'Have fun! Ask me for the rest when you’re done playing.'; queue.off = true; return bad; }
       await rest(90, my);
     }
@@ -12150,7 +11980,7 @@ const PILOT = (() => {
   }
   function finish(my) { if (my !== G.run) return; endMove(); ring(null); G.st = 'idle'; G.teach = false; G.sub = ''; const bad = G.steps.some(s => s.s === 'bad'), n = G.steps.length; G.ended = true; G.home = performance.now() + 1100; G.head = G.answer || (bad ? 'That’s as far as I got.' : n ? 'Done.' : 'Ready.'); G.hideT = performance.now() + 1500; draw(); if (G.followups.length) { const f = G.followups.shift(); setTimeout(() => { if (my === G.run) go(f, { keep: true }); }, 200); } else if (G.ears) hearAgain(); }
   function endMove() { const m = G.move; G.move = null; if (m) m.res(); }
-  function stop(quiet) { G.run++; endMove(); try { if (G.st === 'think' && LLM.slot === 'pilot') LLM.stop(); } catch {} hush(); G.followups = []; G.held = false; G.review = null; G.teach = false; ring(null); const was = busy(); for (const s of G.steps) if (s.s === 'now') s.s = 'bad'; G.st = 'idle'; G.sub = ''; if (was && !quiet) G.head = 'Stopped.'; G.hideT = performance.now() + 600; draw(); }
+  function stop(quiet) { G.run++; endMove(); try { if (G.st === 'think' && LLM.writer === 'pilot') LLM.stop(); } catch {} hush(); G.followups = []; G.held = false; G.review = null; G.teach = false; ring(null); const was = busy(); for (const s of G.steps) if (s.s === 'now') s.s = 'bad'; G.st = 'idle'; G.sub = ''; if (was && !quiet) G.head = 'Stopped.'; G.hideT = performance.now() + 600; draw(); }
   // your own hand or mouse on anything but this bar: let go at once
   function yours(el) { if (!busy() || G.st === 'teach' || G.held) return; if (el && el.closest && el.closest('[data-win=dpilot]')) return; G.held = true; draw(); }
 
@@ -12227,7 +12057,7 @@ const PILOT = (() => {
     if (G.ears && !busy() && !G.heard && t - G.earT > 25000) ears(false);
   }
   const html = () => `<div class="win dpilotw"><div data-b="dpilot"></div>${DESK.kbHTML('pilot', 'pkb', 'Do it')}</div>`, spotHTML = () => '<div class="win dspotw"><span data-b="dspot"></span></div>';
-  const api = { html, spotHTML, LOGO, NAME, BG, CHAR, open, act: act_, ask: ask1, said, go, stop, yours, voice, tick, draw, saw: a => { G.sawAct = a; }, G, plain, lead, rule, find, items, describe, lineToStep, grammar, messages, box, hint, warm, getBrain, fake: false, set think(f) { think = f; api.fake = true; }, get busy() { return busy(); }, winOf, fly, perch, get on() { return G.on; } };
+  const api = { html, spotHTML, LOGO, NAME, BG, CHAR, open, act: act_, ask: ask1, said, go, stop, yours, voice, tick, draw, saw: a => { G.sawAct = a; }, G, plain, lead, rule, find, items, describe, lineToStep, grammar, messages, fixed: () => messages('').slice(0, -1), box, hint, warm, getBrain, fake: false, set think(f) { think = f; api.fake = true; }, get busy() { return busy(); }, winOf, fly, perch, get on() { return G.on; } };
   return api;
 })();
 
@@ -12532,7 +12362,7 @@ const FILES = (() => {
 /* ================= Create your Own! (create.js) ================= */
 const CYO = makeCreate({ UAPP, LLM, k, esc, WCTL, toast: (m, t) => toast(m, t), bindHTML: (b, h) => bindHTML(b, h), onFlag: (f, v) => onFlag(f, v), openWin: id => openWin(id), get WIN() { return WIN; }, get DESK() { return DESK; }, VOICE: { pause: w => VOICE.pause(w), resume: w => VOICE.resume(w) }, ding: () => { const a = audio(); if (a) { blip(660, a.currentTime, .1, .05, 'triangle'); blip(990, a.currentTime + .13, .16, .05, 'triangle'); } } });
 /* ================= Mac Mirror (mac.js) ================= */
-const MAC = makeMac({ $, $$, k, esc, WCTL, clamp, D2R, eyes, qRot, qConj, qMul, qAxis, dirOf, MP_URL, MP_WASM, INSIDE, VOICE: { pause: w => VOICE.pause(w), resume: w => VOICE.resume(w) },
+const MAC = makeMac({ SENSES, $, $$, k, esc, WCTL, clamp, D2R, eyes, qRot, qConj, qMul, qAxis, dirOf, MP_URL, MP_WASM, INSIDE, VOICE: { pause: w => VOICE.pause(w), resume: w => VOICE.resume(w) },
   bind: (b, t) => bind(b, t), bindHTML: (b, h) => bindHTML(b, h), onFlag: (f, v) => onFlag(f, v), cls: (a, b, c) => cls(a, b, c), toast: (m, t) => toast(m, t), openWin: id => openWin(id), closeWin: id => closeWin(id),
   get WIN() { return WIN; }, get head() { return head; }, get FK() { return FK; }, get TR() { return TR; }, aim: () => aim, free: () => DESK.free(), hasCam: () => !!stream && S.env === 'reality', SND: () => click() });
 /* ================= Air Fingers (air.js): a pointing finger is a mouse ================= */
@@ -12626,11 +12456,13 @@ const WIN = {
     ${toggle('spatial', '3D sound (best with headphones)')}${toggle('voice', 'Voice commands')}<div class="sub" style="padding:2px 4px 8px">Say "open oCube", "go home", "close", "help" or "Hey oSiri…". A little orb floats below your view while it listens: pinch it to talk to oSiri. Needs internet.</div>
     <div class="sect lbl">SECURITY</div>
     ${actRow('lockmode', 'Screen lock', 'Off')}${actRow('lockchange', 'Change pattern', 'Change')}
+    <div class="sect lbl">STORAGE</div>
+    ${actRow('open:storage', 'AI brains and the room they take', 'Open')}<div class="sub" style="padding:2px 4px 8px">See how big each one is, and remove the ones you don’t need.</div>
     <div class="sect lbl">SYSTEM</div>
     ${toggle('stats', 'Show stats')}${actRow('rerunsetup', 'Run setup again', 'Start')}${actRow('recenter2', 'Recenter', 'Now')}${actRow('reset', 'Reset display settings', 'Reset')}
     <div style="height:20px"></div></div></div></div>${WCTL('settings')}` },
   about: { html: () => `<div class="win about"><div class="top"><svg viewBox="0 0 1024 1024">${LOGO_STATIC}</svg>
-    <div><h2>oVision UnPro 3.5</h2><div class="sub">Spatial interface for phone headsets, by Oddly, Inc.</div></div></div>
+    <div><h2>oVision UnPro 3.6</h2><div class="sub">Spatial interface for phone headsets, by Oddly, Inc.</div></div></div>
     <div class="spec"><div><span>Camera</span><span data-b="ab:cam">–</span></div><div><span>Video</span><span data-b="ab:res">–</span></div><div><span>Lap camera</span><span data-b="ab:lap">–</span></div><div><span>Room tracking</span><span data-b="ab:trk">–</span></div>
     <div><span>Hand tracking</span><span data-b="ab:hands">–</span></div><div><span>Glass renderer</span><span data-b="ab:gl">–</span></div>
     <div><span>Library</span><span data-b="ab:lib">–</span></div><div><span>Storage used</span><span data-b="ab:store">–</span></div>
@@ -12640,9 +12472,8 @@ const WIN = {
     Hand and face tracking: MediaPipe by Google, Apache-2.0<br>
     Friend Masks faces: the Oddly, Inc. character photos from the Oddly website<br>
     Find My Keys: MediaPipe Object Detector with EfficientDet-Lite2 by Google, Apache-2.0; OWL-ViT by Google through Transformers.js by Hugging Face, Apache-2.0<br>
-    Smart brain: WebLLM by MLC AI, Apache-2.0, running Qwen2.5-0.5B by Alibaba Cloud, Apache-2.0<br>
-    oSiri Parachute Failure: Qwen3-0.6B by Alibaba Cloud, Apache-2.0, run by wllama, MIT<br>
-    Create your Own!: Qwen2.5-Coder-1.5B by Alibaba Cloud, Apache-2.0, run by wllama, MIT<br>
+    The brain that thinks for oSiri, oPet, oSiri Parachute Failure, Create your Own! and Talk Recap: Qwen2.5-Coder-1.5B by Alibaba Cloud, Apache-2.0, run by wllama, MIT, and WebLLM by MLC AI, Apache-2.0. Quick: Qwen2.5-0.5B by Alibaba Cloud, Apache-2.0<br>
+    Talk Recap's ears: Moonshine by Useful Sensors, MIT<br>
     oCube solver: cubejs by Petri Lehtinen and Ludovic Fernandez, MIT<br>
     Text reading in Live Translate: Tesseract.js and Tesseract OCR, Apache-2.0<br>
     Element data: Periodic-Table-JSON by Bowserinator, CC BY-SA 3.0, from Wikipedia<br>
@@ -12723,6 +12554,7 @@ Object.assign(WIN, {
     <div class="vukb" data-on="ukb">${['qwertyuiop', 'asdfghjkl', 'zxcvbnm'].map((r, ri) => `<div class="ytkr">${[...r].map(c => `<div class="ytk hit" ${k('vk:' + c, `data-act="user:k:${c}"`)}>${c}</div>`).join('')}${ri === 2 ? `<div class="ytk wide hit" ${k('vk:bs', 'data-act="user:k:bs"')}>⌫</div>` : ''}</div>`).join('')}
       <div class="ytkr"><div class="ytk wide hit" ${k('vk:cl', 'data-act="user:k:clear"')}>Clear</div><div class="ytk space hit" ${k('vk:sp', 'data-act="user:k:sp"')}>space</div></div></div>
   </div>${WCTL('users')}` },
+  storage: { html: () => storageHTML(k, WCTL) },
   vorb: { noGlass: true, dist: R*.72, html: () => `<div class="win vorbw"><div class="siow vorb hit" data-vorb data-st="idle" ${k('vorb', 'data-act="siri:summon"')}>${SIORB()}</div><div class="vorbl" data-b="vorbl"></div></div>` },
   siri: { html: () => `<div class="win siriw"><div class="sifull">
     <div class="sihead"><div class="siow hit" data-siriorb data-st="idle" ${k('siri:orb', 'data-act="siri:orb"')}>${SIORB()}</div>
@@ -12853,7 +12685,7 @@ function openWin(id) {
   if (id === 'theater') TH.opened();
   if (id === 'web') WEB.opened();
   if (id === 'siri') SIRI.opened();
-  if (id === 'users') USERS.opened();
+  if (id === 'users') USERS.opened(); if (id === 'storage') STO.opened();
   if (id === 'solar') SS.opened();
   if (id === 'dino') DINO.opened();
   if (id === 'focus') FOCUS.opened();
@@ -12875,7 +12707,7 @@ function openWin(id) {
   if (id === 'pet') PET.opened();
 }
 function showHome() { if (locked() || SU.active || USERS.blocking) return; const h = WIN.home; placeInFront(h, -4*D2R); h.open = true; front = null; }
-function closeWin(id) { WIN[id].min = false; WIN[id].fly = null; if (id === 'upload') FILES.closed(); WIN[id].open = false; unfocus(WIN[id]); if (id === 'sticky') SN.closed(); if (id === 'create') CYO.closed(); if (id === 'mac') MAC.closed(); if (id === 'egg') EGG.closed(); if (id === 'gsays') GS.closed(); if (id === 'transl') TR.closed(); if (id === 'fmask') FM.closed(); if (id === 'fkeys') FK.closed(); if (id === 'recap') TRC.closed(); if (id === 'uapp') UAPP.closed(); if (id === 'photos') closeViewer(); if (id === 'notes') stopDictation(); if (id === 'states') ST.closed(); if (id === 'theater') TH.closed(); if (id === 'web') WEB.closed(); if (id === 'siri') SIRI.closed(); if (id === 'users') USERS.closed(); if (id === 'solar') SS.closed(); if (id === 'dino') DINO.closed(); if (id === 'focus') FOCUS.closed(); if (id === 'draw') DRAW.closed(); if (id === 'cube') CUBE.closed(); if (id === 'elements' || id === 'elinfo') EL.closed(id); if (id === 'thimm' || id === 'thbar') TH.exitImm(); }
+function closeWin(id) { WIN[id].min = false; WIN[id].fly = null; if (id === 'upload') FILES.closed(); WIN[id].open = false; unfocus(WIN[id]); if (id === 'storage') STO.closed(); if (id === 'sticky') SN.closed(); if (id === 'create') CYO.closed(); if (id === 'mac') MAC.closed(); if (id === 'egg') EGG.closed(); if (id === 'gsays') GS.closed(); if (id === 'transl') TR.closed(); if (id === 'fmask') FM.closed(); if (id === 'fkeys') FK.closed(); if (id === 'recap') TRC.closed(); if (id === 'uapp') UAPP.closed(); if (id === 'photos') closeViewer(); if (id === 'notes') stopDictation(); if (id === 'states') ST.closed(); if (id === 'theater') TH.closed(); if (id === 'web') WEB.closed(); if (id === 'siri') SIRI.closed(); if (id === 'users') USERS.closed(); if (id === 'solar') SS.closed(); if (id === 'dino') DINO.closed(); if (id === 'focus') FOCUS.closed(); if (id === 'draw') DRAW.closed(); if (id === 'cube') CUBE.closed(); if (id === 'elements' || id === 'elinfo') EL.closed(id); if (id === 'thimm' || id === 'thbar') TH.exitImm(); }
 
 /* ================= screen lock (pattern) ================= */
 const LK = { cfg: null, mode: 'off', first: null, path: [], fails: 0, until: 0, fromSettings: false };
@@ -13294,6 +13126,7 @@ const VOICE = (() => {
     if (window.OVU && !OVU.fresh) {
       if (/^who am i$|^which user( is this| am i)?$/.test(t)) { const me = OVU.cur; return ok(me ? `You’re ${me.emoji} ${me.name}` : 'No user yet'); }
       if (/^(switch|change) users?$|^(manage |open )?users$/.test(t)) { openWin('users'); return ok('Users'); }
+      if (/^(open |show |manage )?(my |the )?storage$|^(free up|clear up) (space|storage|room)$/.test(t)) { openWin('storage'); return ok('Storage'); }
       const su = t.match(/^(?:switch|change)(?: user)? to (.+)$|^(?:log ?in|sign in|switch) as (.+)$/);
       if (su) { const n = (su[1] || su[2]).replace(/^user /, ''), u = OVU.users.find(x => norm(x.name) === n) || OVU.users.find(x => norm(x.name).startsWith(n));
         if (u) { act('user:sw:' + u.id); return true; } return ok(`No user called "${n}"`); }
@@ -13392,6 +13225,7 @@ function act(a, el) {
     case 'web': return WEB.act(v);
     case 'siri': return SIRI.act(v);
     case 'user': return USERS.act(v);
+    case 'sto': return STO.act(v);
     case 'ss': return SS.act(v);
     case 'pet': return PET.act(v);
     case 'esc': return ESC.act(v);
@@ -15851,44 +15685,73 @@ const HW = (() => {
 })();
 
 /* =====================================================================
-   BRAINS — every AI model an oVision app downloads, so a new user can get them all at once.
-   Each is saved once for the whole phone (every user shares them) and is only saved, not started.
-   They come one after the other, so each gets the whole connection and the phone never unpacks two at once.
-   The small MediaPipe finders (hands, faces, everyday things) go in a store of their own (ovmodels) that the
-   offline worker keeps across updates; the bigger models are kept by the tools that load them.
+   BRAINS — every AI model oVision uses: what it does, which apps use it, and how to get, measure and remove it.
+   They belong to the phone, not to an app or a user: one brain thinks for every app that thinks (LLM), and any app can use
+   the ones that see and hear (SENSES). The new-user setup downloads all the ones marked setup, one after the other, so each
+   gets the whole connection and the phone never unpacks two at once. Storage (storage.js) shows this list.
    ===================================================================== */
 const BRAINS = (() => {
-  const KEEP = 'ovmodels', HAND = MODEL;
-  const smallUrls = () => [HAND, FM.MODEL, FK.QUICK_MODEL];
-  async function keepSmall(onP) {
-    if (!window.caches) throw new Error('no storage');
-    const c = await caches.open(KEEP), urls = smallUrls();
-    for (let i = 0; i < urls.length; i++) {
-      if (!(await c.match(urls[i]))) { const r = await fetch(urls[i], { mode: 'cors' }); if (!r.ok) throw new Error('HTTP ' + r.status); await c.put(urls[i], r); }
-      if (onP) onP((i + 1)/urls.length);
-    }
-    PHONE.set('small');
-  }
-  // in the order they're fetched: the one most people use first, the biggest last
+  const CPU = () => LLM.cpuOk, wasm = () => typeof WebAssembly === 'object', url = u => ({ urls: [u] });
+  const llm = (id, k, c, more) => ({ id, k, c, mb: () => LLM.mb(k, c), can: () => c === 'cpu' ? CPU() : LLM.gpuOk, has: () => LLM.has(k, c), files: LLM.files(k, c), ...more });
+  const sense = (id, mb, files, more) => ({ id, sense: true, mb: () => mb, files, can: wasm, has: () => SENSES.has(id), get: p => SENSES.get(id, p), setup: true, ...more });
+  // name: in the setup's progress line. title and uses: in Storage. In the order they're fetched
   const ITEMS = [
-    { id: 'quick', name: 'oSiri’s Quick brain', app: 'oSiri', mb: () => LLM.mb('quick'), can: () => LLM.supported, has: () => LLM.has('quick'), get: p => LLM.fetchOnly('quick', p) },
-    { id: 'small', name: 'the hand, face and object finders', app: 'Friend Masks', mb: () => 20, can: () => !!window.caches, has: () => !!PHONE.get('small'), get: keepSmall },
-    { id: 'finder', name: 'the Find My Keys finder', app: 'Find My Keys', mb: () => 150, can: () => true, has: () => FK.has, get: p => FK.prefetch(p) },
-    { id: 'ears', name: 'Talk Recap’s ears', app: 'Talk Recap', mb: () => 65, can: () => typeof WebAssembly === 'object', has: () => TRC.hasEars, get: p => TRC.prefetch(p) },
-    { id: 'recap', name: 'Talk Recap’s writer', app: 'Talk Recap', mb: () => LLM.mb('recap'), can: () => LLM.cpuOk, has: () => LLM.has('recap'), get: p => LLM.fetchOnly('recap', p) },
-    { id: 'pilot', name: 'oSiri Parachute Failure’s Qwen', app: 'oSiri Parachute Failure', mb: () => LLM.mb('pilot'), can: () => LLM.cpuOk, has: () => LLM.has('pilot'), get: p => LLM.fetchOnly('pilot', p) },
-    { id: 'read', name: 'Translate’s text readers', app: 'Translate', mb: () => 25, can: () => true, has: () => TR.has, get: p => TR.prefetch(p) },
-    { id: 'smart', name: 'oSiri’s Smart brain', app: 'oPet', mb: () => LLM.mb('smart'), can: () => LLM.supported, has: () => LLM.has('smart'), get: p => LLM.fetchOnly('smart', p) },
+    llm('main', 'main', 'cpu', { ic: '🧠', name: 'the shared brain', title: 'Thinking and writing', apps: ['oSiri', 'oSiri Parachute Failure', 'oPet', 'Create your Own!', 'Talk Recap'], setup: true, get: p => LLM.fetchOnly('maker', p) }),
+    llm('quick', 'quick', 'cpu', { ic: '⚡', name: 'the Quick brain', title: 'Quick thinking', apps: ['oSiri', 'oPet'], uses: 'Optional, for oSiri and oPet: answers sooner, gets more wrong', get: p => LLM.fetchCopy('quick', p) }),
+    llm('main-gpu', 'main', 'gpu', { ic: '🎮', title: 'Thinking on the graphics chip', apps: ['oSiri', 'oPet'], uses: 'Used by oSiri and oPet when set to Fast', rare: true }),
+    llm('quick-gpu', 'quick', 'gpu', { ic: '🎮', title: 'Quick thinking on the graphics chip', apps: ['oSiri', 'oPet'], uses: 'Used by oSiri and oPet when set to Fast', rare: true }),
+    { id: 'hands', ic: '🖐', name: 'the hand finder', title: 'Seeing your hands', apps: [], uses: 'Pinching and Air Fingers, everywhere', mb: () => 8, files: url(MODEL), can: () => !!window.caches, has: () => { const v = PHONE.get('hands'); return v === undefined ? !!PHONE.get('small') : !!v; }, get: p => SENSES.keep(MODEL, p).then(() => PHONE.set('hands')), setup: true, fixed: true },
+    sense('things', 12, url(SENSES.MODELS.things), { ic: '👀', name: 'the thing finder', title: 'Spotting everyday things', apps: ['Find My Keys', 'Mac'] }),
+    sense('faces', 4, url(SENSES.MODELS.faces), { ic: '🙂', name: 'the face finder', title: 'Finding faces', apps: ['Friend Masks'] }),
+    sense('names', 158, { hf: SENSES.MODELS.names }, { ic: '🔍', name: 'the finder that knows names', title: 'Finding anything you name', apps: ['Find My Keys'] }),
+    sense('speech', 67, { hf: SENSES.MODELS.speech }, { ic: '👂', name: 'the ears', title: 'Writing down speech', apps: ['Talk Recap'] }),
+    sense('words', 27, { tess: SENSES.READ }, { ic: '📖', name: 'the text readers', title: 'Reading text in ten languages', apps: ['Translate'] }),
   ];
-  const need = () => ITEMS.filter(i => i.can() && !i.has());
+  const join = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+  for (const i of ITEMS) i.uses = i.uses || 'Used by ' + join(i.apps);
+  const need = () => ITEMS.filter(i => i.setup && i.can() && !i.has());
   const mb = list => list.reduce((n, i) => n + i.mb(), 0);
-  const size = n => n >= 950 ? `about ${(n/1024).toFixed(1)} GB` : `about ${Math.round(n/10)*10 || n} MB`;
-  const APPS = ['oSiri', 'oSiri Parachute Failure', 'oPet', 'Find My Keys', 'Talk Recap', 'Friend Masks', 'Translate'];
+  const size = n => n >= 950 ? `about ${(n/1000).toFixed(1)} GB` : `about ${Math.round(n/10)*10 || n} MB`;
   // the apps these models are for, in words ("oSiri, Talk Recap and Translate")
-  function apps(list) {
-    const has = new Set(list.map(i => i.app)); if (has.has('oSiri') || has.has('oPet')) { has.add('oSiri'); has.add('oPet'); }
-    const a = APPS.filter(x => has.has(x)); return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+  const ORDER = ['oSiri', 'oSiri Parachute Failure', 'oPet', 'Create your Own!', 'Find My Keys', 'Talk Recap', 'Friend Masks', 'Translate', 'Mac'];
+  const apps = list => { const has = new Set(list.flatMap(i => i.apps)); return join(ORDER.filter(x => has.has(x))); };
+
+  /* ---------- one at a time each, whoever asks ---------- */
+  const DL = new Map();                    // id -> { p, done }
+  function fetch(it, onP) {
+    let d = DL.get(it.id);
+    if (!d) { d = { p: 0, fns: new Set() }; DL.set(it.id, d); d.done = Promise.resolve().then(() => it.get(f => { d.p = Math.max(d.p, Math.min(1, +f || 0)); for (const g of d.fns) g(d.p); })).finally(() => DL.delete(it.id)); }
+    if (onP) d.fns.add(onP); return d.done;
   }
+  const progress = it => { const d = DL.get(it.id); return d ? d.p : null; };
+
+  /* ---------- what's really on the phone ---------- */
+  // measures every brain, and puts right any note that says a brain is here when its files are gone (Chrome clears storage when a phone runs very low)
+  async function look() {
+    const { files, ok } = await STORE.scan(), sizes = {}, place = f => f.gguf ? ok.gguf : f.tess ? ok.tess : ok.cache;
+    for (const it of ITEMS) {
+      const mine = files.filter(f => STORE.owns(f, it.files)), real = it.files.mind ? mine.filter(f => f.box !== 'ovmind') : mine; sizes[it.id] = STORE.total(mine);
+      if (!real.length && place(it.files) && !DL.has(it.id) && it.has()) { console.warn('brain gone from this phone:', it.id); forget(it); }
+      if (it.files.urls && real.length && !it.has()) { if (it.sense) SENSES.found(it.id); else PHONE.set(it.id); }       // one whole file, saved by the offline worker
+    }
+    return { sizes, files, total: STORE.total(files), old: STORE.total(files.filter(f => LLM.RETIRED.some(r => STORE.owns(f, r)))) };
+  }
+  const forget = it => { if (it.k) LLM.forget(it.k, it.c); else if (it.sense) SENSES.lost(it.id); else PHONE.set(it.id, 0); };
+  // why it can't be removed right now, in words, or ''
+  function inUse(it) {
+    if (S.running || DL.has(it.id)) return 'It’s still downloading. Remove it when that’s done.';
+    if (it.k) return LLM.busy || LLM.writer ? 'It’s thinking right now. Try again in a moment.' : '';
+    const who = { speech: TRC.E.state !== 'off' && 'Talk Recap', words: TR.G.active && 'Translate', faces: FM.G.active && 'Friend Masks', things: (FK.G.active && 'Find My Keys') || (MAC.active && 'Mac'), names: FK.G.active && 'Find My Keys' }[it.id];
+    return who ? `${who} is using it. Close ${who} first.` : '';
+  }
+  // take one off the phone. Gives back how many bytes that freed
+  async function remove(it) {
+    if (it.k) await LLM.forget(it.k, it.c); else { forget(it); SENSES.letGo(it.id); if (it.id === 'words') TR.sleep(); }
+    return STORE.drop((await STORE.scan()).files.filter(f => STORE.owns(f, it.files)));
+  }
+  // brains from before one did everything: nothing can use them any more
+  async function tidy() { return STORE.drop((await STORE.scan()).files.filter(f => LLM.RETIRED.some(r => STORE.owns(f, r)))); }
+
   const S = { running: null, p: 0, cur: null, i: 0, n: 0, fails: [] };
   // download everything that's missing. onState() is called as it goes; resolves with the names that failed
   function run(onState) {
@@ -15900,7 +15763,7 @@ const BRAINS = (() => {
       for (let i = 0; i < list.length; i++) {
         const it = list[i], w = it.mb(); S.cur = it; S.i = i + 1; if (onState) onState(S);
         let last = 0;
-        try { await it.get(f => { f = Math.max(0, Math.min(1, +f || 0)); if (f < last) return; last = f; S.p = (done + f*w)/tot; if (onState) onState(S); }); }
+        try { await fetch(it, f => { f = Math.max(0, Math.min(1, +f || 0)); if (f < last) return; last = f; S.p = (done + f*w)/tot; if (onState) onState(S); }); }
         catch (e) { console.warn('brain download:', it.id, e); S.fails.push(it); }
         done += w; S.p = done/tot; if (onState) onState(S);
       }
@@ -15909,7 +15772,8 @@ const BRAINS = (() => {
     })().finally(() => { S.running = null; });
     return S.running;
   }
-  return { ITEMS, need, mb, size, apps, run, S, keepSmall, get running() { return !!S.running; } };
+  LLM.teach = { list: () => [['siri', SIRI.fixed()], ['pilot', PILOT.fixed()], ['maker', CYO.fixed()], ['recap', TRC.fixed()]], wait: () => !!S.running || DL.size > 0 };
+  return { ITEMS, need, mb, size, apps, run, S, fetch, progress, look, inUse, remove, tidy, get running() { return !!S.running; } };
 })();
 
 /* =====================================================================
@@ -15929,9 +15793,9 @@ const USERS = (() => {
   function dlText() {
     const list = BRAINS.need();
     if (!list.length) return { title: 'AI models: already on this phone ✓', for: '', size: '', small: 'Every app will use them right away.' };
-    const all = list.length === BRAINS.ITEMS.filter(i => i.can()).length;
+    const all = list.length === BRAINS.ITEMS.filter(i => i.setup && i.can()).length;
     return { title: 'Download the AI models', size: BRAINS.size(BRAINS.mb(list)), for: ' for ' + (all ? 'every app' : BRAINS.apps(list)),
-      small: `${all ? BRAINS.apps(list) + ': ' : ''}${BRAINS.size(BRAINS.mb(list))}, once for the whole phone. They run privately on the phone and work offline. Use Wi-Fi.` };
+      small: `${all ? BRAINS.apps(list) + ': ' : ''}${BRAINS.size(BRAINS.mb(list))}, once for the whole phone. They run privately on the phone and work offline. Use Wi-Fi. Remove any of them later in Settings, Storage.` };
   }
   const pct = () => Math.round(G.prog*100);
   const curName = () => { const S = BRAINS.S; return S.cur ? `${S.cur.name} (${S.i} of ${S.n})` : ''; };
@@ -16090,6 +15954,15 @@ const USERS = (() => {
   return { boot, act, rows, bar, reload, brainNow, needAny, dlText, EMO, opened, closed, firstRun, vrender, addFromLock, get overLock() { return overLock; }, get blocking() { return V.mode === 'first' && WIN.users.open; }, get G() { return G; }, V };
 })();
 USERS.boot();
+const STO = makeStorage({ BRAINS, STORE, k, esc, bindHTML: (b, h) => bindHTML(b, h), bind: (b, t) => bind(b, t), toast: (m, t) => toast(m, t), getAll: () => USERS.brainNow() });
+// once oVision is up: throw out the old one-per-app brains (nothing can use them any more) and check that every brain is really here
+if (!INSIDE) setTimeout(async () => {
+  try {
+    const L = await BRAINS.look(); if (LLM.has('main', 'cpu') && !LLM.learnt) LLM.learnSoon();        // it was here already, or never got to finish reading
+    if (!L.old) return; const n = await BRAINS.tidy();
+    if (n) { console.info('old brains removed:', STORE.bytes(n)); toast(`Old AI brains cleared out: ${STORE.bytes(n)} freed. One brain does it all now`, 4200); }
+  } catch (e) { console.warn('brain check', e); }
+}, 9000);
 
 /* =====================================================================
    WELCOME — the first thing a new user sees, on the phone: a handwritten hello, then one easy thing per screen.
@@ -16310,7 +16183,7 @@ USBCAM.boot(); MAC.boot(); layout(); syncSettings(); WEL.boot();
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { stopDictation(); if (CAM.rec) stopRecording(); } });
 
 /* test hooks */
-window.__ov = { AIR, airRight, airWheel, CYO, KIT, MAC, USBCAM, WEL, HELLO, DESK, PILOT, FILES, UP, S, MUS, aimNow: () => computeAim(), TRC, BRAINS, PHONE, SN, FK, TR, FM, openWin, closeWin, WEB, SIRI, LLM, SND, VOICE, GES, CUBE, EGG, GS, UAPP, CC, BTD, CUBECORE, PYRACORE, LENS, UP, MUS, HW, SU, FOCUS, DRAW, BUILD, get handSrcs() { return handSrcs; }, qRot, WAR, DINO, EL, BP, TRK, ESC, RD, PET, SS, GES, DD, ST, TH, get LAP() { return LAP; }, get lapSrc() { return lapSrc; }, get stream() { return stream; }, MC, zlist, head, WIN, S, eyes, act0, pz, LK, CAM, V, NT, GL, setOrient: (a, b, g) => onOrient({ alpha: a, beta: b, gamma: g }), hands: processHands, recenter, act, showHome, showLock, lockTry: p => { LK.path = p.slice(); return submitPattern(); }, USERS,
+window.__ov = { AIR, airRight, airWheel, CYO, KIT, MAC, USBCAM, WEL, HELLO, DESK, PILOT, FILES, UP, S, MUS, aimNow: () => computeAim(), TRC, BRAINS, PHONE, STORE, SENSES, STO, SN, FK, TR, FM, openWin, closeWin, WEB, SIRI, LLM, SND, VOICE, GES, CUBE, EGG, GS, UAPP, CC, BTD, CUBECORE, PYRACORE, LENS, UP, MUS, HW, SU, FOCUS, DRAW, BUILD, get handSrcs() { return handSrcs; }, qRot, WAR, DINO, EL, BP, TRK, ESC, RD, PET, SS, GES, DD, ST, TH, get LAP() { return LAP; }, get lapSrc() { return lapSrc; }, get stream() { return stream; }, MC, zlist, head, WIN, S, eyes, act0, pz, LK, CAM, V, NT, GL, setOrient: (a, b, g) => onOrient({ alpha: a, beta: b, gamma: g }), hands: processHands, recenter, act, showHome, showLock, lockTry: p => { LK.path = p.slice(); return submitPattern(); }, USERS,
   get media() { return media; }, get notes() { return notes; }, get noteSel() { return noteSel; },
   get hover() { return hovKey; }, get aim() { return { by: aim.by, key: aim.el && aim.el.dataset.k }; }, state: () => ({ count, playing, zoom: S.zoom, env: S.env, locked: locked(), lockMode: LK.mode }) };
 }

@@ -44,7 +44,7 @@ oVision source code is published on GitHub.
              https://www.apache.org/licenses/LICENSE-2.0
 
 
-4. Qwen2.5-0.5B-Instruct (pet "smart brain" model, optional download)
+4. Qwen2.5-0.5B-Instruct (the optional "Quick" brain of oSiri and oPet)
    Author:   Alibaba Cloud (Qwen team)
    Source:   https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct
    License:  Apache License 2.0
@@ -124,8 +124,8 @@ oVision source code is published on GitHub.
    to that service.
 
 
-12. wllama 4.0.0, with llama.cpp inside it (oSiri and oPet "Smooth" brain,
-    which thinks on the phone's processor)
+12. wllama 4.0.0, with llama.cpp inside it (runs the brains of item 13 on
+    the phone's processor)
    Loaded from: cdn.jsdelivr.net (@wllama/wllama 4.0.0) the first time the
                 brain is used, then kept on the phone
    Authors:  Xuan Son Nguyen and wllama contributors; llama.cpp by
@@ -135,18 +135,23 @@ oVision source code is published on GitHub.
    License:  MIT License (same text as above, with these copyright holders)
 
 
-13. Brain model files (optional downloads, from huggingface.co)
-   Qwen2.5-0.5B-Instruct ("Quick"), by Alibaba Cloud (Qwen team),
-     Apache License 2.0 (see item 4)
-   Llama-3.2-1B-Instruct ("Smart"), by Meta, under the Llama 3.2 Community
-     License: https://www.llama.com/llama3_2/license/
-     Built with Llama.
-   The "Smooth" brain uses GGUF copies of these models made by bartowski:
+13. Brain model files (one-time downloads, from huggingface.co)
+   The shared brain: thinks for oSiri, oPet, oSiri Parachute Failure, Create
+     your Own! and Talk Recap
+   Qwen2.5-Coder-1.5B-Instruct, by Alibaba Cloud (the Qwen team), under the
+     Apache License 2.0, as the GGUF copy
+     bartowski/Qwen2.5.1-Coder-1.5B-Instruct-GGUF from huggingface.co, run by
+     wllama (see item 12)
+     Source:   https://huggingface.co/Qwen/Qwen2.5-Coder-1.5B-Instruct
+     License:  https://huggingface.co/Qwen/Qwen2.5-Coder-1.5B-Instruct/blob/main/LICENSE
+   Quick (optional): Qwen2.5-0.5B-Instruct, by Alibaba Cloud (Qwen team),
+     Apache License 2.0 (see item 4), as the GGUF copy
      https://huggingface.co/bartowski/Qwen2.5-0.5B-Instruct-GGUF
-     https://huggingface.co/bartowski/Llama-3.2-1B-Instruct-GGUF
+   When oSiri is set to Fast, WebLLM runs copies of the same two models on
+     the graphics chip
 
 
-14. Find My Keys deep finder (optional one-time download)
+14. The finder that knows names: Find My Keys (one-time download)
    Transformers.js 3.8.1, by Hugging Face, Apache License 2.0
      Loaded from: cdn.jsdelivr.net (@huggingface/transformers 3.8.1)
      Source:   https://github.com/huggingface/transformers.js
@@ -159,30 +164,9 @@ oVision source code is published on GitHub.
              https://www.apache.org/licenses/LICENSE-2.0
 
 
-15. Talk Recap ears and writer (optional one-time downloads)
+15. The ears: Talk Recap (one-time download)
    Moonshine Base speech recognition, by Useful Sensors, MIT License, as the
      ONNX copy onnx-community/moonshine-base-ONNX from huggingface.co, run by
      Transformers.js 3.8.1 (see item 14)
      Source:   https://github.com/usefulsensors/moonshine
-   LFM2.5-350M, by Liquid AI, under the LFM Open License v1.0 ("lfm1.0"),
-     as the GGUF copy LiquidAI/LFM2.5-350M-GGUF from huggingface.co, run by
-     wllama (see item 12)
-     Source:   https://huggingface.co/LiquidAI/LFM2.5-350M
-     License:  https://huggingface.co/LiquidAI/LFM2.5-350M/blob/main/LICENSE
 
-
-16. oSiri Parachute Failure brain (optional one-time download)
-   Qwen3-0.6B, by Alibaba Cloud (the Qwen team), under the Apache License 2.0,
-     as the GGUF copy unsloth/Qwen3-0.6B-GGUF from huggingface.co, run by
-     wllama (see item 12)
-     Source:   https://huggingface.co/Qwen/Qwen3-0.6B
-     License:  https://huggingface.co/Qwen/Qwen3-0.6B/blob/main/LICENSE
-
-
-17. Create your Own! brain (optional one-time download)
-   Qwen2.5-Coder-1.5B-Instruct, by Alibaba Cloud (the Qwen team), under the
-     Apache License 2.0, as the GGUF copy
-     bartowski/Qwen2.5.1-Coder-1.5B-Instruct-GGUF from huggingface.co, run by
-     wllama (see item 12)
-     Source:   https://huggingface.co/Qwen/Qwen2.5-Coder-1.5B-Instruct
-     License:  https://huggingface.co/Qwen/Qwen2.5-Coder-1.5B-Instruct/blob/main/LICENSE

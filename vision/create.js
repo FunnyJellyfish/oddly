@@ -1,7 +1,7 @@
 /* =====================================================================
    CREATE YOUR OWN! — say what app you want, and Qwen writes it here on the phone.
 
-   Qwen (a small coding model, see LLM.EXTRA.maker) writes one little web page, copying the pattern of the closest
+   Qwen (a small coding model, the one brain every app shares: see LLM) writes one little web page, copying the pattern of the closest
    finished example (create-kit.js). Before the app can reach Home it's opened once out of sight, in the same sealed
    frame every added app runs in, and every button is pinched. An error, a button that does nothing, a blank or frozen
    page: Qwen is told what went wrong and writes it again. If it still doesn't work, nothing is added, and the
@@ -78,7 +78,7 @@ export function makeCreate(o) {
   /* ---------- making: write, check, and write again with what went wrong ---------- */
   const TRIES = 3;
   let write = (msgs, opt, onText, onProg) => LLM.borrow(BRAIN, msgs, opt, onText, onProg);
-  const OPT = n => ({ max_tokens: 1000, temperature: [.2, .5, .7][n] ?? .7, top_p: .95, seed: Math.floor(Math.random()*1e6), grammar: KIT.GRAMMAR, chat_template_kwargs: { enable_thinking: false } });
+  const OPT = n => ({ fixed: 1, max_tokens: 1000, temperature: [.2, .5, .7][n] ?? .7, top_p: .95, seed: Math.floor(Math.random()*1e6), grammar: KIT.GRAMMAR, chat_template_kwargs: { enable_thinking: false } });
   // idea: what they asked for. from: an app being changed ({ a, what }). say(stage) hears how it's going
   async function make(idea, { from = null, say = () => {}, alive = () => true, quit = () => LLM.stop() } = {}) {
     // a change needs no example: the app itself is the pattern (and there's only room for so much)
@@ -204,7 +204,7 @@ export function makeCreate(o) {
   }
   // Qwen holds about a gigabyte of the phone's memory: let it go once nobody needs it
   function idle() { clearTimeout(G.restT); G.restT = setTimeout(() => { if (!working()) LLM.rest(BRAIN); }, 60000); }
-  function stop() { if (!working()) return; G.run++; try { if (LLM.slot === BRAIN) LLM.stop(); } catch {} go(G.from || G.idea ? 'say' : 'home'); }
+  function stop() { if (!working()) return; G.run++; try { if (LLM.writer === BRAIN) LLM.stop(); } catch {} go(G.from || G.idea ? 'say' : 'home'); }
 
   function act(v) {
     const [a, b] = [v.split(':')[0], v.slice(v.indexOf(':') + 1)];
@@ -238,5 +238,5 @@ export function makeCreate(o) {
     const t = m[1].replace(/^an? (?:new )?app\b ?(?:that |which |for |about |to |called )?/i, x => /for |about /.test(x) ? 'an app ' + x.trim().split(' ').pop() + ' ' : '').replace(/[.!?]+$/, '').trim();
     if (working()) return 'Qwen is still writing the last one'; o.openWin('create'); G.from = null; if (t.length > 2) { G.idea = t; go('say'); } return 'Create your Own!';
   }
-  return { check, make, html, act, opened, closed, voice, draw, G, freeName, BRAIN, get working() { return working(); }, set write(f) { write = f; G.fake = true; } };
+  return { check, make, html, act, opened, closed, voice, draw, G, freeName, BRAIN, fixed: () => [{ role: 'system', content: KIT.SYSTEM }], get working() { return working(); }, set write(f) { write = f; G.fake = true; } };
 }
