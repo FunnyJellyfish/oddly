@@ -1,4 +1,4 @@
-/* oVision UnPro face finding worker (Friend Masks).
+/* oVision UnPro face finding worker (senses.js: Friend Masks, and any app that looks for faces).
    Runs MediaPipe Face Landmarker (Apache-2.0) off the main thread, so the headset view keeps drawing
    while the face model works.
    In:  { type: 'init', mpUrl, wasm, model }   { type: 'frame', bmp, t }

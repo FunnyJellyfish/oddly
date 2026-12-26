@@ -109,7 +109,7 @@ export function makeMac(o) {
     const gone = e => { console.warn('mac finder', e); w.terminate(); if (D.w === w) { D.w = null; D.ready = false; D.busy = false; D.bad = performance.now() + 30000; } };
     w.onerror = e => { e.preventDefault && e.preventDefault(); gone(e.message); };
     w.onmessage = ({ data: m }) => { if (m.type === 'ready') { D.ready = true; w.postMessage({ type: 'query', coco: P && P.kind === 'desktop' ? ['tv', 'laptop'] : ['laptop', 'tv'] }); } else if (m.type === 'fail') gone(m.error); else if (m.type === 'dets' && D.ask && D.ask.id === m.id) { const a = D.ask; D.ask = null; D.busy = false; seen(m.dets || [], a); } };
-    w.postMessage({ type: 'init', kind: 'quick', mpUrl: MP_URL, wasm: MP_WASM, model: o.FK.QUICK_MODEL });
+    w.postMessage({ type: 'init', kind: 'quick', mpUrl: MP_URL, wasm: MP_WASM, model: o.SENSES.MODELS.things });
   }
   function rest() { if (D.w) D.w.terminate(); D.w = null; D.ready = false; D.busy = false; D.ask = null; }
   async function scan() {

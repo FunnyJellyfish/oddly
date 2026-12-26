@@ -1,4 +1,4 @@
-/* oVision UnPro thing finder worker (Find My Keys).
+/* oVision UnPro thing finder worker (senses.js: Find My Keys, and any app that looks for things).
    Two finders, each loaded only when it's needed, both off the main thread so the headset view keeps drawing:
    - quick: MediaPipe Object Detector (Apache-2.0) with EfficientDet-Lite2, about 12 MB. Knows 80 everyday things
      (remote, cup, bottle, book, backpack, cat …) and runs several times a second.
@@ -8,9 +8,10 @@
         { type: 'init', kind: 'deep', tfUrl, model, warm }   warm: false skips the first practice look (a download only)
         { type: 'query', coco }        what the quick finder looks for (one of its 80 names, or a list of them)
         { type: 'query', prompts }     what the deep finder looks for ("a photo of keys", …)
-        { type: 'frame', kind, bmp, id, t }   id: the frame's number, sent back with its answer
+        { type: 'frame', kind, bmp, id, t, want }   id: the frame's number, sent back with its answer. want: a list of names to
+                                                    look for in this picture only, whatever the last query was
    Out: { type: 'ready', kind, delegate }   { type: 'fail', kind, error }   { type: 'progress', kind, p, mb, got }
-        { type: 'dets', kind, id, t, ms, dets }   dets: [x0, y0, x1, y1, score] each, 0..1 across the picture sent */
+        { type: 'dets', kind, id, t, ms, dets }   dets: [x0, y0, x1, y1, score, name] each, 0..1 across the picture sent */
 
 // MediaPipe loads its wasm glue with importScripts, which module workers don't have,
 // so load it with a plain synchronous request instead (allowed in workers). Same as hand-worker.js.
@@ -40,6 +41,9 @@ function nms(list, max = 8, over = .45) {
 // no box covering most of the picture: that's a guess about the whole room, not a thing
 const sane = d => d[2] - d[0] > .008 && d[3] - d[1] > .008 && (d[2] - d[0])*(d[3] - d[1]) < .6;
 
+// several names asked for at once: boxes of different things may overlap (a cup on a book)
+const each = list => [...new Set(list.map(d => d[5]))].flatMap(n => nms(list.filter(d => d[5] === n)));
+
 /* ---------- quick finder ---------- */
 async function initQuick(m) {
   const V = await import(m.mpUrl), files = await V.FilesetResolver.forVisionTasks(m.wasm);
@@ -49,16 +53,16 @@ async function initQuick(m) {
   try { Q.det = await V.ObjectDetector.createFromOptions(files, opts('CPU')); Q.delegate = 'CPU'; }
   catch (e) { console.warn('find worker: CPU delegate failed, using GPU', e); Q.det = await V.ObjectDetector.createFromOptions(files, opts('GPU')); Q.delegate = 'GPU'; }
 }
-async function runQuick(bmp) {
-  if (!Q.det || !Q.coco) return [];
-  const names = [].concat(Q.coco);
-  if (Q.applied !== Q.coco) { await Q.det.setOptions({ categoryAllowlist: names }); Q.applied = Q.coco; }
+async function runQuick(bmp, want) {
+  const ask = want || Q.coco; if (!Q.det || !ask) return [];
+  const names = [].concat(ask);
+  if (Q.applied !== ask) { await Q.det.setOptions({ categoryAllowlist: names }); Q.applied = ask; }
   const W = bmp.width, H = bmp.height, r = Q.det.detect(bmp), out = [];
   for (const d of (r && r.detections) || []) {
     const c = (d.categories || []).find(x => names.includes(x.categoryName)); if (!c) continue;
-    const b = d.boundingBox; out.push([b.originX/W, b.originY/H, (b.originX + b.width)/W, (b.originY + b.height)/H, c.score]);
+    const b = d.boundingBox; out.push([b.originX/W, b.originY/H, (b.originX + b.width)/W, (b.originY + b.height)/H, c.score, c.categoryName]);
   }
-  return nms(out.filter(sane));
+  return want ? each(out.filter(sane)) : nms(out.filter(sane));
 }
 
 /* ---------- deep finder ---------- */
@@ -92,14 +96,15 @@ async function initDeep(m) {
   D.det = await T.pipeline('zero-shot-object-detection', m.model, { device: 'wasm', dtype: 'q8', progress_callback }); D.delegate = 'CPU';
 }
 let cv = null;
-async function runDeep(bmp) {
-  if (!D.det || !D.prompts || !D.prompts.length) return [];
+async function runDeep(bmp, want) {
+  const prompts = want ? want.map(n => 'a photo of ' + n) : D.prompts; if (!D.det || !prompts || !prompts.length) return [];
   const W = bmp.width, H = bmp.height;
   if (!cv || cv.width !== W || cv.height !== H) cv = new OffscreenCanvas(W, H);
   const x = cv.getContext('2d', { willReadFrequently: true }); x.drawImage(bmp, 0, 0);
   const img = new D.RawImage(x.getImageData(0, 0, W, H).data, W, H, 4).rgb();
-  const r = await D.det(img, D.prompts, { threshold: .06, percentage: true });
-  return nms((r || []).map(o => [o.box.xmin, o.box.ymin, o.box.xmax, o.box.ymax, o.score]).filter(sane));
+  const r = await D.det(img, prompts, { threshold: .06, percentage: true });
+  const all = (r || []).map(o => [o.box.xmin, o.box.ymin, o.box.xmax, o.box.ymax, o.score, want ? want[prompts.indexOf(o.label)] : o.label]).filter(sane);
+  return want ? each(all) : nms(all);
 }
 
 /* ---------- messages ---------- */
@@ -113,7 +118,7 @@ onmessage = async ({ data: m }) => {
   if (m.type === 'query') { if ('coco' in m) Q.coco = m.coco; if ('prompts' in m) D.prompts = m.prompts; return; }
   if (m.type !== 'frame') return;
   const t0 = performance.now(); let dets = [];
-  try { dets = m.kind === 'quick' ? await runQuick(m.bmp) : await runDeep(m.bmp); } catch (e) { console.warn('find worker', e); }
+  try { dets = m.kind === 'quick' ? await runQuick(m.bmp, m.want) : await runDeep(m.bmp, m.want); } catch (e) { console.warn('find worker', e); }
   m.bmp.close && m.bmp.close();
   postMessage({ type: 'dets', kind: m.kind, id: m.id, t: m.t, ms: performance.now() - t0, dets });
 };

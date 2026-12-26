@@ -1,4 +1,4 @@
-/* oVision UnPro Talk Recap ears (speech to text), off the main thread so the headset view keeps drawing.
+/* oVision UnPro ears (speech to text; senses.js: Talk Recap, and any app that listens), off the main thread so the headset view keeps drawing.
    Model: Moonshine Base (MIT, Useful Sensors), the ONNX copy at onnx-community/moonshine-base-ONNX, run by
    Transformers.js (Apache-2.0) on the phone's processor (WASM, 8-bit). About 63 MB, downloaded once.
    It never uses the graphics chip: the headset view, the camera and hand tracking need it every frame.
