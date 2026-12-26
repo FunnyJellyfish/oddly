@@ -3067,11 +3067,15 @@ const LLM = (() => {
   // the shared brain has just been downloaded: wake it once and let it read every app's instructions. That's a minute or
   // two of quiet reading in the background, only ever once, and every app answers sooner from its first question on
   // It waits for any other downloads, so the phone never does two big things at once
+  const LEARN = 1;                         // one higher when any app's instructions change, so phones read them again
   let teach = { list: () => [], wait: () => false };       // set further down, once the apps are there. list(): [[who, their fixed messages], ...]
   const learnSoon = () => setTimeout(() => teach.wait() ? learnSoon() : learn(), 4000);
   async function learn() {
     if (!P.have['cpu:main'] || loading || writer || (engine && engine !== CPU)) return;
-    try { await load('maker'); for (const [who, fixed] of teach.list()) { if (writer || loaded !== 'main') return; await prime(who, fixed); } } catch (e) { console.warn('brain: reading ahead', e); }
+    try {
+      await load('maker'); const list = teach.list(); for (const [who, fixed] of list) { if (writer || loaded !== 'main') return; await prime(who, fixed); }
+      if (list.every(([who]) => read.has(who))) { P.learnt = LEARN; store(); }
+    } catch (e) { console.warn('brain: reading ahead', e); }
   }
   // new-user setup: download a brain without loading it (the processor brain can; the graphics-chip brain is loaded once to download it)
   async function fetchOnly(key, onProg) {
@@ -3115,9 +3119,9 @@ const LLM = (() => {
   async function forget(k, c) {
     if (loading) await loading.catch(() => {});
     if (loaded === k && loadedChip === c) await locked(async () => { if (c === 'cpu') await dropCpu(); else await dropGpu(); });
-    delete P.have[(c === 'cpu' ? 'cpu:' : '') + k]; store();
+    delete P.have[(c === 'cpu' ? 'cpu:' : '') + k]; if (k === 'main' && c === 'cpu') delete P.learnt; store();
   }
-  return { MODELS, ROLES, RETIRED, load, chat, stream, borrow, prime, learn, set teach(t) { teach = t; }, fetchOnly, fetchCopy, stop, rest, files, forget, supported: cpuOk || gpuOk, gpuOk, cpuOk,
+  return { MODELS, ROLES, RETIRED, load, chat, stream, borrow, prime, learn, learnSoon, get learnt() { return P.learnt === LEARN; }, set teach(t) { teach = t; }, fetchOnly, fetchCopy, stop, rest, files, forget, supported: cpuOk || gpuOk, gpuOk, cpuOk,
     // what oSiri and oPet see: their own pick, in the place they think. The shared brain busy somewhere else reads as "nothing loaded"
     get loaded() { return loaded === pickOk(P.pick) && loadedChip === chip() ? loaded : null; }, get loadingKey() { return loadingKey === pickOk(P.pick) ? loadingKey : null; },
     get writer() { return writer; }, get busy() { return !!loading; }, get pick() { return pickOk(P.pick); }, set pick(k) { k = pickOk(k); if (k !== P.pick) P.auto = false; P.pick = k; store(); },
@@ -15954,7 +15958,8 @@ const STO = makeStorage({ BRAINS, STORE, k, esc, bindHTML: (b, h) => bindHTML(b,
 // once oVision is up: throw out the old one-per-app brains (nothing can use them any more) and check that every brain is really here
 if (!INSIDE) setTimeout(async () => {
   try {
-    const L = await BRAINS.look(); if (!L.old) return; const n = await BRAINS.tidy();
+    const L = await BRAINS.look(); if (LLM.has('main', 'cpu') && !LLM.learnt) LLM.learnSoon();        // it was here already, or never got to finish reading
+    if (!L.old) return; const n = await BRAINS.tidy();
     if (n) { console.info('old brains removed:', STORE.bytes(n)); toast(`Old AI brains cleared out: ${STORE.bytes(n)} freed. One brain does it all now`, 4200); }
   } catch (e) { console.warn('brain check', e); }
 }, 9000);
