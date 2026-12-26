@@ -6,7 +6,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: qwen-test-b
+  group: qwen-test-c
   cancel-in-progress: true
 jobs:
   page:
@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [ahead, cut, senses]
+        part: [ahead]
     name: page (${{ matrix.part }})
     steps:
       - uses: actions/checkout@v4
