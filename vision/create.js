@@ -238,5 +238,5 @@ export function makeCreate(o) {
     const t = m[1].replace(/^an? (?:new )?app\b ?(?:that |which |for |about |to |called )?/i, x => /for |about /.test(x) ? 'an app ' + x.trim().split(' ').pop() + ' ' : '').replace(/[.!?]+$/, '').trim();
     if (working()) return 'Qwen is still writing the last one'; o.openWin('create'); G.from = null; if (t.length > 2) { G.idea = t; go('say'); } return 'Create your Own!';
   }
-  return { check, make, html, act, opened, closed, voice, draw, G, freeName, BRAIN, get working() { return working(); }, set write(f) { write = f; G.fake = true; } };
+  return { check, make, html, act, opened, closed, voice, draw, G, freeName, BRAIN, fixed: () => [{ role: 'system', content: KIT.SYSTEM }], get working() { return working(); }, set write(f) { write = f; G.fake = true; } };
 }

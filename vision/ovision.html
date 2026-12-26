@@ -2897,7 +2897,7 @@ const LLM = (() => {
       const before = (await sizes()).map(d => d ? d.byteLength : 0);
       await w.createChatCompletion({ messages: fixed, max_tokens: 1, temperature: 0, cache_prompt: true, abortSignal }); if (abortSignal.aborted) { read.delete(who); return; }
       const after = await sizes(), n = after.findIndex((d, i) => d && d.byteLength !== before[i]); if (n >= 0) await MIND.put(who, text, after[n]);
-    } catch (e) { console.warn('brain: could not keep what it read', who, e); }          // it only saves time: the question works without it
+    } catch (e) { if (abortSignal.aborted) { read.delete(who); return; } console.warn('brain: could not keep what it read', who, e); }          // it only saves time: the question works without it
   }
   // give the graphics chip back before the processor brain takes over (and the other way round)
   async function dropGpu() {
@@ -2999,9 +2999,9 @@ const LLM = (() => {
   };
   const locked = fn => { const r = busy.then(fn, fn).catch(lost); busy = r.catch(() => {}); return r; };
   const need = () => { if (!engine || !loaded) throw new Error('not loaded'); return engine; };
-  let writer = null, last = null, nodT = 0, busyNow = false;
+  let writer = null, last = null, nodT = 0;
   // nobody has asked it anything for five minutes: give its memory back (about 1 GB). It wakes up by itself when it's needed
-  function nod() { clearTimeout(nodT); nodT = setTimeout(() => { if (engine === CPU && !writer && !busyNow && !loading) locked(async () => { if (engine === CPU) await dropCpu(); }); else nod(); }, 3e5); }
+  function nod() { clearTimeout(nodT); nodT = setTimeout(() => { if (engine === CPU && !writer && !ahead && !loading) locked(async () => { if (engine === CPU) await dropCpu(); }); else nod(); }, 3e5); }
   async function write(messages, o, onText, who) {
     writer = last = who; nod();
     try { return await write1(messages, o, onText, who); } finally { writer = null; nod(); }
@@ -3044,18 +3044,34 @@ const LLM = (() => {
   }
   // oSiri and oPet can be set to another brain or chip than the other apps use, and the brain may be napping: get theirs ready first
   const mine = async () => { if (engine ? loaded !== pickOk(P.pick) || loadedChip !== chip() : P.have[haveKey(P.pick)]) await load(P.pick); };
-  const chat = async (messages, o = {}) => { await mine(); return locked(() => write(messages, o, null, 'pet')); };
-  const stream = async (messages, o, onText) => { await mine(); return locked(() => write(messages, o, onText, 'siri')); };
+  const chat = async (messages, o = {}) => { cutIn('pet'); await mine(); return locked(() => write(messages, o, null, 'pet')); };
+  const stream = async (messages, o, onText) => { cutIn('siri'); await mine(); return locked(() => write(messages, o, onText, 'siri')); };
   // the other apps (see ROLES): the shared brain on the processor
   async function borrow(who, messages, o, onText, onProg) {
+    cutIn(who);
     for (let tries = 0; ; tries++) {
       await load(who, onProg);
       try { return await locked(() => { if (loaded !== keyOk(who) || loadedChip !== chipFor(who)) throw new Error('moved'); return write(messages, o, onText, who); }); }
       catch (e) { if (e.message !== 'moved' || tries > 1) throw e; }   // oSiri took the slot back in between: load it again
     }
   }
-  // read an app's instructions while you're still thinking about what to say, so your first question doesn't wait for them
-  const prime = (who, fixed) => loaded === 'main' && engine === CPU && !read.has(who) && !busyNow ? locked(async () => { if (loaded === 'main' && engine === CPU) { const ac = new AbortController(); cpuStop = ac; busyNow = true; try { await recall(who, fixed, ac.signal); } finally { busyNow = false; if (cpuStop === ac) cpuStop = null; } } }).catch(() => {}) : null;
+  // read an app's instructions before you ask it anything, so your first question doesn't wait for them. A real question from
+  // another app cuts in: what was read so far isn't lost
+  let ahead = null;
+  const prime = (who, fixed) => loaded === 'main' && engine === CPU && !read.has(who) && !ahead ? locked(async () => {
+    if (loaded !== 'main' || engine !== CPU || writer) return; const ac = new AbortController(); ahead = { who, ac }; cpuStop = ac;
+    try { await recall(who, fixed, ac.signal); } finally { ahead = null; if (cpuStop === ac) cpuStop = null; nod(); }
+  }).catch(() => {}) : null;
+  const cutIn = who => { if (ahead && ahead.who !== who) ahead.ac.abort(); };
+  // the shared brain has just been downloaded: wake it once and let it read every app's instructions. That's a minute or
+  // two of quiet reading in the background, only ever once, and every app answers sooner from its first question on
+  // It waits for any other downloads, so the phone never does two big things at once
+  let teach = { list: () => [], wait: () => false };       // set further down, once the apps are there. list(): [[who, their fixed messages], ...]
+  const learnSoon = () => setTimeout(() => teach.wait() ? learnSoon() : learn(), 4000);
+  async function learn() {
+    if (!P.have['cpu:main'] || loading || writer || (engine && engine !== CPU)) return;
+    try { await load('maker'); for (const [who, fixed] of teach.list()) { if (writer || loaded !== 'main') return; await prime(who, fixed); } } catch (e) { console.warn('brain: reading ahead', e); }
+  }
   // new-user setup: download a brain without loading it (the processor brain can; the graphics-chip brain is loaded once to download it)
   async function fetchOnly(key, onProg) {
     const where = chipFor(key);
@@ -3081,7 +3097,7 @@ const LLM = (() => {
     for (const file of g.files) {
       try {
         await mm.getModelOrDownload({ url: urlOf(g, file) }, { progressCallback: ({ loaded: a, total: b }) => { if (onProg) onProg(b ? Math.min(1, a/b) : 0); } });
-        got(key, 'cpu'); return;
+        got(key, 'cpu'); if (key === 'main') learnSoon(); return;
       } catch (e) { last = e; console.warn('brain download:', file, e); }
     }
     throw last || new Error('download failed');
@@ -3100,7 +3116,7 @@ const LLM = (() => {
     if (loaded === k && loadedChip === c) await locked(async () => { if (c === 'cpu') await dropCpu(); else await dropGpu(); });
     delete P.have[(c === 'cpu' ? 'cpu:' : '') + k]; store();
   }
-  return { MODELS, ROLES, RETIRED, load, chat, stream, borrow, prime, fetchOnly, fetchCopy, stop, rest, files, forget, supported: cpuOk || gpuOk, gpuOk, cpuOk,
+  return { MODELS, ROLES, RETIRED, load, chat, stream, borrow, prime, learn, set teach(t) { teach = t; }, fetchOnly, fetchCopy, stop, rest, files, forget, supported: cpuOk || gpuOk, gpuOk, cpuOk,
     // what oSiri and oPet see: their own pick, in the place they think. The shared brain busy somewhere else reads as "nothing loaded"
     get loaded() { return loaded === pickOk(P.pick) && loadedChip === chip() ? loaded : null; }, get loadingKey() { return loadingKey === pickOk(P.pick) ? loadingKey : null; },
     get writer() { return writer; }, get busy() { return !!loading; }, get pick() { return pickOk(P.pick); }, set pick(k) { k = pickOk(k); if (k !== P.pick) P.auto = false; P.pick = k; store(); },
@@ -3347,7 +3363,7 @@ const SIRI = (() => {
   function summon(rest) { if (!WIN.siri.open) openWin('siri'); else focusWin(WIN.siri); if (rest && rest.trim()) ask(rest); else setTimeout(listen, 250); }
   // after you've been talking to oSiri, things you say that aren't commands go to it
   const wants = () => WIN.siri.open && zlist.filter(w => w.open && w.id !== 'home' && w.id !== 'lock' && w.id !== 'vorb').pop() === WIN.siri && !G.mic;
-  return { act, opened, closed, kbHTML, ask, summon, wants, G, render, setOrb };
+  return { act, opened, closed, kbHTML, ask, summon, wants, G, fixed: () => [{ role: 'system', content: prompt() }], render, setOrb };
 })();
 
 /* ---------- the voice orb: while voice commands are on, a little orb floats low on your left.
@@ -9779,7 +9795,7 @@ const TRC = (() => {
     } else if (G.phase !== 'writing') { if (G.phase !== 'done') G.phase = 'menu'; }
   }
   const html = () => `<div class="win trw rcw"><div class="trbody" data-b="rcbody"></div></div>${WCTL('recap')}`;
-  return { html, act, opened, closed, frame, voice, G, E,
+  return { html, act, opened, closed, frame, voice, G, E, fixed: () => [{ role: 'system', content: SYS }, ...SHOW],
     get live() { return G.phase === 'live' && !G.paused; },
     _t: { parseTodos, guess, parts, gotLine, transcript, writeTodos, status, body, clean, MIC } };
 })();
@@ -12036,7 +12052,7 @@ const PILOT = (() => {
     if (G.ears && !busy() && !G.heard && t - G.earT > 25000) ears(false);
   }
   const html = () => `<div class="win dpilotw"><div data-b="dpilot"></div>${DESK.kbHTML('pilot', 'pkb', 'Do it')}</div>`, spotHTML = () => '<div class="win dspotw"><span data-b="dspot"></span></div>';
-  const api = { html, spotHTML, LOGO, NAME, BG, CHAR, open, act: act_, ask: ask1, said, go, stop, yours, voice, tick, draw, saw: a => { G.sawAct = a; }, G, plain, lead, rule, find, items, describe, lineToStep, grammar, messages, box, hint, warm, getBrain, fake: false, set think(f) { think = f; api.fake = true; }, get busy() { return busy(); }, winOf, fly, perch, get on() { return G.on; } };
+  const api = { html, spotHTML, LOGO, NAME, BG, CHAR, open, act: act_, ask: ask1, said, go, stop, yours, voice, tick, draw, saw: a => { G.sawAct = a; }, G, plain, lead, rule, find, items, describe, lineToStep, grammar, messages, fixed: () => messages('').slice(0, -1), box, hint, warm, getBrain, fake: false, set think(f) { think = f; api.fake = true; }, get busy() { return busy(); }, winOf, fly, perch, get on() { return G.on; } };
   return api;
 })();
 
@@ -15751,6 +15767,7 @@ const BRAINS = (() => {
     })().finally(() => { S.running = null; });
     return S.running;
   }
+  LLM.teach = { list: () => [['siri', SIRI.fixed()], ['pilot', PILOT.fixed()], ['maker', CYO.fixed()], ['recap', TRC.fixed()]], wait: () => !!S.running || DL.size > 0 };
   return { ITEMS, need, mb, size, apps, run, S, fetch, progress, look, inUse, remove, tidy, get running() { return !!S.running; } };
 })();
 
