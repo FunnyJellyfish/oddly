@@ -2,7 +2,7 @@
 import http from 'http'; import fs from 'fs'; import path from 'path'; import puppeteer from 'puppeteer-core';
 const ROOT = process.cwd(), T = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.webmanifest': 'application/json', '.jpg': 'image/jpeg', '.webp': 'image/webp' }, part = process.argv[2];
 const s = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(new URL(q.url, 'http://x').pathname)); if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': T[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); }); await new Promise(r => s.listen(8099, r));
-const b = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', headless: true, protocolTimeout: 1.5e6, args: ['--no-sandbox', '--disable-gpu', '--disable-features=ServiceWorker', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', '--autoplay-policy=no-user-gesture-required', ...(fs.existsSync('/tmp/talk.wav') ? ['--use-file-for-fake-audio-capture=/tmp/talk.wav%noloop'] : [])] });
+const b = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', headless: true, protocolTimeout: 1.5e6, args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--disable-features=ServiceWorker', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', '--autoplay-policy=no-user-gesture-required', ...(fs.existsSync('/tmp/talk.wav') ? ['--use-file-for-fake-audio-capture=/tmp/talk.wav%noloop'] : [])] });
 const t0 = Date.now(), say = (...a) => console.log('OUT ' + ((Date.now() - t0)/1000).toFixed(0) + 's', ...a.map(x => typeof x === 'string' ? x : JSON.stringify(x))); let pg;
 async function open() { if (pg) await pg.close(); pg = await b.newPage(); pg.on('console', m => { const t = m.text(); if (/brain|storage|ears|finder|reader|memory|senses/i.test(t) && !/Failed to load/.test(t)) say('PAGE', t.slice(0, 260)); }); pg.on('pageerror', e => say('PAGEERR', e.message));
   await pg.goto('http://localhost:8099/vision/ovision.html', { waitUntil: 'domcontentloaded' }); await pg.waitForFunction('window.__ov', { timeout: 60000 }); }
@@ -14,7 +14,12 @@ const pilot = q => pg.evaluate(async q => { const P = __ov.PILOT; const t = perf
 const recap = () => pg.evaluate(async () => { const t = performance.now(), r = await __ov.TRC._t.writeTodos('Your library books are overdue.\nOh no. I will return them after school.\nAnd please empty the dishwasher when you get home.'); return { ms: Math.round(performance.now() - t), r }; });
 const hand = async () => { await pg.evaluate(() => document.querySelector('#goHand').click()); await new Promise(r => setTimeout(r, 2500)); };
 if (part !== 'senses') { await pg.evaluate(() => __ov.LLM.fetchOnly('maker', () => {})); say('downloaded'); }
-if (part === 'siri') {
+if (part === 'ahead') {
+  const kept = async () => (await scan()).files.filter(f => /ovmind/.test(f)); const t = Date.now(); while ((await kept()).length < 4 && Date.now() - t < 240000) await new Promise(r => setTimeout(r, 2000)); say('read ahead in s', Math.round((Date.now() - t)/1000), await kept());
+  await hand(); await lim('oSiri, first question', ask('What is the capital of Australia?')); await lim('parachute 1', pilot('I can not find my wallet anywhere')); await lim('recap', recap()); await lim('parachute 2', pilot('show me videos about volcanoes')); await lim('oSiri again', ask('What is 12 times 7?'));
+} else if (part === 'cut') {
+  await hand(); await new Promise(r => setTimeout(r, 9000)); say('loaded', await pg.evaluate(() => [__ov.LLM.onCpu, __ov.LLM.writer])); await lim('parachute, asked while it reads', pilot('I can not find my wallet anywhere')); await lim('oSiri', ask('Who wrote Romeo and Juliet?')); await lim('recap', recap()); say('kept', (await scan()).files);
+} else if (part === 'siri') {
   await lim('first question ever', ask('What is the capital of Australia?')); await lim('second', ask('Why is the sky blue?'));
   await open(); say('--- opened again'); await lim('first question after a restart', ask('Who wrote Romeo and Juliet?')); await lim('second', ask('What do bees make?'));
   await open(); say('--- opened again, oSiri window open for a while first'); await pg.evaluate(() => __ov.openWin('siri')); await new Promise(r => setTimeout(r, 15000)); await lim('first question', ask('How many legs does a spider have?'));
