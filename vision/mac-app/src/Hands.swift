@@ -73,7 +73,8 @@ final class Hands {
                 mouse(.mouseMoved, p, 0); usleep(14000)
                 mouse(b == 1 ? .rightMouseDown : .leftMouseDown, p, b); held = (p, b)
             case "move":
-                guard let p = point(m), let h = held else { return }
+                guard let p = point(m) else { return }
+                guard let h = held else { mouse(.mouseMoved, p, 0); return }      // nothing held: the headset's arrow is just passing over
                 mouse(h.1 == 1 ? .rightMouseDragged : .leftMouseDragged, p, h.1); held = (p, h.1)
             case "up":
                 guard let h = held else { return }
