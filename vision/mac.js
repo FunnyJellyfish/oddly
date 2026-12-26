@@ -9,6 +9,7 @@
      quick pinch            click where you were looking (twice: double click)
      pinch and move a hand  scroll
      pinch, hold, look      drag; let go to drop
+   With the Air Fingers arrow it's a plain mouse: move, click, drag, two fingers to scroll or right click.
    ===================================================================== */
 export function makeMac(o) {
   const { $, $$, k, esc, WCTL, clamp, D2R, eyes, qRot, qConj, qMul, qAxis, dirOf, bind, bindHTML, onFlag, cls, toast, VOICE, MP_URL, MP_WASM, INSIDE } = o;
@@ -208,7 +209,7 @@ export function makeMac(o) {
 
   /* ---------- pinches ---------- */
   let H = null;                                     // the pinch being held on the screen
-  const finger = src => src.id === 'touch' || src.id === 'mouse';
+  const finger = src => src.id === 'touch' || src.id === 'mouse' || src.air;
   function press(src, pt) {
     if (G.line !== 'live' || !G.got || G.locked) return false; const p = spot(pt); if (!p) return false;
     H = { src, p, sx: src.x, sy: src.y, lx: src.x, ly: src.y, t: performance.now(), mode: 'wait', right: G.right, last: p };
@@ -218,6 +219,7 @@ export function makeMac(o) {
   }
   function move(src) {
     if (!H || H.src !== src) return; const dx = src.x - H.sx, dy = src.y - H.sy;
+    if (src.air && H.mode === 'wait' && Math.hypot(dx, dy) > 7) { H.mode = 'drag'; say({ t: 'down', x: r4(H.p[0]), y: r4(H.p[1]), b: H.right ? 1 : 0 }); mark(H.p, 'drag'); H.sent = 0; }      // the arrow drags like a mouse; two fingers scroll
     if (H.mode === 'wait' && Math.hypot(dx, dy) > (src.id === 'touch' ? 9 : 16)) { H.mode = 'scroll'; H.lx = src.x; H.ly = src.y; }
     if (H.mode === 'scroll') { const g = src.id === 'touch' ? 1.6 : 3.2, sx = (src.x - H.lx)*g, sy = (src.y - H.ly)*g; if (Math.abs(sx) + Math.abs(sy) >= 1) { H.lx = src.x; H.ly = src.y; const s = H.sum || (H.sum = [0, 0]); s[0] += sx; s[1] += sy; } }
   }
@@ -229,6 +231,13 @@ export function makeMac(o) {
   }
   function release() { if (H && H.mode === 'drag') say({ t: 'up', x: r4(H.last[0]), y: r4(H.last[1]), b: H.right ? 1 : 0 }); H = null; mark(null); }
   function flushScroll(h, end) { const s = h.sum; if (s && (s[0] || s[1])) { say({ t: 'scroll', x: r4(h.p[0]), y: r4(h.p[1]), dx: Math.round(s[0]), dy: Math.round(s[1]) }); h.sum = [0, 0]; } }
+  /* ---------- the arrow at your fingertip (air.js) ---------- */
+  const W2 = { x: 0, y: 0, dx: 0, dy: 0, t: 0, p: null }, ready = () => G.line === 'live' && G.got && !G.locked;
+  function wheel(pt, dx, dy) { const p = ready() && spot(pt); if (!p) return false; W2.p = p; W2.dx -= dx*1.4; W2.dy -= dy*1.4; const now = performance.now(); if (now - W2.t > 15 && Math.abs(W2.dx) + Math.abs(W2.dy) >= 1) { W2.t = now; say({ t: 'scroll', x: r4(p[0]), y: r4(p[1]), dx: Math.round(W2.dx), dy: Math.round(W2.dy) }); W2.dx = W2.dy = 0; } return true; }
+  function rightAt(pt) { const p = ready() && spot(pt); if (!p) return false; say({ t: 'click', x: r4(p[0]), y: r4(p[1]), b: 1 }); mark(p, 'r'); setTimeout(() => { if (!H) mark(null); }, 260); return true; }
+  // while the arrow is up, the Mac's own pointer goes with it, so things that wait for a pointer (tips, the Dock) work
+  function hover(a, now) { if (!a || a.by !== 'point' || !a.src || !a.src.air || H || now - (W2.h || 0) < 33) return; const p = spot(a.pt); if (!p || Math.hypot(p[0] - W2.x, p[1] - W2.y) < .0008) return; W2.h = now; W2.x = p[0]; W2.y = p[1]; say({ t: 'move', x: r4(p[0]), y: r4(p[1]) }); }
+
   function mark(p, kind = '') { for (const el of win().els || []) { const m = $('[data-macmark]', el); if (!p) { m.className = 'macmark'; continue; } m.style.left = p[2]*100 + '%'; m.style.top = p[3]*100 + '%'; m.className = 'macmark on ' + kind; } }
   function ripple(p) { mark(p, 'tap'); setTimeout(() => { if (!H) mark(null); }, 260); }
 
@@ -242,6 +251,7 @@ export function makeMac(o) {
     const pw = pop(); pw.open = !!D.show && !o.WIN.home.open; if (D.show) { const g = D.goal; if (g) { const e = Math.min(1, dt*6); pw.yaw += Math.atan2(Math.sin(g.yaw - pw.yaw), Math.cos(g.yaw - pw.yaw))*e; pw.pitch += (g.pitch - pw.pitch)*e; } if (D.m && (D.m.miss > 5 || now - D.m.t > 45000)) { D.m = null; hidePop(); } }
     if (!w.open || w.min) { if (H) release(); return; }
     if (G.line === 'live' && G.got) {
+      if (!G.locked) hover(o.aim(), now);
       const a = H && finger(H.src) ? [H.src.x, H.src.y] : o.aim() && o.aim().pt, p = a && spot(a, !!H);
       if (H && H.mode === 'wait' && (H.still = (H.still || 0) + dt*1000) > HOLD) { H.mode = 'drag'; say({ t: 'down', x: r4(H.p[0]), y: r4(H.p[1]), b: H.right ? 1 : 0 }); mark(H.p, 'drag'); H.sent = 0; }
       if (H && H.mode === 'drag' && p && now - (H.sent || 0) > 15 && Math.hypot(p[0] - H.last[0], p[1] - H.last[1]) > .0006) { H.sent = now; H.last = p; say({ t: 'move', x: r4(p[0]), y: r4(p[1]) }); mark(p, 'drag'); }
@@ -311,5 +321,5 @@ export function makeMac(o) {
     });
     if (P && !G.offer) setTimeout(dial, 1500);
   }
-  return { boot, html, popHTML, frame, down: press, move, up: lift, cancel: release, act, voice, opened, closed, forget, spot, G, D, get P() { return P; }, get live() { return G.line === 'live' && G.got; }, _t: { seen, showPop, zoom, typed, key, readCode, pair, okHost } };
+  return { boot, html, popHTML, frame, down: press, move, up: lift, cancel: release, wheel, right: rightAt, act, voice, opened, closed, forget, spot, G, D, get P() { return P; }, get live() { return G.line === 'live' && G.got; }, _t: { seen, showPop, zoom, typed, key, readCode, pair, okHost } };
 }
