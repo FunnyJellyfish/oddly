@@ -1133,7 +1133,7 @@ a.suagain{display:inline-flex;align-items:center;padding:0 6px;text-decoration:n
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="lensF" x="0" y="0" width="100%" height="100%" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feImage id="lensMap" x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="m"/><feDisplacementMap id="lensDisp" in="SourceGraphic" in2="m" scale="0" xChannelSelector="R" yChannelSelector="G" result="d"/><feImage id="lensMask" x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="k"/><feComposite in="d" in2="k" operator="in"/></filter></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="roomlight" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="table" tableValues="0 1"/><feFuncG type="table" tableValues="0 1"/><feFuncB type="table" tableValues="0 1"/></feComponentTransfer></filter><filter id="lensF" x="0" y="0" width="100%" height="100%" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feImage id="lensMap" x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="m"/><feDisplacementMap id="lensDisp" in="SourceGraphic" in2="m" scale="0" xChannelSelector="R" yChannelSelector="G" result="d"/><feImage id="lensMask" x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="k"/><feComposite in="d" in2="k" operator="in"/></filter></svg>
 
 <div id="setup"><div class="card">
   <svg class="logo" viewBox="0 0 1024 1024" data-logo></svg>
@@ -1296,7 +1296,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 
 /* ================= settings ================= */
 const DEF = { mode: 'stereo', ipd: 400, eyeSize: 1, eyeY: 0, depth: 60, camFov: 100, zoom: 1, camId: '', usbOff: false, mirror: null,
-  pinchOn: 0.4, pinchFold: false, homeUp: false, smooth: 0.5, skeleton: true, handCursor: false, air: true, airReach: 1, airSeen: false, frosted: false, stats: false, env: 'reality', timer: 0, lapId: '', lapFlip: false, track: false, camRoll: 0, camDX: 0, camDY: 0, lens: 0, lensGrid: false, camDelay: -1, camLever: .1, handPredict: true, syncCam: false, headSensor: 'classic', fovAuto: true, fovFor: '', spatial: true, voice: false, desk: true, deskSize: 1 };
+  pinchOn: 0.4, pinchFold: false, homeUp: false, smooth: 0.5, skeleton: true, handCursor: false, air: true, airReach: 1, airSeen: false, frosted: false, stats: false, env: 'reality', timer: 0, lapId: '', lapFlip: false, track: false, camRoll: 0, camDX: 0, camDY: 0, lens: 0, lensGrid: false, camDelay: -1, camLever: .1, handPredict: true, syncCam: false, headSensor: 'classic', fovAuto: true, fovFor: '', spatial: true, voice: false, desk: true, deskSize: 1, lightAuto: true, light: 0 };
 const S = { ...DEF };
 try { Object.assign(S, JSON.parse(localStorage.getItem('ovision') || '{}')); } catch {}
 // your head aims and a pinch only clicks: aiming with the hand circle made too many accidental presses (switched once for everyone)
@@ -1589,6 +1589,64 @@ function fit() {
 }
 addEventListener('resize', () => setTimeout(layout, 80));
 
+/* ================= room light =================
+   The headset's USB camera takes 120 pictures a second at the size used here, so each one gets at most 1/120 s of light,
+   which is the likely reason an ordinary room comes out dim. This brightens the picture where it's drawn, on the graphics chip, so it adds no
+   delay and no blur. A few times a second it looks at a tiny copy of the camera picture and picks one curve for the whole
+   view: dark and middle tones go up, white stays white, and a room that's already bright is left alone.
+   With m the brightest of a pixel's three colours, squared: colour × √(slope / (1 + shoulder·m)). */
+const LIGHT = (() => {
+  const AIM = .2, MOST = 14, W = 48, H = 27;                 // how bright the middle of the room should be (linear), and the most it may multiply light by: more only shows noise
+  const G = { slope: 1, shoulder: 0, black: 0, rev: 0 }, want = { e: 0, g: 0, b: 0 }, now = { e: 0, g: 0, b: 0 };   // e, g: logs of the two parts of the slope
+  const step = (a, b, x) => { x = clamp((x - a)/(b - a), 0, 1); return x*x*(3 - 2*x); };
+  let seen = false, last = 0, at = -1e9;
+  /** px: the tiny picture, RGBA */
+  function look(px) {
+    const n = px.length/4, bars = new Uint32Array(256); for (let i = 0; i < n; i++) bars[Math.max(px[i*4], px[i*4 + 1], px[i*4 + 2])]++;
+    const share = q => { let s = 0; for (let v = 0; v < 256; v++) if ((s += bars[v]) >= q*n) return v/255; return 1; };
+    const b = Math.min(.035, share(.01)*.6), top = Math.max(.02, (share(.98) - b)/(1 - b)), f = v => { v = Math.max(0, v/255 - b)/(1 - b); return v*v; };
+    let all = 0, dim = 0, wt = 0;                            // the middle of the picture, and the middle of it without lamps and windows
+    for (let i = 0; i < n; i++) { const r = f(px[i*4]), g = f(px[i*4 + 1]), l = f(px[i*4 + 2]), y = Math.log(Math.max(2e-4, .21*r + .72*g + .07*l)), k = 1 - step(.5, .85, Math.max(r, g, l)); all += y; dim += y*k; wt += k; }
+    const mid = Math.exp(all/n + (wt ? dim/wt - all/n : 0)*.7*wt/n), need = Math.max(1, AIM/mid);
+    const e = clamp(.85/(top*top), 1, need), x = e*mid, g = Math.max(1, AIM*(1 - x)/(x*(1 - AIM)));
+    want.e = Math.log(Math.min(e, MOST)); want.g = Math.log(Math.min(g, MOST/Math.min(e, MOST))); want.b = b;
+    if (!seen) { seen = true; Object.assign(now, want); }
+  }
+  function tick(t) {
+    const k = 1 - Math.exp(-Math.min(500, Math.max(0, t - last))/450); last = t;     // slowly enough that turning your head never makes the room flicker
+    for (const i in now) now[i] += (want[i] - now[i])*k;
+    const on = S.lightAuto, e = on ? Math.exp(now.e) : 1, g = (on ? Math.exp(now.g) : 1)*2**S.light;
+    G.slope = e*g; G.shoulder = (g - 1)*e; G.black = on ? now.b*clamp(Math.log2(Math.max(1, G.slope)), 0, 1) : 0;
+    if (Math.abs(G.slope/(G.seenSlope || 1) - 1) > .03) { G.seenSlope = G.slope; G.rev++; }
+    return G;
+  }
+  const due = (t, ms = 200) => S.lightAuto && t - at > ms && (at = t, true);
+  /** the curve for the hand model, which misses hands in a dim picture. Your own Camera brightness setting is about your eyes, so it's left out. */
+  function forHands() { if (!S.lightAuto || !seen) return null; const e = Math.exp(now.e), g = Math.exp(now.g); return e*g < 1.5 ? null : [e*g, (g - 1)*e, now.b]; }
+  /** what a pixel is multiplied by, for each brightness 0-255 */
+  function table() { const o = new Float32Array(256); for (let v = 0; v < 256; v++) { const m = Math.max(0, v/255 - G.black)/(1 - G.black); o[v] = Math.sqrt(G.slope/(1 + G.shoulder*m*m)); } return o; }
+  /** the same for a photo, so it looks the way the room did */
+  function paint(x, w, h) {
+    if (Math.abs(G.slope - 1) < .02 && G.black < .002) return; const d = x.getImageData(0, 0, w, h), p = d.data, T = table(), b = G.black*255, s = 1/(1 - G.black);
+    for (let i = 0; i < p.length; i += 4) { const k = T[Math.max(p[i], p[i + 1], p[i + 2])]*s; p[i] = (p[i] - b)*k; p[i + 1] = (p[i + 1] - b)*k; p[i + 2] = (p[i + 2] - b)*k; }
+    x.putImageData(d, 0, 0);
+  }
+  /** and for the small live pictures inside windows */
+  let made = -1; const fn = () => $$('#roomlight feFuncR,#roomlight feFuncG,#roomlight feFuncB');
+  function filter() {
+    if (Math.abs(G.slope - 1) < .02 && G.black < .002) return 'none';
+    if (made !== G.rev) { made = G.rev; const T = table(), v = Array.from({ length: 33 }, (_, i) => { const m = Math.max(0, i/32 - G.black)/(1 - G.black); return Math.min(1, m*T[Math.round(i/32*255)]).toFixed(3); }).join(' '); fn().forEach(f => f.setAttribute('tableValues', v)); }
+    return 'url(#roomlight)';
+  }
+  /** without WebGL the browser draws the camera itself */
+  let small = null;
+  function plain(v, t) {
+    if (due(t) && v.readyState >= 2 && v.videoWidth) { small = small || Object.assign(document.createElement('canvas'), { width: W, height: H }).getContext('2d', { willReadFrequently: true }); try { small.drawImage(v, 0, 0, W, H); look(small.getImageData(0, 0, W, H).data); } catch {} }
+    tick(t); const f = filter(); for (const e of eyes) if (e.video.style.filter !== f) e.video.style.filter = f;
+  }
+  return { G, W, H, look, tick, due, forHands, paint, filter, plain, want, forget() { seen = false; at = -1e9; } };
+})();
+
 /* ================= Liquid Glass renderer (WebGL2) =================
    The camera (or environment) is drawn on the GPU behind the windows. Each window's glass samples a
    mip-mapped copy of that background through a rounded-rectangle lens: content bends near the edges,
@@ -1606,11 +1664,16 @@ const GL = (() => {
   const BG_VS = `#version 300 es
   in vec2 aPos; out vec2 vUv; void main(){ vUv = aPos*0.5+0.5; gl_Position = vec4(aPos,0.0,1.0); }`;
   const BG_FS = `#version 300 es
-  precision mediump float; in vec2 vUv; uniform sampler2D uTex; uniform vec2 uScale, uShift; uniform float uMirror, uHas, uRoll, uAspect; out vec4 o;
+  precision mediump float; in vec2 vUv; uniform sampler2D uTex; uniform vec2 uScale, uShift; uniform float uMirror, uHas, uRoll, uAspect; uniform highp vec3 uLight; uniform vec2 uDot; out vec4 o;
+  vec3 lit(vec3 c){ c = max(c - uLight.z, 0.0)/(1.0 - uLight.z); highp float m = max(c.r, max(c.g, c.b)); return c*sqrt(uLight.x/(1.0 + uLight.y*m*m)); }   // see LIGHT
+  // a picture brightened a lot shows its grain: take colour from the pixels around it, and smooth the faintest speckle, but keep every real edge
+  vec3 calm(vec2 t, vec3 c){ float k = smoothstep(2.5, 7.0, uLight.x); if (k <= 0.0) return c;
+    vec3 n = 0.25*(texture(uTex, t + uDot).rgb + texture(uTex, t - uDot).rgb + texture(uTex, t + vec2(uDot.x, -uDot.y)).rgb + texture(uTex, t + vec2(-uDot.x, uDot.y)).rgb);
+    float d = dot(c - n, vec3(0.3, 0.59, 0.11)); return mix(c, n + d*mix(0.35, 1.0, smoothstep(0.01, 0.045, abs(d))), k); }
   void main(){ vec2 q = vUv - 0.5 - vec2(uShift.x, -uShift.y); q.x *= uAspect; float c = cos(uRoll), s = sin(uRoll); q = vec2(c*q.x - s*q.y, s*q.x + c*q.y); q.x /= uAspect;   // camera alignment: shift, then roll
     vec2 t = 0.5 + q*uScale; if (uMirror > 0.5) t.x = 1.0 - t.x;
     vec3 base = mix(vec3(0.05,0.055,0.08), vec3(0.11,0.12,0.17), vUv.y);
-    o = (uHas > 0.5 && t.x >= 0.0 && t.x <= 1.0 && t.y >= 0.0 && t.y <= 1.0) ? vec4(texture(uTex, t).rgb, 1.0) : vec4(base, 1.0); }`;
+    o = (uHas > 0.5 && t.x >= 0.0 && t.x <= 1.0 && t.y >= 0.0 && t.y <= 1.0) ? vec4(lit(calm(t, texture(uTex, t).rgb)), 1.0) : vec4(base, 1.0); }`;
   const GLASS_VS = `#version 300 es
   in vec2 aLocal; uniform mat4 uMVP; out vec2 vLocal;
   void main(){ vLocal = aLocal; gl_Position = uMVP * vec4(aLocal.x, -aLocal.y, 0.0, 1.0); }`;
@@ -1666,20 +1729,39 @@ const GL = (() => {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
     gl.bindFramebuffer(gl.FRAMEBUFFER, f.fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, f.tex, 0);
   }
-  function drawBg(tex, has, scale, mirror, align, aspect) {
+  function drawBg(tex, has, scale, mirror, align, aspect, light) {
     gl.useProgram(BG.p); gl.bindBuffer(gl.ARRAY_BUFFER, quad);
     const loc = gl.getAttribLocation(BG.p, 'aPos'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1i(BG.u.uTex, 0);
     gl.uniform2f(BG.u.uScale, scale[0], scale[1]); gl.uniform1f(BG.u.uMirror, mirror ? 1 : 0); gl.uniform1f(BG.u.uHas, has ? 1 : 0);
     const A = align ? [S.camRoll*D2R, S.camDX, S.camDY] : [0, 0, 0]; gl.uniform1f(BG.u.uRoll, A[0]); gl.uniform2f(BG.u.uShift, A[1], A[2]); gl.uniform1f(BG.u.uAspect, aspect || 1);
+    gl.uniform3f(BG.u.uLight, light ? light.slope : 1, light ? light.shoulder : 0, light ? light.black : 0); gl.uniform2f(BG.u.uDot, 1.5/(E0.video.videoWidth || 1280), 1.5/(E0.video.videoHeight || 720));
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
+  // a tiny copy of the camera picture for LIGHT, fetched a frame or two later so drawing never waits for it
+  const tiny = { tex: null, fbo: null, buf: null, sync: null, px: new Uint8Array(LIGHT.W*LIGHT.H*4) };
+  function measure(go) {
+    if (tiny.sync) {
+      const s = gl.clientWaitSync(tiny.sync, 0, 0); if (s === gl.TIMEOUT_EXPIRED) return; gl.deleteSync(tiny.sync); tiny.sync = null; if (s === gl.WAIT_FAILED) return;
+      gl.bindBuffer(gl.PIXEL_PACK_BUFFER, tiny.buf); gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, tiny.px); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null); LIGHT.look(tiny.px); return;
+    }
+    if (!go) return;
+    if (!tiny.tex) {
+      tiny.tex = mkTex(); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, LIGHT.W, LIGHT.H, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); tiny.fbo = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, tiny.fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tiny.tex, 0);
+      tiny.buf = gl.createBuffer(); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, tiny.buf); gl.bufferData(gl.PIXEL_PACK_BUFFER, tiny.px.length, gl.STREAM_READ);
+    }
+    gl.disable(gl.SCISSOR_TEST); gl.disable(gl.BLEND); gl.bindFramebuffer(gl.FRAMEBUFFER, tiny.fbo); gl.viewport(0, 0, LIGHT.W, LIGHT.H); drawBg(vidTex, true, [1, 1], false, false, 1);
+    gl.bindBuffer(gl.PIXEL_PACK_BUFFER, tiny.buf); gl.readPixels(0, 0, LIGHT.W, LIGHT.H, gl.RGBA, gl.UNSIGNED_BYTE, 0); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
+    tiny.sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush();
   }
   let vidOK = false;
   function frame(qi, wins) {
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
     const v = E0.video, reality = S.env === 'reality';
     vidOK = false;
-    if (reality && !MC.active && v.readyState >= 2 && v.videoWidth) { gl.bindTexture(gl.TEXTURE_2D, vidTex); try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, v); vidOK = true; } catch {} }
+    const t = performance.now(), show = reality && !MC.active, peek = !show && LIGHT.due(t, 600);     // your hands are still being watched when the room itself isn't shown
+    let got = false; if ((show || peek) && v.readyState >= 2 && v.videoWidth) { gl.bindTexture(gl.TEXTURE_2D, vidTex); try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, v); got = true; vidOK = show; } catch {} }
+    measure(got && (peek || LIGHT.due(t))); LIGHT.tick(t);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.disable(gl.SCISSOR_TEST);
     gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
     for (const e of eyes) {
@@ -1693,7 +1775,7 @@ const GL = (() => {
       // 1. the sharp background on screen: the game world, or camera / environment
       const vx = Math.round(e.x*dpr), vy = Math.round((H - e.y - e.h)*dpr), vw = Math.round(e.w*dpr), vh = Math.round(e.h*dpr);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(vx, vy, vw, vh); gl.enable(gl.SCISSOR_TEST); gl.scissor(vx, vy, vw, vh); gl.disable(gl.BLEND);
-      if (MC.active) MC.drawEye(e, vx, vy, vw, vh); else drawBg(tex, has, scale, mirror, reality, e.w/e.h);
+      if (MC.active) MC.drawEye(e, vx, vy, vw, vh); else drawBg(tex, has, scale, mirror, reality, e.w/e.h, reality && LIGHT.G);
       // 2. copy it into the eye's small framebuffer and build mipmaps (the glass blurs by sampling a smaller level)
       const f = fb[e.i]; ensureFB(f, e.w*0.75, e.h*0.75);
       gl.disable(gl.SCISSOR_TEST);
@@ -12450,7 +12532,7 @@ const WIN = {
     ${slider('ipd', 260, 560, 'Lens spacing')}${slider('lens', 0, .6, 'Lens correction')}${slider('eyeSize', 0.6, 1, 'View size')}${slider('eyeY', -80, 80, 'Vertical offset')}${slider('depth', 0, 120, '3D depth')}
     ${toggle('frosted', 'Frosted glass')}
     <div class="sect lbl">CAMERA</div>
-    ${actRow('cam', 'Camera', '…')}${toggle('track', 'Room tracking (experimental)')}<div class="sub trks" data-b="trkstat"></div>${toggle('fovAuto', 'Match field of view to the camera')}${slider('camFov', 40, 130, 'Field of view')}${slider('zoom', 1, 4, 'Zoom')}${toggle('mirror', 'Mirror camera')}
+    ${actRow('cam', 'Camera', '…')}${toggle('track', 'Room tracking (experimental)')}<div class="sub trks" data-b="trkstat"></div>${toggle('fovAuto', 'Match field of view to the camera')}${slider('camFov', 40, 130, 'Field of view')}${slider('zoom', 1, 4, 'Zoom')}${toggle('mirror', 'Mirror camera')}${toggle('lightAuto', 'Brighten dark rooms')}${slider('light', -2, 2, 'Camera brightness')}<div class="sub" style="padding:2px 4px 8px">Or say "brighter" or "darker". If everything looks dim, windows too, turn off Adaptive brightness on your phone: it can’t see the room from inside the headset.</div>
     <div class="sect lbl">HANDS</div>
     ${actRow('lapcam', 'Lap camera', 'Off')}${toggle('lapFlip', 'Flip lap camera')}${toggle('air', 'Air Fingers: point for a mouse arrow')}${slider('airReach', 1, 2, 'Arrow reach')}${actRow('open:air', 'Learn Air Fingers', 'Open')}${toggle('handCursor', 'Aim with hand circle (not head)')}${slider('pinchOn', 0.15, 0.6, 'Pinch sensitivity')}${slider('smooth', 0, 0.9, 'Smoothing')}${toggle('skeleton', 'Show hand skeleton')}
     <div class="sect lbl">SOUND & VOICE</div>
@@ -12463,7 +12545,7 @@ const WIN = {
     ${toggle('stats', 'Show stats')}${actRow('rerunsetup', 'Run setup again', 'Start')}${actRow('recenter2', 'Recenter', 'Now')}${actRow('reset', 'Reset display settings', 'Reset')}
     <div style="height:20px"></div></div></div></div>${WCTL('settings')}` },
   about: { html: () => `<div class="win about"><div class="top"><svg viewBox="0 0 1024 1024">${LOGO_STATIC}</svg>
-    <div><h2>oVision UnPro 3.7</h2><div class="sub">Spatial interface for phone headsets, by Oddly, Inc.</div></div></div>
+    <div><h2>oVision UnPro 3.8</h2><div class="sub">Spatial interface for phone headsets, by Oddly, Inc.</div></div></div>
     <div class="spec"><div><span>Camera</span><span data-b="ab:cam">–</span></div><div><span>Video</span><span data-b="ab:res">–</span></div><div><span>Lap camera</span><span data-b="ab:lap">–</span></div><div><span>Room tracking</span><span data-b="ab:trk">–</span></div>
     <div><span>Hand tracking</span><span data-b="ab:hands">–</span></div><div><span>Glass renderer</span><span data-b="ab:gl">–</span></div>
     <div><span>Library</span><span data-b="ab:lib">–</span></div><div><span>Storage used</span><span data-b="ab:store">–</span></div>
@@ -12898,7 +12980,7 @@ function setCamMode(m) { if (CAM.rec) return; CAM.mode = m; onFlag('cm-photo', m
 function grabFrame(maxW) {
   const v = E0.video, vw = v.videoWidth, vh = v.videoHeight; if (!vw) return null;
   const sc = maxW ? Math.min(1, maxW / vw) : 1, c = document.createElement('canvas'); c.width = Math.round(vw*sc); c.height = Math.round(vh*sc);
-  const x = c.getContext('2d'); if (S.mirror) { x.translate(c.width, 0); x.scale(-1, 1); } x.drawImage(v, 0, 0, c.width, c.height); return c;
+  const x = c.getContext('2d'); if (S.mirror) { x.translate(c.width, 0); x.scale(-1, 1); } x.drawImage(v, 0, 0, c.width, c.height); LIGHT.paint(x, c.width, c.height); return c;
 }
 const toBlob = (c, type = 'image/jpeg', q = .92) => new Promise(r => c.toBlob(r, type, q));
 async function thumbOf(c) { const t = document.createElement('canvas'), s = 320 / Math.max(c.width, c.height); t.width = Math.round(c.width*s); t.height = Math.round(c.height*s); t.getContext('2d').drawImage(c, 0, 0, t.width, t.height); return t.toDataURL('image/jpeg', .8); }
@@ -12950,7 +13032,7 @@ function drawViewfinders() {
   const v = E0.video; if (!v.videoWidth) return;
   for (const c of $$('[data-vf]')) {
     const x = c.getContext('2d'), sc = Math.max(c.width/v.videoWidth, c.height/v.videoHeight), w = v.videoWidth*sc, h = v.videoHeight*sc;
-    x.save(); if (S.mirror) { x.translate(c.width, 0); x.scale(-1, 1); } x.drawImage(v, (c.width - w)/2, (c.height - h)/2, w, h); x.restore();
+    x.save(); x.filter = LIGHT.filter(); if (S.mirror) { x.translate(c.width, 0); x.scale(-1, 1); } x.drawImage(v, (c.width - w)/2, (c.height - h)/2, w, h); x.restore();
   }
   if (CAM.rec) { const s = Math.floor((performance.now() - CAM.recStart)/1000); bind('rectime', Math.floor(s/60) + ':' + String(s % 60).padStart(2, '0')); }
 }
@@ -13168,6 +13250,8 @@ const VOICE = (() => {
     if (/^what time is it$|^(whats )?the time$/.test(t)) return ok(new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }));
     if (/^(stop listening|voice off|turn off voice( commands)?)$/.test(t)) { setOn(false); return true; }
     if (/^(help|what can i say|commands)$/.test(t)) { toast(HELP, 5000); return true; }
+    { const l = t.match(/^(?:make |turn )?(?:it |the (?:room|camera|picture|view) |everything )?(?:a (?:bit|little) )?(brighter|lighter|darker|dimmer)$/);
+      if (l) { const up = /br|li/.test(l[1]); S.light = clamp(Math.round((S.light + (up ? .5 : -.5))*2)/2, -2, 2); save(); syncSettings(); return ok(Math.abs(S.light) === 2 ? (up ? 'As bright as it goes' : 'As dark as it goes') : up ? 'Brighter' : 'Darker'); } }
     // users
     if (window.OVU && !OVU.fresh) {
       if (/^who am i$|^which user( is this| am i)?$/.test(t)) { const me = OVU.cur; return ok(me ? `You’re ${me.emoji} ${me.name}` : 'No user yet'); }
@@ -13232,8 +13316,8 @@ function syncSettings() {
   $$('[data-tog]').forEach(t => t.classList.toggle('on', !!S[t.dataset.tog]));
   $$('[data-slider]').forEach(s => { const key = s.dataset.slider, lo = +s.dataset.min, hi = +s.dataset.max; s.firstElementChild.style.width = ((S[key] - lo)/(hi - lo)*100) + '%'; });
   const fmt = { ipd: v => Math.round(v) + ' px', eyeSize: v => Math.round(v*100) + '%', eyeY: v => Math.round(v) + ' px', depth: v => Math.round(v) + ' mm', camFov: v => Math.round(v) + '°', zoom: v => v.toFixed(1) + '×', airReach: v => v.toFixed(1) + '×' };
-  Object.assign(fmt, { camLever: v => Math.round(v*100) + ' cm', camDelay: v => S.camDelay < 0 ? `Auto (${Math.round(ORI.camDelay())} ms)` : Math.round(v) + ' ms', deskSize: v => Math.round(v*100) + '%', lens: v => v < .005 ? 'Off' : Math.round(v/.6*100) + '%', camRoll: v => v.toFixed(1) + '°', camDX: v => Math.round(v*100) + '%', camDY: v => Math.round(v*100) + '%' });
-  for (const key of ['ipd', 'eyeSize', 'eyeY', 'depth', 'camFov', 'zoom', 'airReach', 'pinchOn', 'smooth', 'lens', 'camRoll', 'camDX', 'camDY', 'camDelay', 'camLever', 'deskSize']) bind('v:' + key, fmt[key] ? fmt[key](S[key]) : S[key].toFixed(2));
+  Object.assign(fmt, { camLever: v => Math.round(v*100) + ' cm', camDelay: v => S.camDelay < 0 ? `Auto (${Math.round(ORI.camDelay())} ms)` : Math.round(v) + ' ms', deskSize: v => Math.round(v*100) + '%', light: v => Math.abs(v) < .05 ? 'Normal' : (v > 0 ? '+' : '−') + Math.abs(v).toFixed(1), lens: v => v < .005 ? 'Off' : Math.round(v/.6*100) + '%', camRoll: v => v.toFixed(1) + '°', camDX: v => Math.round(v*100) + '%', camDY: v => Math.round(v*100) + '%' });
+  for (const key of ['ipd', 'eyeSize', 'eyeY', 'depth', 'camFov', 'zoom', 'airReach', 'pinchOn', 'smooth', 'lens', 'camRoll', 'camDX', 'camDY', 'camDelay', 'camLever', 'deskSize', 'light']) bind('v:' + key, fmt[key] ? fmt[key](S[key]) : S[key].toFixed(2));
   if (typeof LENS !== 'undefined') LENS.update();
   bind('mode', S.mode === 'stereo' ? 'Headset (two views)' : 'Handheld (one view)');
   bind('zoomv', S.zoom.toFixed(1) + '×'); bind('timerv', S.timer ? `Timer ${S.timer}s` : 'Timer off');
@@ -13945,7 +14029,7 @@ function handFrame(v, slot) {
   const w = 480, h = Math.round(w * (v.videoHeight || 720) / (v.videoWidth || 1280));
   let c = HANDIN[slot]; if (!c) { c = HANDIN[slot] = document.createElement('canvas'); c.cx = c.getContext('2d'); }
   if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
-  c.cx.drawImage(v, 0, 0, w, h); return c;
+  c.cx.filter = !handW && slot === 'main' && LIGHT.forHands() ? LIGHT.filter() : 'none'; c.cx.drawImage(v, 0, 0, w, h); return c;
 }
 let lastTT = 0;
 function track() {
@@ -13997,7 +14081,7 @@ function sendHands(slot, v, t) {
   const w = 480, h = Math.round(w * (v.videoHeight || 720) / (v.videoWidth || 1280));
   const grab = SENDDIRECT ? createImageBitmap(v, { resizeWidth: w, resizeHeight: h, resizeQuality: 'medium' }).catch(() => { SENDDIRECT = false; return createImageBitmap(handFrame(v, slot)); })
                           : createImageBitmap(handFrame(v, slot));
-  grab.then(bmp => handW.postMessage({ type: 'frame', slot, bmp, t }, [bmp])).catch(e => { console.warn(e); handBusy[slot] = false; });
+  grab.then(bmp => handW.postMessage({ type: 'frame', slot, bmp, t, light: slot === 'main' ? LIGHT.forHands() : null }, [bmp])).catch(e => { console.warn(e); handBusy[slot] = false; });
 }
 function onHands(m) {
   handBusy[m.slot] = false;
@@ -14132,7 +14216,7 @@ async function openCam(deviceId) {
   if (deviceId && deviceId === S.lapId) { closeLap(); S.lapId = ''; save(); }
   const base = { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 60 } };
   stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: deviceId ? { ...base, deviceId: { exact: deviceId } } : { ...base, facingMode: { ideal: 'environment' } } });
-  E0.video.srcObject = stream; E0.video.play().catch(() => {}); ORI.watchCamera(E0.video);
+  E0.video.srcObject = stream; E0.video.play().catch(() => {}); ORI.watchCamera(E0.video); LIGHT.forget();
   // hand the hand model each camera picture the moment it arrives, not at the next screen redraw
   if (E0.video.requestVideoFrameCallback && !E0.video.__handCb) { E0.video.__handCb = true; const cb = () => { try { track(); } catch {} E0.video.requestVideoFrameCallback(cb); }; E0.video.requestVideoFrameCallback(cb); }
   if (!GL.ok) { eyes[1].video.srcObject = stream; eyes[1].video.play().catch(() => {}); }
@@ -15597,7 +15681,8 @@ function loop() {
     SN.drawEye(e, qi);                                     // sticky notes pinned around the room
   }
   if (GL.ok) GL.frame(qi, glassWins);
-  else for (const e of eyes) if (e.on && S.env !== 'reality') { /* 2D fallback shows env canvas */ e.env.style.display = 'block'; } else e.env.style.display = 'none';
+  else LIGHT.plain(E0.video, nowT);
+  if (!GL.ok) for (const e of eyes) if (e.on && S.env !== 'reality') { /* 2D fallback shows env canvas */ e.env.style.display = 'block'; } else e.env.style.display = 'none';
   drawHands(); drawViewfinders(); syncVideos();
   musicTick(); fill('prog', prog*100); SU.frame();
   if (WIN.cal.open) { const h = hands[0]; fill('pinch', h ? clamp((1 - h.ratio/1.2)*100, 0, 100) : 0);
@@ -15614,7 +15699,7 @@ function loop() {
     if (WIN.about.open && !(fN % 2)) updateAbout();
     if (WIN.settings.open) bind('trkstat', TRK.status());
     if (LK.until > Date.now() && LK.mode === 'locked') bind('lockmsg', `Too many tries. Wait ${Math.ceil((LK.until - Date.now())/1000)} seconds`);
-    if (S.stats) bind('stats', `${fps.toFixed(0)} fps · hands ${landmarker ? trackFps.toFixed(0) + ' fps ' + trackMs.toFixed(0) + ' ms' + (handW ? ' (delay ' + hLat.toFixed(0) + ' ms)' : '') + ' ' + handDelegate + (handW ? ' worker' : '') : handsFailed ? 'off' : 'loading'} · head ${ORI.kind} · cam delay ${Math.round(ORI.camDelay())} ms${S.camDelay >= 0 ? ' (set)' : ORI.CAM.estN ? ' (measured)' : ORI.CAM.auto ? ' (camera)' : ' (guess)'}\n` +
+    if (S.stats) bind('stats', `${fps.toFixed(0)} fps · hands ${landmarker ? trackFps.toFixed(0) + ' fps ' + trackMs.toFixed(0) + ' ms' + (handW ? ' (delay ' + hLat.toFixed(0) + ' ms)' : '') + ' ' + handDelegate + (handW ? ' worker' : '') : handsFailed ? 'off' : 'loading'} · head ${ORI.kind} · cam delay ${Math.round(ORI.camDelay())} ms${S.camDelay >= 0 ? ' (set)' : ORI.CAM.estN ? ' (measured)' : ORI.CAM.auto ? ' (camera)' : ' (guess)'} · light ×${LIGHT.G.slope.toFixed(1)}\n` +
       `${head.gyro ? 'gyro' : 'drag'} yaw ${(head.yaw/D2R).toFixed(0)}° pitch ${(head.pitch/D2R).toFixed(0)}° · ${S.zoom.toFixed(1)}× · ${GL.ok ? 'glass' : 'basic'}\n` +
       (hands.map((h, i) => `hand ${i + 1} ${h.pinching ? 'PINCH' : 'open'} ${h.ratio.toFixed(2)}`).join(' · ') || 'no hands') +
       (LAP.stream ? `\nlap ${LAP.fps.toFixed(0)} fps · ${LAP.ratio == null ? 'no hand' : (lapSrc.pinching ? 'PINCH ' : 'open ') + LAP.ratio.toFixed(2)}` : ''));
@@ -16274,7 +16359,7 @@ USBCAM.boot(); MAC.boot(); layout(); syncSettings(); WEL.boot();
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { stopDictation(); if (CAM.rec) stopRecording(); } });
 
 /* test hooks */
-window.__ov = { AIR, HB, lost, center, twoHands, realPinch, airRight, airWheel, CYO, KIT, MAC, USBCAM, WEL, HELLO, DESK, PILOT, FILES, UP, S, MUS, aimNow: () => computeAim(), TRC, BRAINS, PHONE, STORE, SENSES, STO, SN, FK, TR, FM, openWin, closeWin, WEB, SIRI, LLM, SND, VOICE, GES, CUBE, EGG, GS, UAPP, CC, BTD, CUBECORE, PYRACORE, LENS, UP, MUS, HW, SU, FOCUS, DRAW, BUILD, get handSrcs() { return handSrcs; }, qRot, WAR, DINO, EL, BP, TRK, ESC, RD, PET, SS, GES, DD, ST, TH, get LAP() { return LAP; }, get lapSrc() { return lapSrc; }, get stream() { return stream; }, MC, zlist, head, WIN, S, eyes, act0, pz, LK, CAM, V, NT, GL, setOrient: (a, b, g) => onOrient({ alpha: a, beta: b, gamma: g }), hands: processHands, recenter, act, showHome, showLock, lockTry: p => { LK.path = p.slice(); return submitPattern(); }, USERS,
+window.__ov = { LIGHT, AIR, HB, lost, center, twoHands, realPinch, airRight, airWheel, CYO, KIT, MAC, USBCAM, WEL, HELLO, DESK, PILOT, FILES, UP, S, MUS, aimNow: () => computeAim(), TRC, BRAINS, PHONE, STORE, SENSES, STO, SN, FK, TR, FM, openWin, closeWin, WEB, SIRI, LLM, SND, VOICE, GES, CUBE, EGG, GS, UAPP, CC, BTD, CUBECORE, PYRACORE, LENS, UP, MUS, HW, SU, FOCUS, DRAW, BUILD, get handSrcs() { return handSrcs; }, qRot, WAR, DINO, EL, BP, TRK, ESC, RD, PET, SS, GES, DD, ST, TH, get LAP() { return LAP; }, get lapSrc() { return lapSrc; }, get stream() { return stream; }, MC, zlist, head, WIN, S, eyes, act0, pz, LK, CAM, V, NT, GL, setOrient: (a, b, g) => onOrient({ alpha: a, beta: b, gamma: g }), hands: processHands, recenter, act, showHome, showLock, lockTry: p => { LK.path = p.slice(); return submitPattern(); }, USERS,
   get media() { return media; }, get notes() { return notes; }, get noteSel() { return noteSel; },
   get hover() { return hovKey; }, get aim() { return { by: aim.by, key: aim.el && aim.el.dataset.k }; }, state: () => ({ count, playing, zoom: S.zoom, env: S.env, locked: locked(), lockMode: LK.mode }) };
 }
