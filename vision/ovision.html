@@ -1149,6 +1149,7 @@ a.suagain{display:inline-flex;align-items:center;padding:0 6px;text-decoration:n
   <div class="err" id="setupErr"></div>
   <button class="suagain" id="goSetup" hidden>Run the setup again</button>
   <a class="suagain" id="usbGet" href="USB-Cam-1.2.apk" download>Download the USB Cam app (Android)</a>
+  <button class="suagain" id="picReset" hidden>Camera view dark or strange? Reset the picture</button>
   <button class="suagain" id="picCopy" hidden>Copy picture check</button>
   <button class="install" id="usbBtn" hidden></button>
   <button class="install" id="macBtn" hidden></button>
@@ -1320,6 +1321,7 @@ if (S.fovV < 2) { if (S.camFov === 118) { S.camFov = 100; S.fovAuto = true; S.fo
 
 // that measurement came out too wide while you were turning, which made the desk and every window drift along with you: measure once more,
 // also for anyone who picked a lens from the list in Hardware Setup (that switched the matching off)
+if (S.picV !== 2) { S.camSet = {}; S.calib = null; S.picV = 2; save(); }            // 4.0 could keep a camera setting that left the view black: everyone starts from automatic again
 if (!S.fovM) { if ([100, 118, 78, 62].includes(S.camFov)) S.fovAuto = true; S.fovFor = ''; S.fovM = 1; save(); }
 
 /* ================= math (three.js conventions) ================= */
@@ -1640,7 +1642,7 @@ const LIGHT = (() => {
     const top = Math.max(.02, share(.98)), f = v => (v/255)**2;
     let all = 0, dim = 0, wt = 0;                            // the middle of the picture, and the middle of it without lamps and windows
     for (let i = 0; i < n; i++) { const r = f(px[i*4]), g = f(px[i*4 + 1]), l = f(px[i*4 + 2]), y = Math.log(Math.max(2e-4, .21*r + .72*g + .07*l)), k = 1 - step(.5, .85, Math.max(r, g, l)); all += y; dim += y*k; wt += k; }
-    const mid = Math.exp(all/n + (wt ? dim/wt - all/n : 0)*.7*wt/n), need = Math.max(1, AIM/mid);
+    const mid = Math.exp(all/n + (wt ? dim/wt - all/n : 0)*.7*wt/n), need = Math.max(1, AIM/mid); G.mid = mid; G.midAt = performance.now();
     const e = clamp(.85/(top*top), 1, need), x = e*mid, g = Math.max(1, AIM*(1 - x)/(x*(1 - AIM)));
     looks.push({ e: Math.log(Math.min(e, MOST)), g: Math.log(Math.min(g, MOST/Math.min(e, MOST))) }); if (looks.length > 5) looks.shift();
     const m = looks.slice().sort((a, b) => a.e + a.g - b.e - b.g)[looks.length >> 1], q = m.e + m.g < NEAR ? { e: 0, g: 0 } : m, d = Math.abs(q.e + q.g - want.e - want.g);     // the middle one of the last five looks: one odd picture changes nothing
@@ -12705,7 +12707,7 @@ const WIN = {
     ${toggle('stats', 'Show stats')}${actRow('rerunsetup', 'Run setup again', 'Start')}${actRow('recenter2', 'Recenter', 'Now')}${actRow('reset', 'Reset display settings', 'Reset')}
     <div style="height:20px"></div></div></div></div>${WCTL('settings')}` },
   about: { html: () => `<div class="win about"><div class="top"><svg viewBox="0 0 1024 1024">${LOGO_STATIC}</svg>
-    <div><h2>oVision UnPro 4.0</h2><div class="sub">Spatial interface for phone headsets, by Oddly, Inc.</div></div></div>
+    <div><h2>oVision UnPro 4.0.1</h2><div class="sub">Spatial interface for phone headsets, by Oddly, Inc.</div></div></div>
     <div class="spec"><div><span>Camera</span><span data-b="ab:cam">–</span></div><div><span>Video</span><span data-b="ab:res">–</span></div><div><span>Lap camera</span><span data-b="ab:lap">–</span></div><div><span>Room tracking</span><span data-b="ab:trk">–</span></div>
     <div><span>Hand tracking</span><span data-b="ab:hands">–</span></div><div><span>Glass renderer</span><span data-b="ab:gl">–</span></div>
     <div><span>Library</span><span data-b="ab:lib">–</span></div><div><span>Storage used</span><span data-b="ab:store">–</span></div>
@@ -14377,7 +14379,7 @@ const USBCAM = (() => {
       blocked: ['Chrome is keeping the USB camera out', 'Tap the icon left of the web address, open Permissions, and allow apps on this device. Then reload.'],
       stranger: ['Connect your USB camera again', 'Open the USB Cam app and tap Open oVision.'],
       off: android && (G.got ? ['USB Cam is downloading', NEXT] : ['USB camera not showing up?', 'Get the USB Cam app. It lets oVision see a camera plugged into this phone.']) }[G.state];
-    b.hidden = !t; $('#usbGet').hidden = G.state === 'off' && android; $('#usbGet').textContent = G.app === 1 ? 'Get USB Cam 1.2: it sets your camera’s colors and light. It installs over the one you have.' : 'Download the USB Cam app (Android)'; if (t) b.innerHTML = `<b>🔌 ${t[0]}</b><span>${t[1]}</span>`;
+    b.hidden = !t; $('#picReset').hidden = !G.secret; $('#usbGet').hidden = G.state === 'off' && android; $('#usbGet').textContent = G.app === 1 ? 'Get USB Cam 1.2: it sets your camera’s colors and light. It installs over the one you have.' : 'Download the USB Cam app (Android)'; if (t) b.innerHTML = `<b>🔌 ${t[0]}</b><span>${t[1]}</span>`;
   }
   // the app itself, for Android phones. A new version gets a new file name, in the start page's link and in the folder.
   const APK = $('#usbGet').getAttribute('href'), android = /Android/i.test(navigator.userAgent), NEXT = 'Open the download and tap Install. Then open USB Cam, allow your camera, and tap Open oVision there.';
@@ -16394,8 +16396,10 @@ const USERS = (() => {
 })();
 USERS.boot();
 const CALIB = makeCalibration({ S, save, KEEPUP, LIGHT, GL, USBCAM, FACTS, video: () => E0.video, head, busy: () => UP.on || document.visibilityState !== 'visible' || !started || !booted || S.env !== 'reality', toast: (m, t) => toast(m, t), sync: () => syncSettings() });
-const PICT = makePicture({ k, CALIB, S, KEEPUP, SHARP, FACTS, LIGHT, GL, ORI, USBCAM, video: () => E0.video, head, fps: () => fps, esc, bind: (b, t) => bind(b, t), bindHTML: (b, h) => bindHTML(b, h), toast: (m, t) => toast(m, t), version: '4.0' });
+const PICT = makePicture({ k, CALIB, S, KEEPUP, SHARP, FACTS, LIGHT, GL, ORI, USBCAM, video: () => E0.video, head, fps: () => fps, esc, bind: (b, t) => bind(b, t), bindHTML: (b, h) => bindHTML(b, h), toast: (m, t) => toast(m, t), version: '4.0.1' });
 PICT.startPage($('#picCopy'));
+// the way back that needs no hands: everything about the camera's picture, for this user, as it was on the first day
+$('#picReset').onclick = () => { CALIB.reset(); S.camSet = {}; Object.assign(S, { light: 0, lightAuto: true, grain: true, camSize: 'auto', camSlow: null }); save(); syncSettings(); $('#picReset').textContent = 'Picture reset ✓ Start whenever you like'; };
 const STO = makeStorage({ BRAINS, STORE, k, esc, bindHTML: (b, h) => bindHTML(b, h), bind: (b, t) => bind(b, t), toast: (m, t) => toast(m, t), getAll: () => USERS.brainNow(), whyNot: BRAINS.whyNot });
 // once oVision is up: throw out the old one-per-app brains (nothing can use them any more) and check that every brain is really here
 if (!INSIDE) setTimeout(async () => {

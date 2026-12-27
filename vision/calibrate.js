@@ -4,8 +4,9 @@
    1. on the way to the screen: what's on the graphics chip differs from the picture the camera sent. Fix: another way in.
    2. on the way out of the camera: pictures with a piece missing. Fix: a smaller picture, which is easier to carry.
    3. in front of the camera: lamps that flicker, seen as stripes that move while your head doesn't. Fix: the camera's
-      own lamp setting or light time (USB Cam 1.2 and later), or the picture size whose timing hides them.
-   Each fix is tried and measured on this phone, and kept only if it really helped.
+      own lamp setting (USB Cam 1.2 and later), or the picture size whose timing hides them.
+   Each fix is tried and measured on this phone, and kept only if it really helped and the picture stayed as bright.
+   It never sets the light time by itself: with that fixed, a camera stops making up for a dim room and the view goes black.
    ===================================================================== */
 export function makeCalibration(o) {
   const { S, save, KEEPUP, LIGHT, GL, USBCAM, FACTS, video, head, busy, toast, sync } = o;
@@ -19,7 +20,8 @@ export function makeCalibration(o) {
     const all = S.camSet = { ...(S.camSet || {}) }, me = all[id()] = { ...(all[id()] || {}) }; if (v == null) delete me[k]; else me[k] = v; save();
     const m = USBCAM.main(); if (m) m.w.postMessage({ type: 'set', set: wishes(id()), now: [`${k}=${v == null ? '' : v}`] });
   }
-  function reset() { if (S.camSet) { delete S.camSet[id()]; save(); } const m = USBCAM.main(); if (m) m.w.postMessage({ type: 'set', set: wishes(id()), now: ['reset'] }); }
+  /** back to how the camera and the view choose by themselves. It also stops the quiet lamp check from trying again, until you ask for it */
+  function reset() { S.calibOff = true; S.calib = null; G.stripes = null; G.tried = null; if (S.camSet) delete S.camSet[id()]; save(); sync(); const m = USBCAM.main(); if (m) m.w.postMessage({ type: 'set', set: wishes(id()), now: ['reset'] }); }
   function controls(m) { G.app = 2; G.hz = m.hz || 0; G.ctl = Object.fromEntries(m.controls.map(c => [c.k, c])); }
 
   /* ---- 1. is the picture on the graphics chip the one the camera sent? ---- */
@@ -74,29 +76,32 @@ export function makeCalibration(o) {
   }
   /** bands: how strongly rows swing against each other; whole: how strongly the whole picture swings; tone: how much of it is one steady beat, as a lamp's is */
   function judge(rows, R) {
-    const n = rows.length; if (n < 20) return { whole: 0, bands: 0, hz: 0, tone: 0, n };
+    const n = rows.length; if (n < 20) return { whole: 0, bands: 0, hz: 0, tone: 0, light: 0, n };
     const all = rows.map(a => { let s = 0; for (let y = 0; y < R; y++) s += a[y]; return s/R; }), mean = all.reduce((a, b) => a + b)/n, sd = a => { const m = a.reduce((x, y) => x + y)/a.length; return Math.sqrt(a.reduce((s, x) => s + (x - m)**2, 0)/a.length)/m; };
     const per = []; for (let y = 0; y < R; y++) per.push([sd(rows.map((a, i) => a[y]/all[i])), y]); per.sort((a, b) => a[0] - b[0]);
     const [mid, y0] = per[R >> 1], bands = mid*Math.SQRT2, whole = sd(all)*Math.SQRT2;                     // half the way from darkest to brightest
     const sig = rows.map((a, i) => bands > whole ? a[y0]/all[i] : all[i]/mean), m = sig.reduce((a, b) => a + b)/n, tt = sig.reduce((s, x) => s + (x - m)**2, 0) || 1, t = rows.map(a => (a[R] - rows[0][R])/1000); let hz = 0, best = 0;
     for (let f = .2; f <= 30; f += .1) { let c = 0, s = 0; for (let i = 0; i < n; i++) { const w = 2*Math.PI*f*t[i]; c += (sig[i] - m)*Math.cos(w); s += (sig[i] - m)*Math.sin(w); } const p = c*c + s*s; if (p > best) { best = p; hz = f; } }
-    return { whole, bands, hz, tone: Math.min(1, 2*best/(n*tt)), n };
+    return { whole, bands, hz, tone: Math.min(1, 2*best/(n*tt)), light: mean, n };
   }
   const score = q => q ? Math.max(q.bands, q.whole*.8) : 1, lamp = (q, at) => q && !q.moved && score(q) > at && q.tone > .5;
-  async function still(ms) { for (let i = 0; i < 3; i++) { const q = await watch(ms); if (!q || !q.moved) return q; if (i < 2) toast('Hold your head still for a moment', 1800); } return { bands: 0, whole: 0, hz: 0, tone: 0, n: 0, moved: true }; }
+  async function still(ms) { for (let i = 0; i < 3; i++) { const q = await watch(ms); if (!q || !q.moved) return q; if (i < 2) toast('Hold your head still for a moment', 1800); } return { bands: 0, whole: 0, hz: 0, tone: 0, light: 0, n: 0, moved: true }; }
+  // stripes are also gone from a picture that's black, so a fix has to leave the light as it was
+  const bright = (q, was) => q.n >= 20 && q.light >= was.light*.85, better = (q, was) => !q.moved && bright(q, was) && score(q) < score(was)*.6;
   async function checkLamps(first) {
     const base = first || await still(2600); G.stripes = base; if (!base) return ''; if (base.moved) return 'moved'; if (!lamp(base, .04)) return '';
-    const E = G.hz === 50 ? 100 : 83, long = LIGHT.G.slope > 2 && E*2 <= 200, tries = [];
+    const tries = [];
     if (G.ctl.plf && !G.ctl.plf.no) tries.push(['the camera’s other lamp setting', () => set('plf', G.ctl.plf.cur === 2 ? 1 : 2), () => set('plf', null)]);
-    if (G.ctl.aemode && G.ctl.exposure) tries.push(['a light time that matches your lamps', () => { set('aemode', 1); set('exposure', long ? E*2 : E); }, () => { set('exposure', null); set('aemode', null); }]);
     if (S.camSize === 'auto') { const hd = USBCAM.main().want.w > 1300; tries.push([hd ? '720p, whose timing hides the stripes' : 'full HD, whose timing hides the stripes', () => hd ? KEEPUP.small() : KEEPUP.large(), () => hd ? KEEPUP.large() : KEEPUP.small()]); }
     let best = null; G.tried = [];
-    for (const [name, on, off] of tries) { on(); await wait(1900); const q = await still(2200); G.tried.push([name, q]); if (!q.moved && score(q) < score(base)*.6 && (!best || score(q) < score(best.q)*.7)) { if (best) best.off(); best = { name, off, q }; if (score(q) < .03) break; } else off(); await wait(300); }
+    for (const [name, on, off] of tries) { on(); await wait(1900); const q = await still(2200); G.tried.push([name, q]); if (better(q, base) && (!best || score(q) < score(best.q)*.7)) { if (best) best.off(); best = { name, off, q }; if (score(q) < .03) break; } else off(); await wait(300); }
+    if (best) { await wait(1500); const q = await still(1800); if (!q.moved && !bright(q, base)) { best.off(); G.tried.push(['a last look', q]); return ''; } }          // the camera may take a moment to settle
     if (best) { G.stripes = best.q; return `Your lamps made stripes. I picked ${best.name}: ${pct(score(base))} down to ${pct(score(best.q))}.`; }
     return `Your lamps make stripes (${pct(score(base))}) and nothing here got rid of them. ${G.app >= 2 ? 'Another lamp or daylight will.' : 'USB Cam 1.2 can set the camera for your lamps.'}`;
   }
 
   async function run() {
+    S.calibOff = false;
     if (!USBCAM.main()) return toast('This is for a camera that comes in through USB Cam.'); if (G.running && G.running !== 'quiet') return;
     for (let i = 0; i < 100 && G.running; i++) await wait(100); if (G.running) return;                       // its own quiet check first gets to finish
     G.running = 'Checking the picture…'; G.lines = []; toast('Checking the picture. Face a plain wall and hold still.', 3000);
@@ -110,14 +115,21 @@ export function makeCalibration(o) {
   }
   function keep() { S.calib = { day: new Date().toDateString(), lines: G.lines.slice() }; save(); sync(); }
 
+  // a setting of the camera's that leaves the view nearly black takes your hands away too, and with them the way back: undo it
+  let dark = 0; const DIM = ['aemode', 'exposure', 'bright', 'gain', 'contrast'];
+  function lift(now) {
+    const me = mine(), L = LIGHT.G; if (!DIM.some(k => k in me) || !(L.mid < .006) || !(now - L.midAt < 1500)) { dark = 0; return; } if (!dark) dark = now; if (now - dark < 4000) return;
+    dark = 0; for (const k of DIM) if (k in me) set(k, null); toast('The picture went dark, so the camera sets its own light again.', 5000);
+  }
   /* ---- by itself: the first two checks soon after the camera starts, the third the first time your head is still ---- */
   let cam = null, size = 0, since = 0, did = 0, tries = 0, q0 = null, qt = 0;
   function tick(now) {
     const m = USBCAM.main(); if (m !== cam) { cam = m; since = now; did = 0; tries = 0; G.path = null; G.ctl = m ? G.ctl : {}; }
+    if (m) lift(now);
     if (!m || G.running || busy() || KEEPUP.busy || now - since < 6000) return;
     if (did && m.want.w > size) did = 0;                                                                     // the camera moved up to bigger pictures since: look again
     if (did === 0) { did = 1; size = m.want.w; G.running = 'quiet'; (async () => { const a = await checkPath(), b = a ? '' : await checkWhole(); if (a || b) { G.lines = [a || b]; keep(); toast(a || b, 5000); } })().catch(e => console.warn('calibrate', e)).finally(() => { G.running = ''; since = performance.now() - 5000; size = Math.min(size, m.want.w); }); return; }
-    if (did > 1 || tries >= 6) return; const q = head.q;
+    if (did > 1 || tries >= 6 || S.calibOff) return; const q = head.q;
     if (!q0 || 2*Math.acos(Math.min(1, Math.abs(q[0]*q0[0] + q[1]*q0[1] + q[2]*q0[2] + q[3]*q0[3]))) > .02) { q0 = q.slice(); qt = now; return; }
     if (now - qt < 1300) return; q0 = null; tries++; G.running = 'quiet';
     (async () => { const w = await watch(2400); if (!w || w.moved) return; did = 2; G.stripes = w; if (!lamp(w, .07)) return; G.running = 'Fixing stripes…'; toast('Your lamps make stripes in the picture. Hold still while I fix that.', 3000); const c = await checkLamps(w); if (c && c !== 'moved') { G.lines = [c]; keep(); toast(c, 6000); } })().catch(e => console.warn('calibrate', e)).finally(() => { G.running = ''; });
