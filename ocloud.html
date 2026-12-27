@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oddly oCloud</title>
+<meta name="claude:search" content="Product page for oCloud, fictional cloud storage from Oddly, Inc. that writes your data into real clouds with a laser. Opens on a live 3D cloud: type a message, watch a roof laser write it into the cloud, then download it as rain. Further down, visitors inspect the clouds outside the CEO's house, turn letters into droplets, compare cloud types and read a weather forecast that works as a status page. Sky blue, white, navy, mint and purple.">
+<meta name="description" content="oCloud stores your data in a cloud, using a laser. You can see it from your house. Certification: Pending.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-128 -128 256 256'%3E%3Cg fill='none' stroke-width='18' stroke-linecap='round'%3E%3Cpath stroke='%237B4FFF' d='M96.59 25.88A100 100 0 0 1-96.59 25.88M-96.59-25.88A100 100 0 0 1 96.59-25.88'/%3E%3Cpath stroke='%232EE9A5' d='M-21.13 50.75A50 56 0 0 1-21.13-50.75M21.13-50.75A50 56 0 0 1 21.13 50.75'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--navy:#0B1030;--sky:#1E5FC4;--white:#fff;--dim:#4a5278;--line:#cfd6ea;--mint:#2EE9A5;--purple:#7B4FFF;--deep:#5b2fe0;
+ --sans:'Space Grotesk',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;--serif:'Fraunces',Georgia,serif;--gut:max(5vw,18px)}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html{scroll-behavior:smooth}
+body{background:var(--white);color:var(--navy);font:17px/1.55 var(--sans);overflow-x:clip}
+a{color:inherit}
+h1,h2,h3,blockquote{font-family:var(--serif);font-weight:600;line-height:1.05;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:clamp(34px,4.6vw,60px)}
+h3{font-size:clamp(23px,2.2vw,30px)}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--purple);outline-offset:3px}
+.btn{min-height:52px;padding:0 24px;border:0;border-radius:26px;background:var(--mint);color:var(--navy);font-weight:700;cursor:pointer;white-space:nowrap;transition:background .2s,transform .12s}
+.btn:hover{background:#7cf6cb}.btn:active{transform:scale(.97)}
+.btn.alt{background:#fff}.btn.alt:hover{background:#dfe8ff}
+.btn:disabled{opacity:.55;cursor:default;transform:none}
+.band{padding:clamp(68px,9vw,128px) var(--gut)}
+.in{max-width:1240px;margin:auto}
+.lede{font-size:clamp(17px,1.5vw,20px);max-width:36em;margin-top:20px;text-wrap:pretty}
+.night{background:var(--navy);color:#fff}
+.night :focus-visible,#hero :focus-visible{outline-color:#fff}
+
+/* hero */
+#hero{position:relative;height:100vh;height:100svh;min-height:640px;max-height:1200px;overflow:hidden;color:#fff;background:linear-gradient(#123f98,#2e76d2 45%,#8fbdf0 78%,#ffdcb8)}
+#hero canvas,#land{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+#hero::before{content:"";position:absolute;inset:0;z-index:1;background:radial-gradient(ellipse 48% 62% at 0 36%,rgba(10,32,96,.62),transparent);pointer-events:none}
+.top{position:absolute;inset:0 0 auto;z-index:4;display:flex;align-items:center;gap:28px;padding:16px var(--gut)}
+.brand{display:flex;align-items:center;gap:10px;font:600 21px var(--serif);text-decoration:none;white-space:nowrap}
+.brand svg{width:34px;height:34px}
+.top nav{display:flex;gap:24px;font-weight:600;font-size:15px}
+.top nav a{text-decoration:none;padding:11px 0}.top nav a:hover{text-decoration:underline;text-underline-offset:5px}
+.cert{margin-left:auto;font:500 13px var(--mono);white-space:nowrap}
+.say{position:absolute;z-index:3;left:var(--gut);top:19%;width:min(33vw,460px)}
+h1{font-size:clamp(58px,8.4vw,132px);line-height:.95;letter-spacing:-.045em}
+.say p{font-size:clamp(18px,1.7vw,23px);line-height:1.4;margin-top:18px;text-wrap:pretty}
+.pad{position:absolute;z-index:3;left:var(--gut);bottom:26px;width:min(560px,calc(100% - 2*var(--gut)))}
+.pad label{display:block;font-weight:600;margin-bottom:8px;font-size:16px}
+.row{display:flex;gap:8px}
+.row input{flex:1;height:52px;border:0;border-radius:26px;padding:0 20px;background:#fff;color:var(--navy);font-size:17px;font-weight:500}
+#msg{min-height:3.1em;margin-top:12px;font-size:15px;line-height:1.5;font-variant-numeric:tabular-nums}
+@media(max-width:860px){.top nav{display:none}}
+@media(max-aspect-ratio:11/10){
+ .say{top:78px;width:auto;right:var(--gut)}.say p{margin-top:8px;font-size:18px;max-width:24em}
+ h1{font-size:clamp(56px,15vw,104px)}
+ #hero::before{background:linear-gradient(rgba(10,32,96,.5),transparent 42%)}
+ .pad{bottom:14px;left:18px;width:calc(100% - 36px);max-width:560px}
+}
+@media(max-width:520px){.pad .row{flex-wrap:wrap}.pad .row input{flex:1 0 100%}.pad .row .btn{flex:1}}
+
+/* finding */
+.find{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:clamp(30px,5vw,76px);align-items:center}
+@media(max-width:900px){.find{grid-template-columns:minmax(0,1fr)}}
+.yard{border-radius:28px;overflow:hidden;background:#5fa3ea}
+.yard svg{display:block;width:100%;height:auto}
+.yard g[role=button]{cursor:pointer}
+.yard g[role=button]:focus{outline:none}
+.yard g[role=button]:focus-visible .cl{stroke:var(--deep);stroke-width:5}
+.yard g[role=button]:hover .cl{fill:#fff}
+.log{list-style:none;margin-top:26px;border-top:2px solid var(--navy)}
+.log li{display:grid;grid-template-columns:5.4em 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:16px}
+.log b{font-weight:600}
+.log .no{color:var(--dim)}
+.tot{margin-top:18px;font-weight:600}
+
+/* droplets */
+.drops{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(30px,5vw,76px);align-items:center}
+@media(max-width:900px){.drops{grid-template-columns:minmax(0,1fr)}}
+.drops .row{max-width:330px;margin-top:10px}
+.drops label{display:block;font-weight:600;margin-top:28px}
+#bits{width:100%;height:auto;display:block}
+#bitnote{color:#c5cdf2;margin-top:14px;min-height:3.1em}
+.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px 36px;margin-top:clamp(50px,6vw,84px);border-top:1px solid #39427a;padding-top:36px}
+.big b{display:block;font:600 clamp(36px,4.6vw,62px)/1 var(--serif);letter-spacing:-.03em;color:var(--mint)}
+.big p{margin-top:10px;color:#d5dbf7;font-size:16px;max-width:32ch}
+@media(max-width:700px){.big{grid-template-columns:minmax(0,1fr)}}
+
+/* classes */
+#classes{background:linear-gradient(#0f3585,#1f63c8 34%,#2f74cc);color:#fff;padding-bottom:0}
+.tier{display:grid;grid-template-columns:7.2em minmax(0,1.15fr) minmax(0,1fr);gap:clamp(16px,3vw,48px);align-items:center;padding:22px 0;border-top:1px solid rgba(255,255,255,.35)}
+.tier:first-of-type{margin-top:44px}
+.tier .alt-ft{font:700 17px var(--mono);line-height:1.3}
+.tier svg{width:100%;height:auto;display:block}
+.tier p{margin-top:8px;font-size:16.5px}
+.tier strong{display:block;margin-top:8px}
+#fog{background:#a9cff6;color:var(--navy);position:relative;overflow:hidden;padding-top:0;padding-bottom:0}
+#fog .tier{border-color:rgba(11,16,48,.35);padding-bottom:64px}
+@media(max-width:760px){.tier{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:10px 18px;align-items:start}.tier .alt-ft{grid-column:1/-1}}
+
+/* status */
+.now{display:flex;gap:18px;align-items:center;margin-top:34px;background:#ffd34d;border-radius:22px;padding:20px 24px;font-size:clamp(17px,1.7vw,21px);font-weight:600;line-height:1.35}
+.now svg{width:46px;flex:none}
+.week{list-style:none;margin-top:14px}
+.week li{display:grid;grid-template-columns:6.4em 44px 12.5em 1fr;gap:18px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}
+.week svg{width:44px;height:36px;display:block}
+.week b{font-weight:600}
+.week span:last-child{color:var(--dim)}
+@media(max-width:760px){.week li{grid-template-columns:44px 1fr;gap:2px 14px}.week li>:first-child{grid-column:2;grid-row:1}.week li>svg{grid-row:1/4}.week li>*{grid-column:2}.week li>svg{grid-column:1}}
+table{width:100%;border-collapse:collapse;margin-top:36px}
+th,td{text-align:left;vertical-align:top;padding:14px 14px 14px 0;border-bottom:1px solid var(--line)}
+thead th{border-bottom:2px solid var(--navy);font:600 21px var(--serif)}
+tbody th{font-weight:500;color:var(--dim);width:28%}
+td:last-child{font-weight:600}
+@media(max-width:600px){th,td{font-size:15px;padding-right:10px}thead th{font-size:18px}}
+
+.quotes{background:var(--deep);color:#fff}
+.quotes .in{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:50px clamp(30px,6vw,96px)}
+@media(max-width:760px){.quotes .in{grid-template-columns:minmax(0,1fr)}}
+blockquote{font-size:clamp(25px,2.7vw,38px);line-height:1.18}
+figcaption{margin-top:18px;font-size:16px;display:flex;align-items:center;gap:14px}figcaption img{width:56px;height:56px;border-radius:50%;object-fit:cover;flex:none}figcaption b{display:block}
+
+#get .in{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(30px,5vw,80px);align-items:center}
+@media(max-width:860px){#get .in{grid-template-columns:minmax(0,1fr)}}
+.tick{background:#fff;color:var(--navy);border-radius:28px;padding:clamp(24px,3vw,40px)}
+.tick b{display:block;font:600 clamp(34px,4.4vw,54px)/1.05 var(--serif);margin:4px 0 14px}
+.tick .btn{margin-top:22px}
+footer{padding-top:1px!important;font-size:14.5px;color:#c5cdf2}
+footer p{max-width:78ch;margin-top:12px}
+footer a{color:#fff}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<header id="hero">
+ <canvas id="gl"></canvas>
+ <svg id="land" aria-hidden="true"></svg>
+ <canvas id="fx" style="z-index:2"></canvas>
+ <div class="top">
+  <a class="brand" href="/" aria-label="Oddly, Inc. home"><svg viewBox="-128 -128 256 256" fill="none" stroke-width="17" stroke-linecap="round" aria-hidden="true"><path stroke="#fff" d="M96.59 25.88A100 100 0 0 1-96.59 25.88M-96.59-25.88A100 100 0 0 1 96.59-25.88"/><path stroke="#2EE9A5" d="M-21.13 50.75A50 56 0 0 1-21.13-50.75M21.13-50.75A50 56 0 0 1 21.13 50.75"/></svg>Oddly, Inc.</a>
+  <nav><a href="#finding">The finding</a><a href="#drops">How it works</a><a href="#classes">Clouds</a><a href="#status">Status</a></nav>
+  <span class="cert">Certification: Pending</span>
+ </div>
+ <div class="say"><h1>oCloud</h1><p>Your data, written into a cloud with a laser. You can see it from your house.</p></div>
+ <form class="pad" id="store">
+  <label for="data">Type something you would like to keep</label>
+  <div class="row"><input id="data" maxlength="22" autocomplete="off" placeholder="Wi-Fi password"><button class="btn" id="go">Store it</button><button class="btn alt" id="dl" type="button" disabled>Download</button></div>
+  <p id="msg" role="status">Aiming.</p>
+ </form>
+</header>
+
+<main>
+<section class="band" id="finding"><div class="in find">
+ <div>
+  <h2>Stephen Stubborn went outside to check.</h2>
+  <p class="lede">A company told our Chief Executive that his data was in the cloud. He stepped out of his house and looked at the clouds. He did not see his data in any of them. The company was contacted. It said the data was in a building.</p>
+  <ol class="log" id="log"></ol>
+  <p class="tot" id="tot" role="status"></p>
+ </div>
+ <div class="yard" id="yard"></div>
+</div></section>
+
+<section class="band night" id="drops"><div class="in">
+ <div class="drops">
+  <div>
+   <h2>One droplet holds one bit.</h2>
+   <p class="lede">A cloud is made of water droplets. The roof laser lights a droplet to make it a one. A droplet it leaves alone is a zero. Every new cloud arrives full of zeros, so half the work is done before we begin.</p>
+   <label for="word">Write a word in water</label>
+   <div class="row"><input id="word" maxlength="6" autocomplete="off" value="Oddly"></div>
+   <p id="bitnote" role="status"></p>
+  </div>
+  <svg id="bits" role="img" aria-label="Water droplets, lit for one and unlit for zero"></svg>
+ </div>
+ <div class="big">
+  <div><b>12.5 PB</b><p>Capacity of one cubic kilometer of cloud, at 100 droplets per cubic centimeter.</p></div>
+  <div><b>550 tons</b><p>Weight of the water in that same cloud. It is above your house. This is normal.</p></div>
+  <div><b>40 min</b><p>Retention. A cumulus cloud then evaporates. Your data is not deleted. It is humidity.</p></div>
+ </div>
+</div></section>
+
+<section class="band" id="classes"><div class="in">
+ <h2>Choose a cloud by altitude.</h2>
+ <p class="lede">Other companies offer storage classes. So does the sky, and it had them first.</p>
+ <div id="tiers"></div>
+</div></section>
+<section class="band" id="fog"><div class="in" id="fogrow"></div></section>
+
+<section class="band" id="status"><div class="in">
+ <h2>oCloud status for Santa Barbara</h2>
+ <p class="lede">oCloud requires clouds. We publish our outages seven days ahead, which no other provider is able to do.</p>
+ <div class="now" id="nowbar"></div>
+ <ol class="week" id="week"></ol>
+ <table><thead><tr><td></td><th scope="col">Their cloud</th><th scope="col">oCloud</th></tr></thead><tbody id="cmp"></tbody></table>
+</div></section>
+
+<section class="band quotes"><div class="in">
+ <figure><blockquote>“They told me it was in the cloud. I looked. It was not. So we put it there.”</blockquote><figcaption><img src="/media/stephen-stubborn-face.jpg" alt="" width="96" height="96"><span><b>Stephen Stubborn</b>Chief Executive Officer. Pronounced stū-born.</span></figcaption></figure>
+ <figure><blockquote>“Our competitors spend billions on buildings. Clouds are free. We charge for the building we did not buy.”</blockquote><figcaption><img src="/media/stephen-stupid-face.jpg" alt="" width="96" height="96"><span><b>Stephen Stupid</b>Chief Financial Officer. No relation.</span></figcaption></figure>
+</div></section>
+
+<section class="band night" id="get"><div class="in">
+ <div><h2>Your cloud is outside.</h2><p class="lede">oCloud includes one roof laser, one cloud and a chair. Sit in the chair to view your files.</p></div>
+ <div class="tick"><span id="t1">Your cloud</span><b id="t2">Not yet assigned</b><p id="t3">Clouds are assigned in the order they arrive.</p><button class="btn" id="assign">Assign me a cloud</button></div>
+</div></section>
+</main>
+<footer class="band night"><div class="in">
+ <p>Do not look at the laser. Look at the cloud. Files are encrypted on the way up. Once stored, they are in the sky, and anyone may look up. Pilots may read your files, and at that distance will.</p>
+ <p><a href="up-down.html">The Up-Down</a> passes through customer data approximately 28 times per day. Oddly Autonomous&trade; vehicles may follow your cloud. Oddly, Inc. did not instruct them to.</p>
+ <p>Two customers may be assigned the same cloud. This is called sharing. Warranty is void in direct sunlight.</p>
+ <p>The status forecast is a sample and is not weather advice. Oddly, Inc. is fictional. &copy; 2026 Oddly, Inc. Certification: Pending. This is not a bug. &mdash; Oddly, Inc. &middot; <a href="/">oddly-inc.com</a></p>
+</div></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg';
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const R=n=>{const x=Math.sin(n*127.1+3.7)*43758.5453;return x-Math.floor(x)};
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+
+/* ---------- drawn clouds, shared by the lower sections ---------- */
+let uid=0;
+const puff=(c,o={})=>{ // c: [x,y,r] circles; flat base at o.base
+ const id='c'+uid++,b=o.base,lo=c.filter(q=>q[1]+q[2]>=b),x0=Math.min(...lo.map(q=>q[0])),x1=Math.max(...lo.map(q=>q[0])),h=Math.min(...lo.map(q=>q[2]))*1.05,bar=`<path d="M${x0} ${b-h}H${x1}V${b}H${x0}z"/>`,t=o.top||'#fff',s=o.shade||'#b9cdf2';
+ return `<clipPath id="${id}"><path d="M-900-900H1900V${b}H-900z"/></clipPath><g clip-path="url(#${id})">`+
+ `<g class="cl" fill="${s}">${c.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}${bar}</g>`+
+ `<g fill="${t}">${c.map(([x,y,r])=>`<circle cx="${x-r*.1}" cy="${y-r*.13}" r="${r*.88}"/>`).join('')}${bar}</g></g>`};
+
+/* ---------- finding ---------- */
+{
+ const C=[
+  {at:[150,120],k:1,c:[[-70,10,34],[-30,-14,48],[26,-8,44],[70,12,30]],t:'Water. No files.'},
+  {at:[395,82],k:.72,c:[[-60,10,30],[-16,-12,44],[36,0,38],[72,14,22]],t:'Water, and a bird. The bird was not a file.'},
+  {at:[585,170],k:1.05,c:[[-92,14,22],[-60,-10,34],[-10,4,38],[42,2,38],[78,-22,20]],t:'Water, shaped like a dog. Not saved as a dog.'},
+  {at:[330,245],k:.62,c:[[-50,10,30],[0,-10,44],[52,8,32]],t:'Water. Stephen waited. Still water.'}
+ ],seen=[];
+ $('yard').innerHTML=`<svg viewBox="0 0 720 620" aria-label="Stephen Stubborn standing in his yard, looking at four clouds"><defs>
+ <linearGradient id="ys" x2="0" y2="1"><stop stop-color="#2f78d6"/><stop offset=".75" stop-color="#9fcaf6"/><stop offset="1" stop-color="#ffe2c4"/></linearGradient>
+ <linearGradient id="yg" x2="0" y2="1"><stop stop-color="#4da86c"/><stop offset="1" stop-color="#1f6b4e"/></linearGradient></defs>
+ <rect width="720" height="620" fill="url(#ys)"/>
+ <path fill="#7ba3d8" d="M0 440c60-50 120-66 190-40 70-60 150-70 230-16 90-50 190-40 300 26v120H0z"/>
+ <path fill="url(#yg)" d="M0 486c180-34 420-40 720-6v140H0z"/>
+ <path fill="#1d6148" d="M430 480l120 6-150 134h-130z" opacity=".35"/>
+ <g transform="translate(486 296)"><path fill="#0f2350" opacity=".25" d="M-30 196h260l-60 26H-70z"/>
+  <path fill="#f6efe6" d="M0 78h196v118H0z"/><path fill="#d3cfe0" d="M128 78h68v118h-68z"/>
+  <path fill="#5b2fe0" d="M-18 82L44 14h108l62 68z"/><path fill="#4a22c4" d="M128 82l24-68 62 68z"/>
+  <path fill="#c9c3da" d="M150 0h22v40h-22z"/>
+  <path fill="#0B1030" d="M52 122h34v74H52z"/><circle cx="79" cy="160" r="3" fill="#2EE9A5"/>
+  <path fill="#ffd98a" d="M12 112h28v30H12zM100 112h20v30h-20zM146 112h34v30h-34z"/><path stroke="#fff" stroke-width="3" d="M26 112v30M12 127h28M163 112v30M146 127h34M110 112v30"/></g>
+ <g transform="translate(228 372)"><ellipse cx="34" cy="186" rx="66" ry="9" fill="#0f3a35" opacity=".4"/>
+  <path fill="#141a45" d="M8 96h42l3 86H33l-4-60-5 60H4z"/><path fill="#080b22" d="M2 180h23v8H-3zM32 180h22l5 8H32z"/>
+  <path fill="#232c6b" d="M2 34c8-9 46-9 54 0l5 74H-3z"/><path fill="#1a2156" d="M34 28c10 0 18 2 22 6l5 74H36z"/>
+  <path fill="#232c6b" d="M3 36c-12 8-19 28-20 42l24 20 7-9-15-16 10-20z"/><path fill="#1a2156" d="M55 36c12 8 19 28 20 42L51 98l-7-9 15-16-10-20z"/>
+  <path fill="#e8b48f" d="M20 18h17v14H20z"/><ellipse cx="29" cy="8" rx="17" ry="19" fill="#e8b48f"/>
+  <path fill="#3b2a22" d="M11 10C8-14 20-18 30-18S50-13 47 10c-3 9-8 13-18 13S14 19 11 10z"/><path fill="#5a4032" d="M14 0c2-12 10-15 18-14-8 3-12 8-13 18z"/></g>
+ ${C.map((c,i)=>`<g role="button" tabindex="0" data-i="${i}" aria-label="Inspect cloud ${i+1}" transform="translate(${c.at}) scale(${c.k})"><g class="dr"><rect x="-110" y="-64" width="220" height="110" fill="transparent"/>${puff(c.c,{base:32})}<g class="mk" transform="translate(0 8) scale(${1/c.k})"></g></g></g>`).join('')}
+ <path fill="none" stroke="#0B1030" stroke-width="3" stroke-linecap="round" d="M448 44q8-9 13 0q6-9 14-1"/></svg>`;
+ const draw=()=>{
+  $('log').innerHTML=C.map((c,i)=>`<li><b>Cloud ${i+1}</b><span class="${seen[i]?'':'no'}">${seen[i]?c.t:'Not yet inspected. Select it.'}</span></li>`).join('');
+  const n=seen.filter(Boolean).length;
+  $('tot').textContent=`${n} of 4 clouds inspected. 0 files found.${n>3?' Stephen went back inside and founded oCloud.':''}`};
+ const hit=g=>{const i=+g.dataset.i;seen[i]=1;g.querySelector('.mk').innerHTML='<circle r="19" fill="#0B1030"/><path d="M-7-7L7 7M7-7L-7 7" stroke="#fff" stroke-width="4" stroke-linecap="round"/>';draw()};
+ $('yard').querySelectorAll('[role=button]').forEach(g=>{g.onclick=()=>hit(g);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();hit(g)}};
+  if(!still)g.querySelector('.dr').animate([{transform:'translateX(-9px)'},{transform:'translateX(9px)'}],{duration:9000+g.dataset.i*1700,direction:'alternate',iterations:Infinity,easing:'ease-in-out'})});
+ hit($('yard').querySelector('[data-i="0"]'));
+}
+
+/* ---------- droplets ---------- */
+{
+ const enc=new TextEncoder();
+ const draw=()=>{
+  const chars=[...($('word').value||'')],rows=chars.map(c=>[c,enc.encode(c)[0]||0]),n=Math.max(rows.length,1);
+  let ones=0,h='';
+  rows.forEach(([c,v],r)=>{
+   h+=`<text x="26" y="${r*74+50}" fill="#fff" font-family="Fraunces,serif" font-weight="600" font-size="38" text-anchor="middle" class="ch"></text>`;
+   for(let b=0;b<8;b++){const on=v>>(7-b)&1;ones+=on;
+    const x=98+b*66,y=r*74+38,s=.92+R(r*9+b)*.16;
+    h+=`<g transform="translate(${x} ${y}) scale(${s})">${on?'<circle r="33" fill="#2EE9A5" opacity=".17"/>':''}<circle r="25" fill="${on?'#2EE9A5':'#1d2760'}" stroke="${on?'#b6ffe2':'#4a5699'}" stroke-width="2"/><path d="M-14-9A17 17 0 0 1-3-17" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity="${on?.95:.45}"/><text y="8" text-anchor="middle" font-family="JetBrains Mono,monospace" font-weight="700" font-size="22" fill="${on?'#0B1030':'#a4aee6'}">${on}</text></g>`}});
+  $('bits').setAttribute('viewBox',`0 0 600 ${n*74+4}`);$('bits').innerHTML=h;
+  $('bits').querySelectorAll('.ch').forEach((t,i)=>t.textContent=rows[i][0]);
+  const all=rows.length*8;
+  $('bitnote').textContent=all?`${all} droplets. The laser lights ${ones}. The other ${all-ones} were already zeros and are included at no charge.`:'Nothing to store. Every droplet is a zero. The cloud is finished.'};
+ $('word').oninput=draw;draw();
+}
+
+/* ---------- cloud classes ---------- */
+{
+ const T=[
+  ['30,000 ft','Cirrus','Cold storage.','Made entirely of ice, so it is the only cold storage that is cold. Retrieval requires an aircraft.',
+   `<svg viewBox="0 0 440 130" aria-hidden="true"><g fill="none" stroke="#fff" stroke-linecap="round">${Array.from({length:15},(_,i)=>`<path opacity="${.35+R(i)*.6}" stroke-width="${2+R(i+20)*6}" d="M${10+i*24} ${98-R(i+4)*52}c40-10 70-${20+R(i)*26} ${92+R(i+8)*30}-${18+R(i+3)*24}q14-3 16 9"/>`).join('')}</g></svg>`],
+  ['2,000 to 50,000 ft','Cumulonimbus','Enterprise.','Nine miles tall. Generates its own electricity and uses it to edit your files. Edits are final.',
+   `<svg viewBox="0 0 440 290" aria-hidden="true"><path fill="#7f95cf" d="M4 40c30-26 90-34 214-34s190 10 218 32c-40 26-92 34-130 58H132C100 74 40 66 4 40z"/><path fill="#f3f6ff" d="M4 38C34 14 94 4 218 4s180 8 210 28c-50 18-100 28-134 52H140C104 62 48 56 4 38z"/>${puff([[200,100,62],[250,120,58],[150,150,58],[290,168,60],[210,190,70],[120,214,54],[330,222,52],[220,236,60]],{base:250,top:'#f3f6ff',shade:'#7f95cf'})}<path fill="#ffd34d" d="M226 236l-30 32h17l-15 22 40-32h-19l22-22z"/></svg>`],
+  ['3,000 ft','Cumulus','Standard.','The one you picture. One customer per cloud where possible. It moves at 14 mph, and your data goes with it.',
+   `<svg viewBox="0 0 440 180" aria-hidden="true">${puff([[70,128,40],[128,92,56],[204,70,64],[282,92,56],[348,122,44],[210,120,60]],{base:156})}</svg>`],
+  ['1,500 ft','Stratus','Shared drive.','One flat cloud, 200 miles wide. All customers use the same one, and it covers all of them.',
+   `<svg viewBox="0 0 440 90" aria-hidden="true"><g stroke="#fff" stroke-linecap="round"><path stroke="#c2d6f6" stroke-width="30" d="M20 56h400"/><path stroke-width="24" d="M30 42h380"/><path stroke-width="13" d="M70 76h190M300 78h70M120 22h200"/></g></svg>`],
+  ['0 ft','Fog','Local storage.','A cloud, on the ground, at your house. Walk into it to open a file. The fastest option, and the dampest.',
+   `<svg viewBox="0 0 440 150" aria-hidden="true"><path fill="#5b2fe0" d="M158 66l50-42h64l50 42z"/><path fill="#f6efe6" d="M172 66h136v76H172z"/><path fill="#0B1030" d="M226 88h28v54h-28z"/><path fill="#ffd98a" d="M186 82h24v22h-24zM270 82h24v22h-24z"/><g stroke="#fff" stroke-linecap="round"><path stroke-width="26" opacity=".95" d="M20 132h400"/><path stroke-width="20" opacity=".8" d="M60 108h170M290 112h110"/><path stroke-width="12" opacity=".7" d="M30 86h100M250 92h130"/></g></svg>`]
+ ];
+ const row=([a,n,k,d,s])=>`<article class="tier"><span class="alt-ft">${a}</span>${s}<div><h3>${n}</h3><strong>${k}</strong><p>${d}</p></div></article>`;
+ $('tiers').innerHTML=T.slice(0,4).map(row).join('');$('fogrow').innerHTML=row(T[4]);
+}
+
+/* ---------- status ---------- */
+{
+ const sun='<circle cx="24" cy="20" r="10" fill="#f5a300"/><g stroke="#f5a300" stroke-width="3.5" stroke-linecap="round">'+[0,45,90,135,180,225,270,315].map(a=>`<path d="M24 5v-2" transform="rotate(${a} 24 20)"/>`).join('')+'</g>';
+ const cl=(x,y,f)=>`<path transform="translate(${x} ${y})" fill="${f}" d="M8 22a8 8 0 0 1 0-16 11 11 0 0 1 21-2 9 9 0 0 1 1 18z"/>`;
+ const I={sun,part:`<g transform="translate(-5 -3)">${sun}</g>`+cl(9,12,'#8fa6d8'),over:cl(10,1,'#b9c7e8')+cl(3,10,'#7c92c8'),
+  rain:cl(5,3,'#7c92c8')+'<path stroke="#1E5FC4" stroke-width="3" stroke-linecap="round" d="M15 29l-2 6M24 29l-2 6M33 29l-2 6"/>',
+  wind:'<path fill="none" stroke="#7c92c8" stroke-width="4" stroke-linecap="round" d="M4 14h26a6 6 0 1 0-6-6M4 22h36M4 30h22"/>'};
+ const ico=k=>`<svg viewBox="0 0 48 40" aria-hidden="true">${I[k]}</svg>`;
+ const W=[['sun','Major outage','Sunny. There are no clouds.'],['sun','Major outage','Sunny. Engineers are looking up.'],['part','Partly operational','Partly cloudy. Some files are visible.'],
+  ['over','Fully operational','Overcast. Our best day. Please bring a coat.'],['rain','Downloading','Rain. All files are being delivered to all customers.'],
+  ['wind','Migrating','Windy. Your data is moving to Nevada.'],['sun','Major outage','Sunny, 72 degrees. We are sorry for the weather.']];
+ $('nowbar').innerHTML=ico('sun').replace(/#f5a300/g,'#0B1030')+'<span>oCloud is down because it is a nice day. Clouds are expected in two days.</span>';
+ const d0=new Date();
+ $('week').innerHTML=W.map(([k,s,t],i)=>{const d=new Date(d0.getFullYear(),d0.getMonth(),d0.getDate()+i);
+  return `<li><span>${i?d.toLocaleDateString('en-US',{weekday:'long'}):'Today'}</span>${ico(k)}<b>${s}</b><span>${t}</span></li>`}).join('');
+ $('cmp').innerHTML=[['Where your data is','A building','A cloud'],['Visible from your house','No','Yes'],['Contains water','An emergency','Yes, 550 tons'],
+  ['Cause of outages','A configuration error','Nice weather'],['Backup','A second building','A second cloud'],['Support','Submit a ticket','Go outside']]
+  .map(r=>`<tr><th scope="row">${r[0]}</th><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+}
+
+/* ---------- assignment ---------- */
+{
+ const K='oddly-ocloud-number',kinds=['Above you, slightly left.','Behind the other one.','The one that looks like the one beside it.','Directly overhead. Do not lose it.'];
+ const show=n=>{$('t2').textContent='No. '+n.toLocaleString('en-US');$('t3').textContent=kinds[n%4]+' It will be there for 40 minutes.';$('assign').textContent='It is gone. Assign another'};
+ let n=0;try{n=+localStorage.getItem(K)||0}catch{}
+ if(n)show(n);
+ $('assign').onclick=()=>{n=1000+Math.floor(Math.random()*89000);show(n);try{localStorage.setItem(K,n)}catch{}};
+}
+
+/* ---------- hero ---------- */
+{
+ const hero=$('hero'),glc=$('gl'),fx=$('fx'),cx=fx.getContext('2d'),land=$('land');
+ let W=0,H=0,D=1,unit=100,CX=0,CY=0,emit=[0,0],scale=.5;
+ const TW=2.0,TH=.75,TY=.12;           // text half-size and centre, in cloud units
+ const S={mode:'aim',t:0,rev:-9,ink:0,rain:0,beam:0,text:'',born:0,letters:[],drops:[],hx:0,hy:0};
+ const hill=x=>H*(W/H<1.1?.70:.80)+Math.sin(x/W*3.1+.5)*-H*.035+Math.sin(x/W*7)*H*.008;
+
+ /* text mask */
+ const tc=document.createElement('canvas');tc.width=1024;tc.height=384;const tx=tc.getContext('2d',{willReadFrequently:true});
+ let slots=[];
+ const layout=s=>{
+  s=s.toUpperCase();let L=[s];
+  if(s.length>10){const m=s.length/2;let b=-1;for(let i=0;i<s.length;i++)if(s[i]===' '&&(b<0||Math.abs(i-m)<Math.abs(b-m)))b=i;
+   if(b>0&&b<s.length-1)L=[s.slice(0,b),s.slice(b+1)];else if(s.length>13)L=[s.slice(0,Math.ceil(m)),s.slice(Math.ceil(m))]}
+  tx.fillStyle='#000';tx.fillRect(0,0,1024,384);tx.fillStyle='#fff';tx.textBaseline='middle';tx.textAlign='left';
+  let f=L.length>1?186:270;const font=()=>tx.font=`700 ${f}px "Space Grotesk",system-ui,sans-serif`;font();
+  const w=Math.max(...L.map(l=>tx.measureText(l).width));if(w>980){f*=980/w;font()}
+  slots=[];
+  L.forEach((l,i)=>{let x=512-tx.measureText(l).width/2,y=192+(i-(L.length-1)/2)*f*.94+f*.04;
+   for(const c of l){tx.fillText(c,x,y);const cw=tx.measureText(c).width;if(c.trim())slots.push({c,x:(x+cw/2)/1024*2-1,y:1-y/192,f:f/1024*2*TW});x+=cw}});
+  // weight of each letter = its ink
+  slots.forEach(s=>{const px=(s.x+1)*512,py=(1-s.y)*192,h=f*.5,q=tx.getImageData(Math.max(0,px-h*.7|0),Math.max(0,py-h|0),h*1.4|0||1,h*2|0||1).data;let n=0;for(let i=0;i<q.length;i+=16)n+=q[i];s.w=n});
+  if(gl)G.text()};
+
+ /* WebGL cloud */
+ const gl=glc.getContext('webgl2',{alpha:false,antialias:false,powerPreference:'high-performance'});
+ let G=null;
+ if(gl){
+  const vs=`#version 300 es
+  void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0,1);}`;
+  const fs=`#version 300 es
+  precision highp float;precision highp sampler3D;
+  uniform sampler3D N;uniform sampler2D T;uniform vec2 C,Z;uniform float U,t,rev,ink,rain,beam;uniform vec2 hit;out vec4 o;
+  float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return texture(N,(i+f+.5)/32.).r;}
+  float ell(vec3 p,vec3 c,vec3 r){return (length((p-c)/r)-1.)*min(r.x,min(r.y,r.z));}
+  float smin(float a,float b){float h=max(.35-abs(a-b),0.)/.35;return min(a,b)-h*h*.0875;}
+  float shape(vec3 p){
+   float d=ell(p,vec3(0,.0,0),vec3(2.5,1.02,1.));
+   d=smin(d,ell(p,vec3(-1.0,.62,.15),vec3(.98,.86,.85)));
+   d=smin(d,ell(p,vec3(.45,.95,.2),vec3(1.12,1.0,.9)));
+   d=smin(d,ell(p,vec3(1.65,.4,.1),vec3(.92,.76,.8)));
+   d=smin(d,ell(p,vec3(-2.25,-.12,.0),vec3(.9,.6,.7)));
+   d=smin(d,ell(p,vec3(2.7,-.22,.0),vec3(.75,.48,.6)));
+   return max(d,-(p.y+.82)*.9);}
+  float dens(vec3 p,float d,int oct){
+   vec3 q=p*1.55+vec3(-t*.05,-t*.018,t*.02);float a=.5,f=0.,s=0.;
+   for(int i=0;i<oct;i++){f+=a*n3(q);s+=a;q=q*2.13+7.3;a*=.52;}
+   f/=s;return clamp((-d+(f-.52)*1.25)*3.4,0.,1.);}
+  float n2(vec2 p){return n3(vec3(p,3.5));}
+  float f2(vec2 p){return .5*n2(p)+.27*n2(p*2.1+4.)+.14*n2(p*4.3+9.)+.09*n2(p*8.7);}
+  vec3 sky(vec2 s){ // s: 0..1 screen
+   vec3 c=mix(vec3(1.,.83,.68),vec3(.55,.75,.96),smoothstep(.12,.42,s.y));
+   c=mix(c,vec3(.17,.44,.84),smoothstep(.34,.72,s.y));c=mix(c,vec3(.06,.22,.60),smoothstep(.66,1.05,s.y));
+   vec2 q=vec2(s.x*Z.x/Z.y*3.2+t*.012,s.y*9.);
+   float a=f2(q),b=f2(q+vec2(-.22,.42));float band=smoothstep(.16,.3,s.y)*smoothstep(.62,.4,s.y);
+   float k=smoothstep(.53,.70,a)*band;
+   c=mix(c,mix(vec3(.72,.77,.93),vec3(1.,.95,.9),clamp(.5+(a-b)*4.,0.,1.)),k*.8);
+   vec2 w=vec2(s.x*Z.x/Z.y*1.3+s.y*1.4-t*.004,s.y*8.-s.x*1.5);c=mix(c,vec3(1),smoothstep(.55,.85,f2(w))*.22*smoothstep(.55,.85,s.y));
+   return c;}
+  void main(){
+   vec2 s=gl_FragCoord.xy/Z,uv=(gl_FragCoord.xy-C)/U;       // uv in cloud units on z=0
+   vec3 bg=mix(sky(s),vec3(.34,.42,.60),rain*.55);
+   vec3 ro=vec3(0,-1.5,-8.),rd=normalize(vec3(uv,0)-ro),L=normalize(vec3(-.62,.66,-.42));
+   vec3 col=vec3(0);float T0=1.;
+   if(abs(uv.x)<4.4&&uv.y>-1.7&&uv.y<3.){
+    float z=(8.-1.9)/rd.z,j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+    float end=(8.+1.9)/rd.z;z+=j*.12;
+    for(int i=0;i<60;i++){
+     if(z>end||T0<.02)break;vec3 p=ro+rd*z;float d=shape(p);
+     if(d>.62){z+=max(d-.5,.12);continue;}
+     float e=dens(p,d,5);
+     if(e>.01){
+      float l=0.;for(int k=1;k<4;k++){vec3 q=p+L*.19*float(k);l+=dens(q,shape(q),3);}
+      float sh=exp(-l*1.05),h=clamp((p.y+.9)/2.6,0.,1.);
+      vec3 c=mix(vec3(.45,.54,.80),vec3(.72,.82,1.),h)*.72+vec3(1.,.93,.84)*sh*.62;
+      c=mix(c,c*vec3(.45,.5,.62),rain);
+      vec2 tp=mix(uv,p.xy,.22);vec2 m=vec2(tp.x/${(TW*2).toFixed(2)}+.5,(tp.y-${TY})/${(TH*2).toFixed(2)}+.5);
+      float w=0.;if(m.x>0.&&m.x<1.&&m.y>0.&&m.y<1.)w=texture(T,m).r*smoothstep(rev+.04,rev-.04,p.x)*ink;
+      float hot=exp(-max(rev-p.x,0.)*2.2)*beam;
+      c=mix(c,mix(vec3(.0,.60,.42),vec3(.55,1.,.82),clamp(hot+.12*sin(t*3.+p.x*5.)+.05,0.,1.)),w*.93);
+      vec2 g=p.xy-hit;c+=vec3(.12,.95,.62)*exp(-dot(g,g)*9.)*beam*.8;
+      float a=1.-exp(-e*(5.5+w*9.)*.12*1.6);col+=T0*a*c;T0*=1.-a;}
+     z+=.12;}
+   }
+   col+=T0*bg;o=vec4(col,1);}`;
+  const sh=(k,s)=>{const x=gl.createShader(k);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(x));return x};
+  const init=()=>{
+   const P=gl.createProgram();gl.attachShader(P,sh(gl.VERTEX_SHADER,vs));gl.attachShader(P,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(P);
+   if(!gl.getProgramParameter(P,gl.LINK_STATUS)){console.error(gl.getProgramInfoLog(P));return null}
+   gl.useProgram(P);const u={};for(const k of['N','T','C','Z','U','t','rev','ink','rain','beam','hit'])u[k]=gl.getUniformLocation(P,k);
+   const n=new Uint8Array(32768);let q=1234567;for(let i=0;i<n.length;i++){q=(q*1103515245+12345)&0x7fffffff;n[i]=q>>16&255}
+   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_3D,gl.createTexture());gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
+   gl.texImage3D(gl.TEXTURE_3D,0,gl.R8,32,32,32,0,gl.RED,gl.UNSIGNED_BYTE,n);
+   gl.texParameteri(gl.TEXTURE_3D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_3D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+   gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+   for(const[a,b]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b);
+   gl.uniform1i(u.N,0);gl.uniform1i(u.T,1);
+   return{text(){gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,tc);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false)},
+    draw(t){const k=glc.width/W;gl.viewport(0,0,glc.width,glc.height);gl.uniform2f(u.Z,glc.width,glc.height);gl.uniform2f(u.C,CX*k,(H-CY)*k);gl.uniform1f(u.U,unit*k);
+     gl.uniform1f(u.t,t);gl.uniform1f(u.rev,S.rev);gl.uniform1f(u.ink,S.ink);gl.uniform1f(u.rain,S.rain);gl.uniform1f(u.beam,S.beam);gl.uniform2f(u.hit,S.hx,S.hy);gl.drawArrays(gl.TRIANGLES,0,3)}}};
+  G=init();
+  glc.addEventListener('webglcontextlost',e=>{e.preventDefault();G=null});
+  glc.addEventListener('webglcontextrestored',()=>{G=init();G&&G.text()});
+ }
+
+ const size=()=>{
+  W=hero.clientWidth;H=hero.clientHeight;D=Math.min(devicePixelRatio||1,2);
+  const tall=W/H<1.1;
+  CX=tall?W*.5:W*.70;CY=H*(tall?.455:.37);unit=tall?Math.min(W/5.7,H*.105):Math.min(W*.098,H*.19);
+  fx.width=W*D;fx.height=H*D;res();
+  let p='',q='';for(let x=0;x<=W+20;x+=20){p+=`L${x} ${hill(x).toFixed(1)}`;q+=`L${x} ${(hill(x)-H*.045-Math.sin(x/W*9+2)*H*.018-Math.sin(x/W*21)*H*.007).toFixed(1)}`}
+  const k=clamp(Math.min(W/1300,H/800),.52,1.25)*(tall?.92:1),hx=tall?W-150*k:W*.86,hy=hill(hx)+16*k;
+  emit=[hx+13*k,hy-160*k];
+  let trees='';for(let i=0;i<26;i++){const x=R(i+3)*W,y=hill(x)+5,r=(9+R(i+40)*17)*k;if(Math.abs(x-hx)<150*k)continue;trees+=`<path fill="#174f4c" d="M${x-r} ${y}q-${r*.3} -${r*1.5} ${r} -${r*1.9}q${r*1.3} ${r*.4} ${r} ${r*1.9}z"/><path fill="#2f7d63" d="M${x-r*.8} ${y-r*.5}q0 -${r} ${r*.8} -${r*1.25}q${r*.4} ${r*.2} ${r*.3} ${r*.6}q-${r*.8} 0 -${r*1.1} ${r*.65}z"/>`}
+  land.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  land.innerHTML=`<defs><linearGradient id="hg" x2="0" y2="1"><stop stop-color="#3c8f63"/><stop offset=".35" stop-color="#1d5f50"/><stop offset="1" stop-color="#0d2f3f"/></linearGradient></defs>
+  <path fill="#5d83b4" d="M0 ${H}${q}V${H}z"/><path fill="url(#hg)" d="M0 ${H}${p}V${H}z"/>${trees}
+  <g transform="translate(${hx} ${hy}) scale(${k})"><path fill="#0a2a33" opacity=".4" d="M-90 0H130l-30 20H-50z"/>
+  <path fill="#f6efe6" d="M-90-66H50V0H-90z"/><path fill="#c5c3dc" d="M50-66h56V0H50z"/><path fill="#5b2fe0" d="M-104-62l42-50H76l42 50z"/><path fill="#4520b8" d="M50-62l26-50 42 50z"/>
+  <path fill="#0B1030" d="M-34-44h26V0h-26z"/><path fill="#ffe09a" d="M-78-46h30v24h-30zM8-46h28v24H8zM64-46h28v24H64z"/><path stroke="#f6efe6" stroke-width="3" d="M-63-46v24M22-46v24M78-46v24"/>
+  <path fill="#2b3366" d="M-8-116h42v8H-8z"/><path fill="#8b94c9" d="M4-130h18v16H4z"/><path fill="#e8ebfb" d="M5-158h16l4 30H1z"/><path fill="#aab2de" d="M13-158h8l4 30H13z"/><path fill="#2EE9A5" d="M5-162h16v5H5z"/></g>`;
+ };
+ const res=()=>{const w=Math.min(W*D*scale,1100);glc.width=Math.max(2,w|0);glc.height=Math.max(2,w*H/W|0)};
+ const say=s=>{if($('msg').textContent!==s)$('msg').textContent=s};
+ const px=(x,y)=>[CX+x*unit,CY-y*unit];
+ let now=0;
+
+ const store=s=>{
+  s=s.trim().slice(0,22)||'Wi-Fi password';S.text=s;layout(s);Object.assign(S,{mode:'write',t:0,rev:-TW-.1,ink:1,letters:[],drops:[]});$('dl').disabled=true;
+  say(`Writing ${s.length*8} droplets.`);
+  if(still){S.mode='stored';S.rev=9;S.born=performance.now();$('dl').disabled=false}
+ };
+ const land_=()=>{ // give every letter a place on the lawn, lightest to heaviest
+  const L=S.letters.slice().sort((a,b)=>a.w-b.w),tall=W/H<1.1,span=Math.min(tall?W*.56:W*.36,L.length*unit*.62),mid=tall?W*.36:W*.55;
+  L.forEach((l,i)=>{l.tx=mid+(L.length>1?(i/(L.length-1)-.5)*span:0);l.ty=hill(l.tx)+H*.012;l.size=Math.min(unit*.7,span/L.length*1.5+8)})};
+ const rain=()=>{
+  S.mode='rain';S.t=0;$('dl').disabled=true;
+  S.letters=slots.map((s,i)=>{const[x,y]=px(s.x*TW,TY+s.y*TH);return{c:s.c,w:s.w,x,y,x0:x,y0:y,f0:s.f*unit,vy:0,r:0,tr:(R(i+2)-.5)*.7,go:.9+R(i+11)*1.1,done:0}});land_();
+  say('Downloading. Please stand outside.');
+  if(still){S.mode='landed';S.ink=0;S.letters.forEach(l=>{l.x=l.tx;l.y=l.ty;l.r=l.tr;l.done=1});done()}
+ };
+ const done=()=>{say('Downloaded. Your file is on the lawn, sorted by weight. The cloud is available again.')};
+ const fmt=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+
+ const step=(dt,t)=>{
+  S.t+=dt;$('msg').ariaLive=S.mode==='stored'?'off':'polite';
+  if(S.mode==='aim'&&S.t>.35)store('Taxes 2025');
+  if(S.mode==='write'){
+   S.beam=Math.min(1,S.beam+dt*6);const dur=3.2;S.rev=-TW-.1+(2*TW+.2)*Math.min(1,S.t/dur);
+   S.hx=S.rev;S.hy=TY+Math.sin(t*23)*TH*.62;
+   if(S.t>dur){S.mode='stored';S.rev=9;S.born=performance.now();$('dl').disabled=false}}
+  else S.beam=Math.max(0,S.beam-dt*4);
+  if(S.mode==='stored'){
+   const a=(performance.now()-S.born)/1000,left=2400-a;
+   if(left<=0){S.ink=Math.max(0,S.ink-dt*.3);say('Your data has evaporated. It is still in the air.');$('dl').disabled=true}
+   else say(`Stored at 3,000 ft. Your data has moved ${Math.round(a*20.53).toLocaleString('en-US')} ft east at 14 mph. Evaporates in ${fmt(left)}.`)}
+  const wet=S.mode==='rain'?1:0;S.rain+=(wet-S.rain)*Math.min(1,dt*(wet?2.4:.9));
+  if(S.mode==='rain'){
+   S.ink=Math.max(0,1-Math.max(0,S.t-.7)/1.5);let all=1;
+   for(const l of S.letters){if(l.done)continue;all=0;if(S.t<l.go)continue;
+    l.vy+=H*.95*dt;l.y+=l.vy*dt;const k=clamp((l.y-l.y0)/(l.ty-l.y0),0,1);l.x=l.x0+(l.tx-l.x0)*k*k;l.r=l.tr*k*2.2;
+    if(l.y>=l.ty){l.y=l.ty;if(l.vy>H*.28)l.vy*=-.26;else{l.done=1;l.r=l.tr}}}
+   if(all&&S.t>2){S.mode='landed';done()}}
+  if(S.rain>.25&&!still){const n=S.mode==='rain'?5:1;for(let i=0;i<n;i++){const[x,y]=px((Math.random()*2-1)*2.5,-.62);S.drops.push([x,y+Math.random()*16,H*(.9+Math.random()*.4)])}}
+  S.drops=S.drops.filter(d=>(d[1]+=d[2]*dt)<hill(d[0])+H*.03);
+ };
+ const paint=t=>{
+  cx.setTransform(D,0,0,D,0,0);cx.clearRect(0,0,W,H);
+  if(S.beam>.01){
+   const[x,y]=px(S.hx,S.hy),[a,b]=emit;cx.globalCompositeOperation='lighter';cx.lineCap='round';
+   // fan of light swept over the letter column
+   const[,y1]=px(0,TY+TH*.62),[,y2]=px(0,TY-TH*.62),g=cx.createLinearGradient(a,b,x,y);g.addColorStop(0,'rgba(46,233,165,.20)');g.addColorStop(1,'rgba(46,233,165,.05)');
+   cx.globalAlpha=S.beam;cx.fillStyle=g;cx.beginPath();cx.moveTo(a,b);cx.lineTo(x,y1);cx.lineTo(x,y2);cx.fill();
+   for(const[w,c]of[[15,'rgba(20,200,140,.13)'],[7,'rgba(46,233,165,.32)'],[2.4,'rgba(225,255,244,1)']]){cx.strokeStyle=c;cx.lineWidth=w;cx.beginPath();cx.moveTo(a,b);cx.lineTo(x,y);cx.stroke()}
+   for(const[q,z,r]of[[a,b,34],[x,y,unit*.36]]){const h=cx.createRadialGradient(q,z,0,q,z,r);h.addColorStop(0,'rgba(235,255,248,.95)');h.addColorStop(.25,'rgba(46,233,165,.5)');h.addColorStop(1,'rgba(46,233,165,0)');cx.fillStyle=h;cx.fillRect(q-r,z-r,2*r,2*r)}
+   cx.globalAlpha=1;cx.globalCompositeOperation='source-over'}
+  if(S.drops.length){cx.strokeStyle='rgba(225,240,255,.6)';cx.lineWidth=1.4;cx.beginPath();for(const d of S.drops){cx.moveTo(d[0],d[1]);cx.lineTo(d[0],d[1]-13)}cx.stroke()}
+  cx.textAlign='center';cx.textBaseline='alphabetic';
+  for(const l of S.letters){if(S.mode==='rain'&&S.t<l.go)continue;
+   const k=l.done?1:clamp((l.y-l.y0)/(l.ty-l.y0),0,1),f=l.f0+(l.size-l.f0)*k;
+   if(k>.85){cx.fillStyle='rgba(5,30,35,.35)';cx.beginPath();cx.ellipse(l.tx,l.ty+3,f*.4,f*.09,0,0,7);cx.fill()}
+   cx.save();cx.translate(l.x,l.y+(1-k)*f*.35);cx.rotate(l.r);cx.font=`700 ${f}px "Space Grotesk",system-ui,sans-serif`;
+   cx.fillStyle='#06785a';cx.fillText(l.c,2,2.5);cx.fillStyle='#7dfccf';cx.fillText(l.c,0,0);cx.restore()}
+ };
+
+ $('store').onsubmit=e=>{e.preventDefault();store($('data').value||$('data').placeholder)};
+ $('dl').onclick=rain;
+ size();
+ let last=0,on=true,raf=0,odd=0,acc=0,cnt=0;
+ const frame=ms=>{
+  raf=0;const gap=last?ms-last:16,dt=Math.min(.05,gap/1000);last=ms;now+=dt;
+  step(dt,now);paint(now);
+  if(G&&(odd^=1))G.draw(now);
+  // keep it smooth: trade cloud resolution for frame rate
+  if(gap<400){acc+=gap;if(++cnt===40){const a=acc/cnt;acc=cnt=0;if(a>24&&scale>.16){scale*=.78;res();G&&G.draw(now)}}}
+  if(on&&!still)raf=requestAnimationFrame(frame)};
+ const kick=()=>{if(!raf&&!still){last=0;raf=requestAnimationFrame(frame)}};
+ const flat=()=>{step(0,4);paint(4);G&&G.draw(4)};
+ const eye=new IntersectionObserver(e=>{on=e[0].isIntersecting;if(on)kick()});eye.observe(hero);
+ const grow=new ResizeObserver(()=>{if(hero.clientWidth!==W||hero.clientHeight!==H){size();if(S.letters.length){land_();for(const l of S.letters)if(l.done){l.x=l.tx;l.y=l.ty}}if(still)flat()}});grow.observe(hero);
+ if(still){const go=()=>{store('Taxes 2025');flat()};document.fonts.ready.then(go);for(const i of['store','dl'])$(i).addEventListener(i==='store'?'submit':'click',()=>setTimeout(flat))}
+ else{document.fonts.load('700 100px "Space Grotesk"').catch(()=>{}).then(()=>{if(S.text)layout(S.text)});kick()}
+}
+/* keep what was typed when the page updates */
+const F=['data','word'],hot=window.claude?.hot;
+hot?.snapshot?.(()=>F.map(i=>$(i).value));
+hot?.ready?.(d=>{if(Array.isArray(d))F.forEach((i,k)=>{if(typeof d[k]==='string'){$(i).value=d[k];$(i).dispatchEvent(new Event('input'))}})});
+}
+</script>
+</body>
+</html>

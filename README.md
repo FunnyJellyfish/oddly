@@ -37,6 +37,7 @@ The site is plain static HTML. Each page is a single self-contained file with it
 | `ofountain.html` | oFountain: a 10,000 PSI supersonic soda fountain, with the Fire Control game | Kitchen |
 | `tv-pro.html` | Oddly TV Pro: a "smart" TV with no remote; Oddly Autonomous™ picks what it shows and when, with a working TV, a predicted daily schedule and an ignored request box | Home |
 | `up-down.html` | The Up-Down: a 100% reusable rocket that brings the satellite back too, with a 3D launch, refuel and booking form | Mobility |
+| `ocloud.html` | oCloud: a roof laser stores your data in an actual cloud, with a live 3D cloud you can write to and download from as rain, plus a weather forecast that is the status page | Accessories |
 | `journey.html` | The Journey of Oddly: essay and timeline | Corporate |
 | `stephen-stubborn.html` | About Stephen Stubborn: age, height, résumé, Katana AI, FAQ (linked from Leadership) | Corporate |
 | `stephen-stupid.html` | About Stephen Stupid, CFO (no relation): law and finance degrees, résumé, Deferred Win Calculator, FAQ | Corporate |
