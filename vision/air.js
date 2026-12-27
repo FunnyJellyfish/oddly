@@ -17,8 +17,7 @@
        everything as it was: your head aims, a pinch clicks.
      - closing your fingers drags the fingertip along, so from the moment they start to close the arrow rides on your
        palm instead, and stays where you aimed.
-     - a hand folding into a fist looks like a pinch to the camera. It's told apart by how far the fingertip is from
-       its own knuckle.
+     - a hand folding into a fist looks like a pinch to the camera. oVision tells them apart for every hand (realPinch).
    ===================================================================== */
 
 /* What a hand is doing, from its 21 joints (x, y, z as the model gives them; ax = picture width / height).
@@ -109,15 +108,12 @@ export function makeAir(o) {
     let i = states.indexOf(G.st);
     if (i < 0 && G.hist.length && now() - G.seen < 450) {               // the camera missed the hand for a moment: the one that turns up in the same place is the same hand
       const k0 = G.hist[G.hist.length - 1].k, near = list.map((h, j) => [Math.hypot(...palmOf(h.lm).map((v, a) => v - k0[a])), j]).filter(([d, j]) => d < E0.h*.3 && !srcs[j].far).sort((a, b) => a[0] - b[0])[0];
-      if (near) { i = near[1]; G.st = states[i]; if (G.phase === 'held') { G.phase = 'open'; G.from = t; G.moved = null; } }
+      if (near) { i = near[1]; G.st = states[i]; if (G.phase === 'held') { if (srcs[i].pinching) { const h = list[i]; G.p0 = [G.x, G.y]; G.m0 = spot({ x: (h.lm[4].x + h.lm[8].x)/2, y: (h.lm[4].y + h.lm[8].y)/2 }); G.moved = [0, 0]; } else { G.phase = 'open'; G.from = t; G.moved = null; } } }
     }
     if (i < 0 || !list[i]) { if (now() - G.seen > 450) stop(); return; }
     const h = list[i], r = reads[i], s = srcs[i], st = G.st, eu = (key, v) => o.euro(st, key, v, t); G.seen = now(); G.src = s; s.air = true;
     const T0 = spot(h.lm[8]), K0 = palmOf(h.lm), M0 = spot({ x: (h.lm[4].x + h.lm[8].x)/2, y: (h.lm[4].y + h.lm[8].y)/2 });
     const T = [eu('aTx', T0[0]), eu('aTy', T0[1])], K = [eu('aKx', K0[0]), eu('aKy', K0[1])], closeAt = S.pinchOn*1.5;
-
-    // a hand folding away isn't a click
-    if (s.pinching && !s.was && r.tip < .62 && !r.up) { s.pinching = false; st.pinching = false; }
 
     const ago = ms => { let b = G.hist[0]; for (const q of G.hist) if (q.t <= t - ms) b = q; return b; };
     const ride = ms => { const b = ago(ms) || { x: G.x, y: G.y, k: K }; G.off = [b.x - b.k[0], b.y - b.k[1]]; };       // from here the arrow rides on the palm
@@ -238,7 +234,7 @@ export function makeAir(o) {
     }
     function render() {
       const s = STEPS[L.step]; let h;
-      if (L.done) h = `<h2>That’s a whole mouse</h2><div class="sub">It works in every window, and on your Mac’s screen too. Fold your finger or open your hand, and you’re back to looking and pinching.</div>${cards()}<div class="airfoot">${B('again', 'Practice again')}<span class="sp"></span>${B('close', 'Done', 'pri')}</div>`;
+      if (L.done) h = `<h2>That’s a whole mouse</h2><div class="sub">It works in every window, and on your Mac’s screen too. Fold your finger or relax your hand, and you’re back to looking and pinching.</div>${cards()}<div class="airfoot">${B('again', 'Practice again')}<span class="sp"></span>${B('close', 'Done', 'pri')}</div>`;
       else if (!s) h = `<h2>Air Fingers</h2><div class="sub">Point one finger and you’re holding a mouse. It works in every window. Looking and pinching still works the way it did.</div>${cards()}<div class="airfoot">${o.toggle('air', 'Use Air Fingers')}<span class="sp"></span>${B('start', 'Practice', 'pri')}</div>`;
       else h = `<div class="airstep"><canvas data-airact="${s.id}" width="264" height="264"></canvas><div class="airtext"><div class="lbl">${L.step + 1} OF ${STEPS.length}</div><h2>${s.h}</h2><p>${s.p}</p><div class="airnote" data-b="airnote"></div></div></div>${task(s.id)}<div class="airfoot"><div class="airdots">${STEPS.map((_, i) => `<i class="${i < L.step ? 'was' : i === L.step ? 'is' : ''}"></i>`).join('')}</div><span class="sp"></span>${B('skip', 'Skip this one')}</div>`;
       bindHTML('airbody', h); const w = win(); w.box = null; w.wsize = null; w.layers = []; L.sig = ''; o.sync(); paint(true);
