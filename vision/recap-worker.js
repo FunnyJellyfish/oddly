@@ -7,6 +7,7 @@
    talk into lines, and writes each line down. While a long line is still being said, it writes what it
    has so far now and then, so the words show up while you talk.
    In:  { type: 'init', tfUrl, model, warm }   load the ears (warm: false = only download them)
+        { type: 'soon' }                       the ears are still downloading and init will follow: keep what's heard
         { type: 'mic', port }                  the sound pieces arrive on port (Float32Array, 16 kHz)
         { type: 'chunk', x }                   one sound piece sent directly (when the page has no AudioWorklet)
         { type: 'pause', on }                  stop or start listening (pieces are dropped while paused)
@@ -31,6 +32,7 @@ async function init(m) {
   S.loading = (async () => {
     const T = await import(m.tfUrl);
     T.env.allowLocalModels = false; T.env.useBrowserCache = true;          // kept on the phone after the first download
+    try { T.env.backends.onnx.wasm.numThreads = 1; } catch {}          // the other cores are for the view, the camera and the shared brain
     const seen = {}; let lastP = -1;
     const progress_callback = p => {
       if (p.status !== 'progress' || !p.file || !p.total) return;
@@ -117,10 +119,11 @@ function stop() {
 
 self.onmessage = ({ data: m }) => {
   if (!m) return;
+  if (m.type === 'soon') { S.soon = true; return; }
   if (m.type === 'init') return init(m);
   if (m.type === 'mic') { stop(); S.port = m.port; S.port.onmessage = e => piece(e.data); if (S.port.start) S.port.start(); return; }
   if (m.type === 'chunk') return piece(m.x);
   if (m.type === 'pause') { S.paused = !!m.on; if (S.paused) endLine(); return; }
-  if (m.type === 'flush') { S.flush = true; endLine(); if (!S.asr && !S.loading) { S.flush = false; postMessage({ type: 'flushed', early: true }); return; } return pump(); }
+  if (m.type === 'flush') { S.flush = true; endLine(); if (!S.asr && !S.loading && !S.soon) { S.flush = false; postMessage({ type: 'flushed', early: true }); return; } return pump(); }
   if (m.type === 'stop') return stop();
 };

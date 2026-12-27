@@ -14,7 +14,7 @@
 #include <time.h>
 #define N 256
 static pthread_mutex_t mu = PTHREAD_MUTEX_INITIALIZER;
-static unsigned char *film; static unsigned *at, *len, nfilm; static int ready;
+static unsigned char *film, *films[2]; static unsigned *at, *len, nfilm, *ats[2], *lens[2], ns[2]; static int ready;
 static struct usbdevfs_urb *q[N]; static long long endslot[N]; static int qh, qt; static long long nextslot = -1;
 static int claimed[4], alt, interval = 166666, busy, epoch, isbulk; volatile int sim_unplugged;
 static long long cur = -1; static int off, fid, sent; static unsigned rnd = 1;
@@ -22,16 +22,19 @@ static int env(const char *k, int d) { const char *v = getenv(k); return v ? ato
 static long long slot(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return t.tv_sec*8000ll + t.tv_nsec/125000; }
 static int dice(int per100k) { rnd = rnd*1103515245 + 12345; return per100k > 0 && (int)((rnd >> 8)%100000) < per100k; }
 static void load(void) {
-  if (ready) return; ready = 1; FILE *f = fopen(getenv("SIM_FRAMES"), "rb"); fseek(f, 0, SEEK_END); long n = ftell(f); rewind(f); film = malloc(n); n = fread(film, 1, n, f); fclose(f);
+  if (ready) return; ready = 1; for (int w = 1; w >= 0; w--) { const char *name = getenv(w ? "SIM_FRAMES_60" : "SIM_FRAMES"); if (!name) continue; FILE *f = fopen(name, "rb"); fseek(f, 0, SEEK_END); long n = ftell(f); rewind(f); film = malloc(n); n = fread(film, 1, n, f); fclose(f);
   memcpy(&nfilm, film, 4); at = malloc(4*nfilm); len = malloc(4*nfilm); unsigned o = 4; for (unsigned i = 0; i < nfilm; i++) { memcpy(&len[i], film + o, 4); at[i] = o + 4; o += 4 + len[i]; }
+  films[w] = film; ats[w] = at; lens[w] = len; ns[w] = nfilm; }
   busy = env("SIM_BUSY", 0);
 }
+int sim_setting(int unit, int sel);
 static double fps(void) { return 1e7/interval; }
 /* the bytes on the wire in one slot */
 static int packet(long long t, unsigned char *b, int size) {
   long long want = (long long)(t/8000.0*fps());
   if (cur < 0) { cur = want; off = -1; }
   if (off < 0) { if (want == cur) { b[0] = 2; b[1] = 0x80 | fid; return 2; } cur = want; off = 0; if (!env("SIM_NOFID", 0)) fid ^= 1; }   /* idle: just a header */
+  if (off == 0 && films[1]) { int w = sim_setting(2, 5) == 2; film = films[w]; at = ats[w]; len = lens[w]; nfilm = ns[w]; }
   unsigned k = cur%nfilm; int left = len[k] - off, n = size - 12; if (n > left) n = left; memset(b, 0, 12); b[0] = 12; b[1] = 0x80 | fid; memcpy(b + 12, film + at[k] + off, n); off += n;
   if (off >= (int)len[k]) { if (!env("SIM_NOEOF", 0)) b[1] |= 2; off = -1; sent++; }
   if (dice(env("SIM_ERRBIT", 0))) b[1] |= 0x40;
@@ -43,7 +46,23 @@ long sys_mmap(unsigned long n) { void *p = mmap(0, n, 3, MAP_PRIVATE | MAP_ANONY
 long sys_munmap(void *p, unsigned long n) { return munmap(p, n); }
 static int done(void) { return qh != qt && (sim_unplugged || q[qh%N]->status == -ENOENT || endslot[qh%N] <= slot()); }
 long sys_poll(struct pollfd *p, long ms) { long long end = slot() + ms*8; for (;;) { pthread_mutex_lock(&mu); int d = done(); pthread_mutex_unlock(&mu); if (sim_unplugged && !d) { p->revents = POLLERR | POLLHUP; return 1; } if (d) { p->revents = POLLOUT; return 1; } if (slot() >= end) return 0; struct timespec t = {0, 250000}; nanosleep(&t, 0); } }
+/* the camera's own settings, as this board might wake up: set for 50 Hz mains, a fixed short exposure, a fixed white balance.
+   SIM_CTL: refuse = says no to every change, silent = never answers, forget = drops them when the picture starts */
+static struct { int unit, sel, len, min, max, res, def, cur; } set[] = {{1, 2, 1, 0, 0, 9, 8, 1}, {1, 4, 4, 1, 5000, 1, 156, 40}, {2, 5, 1, 0, 2, 1, 1, 1}, {2, 11, 1, 0, 1, 1, 1, 0}, {2, 10, 2, 2800, 6500, 1, 4600, 2800}, {2, 2, 2, -64, 64, 1, 0, -30}, {2, 3, 2, 0, 64, 1, 32, 32}, {2, 7, 2, 0, 128, 1, 64, 110}, {2, 8, 2, 0, 6, 1, 3, 3}, {2, 9, 2, 72, 500, 1, 100, 100}, {2, 1, 2, 0, 2, 1, 1, 1}, {2, 4, 2, 0, 100, 1, 0, 0}};
+int sim_setting(int unit, int sel) { for (unsigned i = 0; i < sizeof set/sizeof *set; i++) if (set[i].unit == unit && set[i].sel == sel) return set[i].cur; return -999; }
+static long setting(struct usbdevfs_ctrltransfer *c) {
+  const char *how = getenv("SIM_CTL"); if (!how) how = ""; unsigned char *d = c->data; int unit = c->wIndex >> 8, sel = c->wValue >> 8; if (!claimed[0]) return -EPERM;
+  if (!strcmp(how, "silent")) { pthread_mutex_unlock(&mu); struct timespec t = {c->timeout/1000, c->timeout%1000*1000000l}; nanosleep(&t, 0); pthread_mutex_lock(&mu); return -ETIMEDOUT; }
+  for (unsigned i = 0; i < sizeof set/sizeof *set; i++) if (set[i].unit == unit && set[i].sel == sel) {
+    if (c->wLength != set[i].len) return -EPIPE; int v = 0;
+    if (c->bRequestType == 0x21) { if (!strcmp(how, "refuse") || (sel == 4 && unit == 1 && set[0].cur == 8) || (sel == 10 && unit == 2 && set[3].cur == 1)) return -EPIPE; for (int k = 0; k < set[i].len; k++) v |= d[k] << 8*k; if (set[i].min < 0) v = (short)v; if (!(unit == 1 && sel == 2) && (v < set[i].min || v > set[i].max)) return -EPIPE; set[i].cur = v; return set[i].len; }
+    switch (c->bRequest) { case 0x81: v = set[i].cur; break; case 0x82: v = set[i].min; break; case 0x83: v = set[i].max; break; case 0x84: v = set[i].res; break; case 0x87: v = set[i].def; break; default: return -EPIPE; }
+    if (set[i].len == 1 && (c->bRequest == 0x82 || c->bRequest == 0x83)) return -EPIPE;       /* real ones have no range for a switch */
+    for (int k = 0; k < set[i].len; k++) d[k] = v >> 8*k; return set[i].len; }
+  return -EPIPE;
+}
 static long ctl(struct usbdevfs_ctrltransfer *c) {
+  if ((c->wIndex & 255) == 0 && c->wIndex >> 8) return setting(c);
   static unsigned char probe[48]; unsigned char *d = c->data; int n = c->wLength;
   if (!claimed[1]) return -EPERM;
   if (n > 26 && env("SIM_SHORTPROBE", 0)) return -EPIPE;
@@ -58,7 +77,7 @@ long sys_ioctl(int fd, unsigned long req, void *a) {
     case USBDEVFS_DISCONNECT_CLAIM: { int i = ((struct usbdevfs_disconnect_claim *)a)->interface; if (busy > 0) { busy--; r = -EBUSY; } else claimed[i & 3] = 1; break; }
     case USBDEVFS_RELEASEINTERFACE: claimed[*(unsigned *)a & 3] = 0; break;
     case USBDEVFS_IOCTL: r = claimed[0] || claimed[1] ? -EBUSY : 1; break;
-    case USBDEVFS_SETINTERFACE: { int x = ((struct usbdevfs_setinterface *)a)->altsetting; if (!claimed[1]) r = -EINVAL; else if (x > env("SIM_MAXALT", 11)) r = -ENOSPC; else { alt = x; cur = -1; nextslot = -1; } break; }
+    case USBDEVFS_SETINTERFACE: { int x = ((struct usbdevfs_setinterface *)a)->altsetting; if (!claimed[1]) r = -EINVAL; else if (x > env("SIM_MAXALT", 11)) r = -ENOSPC; else { alt = x; cur = -1; nextslot = -1; if (x && getenv("SIM_CTL") && !strcmp(getenv("SIM_CTL"), "forget")) { static int once; if (!once++) { set[2].cur = 1; set[0].cur = 1; } } } break; }
     case USBDEVFS_CLEAR_HALT: case USBDEVFS_RESET: break;
     case USBDEVFS_CONTROL: r = ctl(a); break;
     case USBDEVFS_SUBMITURB: { struct usbdevfs_urb *u = a; isbulk = u->type == USBDEVFS_URB_TYPE_BULK;
@@ -84,5 +103,6 @@ long sys_ioctl(int fd, unsigned long req, void *a) {
 #include <jni.h>
 JNIEXPORT void JNICALL Java_com_oddlyinc_usbcam_Sim_plug(JNIEnv *e, jclass c, jboolean in) { pthread_mutex_lock(&mu); sim_unplugged = !in; if (in) { qh = qt = 0; claimed[0] = claimed[1] = 0; alt = 0; cur = -1; nextslot = -1; } pthread_mutex_unlock(&mu); }
 JNIEXPORT jint JNICALL Java_com_oddlyinc_usbcam_Sim_sent(JNIEnv *e, jclass c) { return sent; }
+JNIEXPORT jint JNICALL Java_com_oddlyinc_usbcam_Sim_setting(JNIEnv *e, jclass c, jint unit, jint sel) { return sim_setting(unit, sel); }
 JNIEXPORT jint JNICALL Java_com_oddlyinc_usbcam_Sim_held(JNIEnv *e, jclass c) { return claimed[0] + claimed[1]; }
 #endif

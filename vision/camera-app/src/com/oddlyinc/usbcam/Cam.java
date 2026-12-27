@@ -11,7 +11,7 @@ final class Cam implements Runnable {
     interface Opener { /** opens the camera and gives its file descriptor, or -1 */ int open(); void close(); }
     interface Log { void add(String s); }
 
-    final String id, name; final Uvc uvc;
+    final String id, name; final Uvc uvc; final Controls controls;
     private final Opener opener; private final Log log;
     private final Object lock = new Object();
     private Shot latest; private long seq;
@@ -20,7 +20,7 @@ final class Cam implements Runnable {
     private boolean closed; private Thread thread; private long idleAt;
     volatile String state = "ready"; volatile Uvc.Mode mode; volatile double fps; volatile long good, damaged, lost;
 
-    Cam(String id, String name, byte[] descriptors, Opener opener, Log log) { this.id = id; this.name = name; this.uvc = Uvc.parse(descriptors); this.opener = opener; this.log = log; }
+    Cam(String id, String name, byte[] descriptors, Opener opener, Log log) { this.id = id; this.name = name; this.uvc = Uvc.parse(descriptors); this.controls = new Controls(descriptors, Math.max(0, uvc.control), Controls.mains(java.util.TimeZone.getDefault().getID())); this.opener = opener; this.log = log; }
 
     /** someone starts watching; w = 0 means "whatever is on already" */
     void join(int w, int h, int fps) {
@@ -73,8 +73,10 @@ final class Cam implements Runnable {
             int r;
             if (uvc.control >= 0) { r = Usb.claim(fd, uvc.control); ctl = r >= 0; if (!ctl) return "couldn't take the camera: " + Usb.why(r); }
             r = Usb.claim(fd, iface); str = r >= 0; if (!str) return "couldn't take the picture stream: " + Usb.why(r);
+            final int f = fd; Controls.Port port = new Controls.Port() { @Override public int ask(int type, int request, int value, int index, byte[] data, int ms) { return Usb.control(f, type, request, value, index, data, ms); } };
+            if (ctl && blanks < 3) try { controls.start(port, log, name); } catch (RuntimeException e) { log.add(name + ": settings: " + e); }        // three starts without a picture: maybe it can't stand being set
             for (;;) {
-                long before = good; String err = play(fd); if (good > before) blanks = 0; else if (err != null) blanks++; if (err != null) return err;
+                long before = good; String err = play(fd, ctl && blanks < 3 ? port : null); if (good > before) blanks = 0; else if (err != null) blanks++; if (err != null) return err;
                 if (!idle(3000)) continue;                                                                   // another size was asked for
                 state = "ready"; fps = 0; synchronized (lock) { latest = null; }
                 while (idle(3000) && !idle(25000)) synchronized (lock) { try { lock.wait(200); } catch (InterruptedException e) { return null; } }
@@ -89,7 +91,7 @@ final class Cam implements Runnable {
 
     /** One picture size, until another one is wanted (null) or something goes wrong (what). After a failure each try does it
         a little differently, because webcams disagree about what they can really do. */
-    private String play(int fd) {
+    private String play(int fd, Controls.Port port) {
         int w, h, f, my; synchronized (lock) { w = wantW; h = wantH; f = wantFps; my = order; }
         int way = blanks%6; if (way == 2 || way == 3) f = 30; if (way >= 4) { w = 640; h = 480; f = 30; }
         boolean widest = (way & 1) == 1;
@@ -122,7 +124,7 @@ final class Cam implements Runnable {
             if (pipe == null) return "couldn't start the picture: " + Usb.why(last);
 
             ByteBuffer buf = ByteBuffer.allocateDirect(max); byte[] flat = new byte[max]; long[] info = new long[9];
-            long lastGood = System.nanoTime(), mark = lastGood; int count = 0, broken = 0; boolean on = false;
+            long since = 0; boolean looked = port == null; long lastGood = System.nanoTime(), mark = lastGood; int count = 0, broken = 0; boolean on = false;
             for (;;) {
                 synchronized (lock) { if (order != my) return null; }
                 if (idle(3000)) return null;
@@ -139,6 +141,8 @@ final class Cam implements Runnable {
                         Shot shot = new Shot(); shot.data = j; shot.at = info[0];
                         synchronized (lock) { shot.seq = ++seq; latest = shot; lock.notifyAll(); }
                     }
+                    // right after a picture is the quiet moment to talk to the camera
+                    if (port != null && !controls.step(port, log, name) && !looked) { if (since == 0) since = now; else if (now - since > 700000000L) { looked = true; controls.again(port); } }
                 }
                 if (now - mark >= 1000000000L) { fps = count*1e9/(now - mark); if (count > 0 && now - lastGood > 1000000000L) lastGood = now - 1000000001L; count = 0; mark = now; }
                 if (now - lastGood > (on ? 5000000000L : 2500000000L)) {

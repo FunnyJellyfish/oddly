@@ -152,7 +152,7 @@ public class CamService extends Service implements Server.Source, Cam.Log {
 
     static String details() {
         StringBuilder b = new StringBuilder("USB Cam ").append(BuildInfo.VERSION).append(", ").append(Build.MODEL).append(", Android ").append(Build.VERSION.RELEASE).append('\n');
-        CamService s = on; if (s != null) for (Cam c : s.cams()) b.append(c.name).append(": ").append(c.state).append(", ").append(c.mode).append(", ").append(Math.round(c.fps)).append(" a second, good ").append(c.good).append(", damaged ").append(c.damaged).append(", lost packets ").append(c.lost).append('\n');
+        CamService s = on; if (s != null) for (Cam c : s.cams()) b.append(c.name).append(": ").append(c.state).append(", ").append(c.mode).append(", ").append(Math.round(c.fps)).append(" a second, good ").append(c.good).append(", damaged ").append(c.damaged).append(", lost packets ").append(c.lost).append("\n  settings: ").append(c.controls.text()).append('\n');
         synchronized (LOG) { for (String l : LOG) b.append(l).append('\n'); }
         return b.toString();
     }

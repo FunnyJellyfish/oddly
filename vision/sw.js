@@ -1,9 +1,9 @@
 /* oVision UnPro offline worker.
    The app itself: fetched fresh when you're online (so updates arrive), served from storage when you're not.
    Hand tracking, fonts and everything else: kept after the first download and served from storage after that. */
-const VERSION = 'ovision-3.9';
+const VERSION = 'ovision-4.0';
 const KEEP = 'ovmodels';                // the new-user download's small AI models (hands, faces, objects): never cleared by an update
-const SHELL = ['./ovision.html', './war.html', './APP_MAKER_GUIDE.txt', './app/', './cannon-es.js', './balloons-assets.js', './cube-worker.js', './hand-worker.js', './track-worker.js', './usbcam-worker.js?v=3.9', './jpeg-check.js', './picture.js', './create.js', './create-kit.js', './mac.js', './air.js', './brains.js', './senses.js', './storage.js', './mac-worker.js', './face-worker.js', './find-worker.js', './llm-worker.js', './recap-worker.js', './recap-worklet.js', './masks/stephen-stubborn.webp', './masks/stephen-stupid.webp', './masks/vincenzo.webp', './masks/practice.jpg', './alva_ar.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
+const SHELL = ['./ovision.html', './war.html', './APP_MAKER_GUIDE.txt', './app/', './cannon-es.js', './balloons-assets.js', './cube-worker.js', './hand-worker.js', './track-worker.js', './usbcam-worker.js?v=4.0', './jpeg-check.js', './picture.js', './calibrate.js', './create.js', './create-kit.js', './mac.js', './air.js', './brains.js', './senses.js', './storage.js', './mac-worker.js', './face-worker.js', './find-worker.js', './llm-worker.js', './recap-worker.js', './recap-worklet.js', './masks/stephen-stubborn.webp', './masks/stephen-stupid.webp', './masks/vincenzo.webp', './masks/practice.jpg', './alva_ar.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 const MP = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
 const HEAVY = [
   `${MP}/vision_bundle.mjs`,
@@ -19,7 +19,8 @@ self.addEventListener('install', e => {
     await c.addAll(SHELL);
     // the big hand-tracking files: best effort, one at a time, so one failure doesn't stop the rest
     for (const url of HEAVY) {
-      try { if (!(await c.match(url))) { const r = await fetch(url, { mode: 'cors' }); if (r.ok) await c.put(url, r); } } catch (err) {}
+      // an older version, or the new-user download, may have it already: a new version is no reason to fetch it again
+      try { if (!(await c.match(url))) { const r = await caches.match(url, { ignoreVary: true }) || await fetch(url, { mode: 'cors' }); if (r.ok) await c.put(url, r); } } catch (err) {}
     }
     self.skipWaiting();
   })());
@@ -27,6 +28,10 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
+    // small AI models an app fetched by itself went into the old version's copy: move them somewhere that lasts
+    try { const keep = await caches.open(KEEP);
+      for (const k of await caches.keys()) if (k.startsWith('ovision-') && k !== VERSION) { const old = await caches.open(k);
+        for (const q of await old.keys()) if (/\/mediapipe-models\//.test(q.url) && !(await keep.match(q.url, { ignoreVary: true }))) { const r = await old.match(q); if (r && r.ok) await keep.put(q.url, r); } } } catch (err) {}
     // only clear oVision UnPro's own old copies; the AI models (ovmodels, the model loaders' own stores) stay
     for (const k of await caches.keys()) if (k.startsWith('ovision-') && k !== VERSION) await caches.delete(k);
     await self.clients.claim();

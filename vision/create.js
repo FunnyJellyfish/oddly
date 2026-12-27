@@ -176,7 +176,7 @@ export function makeCreate(o) {
     if (G.idea.trim().length < 3) return go('home');
     const big = !force && KIT.tooBig(G.idea); if (big) { G.big = big; return go('big'); }
     if (!LLM.cpuOk) { G.big = { why: 'This browser can’t run Qwen.', site: true, none: true }; return go('big'); }
-    if (!LLM.has(BRAIN) && !G.fake) { G.why = ''; return G.dl >= 0 ? go('get') : go('get'); }
+    if (!LLM.has(BRAIN) && !G.fake) { G.why = ''; return G.dl < 0 && LLM.arriving(BRAIN) != null ? download() : go('get'); }           // it's downloading already, for everyone: show that one
     begin();
   }
   async function begin() {

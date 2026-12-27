@@ -1,6 +1,22 @@
 {
   "headers": [
     {
+      "source": "/vision/(.*)",
+      "headers": [
+        { "key": "Document-Isolation-Policy", "value": "isolate-and-credentialless" }
+      ]
+    },
+    {
+      "source": "/((?!vision/).*)",
+      "has": [
+        { "type": "header", "key": "sec-fetch-dest", "value": "iframe" },
+        { "type": "header", "key": "referer", "value": "https://[^/]+/vision/.*" }
+      ],
+      "headers": [
+        { "key": "Document-Isolation-Policy", "value": "isolate-and-credentialless" }
+      ]
+    },
+    {
       "source": "/vision/(.*).apk",
       "headers": [
         { "key": "Content-Type", "value": "application/vnd.android.package-archive" },
