@@ -1,9 +1,9 @@
 /* oVision UnPro offline worker.
    The app itself: fetched fresh when you're online (so updates arrive), served from storage when you're not.
    Hand tracking, fonts and everything else: kept after the first download and served from storage after that. */
-const VERSION = 'ovision-4.0.1';
+const VERSION = 'ovision-4.0.2';
 const KEEP = 'ovmodels';                // the new-user download's small AI models (hands, faces, objects): never cleared by an update
-const SHELL = ['./ovision.html', './war.html', './APP_MAKER_GUIDE.txt', './app/', './cannon-es.js', './balloons-assets.js', './cube-worker.js', './hand-worker.js', './track-worker.js', './usbcam-worker.js?v=4.0', './jpeg-check.js', './picture.js', './calibrate.js', './create.js', './create-kit.js', './mac.js', './air.js', './brains.js', './senses.js', './storage.js', './mac-worker.js', './face-worker.js', './find-worker.js', './llm-worker.js', './recap-worker.js', './recap-worklet.js', './masks/stephen-stubborn.webp', './masks/stephen-stupid.webp', './masks/vincenzo.webp', './masks/practice.jpg', './alva_ar.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
+const SHELL = ['./ovision.html', './war.html', './APP_MAKER_GUIDE.txt', './app/', './cannon-es.js', './balloons-assets.js', './cube-worker.js', './hand-worker.js', './track-worker.js', './usbcam-worker.js?v=4.0', './jpeg-check.js', './picture.js?v=4.0.2', './calibrate.js?v=4.0.2', './create.js?v=4.0.2', './create-kit.js?v=4.0.2', './mac.js?v=4.0.2', './air.js?v=4.0.2', './brains.js?v=4.0.2', './senses.js?v=4.0.2', './storage.js?v=4.0.2', './mac-worker.js', './face-worker.js', './find-worker.js', './llm-worker.js', './recap-worker.js', './recap-worklet.js', './masks/stephen-stubborn.webp', './masks/stephen-stupid.webp', './masks/vincenzo.webp', './masks/practice.jpg', './alva_ar.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 const MP = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
 const HEAVY = [
   `${MP}/vision_bundle.mjs`,
@@ -73,6 +73,16 @@ self.addEventListener('fetch', e => {
       } catch {
         return (await c.match(key)) || (req.mode === 'navigate' && await c.match('./ovision.html')) || new Response('oVision UnPro is offline and not saved yet. Open it once with internet first.', { status: 503, headers: { 'Content-Type': 'text/plain' } });
       }
+    })());
+    return;
+  }
+  // oVision's own code: fresh when online, so a new page never runs with old parts; the saved copy when offline or when the network hangs
+  if (url.origin === location.origin && /\.js$/.test(url.pathname) && url.pathname.startsWith(new URL(self.registration.scope).pathname)) {
+    e.respondWith((async () => {
+      const c = await caches.open(VERSION), saved = async () => await c.match(req, { ignoreVary: true }) || await c.match(req, { ignoreVary: true, ignoreSearch: true });
+      const net = fetch(req, { cache: 'no-cache' }).then(r => { if (r.ok) c.put(req, r.clone()).catch(() => {}); return r; });
+      const slow = new Promise(r => setTimeout(r, 4000)).then(saved).then(r => r || net);
+      try { const r = await Promise.race([net, slow]); return r.ok ? r : await saved() || r; } catch { return await saved() || new Response('', { status: 504 }); }
     })());
     return;
   }
