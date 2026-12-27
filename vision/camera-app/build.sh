@@ -3,10 +3,11 @@
 #   ./build.sh <android.jar> <keystore> <out.apk> [resources.jar]      keystore password in KEY_PASS, key alias "usbcam"
 # Needs: a JDK, clang + lld, and Debian's aapt, zipalign, apksigner and dalvik-exchange packages.
 # <android.jar> can be Google's platform jar or Robolectric's "android-all". If aapt2 is too old to read its resources, give an older one as [resources.jar].
+# A keystore of "-" leaves the app unsigned, for whoever holds the key to sign.
 # The keystore never belongs in this folder.
 set -euo pipefail
 unset JAVA_TOOL_OPTIONS
-RES=$(realpath "${4:-$1}"); JAR=$(realpath "$1"); KEY=$(realpath "$2"); OUT=$(realpath -m "$3"); cd "$(dirname "$0")"; W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
+RES=$(realpath "${4:-$1}"); JAR=$(realpath "$1"); KEY=$([ "$2" = - ] && echo - || realpath "$2"); OUT=$(realpath -m "$3"); cd "$(dirname "$0")"; W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
 VERSION=$(sed -n 's/.*VERSION = "\([^"]*\)".*/\1/p' src/com/oddlyinc/usbcam/BuildInfo.java); CODE=${CODE:-3}
 JNI=$(dirname "$(readlink -f "$(command -v javac)")")/../include
 mkdir -p "$W"/{gen,classes,apk/lib/arm64-v8a,fake}; touch "$W/fake/stdio.h"
@@ -27,5 +28,6 @@ for i in a.infolist():
     o.writestr(z, a.read(i))
 o.close()
 P
-mkdir -p "$(dirname "$OUT")"; apksigner sign --ks "$KEY" --ks-key-alias usbcam --ks-pass env:KEY_PASS --alignment-preserved true --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true --out "$OUT" "$W/a.apk" 2>/dev/null || apksigner sign --ks "$KEY" --ks-key-alias usbcam --ks-pass env:KEY_PASS --v1-signing-enabled false --v2-signing-enabled true --out "$OUT" "$W/a.apk"
+mkdir -p "$(dirname "$OUT")"; if [ "$KEY" = - ]; then cp "$W/a.apk" "$OUT"; zipalign -c -P 16 4 "$OUT" 2>/dev/null || zipalign -c 4 "$OUT"; sha256sum "$OUT"; exit; fi
+apksigner sign --ks "$KEY" --ks-key-alias usbcam --ks-pass env:KEY_PASS --alignment-preserved true --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true --out "$OUT" "$W/a.apk" 2>/dev/null || apksigner sign --ks "$KEY" --ks-key-alias usbcam --ks-pass env:KEY_PASS --v1-signing-enabled false --v2-signing-enabled true --out "$OUT" "$W/a.apk"
 rm -f "$OUT.idsig"; apksigner verify -v --print-certs "$OUT"; ls -la "$OUT"
