@@ -10,7 +10,7 @@ import java.util.List;
 
 /** Runs the app's real camera and server code on a computer, against the pretend camera in sim.c. Type: unplug, plug, stats, quit */
 final class Sim implements Server.Source, Cam.Log {
-    static native void plug(boolean in); static native int sent(); static native int held();
+    static native void plug(boolean in); static native int sent(); static native int held(); static native int setting(int unit, int sel);
     private final List<Cam> cams = new ArrayList<Cam>(); private int version;
 
     private static void d(ByteArrayOutputStream o, int... b) { for (int x : b) o.write(x); }
@@ -47,6 +47,7 @@ final class Sim implements Server.Source, Cam.Log {
             if (l.equals("unplug")) { plug(false); Cam c; synchronized (s) { c = s.cams.remove(0); s.version++; s.notifyAll(); } c.shut(); System.out.println("unplugged"); }
             else if (l.equals("plug")) { plug(true); s.add(); System.out.println("plugged"); }
             else if (l.equals("stats")) { Cam c = s.cams().isEmpty() ? null : s.cams().get(0); System.out.println(c == null ? "none" : c.state + " | " + c.mode + " | fps " + Math.round(c.fps) + " | good " + c.good + " | damaged " + c.damaged + " | lost " + c.lost + " | sent " + sent() + " | held " + held() + " | watching " + c.watching() + " | threads " + Thread.activeCount()); }
+            else if (l.equals("settings")) System.out.println("aemode " + setting(1, 2) + ", exposure " + setting(1, 4) + ", plf " + setting(2, 5) + ", wbauto " + setting(2, 11) + ", wb " + setting(2, 10) + ", bright " + setting(2, 2) + ", sat " + setting(2, 7) + ", gain " + setting(2, 4));
             else if (l.equals("quit")) System.exit(0);
         }
         System.exit(0);

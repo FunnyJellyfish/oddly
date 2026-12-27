@@ -89,11 +89,11 @@ final class Server implements Runnable {
 
     /** a line that stays open and says which cameras are plugged in, again each time that changes */
     private void list(final Socket s, final InputStream in, final OutputStream out) throws IOException, InterruptedException {
-        watchClose(s, in, out, null);
+        watchClose(s, in, out, null, null);
         for (int v = -1; !s.isClosed() && !stopped; ) {
             int now = source.version();
             if (now != v) {
-                v = now; StringBuilder b = new StringBuilder("{\"app\":1,\"cameras\":["); boolean c = false;
+                v = now; StringBuilder b = new StringBuilder("{\"app\":2,\"cameras\":["); boolean c = false;
                 for (Cam x : source.cams()) { if (c) b.append(','); c = true; b.append("{\"id\":").append(quote(x.id)).append(",\"name\":").append(quote(x.name)).append('}'); }
                 send(out, 1, b.append("]}").toString().getBytes("UTF-8"));
             } else send(out, 9, new byte[0]);                 // a ping now and then, so a vanished page is noticed
@@ -108,13 +108,14 @@ final class Server implements Runnable {
     private void stream(Socket s, InputStream in, OutputStream out, Map<String, String> a) throws IOException, InterruptedException {
         Cam cam = null; for (Cam c : source.cams()) if (c.id.equals(a.get("cam"))) cam = c;
         if (cam == null) { close(out, 4404); return; }
-        Credit credit = new Credit(); watchClose(s, in, out, credit);
+        Credit credit = new Credit(); watchClose(s, in, out, credit, cam); int told = -1;
         int fps = num(a.get("fps"), 60); cam.join(num(a.get("w"), 1280), num(a.get("h"), 720), fps);
         long gap = 1000000000L/fps*9/10, next = 0;               // some cameras only run at 120 or 260 a second: the page gets as many as it asked for, always the newest
         long seq = 0; String said = "";
         try {
             while (!s.isClosed() && !stopped) {
                 synchronized (credit) { if (credit.n <= 0) { credit.wait(1000); if (credit.n <= 0) { source.used(); continue; } } }
+                int cv = cam.controls.version; if (cv != told) { told = cv; send(out, 1, cam.controls.json().getBytes("UTF-8")); }
                 long early = next - System.nanoTime(); if (early > 0) Thread.sleep(early/1000000L, (int) (early%1000000L));
                 Cam.Shot shot = cam.newer(seq, 500); source.used();
                 if (shot == null) {
@@ -131,10 +132,10 @@ final class Server implements Runnable {
         } finally { cam.leave(); }
     }
 
-    /** reads what the page sends: "n" = ready for another picture; closing ends everything */
-    private void watchClose(final Socket s, final InputStream in, final OutputStream out, final Credit credit) {
+    /** reads what the page sends: "n" = ready for another picture, "set plf=2" = a setting of the camera's; closing ends everything */
+    private void watchClose(final Socket s, final InputStream in, final OutputStream out, final Credit credit, final Cam cam) {
         new Thread(new Runnable() { @Override public void run() {
-            try { byte[] m; while ((m = read(in, out)) != null) if (credit != null && m.length == 1 && m[0] == 'n') synchronized (credit) { if (credit.n < 3) credit.n++; credit.notifyAll(); } }
+            try { byte[] m; while ((m = read(in, out)) != null) if (credit != null && m.length == 1 && m[0] == 'n') synchronized (credit) { if (credit.n < 3) credit.n++; credit.notifyAll(); } else if (cam != null && m.length > 4 && m[0] == 's') { String t = new String(m, "US-ASCII"); if (t.startsWith("set ")) cam.controls.ask(t.substring(4)); } }
             catch (IOException ignored) {} finally { try { s.close(); } catch (IOException ignored) {} if (credit != null) synchronized (credit) { credit.notifyAll(); } }
         } }, "page ears").start();
     }

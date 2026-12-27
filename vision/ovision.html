@@ -1107,7 +1107,7 @@ a.suagain{display:inline-flex;align-items:center;padding:0 6px;text-decoration:n
 .vuemos{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.vue{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:24px;background:rgba(255,255,255,.07)}.vue.on{background:rgba(46,233,165,.28);box-shadow:inset 0 0 0 2px var(--mint)}.vue.hov{background:rgba(255,255,255,.2)}
 .vubr{display:flex;gap:12px;align-items:flex-start;margin-top:10px;padding:11px 13px;border-radius:14px;background:rgba(123,79,255,.15);font-size:14.5px}.vubr i{font-style:normal;font-size:20px;line-height:1}.vubr small{display:block;color:var(--dim);font-size:12.5px;margin-top:2px}.vubr.on{background:rgba(123,79,255,.3)}.vubr.off{opacity:.55}.vubr.hov{filter:brightness(1.2)}
 .vubtns{display:flex;gap:10px;justify-content:flex-end;margin-top:12px}.vubtns .btnp{min-width:120px;text-align:center}
-.stow .vubody .scroller{height:400px}.pict .vubody .scroller{height:350px}.pict .sto>i{color:#ffc45a;font-weight:700}.pict .sto.me>i{color:var(--mint)}.picb{display:flex;gap:10px;margin-top:12px}.picb .pill{flex:1;height:50px}.picb .pill.hov{background:rgba(255,255,255,.24)}.sto{flex-wrap:nowrap}.sto>i{font-style:normal;font-size:26px;width:34px;text-align:center}.sto .vun small{white-space:normal;display:block}.sto .vuin{white-space:nowrap}.sto .ubar{display:block;height:5px;margin-top:6px;border-radius:9px;background:rgba(255,255,255,.14);overflow:hidden}.sto .ubar i{display:block;height:100%;background:var(--mint)}.stokeep{color:var(--dim);font-size:13px;padding:0 8px;white-space:nowrap}
+.stow .vubody .scroller{height:400px}.pict .vubody .scroller{height:350px}.pict .sto>i{color:#ffc45a;font-weight:700}.pict .sto.me>i{color:var(--mint)}.knob .vuin{min-width:84px;text-align:center}.knob .pill{min-width:48px;font-size:22px}.picb{display:flex;gap:10px;margin-top:12px}.picb .pill{flex:1;height:50px}.picb .pill.hov{background:rgba(255,255,255,.24)}.sto{flex-wrap:nowrap}.sto>i{font-style:normal;font-size:26px;width:34px;text-align:center}.sto .vun small{white-space:normal;display:block}.sto .vuin{white-space:nowrap}.sto .ubar{display:block;height:5px;margin-top:6px;border-radius:9px;background:rgba(255,255,255,.14);overflow:hidden}.sto .ubar i{display:block;height:100%;background:var(--mint)}.stokeep{color:var(--dim);font-size:13px;padding:0 8px;white-space:nowrap}
 .stobar{height:14px;border-radius:9px;background:rgba(255,255,255,.14);overflow:hidden}.stobar i{display:block;height:100%;background:linear-gradient(90deg,#7b4fff,var(--mint))}.stokey{display:flex;gap:22px;margin:9px 2px 12px;font-size:14px;color:var(--dim)}.stokey b{color:#fff;font-weight:600}.stokey i{display:inline-block;width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.3);margin-right:7px}.stokey i.a{background:var(--mint)}
 .vukb{display:none;padding:10px 4px 0}.vukb.on{display:block}
 #setup .install b{color:var(--mint)}#setup .install span{color:var(--dim);font-size:13px}#setup .install[hidden]{display:none}
@@ -1286,6 +1286,7 @@ import { makeStore, makeMind } from './brains.js';
 import { makeSenses } from './senses.js';
 import { makeStorage, storageHTML } from './storage.js';
 import { makePicture, pictureHTML } from './picture.js';
+import { makeCalibration } from './calibrate.js';
 {
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -1298,7 +1299,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 
 /* ================= settings ================= */
 const DEF = { mode: 'stereo', ipd: 400, eyeSize: 1, eyeY: 0, depth: 60, camFov: 100, zoom: 1, camId: '', usbOff: false, mirror: null,
-  pinchOn: 0.4, pinchFold: false, homeUp: false, smooth: 0.5, skeleton: true, handCursor: false, air: true, airReach: 1, airSeen: false, frosted: false, stats: false, env: 'reality', timer: 0, lapId: '', lapFlip: false, track: false, camRoll: 0, camDX: 0, camDY: 0, lens: 0, lensGrid: false, camDelay: -1, camLever: .1, handPredict: true, syncCam: false, headSensor: 'classic', fovAuto: true, fovFor: '', spatial: true, voice: false, desk: true, deskSize: 1, lightAuto: true, light: 0, camSize: 'auto', camSlow: null };
+  pinchOn: 0.4, pinchFold: false, homeUp: false, smooth: 0.5, skeleton: true, handCursor: false, air: true, airReach: 1, airSeen: false, frosted: false, stats: false, env: 'reality', timer: 0, lapId: '', lapFlip: false, track: false, camRoll: 0, camDX: 0, camDY: 0, lens: 0, lensGrid: false, camDelay: -1, camLever: .1, handPredict: true, syncCam: false, headSensor: 'classic', fovAuto: true, fovFor: '', spatial: true, voice: false, desk: true, deskSize: 1, lightAuto: true, light: 0, camSize: 'auto', camSlow: null, grain: true, camSet: {}, calib: null };
 const S = { ...DEF };
 try { Object.assign(S, JSON.parse(localStorage.getItem('ovision') || '{}')); } catch {}
 // your head aims and a pinch only clicks: aiming with the hand circle made too many accidental presses (switched once for everyone)
@@ -1667,7 +1668,7 @@ const SHARP = { dpr: 3 }, FACTS = { missed: 0, held: 0, chip: 0, slow: 0 };
 const GL = (() => {
   const cv = $('#gl');
   // the phone took the graphics chip back (a big AI brain can do that): show the plain camera instead of nothing
-  cv.addEventListener('webglcontextlost', () => { if (!GL.ok) return; FACTS.chip++; GL.ok = false; document.body.classList.remove('gl'); document.body.classList.add('nogl'); if (stream && eyes[1].video.srcObject !== stream) { eyes[1].video.srcObject = stream; eyes[1].video.play().catch(() => {}); } fit(); syncSettings(); toast('The phone ran short of graphics memory. Close and reopen oVision for the full view.', 5000); });
+  cv.addEventListener('webglcontextlost', () => { if (!GL.ok) return; FACTS.chip++; GL.ok = false; USBCAM.straight(false); document.body.classList.remove('gl'); document.body.classList.add('nogl'); if (stream && eyes[1].video.srcObject !== stream) { eyes[1].video.srcObject = stream; eyes[1].video.play().catch(() => {}); } fit(); syncSettings(); toast('The phone ran short of graphics memory. Close and reopen oVision for the full view.', 5000); });
   let gl = null;
   try { gl = cv.getContext('webgl2', { alpha: false, antialias: false, depth: true, premultipliedAlpha: false, powerPreference: 'high-performance' }); } catch {}
   if (!gl) { document.body.classList.add('nogl'); return { ok: false, resize() {}, frame() {} }; }
@@ -1679,16 +1680,27 @@ const GL = (() => {
   const BG_VS = `#version 300 es
   in vec2 aPos; out vec2 vUv; void main(){ vUv = aPos*0.5+0.5; gl_Position = vec4(aPos,0.0,1.0); }`;
   const BG_FS = `#version 300 es
-  precision mediump float; in vec2 vUv; uniform sampler2D uTex; uniform vec2 uScale, uShift; uniform float uMirror, uHas, uRoll, uAspect; uniform highp vec3 uLight; uniform vec2 uDot; out vec4 o;
+  precision mediump float; in vec2 vUv; uniform sampler2D uTex; uniform vec2 uScale, uShift; uniform float uMirror, uHas, uRoll, uAspect, uFlip; uniform highp vec3 uLight; uniform vec2 uDot; out vec4 o;
   vec3 lit(vec3 c){ highp float m = max(c.r, max(c.g, c.b)); c *= sqrt(uLight.x/(1.0 + uLight.y*m*m)); return mix(c, vec3(dot(c, vec3(0.3, 0.59, 0.11))), uLight.z); }   // see LIGHT
   // a picture brightened a lot shows coloured grain: take colour from the pixels around it. Its light and dark, where the detail is, stay as they are
   vec3 calm(vec2 t, vec3 c){ float k = 0.7*smoothstep(4.0, 9.0, uLight.x); if (k <= 0.0) return c;
     vec3 n = 0.25*(texture(uTex, t + uDot).rgb + texture(uTex, t - uDot).rgb + texture(uTex, t + vec2(uDot.x, -uDot.y)).rgb + texture(uTex, t + vec2(-uDot.x, uDot.y)).rgb);
     return mix(c, n + dot(c - n, vec3(0.3, 0.59, 0.11)), k); }
   void main(){ vec2 q = vUv - 0.5 - vec2(uShift.x, -uShift.y); q.x *= uAspect; float c = cos(uRoll), s = sin(uRoll); q = vec2(c*q.x - s*q.y, s*q.x + c*q.y); q.x /= uAspect;   // camera alignment: shift, then roll
-    vec2 t = 0.5 + q*uScale; if (uMirror > 0.5) t.x = 1.0 - t.x;
+    vec2 t = 0.5 + q*uScale; if (uMirror > 0.5) t.x = 1.0 - t.x; if (uFlip > 0.5) t.y = 1.0 - t.y;
     vec3 base = mix(vec3(0.05,0.055,0.08), vec3(0.11,0.12,0.17), vUv.y);
     o = (uHas > 0.5 && t.x >= 0.0 && t.x <= 1.0 && t.y >= 0.0 && t.y <= 1.0) ? vec4(lit(calm(t, texture(uTex, t).rgb)), 1.0) : vec4(base, 1.0); }`;
+  // calms grain: where the picture holds still, a little of the one before is kept. A real change (a hand, a turn of the head) shows
+  // at once: the old picture may never leave the range of colors around the new pixel, and counts for nothing where the two differ
+  const STILL_FS = `#version 300 es
+  precision highp float; in vec2 vUv; uniform sampler2D uTex, uOld; uniform vec2 uPx; uniform float uFlip, uKeep, uGrain; out vec4 o;
+  const vec3 Y = vec3(0.3, 0.59, 0.11);
+  void main(){ vec2 t = vUv; if (uFlip > 0.5) t.y = 1.0 - t.y; vec3 c = texture(uTex, t).rgb, old = texture(uOld, vUv).rgb;
+    vec3 a = texture(uTex, t + uPx*vec2(1.0,1.0)).rgb, b = texture(uTex, t + uPx*vec2(-1.0,1.0)).rgb, d = texture(uTex, t + uPx*vec2(1.0,-1.0)).rgb, e = texture(uTex, t - uPx).rgb;
+    vec3 lo = min(c, min(min(a, b), min(d, e))) - uGrain, hi = max(c, max(max(a, b), max(d, e))) + uGrain; old = clamp(old, lo, hi);
+    vec3 m = (c*2.0 + a + b + d + e)/6.0; float yc = dot(c, Y), yo = dot(old, Y), dy = abs(dot(m, Y) - yo); vec3 cc = c - yc, co = old - yo; float dc = length((m - dot(m, Y)) - co);
+    float ky = uKeep*(1.0 - smoothstep(uGrain*1.5, uGrain*4.0, dy)), kc = min(0.9, uKeep*1.25)*(1.0 - smoothstep(uGrain*2.0, uGrain*6.0, dc + dy*0.5));       // color grain is the ugliest and matters least for sharpness: it's calmed the most
+    o = vec4(mix(yc, yo, ky) + mix(cc, co, kc), 1.0); }`;
   const GLASS_VS = `#version 300 es
   in vec2 aLocal; uniform mat4 uMVP; out vec2 vLocal;
   void main(){ vLocal = aLocal; gl_Position = uMVP * vec4(aLocal.x, -aLocal.y, 0.0, 1.0); }`;
@@ -1721,8 +1733,8 @@ const GL = (() => {
     c += vec3(0.03) * (1.0 - t);                     // faint inner glow
     o = vec4(c, inside);
   }`;
-  let BG, GLS;
-  try { BG = prog(BG_VS, BG_FS); GLS = prog(GLASS_VS, GLASS_FS); }
+  let BG, GLS, CALM = null;
+  try { BG = prog(BG_VS, BG_FS); try { CALM = prog(BG_VS, STILL_FS); } catch (e) { console.warn('grain', e); } GLS = prog(GLASS_VS, GLASS_FS); }
   catch (err) { console.warn(err); document.body.classList.remove('gl'); document.body.classList.add('nogl'); return { ok: false, resize() {}, frame() {} }; }
   const quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
   const wquad = gl.createBuffer();
@@ -1748,7 +1760,7 @@ const GL = (() => {
     gl.useProgram(BG.p); gl.bindBuffer(gl.ARRAY_BUFFER, quad);
     const loc = gl.getAttribLocation(BG.p, 'aPos'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1i(BG.u.uTex, 0);
-    gl.uniform2f(BG.u.uScale, scale[0], scale[1]); gl.uniform1f(BG.u.uMirror, mirror ? 1 : 0); gl.uniform1f(BG.u.uHas, has ? 1 : 0);
+    gl.uniform2f(BG.u.uScale, scale[0], scale[1]); gl.uniform1f(BG.u.uMirror, mirror ? 1 : 0); gl.uniform1f(BG.u.uFlip, tex === vidTex && vidFlip ? 1 : 0); gl.uniform1f(BG.u.uHas, has ? 1 : 0);
     const A = align ? [S.camRoll*D2R, S.camDX, S.camDY] : [0, 0, 0]; gl.uniform1f(BG.u.uRoll, A[0]); gl.uniform2f(BG.u.uShift, A[1], A[2]); gl.uniform1f(BG.u.uAspect, aspect || 1);
     gl.uniform3f(BG.u.uLight, light ? light.slope : 1, light ? light.shoulder : 0, light ? light.pale : 0); gl.uniform2f(BG.u.uDot, 1.5/(E0.video.videoWidth || 1280), 1.5/(E0.video.videoHeight || 720));
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -1765,10 +1777,34 @@ const GL = (() => {
       tiny.tex = mkTex(); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, LIGHT.W, LIGHT.H, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); tiny.fbo = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, tiny.fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tiny.tex, 0);
       tiny.buf = gl.createBuffer(); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, tiny.buf); gl.bufferData(gl.PIXEL_PACK_BUFFER, tiny.px.length, gl.STREAM_READ);
     }
-    gl.disable(gl.SCISSOR_TEST); gl.disable(gl.BLEND); gl.bindFramebuffer(gl.FRAMEBUFFER, tiny.fbo); gl.viewport(0, 0, LIGHT.W, LIGHT.H); drawBg(vidTex, true, [1, 1], false, false, 1);
+    gl.disable(gl.SCISSOR_TEST); gl.disable(gl.BLEND); gl.bindFramebuffer(gl.FRAMEBUFFER, tiny.fbo); gl.viewport(0, 0, LIGHT.W, LIGHT.H); drawBg(room, true, [1, 1], false, false, 1);
     gl.bindBuffer(gl.PIXEL_PACK_BUFFER, tiny.buf); gl.readPixels(0, 0, LIGHT.W, LIGHT.H, gl.RGBA, gl.UNSIGNED_BYTE, 0); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
     tiny.sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush();
   }
+  /* ---- pictures that come straight from the USB camera's worker, without the detour through a video ---- */
+  let vidFlip = false, room = vidTex, next = null, straightAt = -1e9, size = '';
+  function give(v) { if (next) next.b.close(); next = v; }
+  function cut() { if (next) { next.b.close(); next = null; } straightAt = -1e9; calmN = 0; }
+  const old = [0, 1].map(() => ({ tex: null, fbo: null })); let calmN = 0, cur = 0;
+  function calm(w, h) {                                     // once for each new picture: gives back the calmer one, or the picture itself
+    const g = LIGHT.G.slope; if (!CALM || S.grain === false) { calmN = 0; return vidTex; }
+    if (size !== w + 'x' + h) { size = w + 'x' + h; calmN = 0; for (const x of old) { x.tex = x.tex || mkTex(); x.fbo = x.fbo || gl.createFramebuffer(); gl.bindTexture(gl.TEXTURE_2D, x.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); gl.bindFramebuffer(gl.FRAMEBUFFER, x.fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, x.tex, 0); } }
+    const from = old[cur], to = old[cur ^= 1]; gl.bindFramebuffer(gl.FRAMEBUFFER, to.fbo); gl.viewport(0, 0, w, h); gl.disable(gl.SCISSOR_TEST); gl.disable(gl.BLEND); gl.useProgram(CALM.p);
+    gl.bindBuffer(gl.ARRAY_BUFFER, quad); const l = gl.getAttribLocation(CALM.p, 'aPos'); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, calmN ? from.tex : vidTex); gl.uniform1i(CALM.u.uOld, 1); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, vidTex); gl.uniform1i(CALM.u.uTex, 0);
+    gl.uniform2f(CALM.u.uPx, 1/w, 1/h); gl.uniform1f(CALM.u.uFlip, vidFlip ? 1 : 0); gl.uniform1f(CALM.u.uKeep, calmN ? Math.min(.72, .5 + .09*Math.log2(Math.max(1, g))) : 0); gl.uniform1f(CALM.u.uGrain, Math.min(.018, .012 + .003*Math.log2(Math.max(1, g)))); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, null); gl.activeTexture(gl.TEXTURE0); calmN++; return to.tex;
+  }
+  /** what's really on the graphics chip: the same few columns and rows that the worker cut from the camera's own picture. For checking only: it makes the chip wait */
+  let look = null;
+  function strips(tex, w, h, flip) {
+    look = look || gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, look); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+    const cut = (x, y, cw, ch) => { const p = new Uint8Array(cw*ch*4); gl.readPixels(x, flip ? y : h - y - ch, cw, ch, gl.RGBA, gl.UNSIGNED_BYTE, p); return p; };
+    const turn = p => { const n = p.length/4, o = new Uint8Array(p.length); for (let i = 0; i < n; i++) o.set(p.subarray((n - 1 - i)*4, (n - i)*4), i*4); return o; };
+    const r = { w, h, cols: [.2, .4, .6, .8].map(k => { const p = cut(Math.floor(w*k), 0, 1, h); return flip ? p : turn(p); }), rows: [.25, .5, .75].map(k => cut(0, Math.floor(h*k), w, 1)) }; gl.bindFramebuffer(gl.FRAMEBUFFER, null); return r;
+  }
+  let spare = null, onStraight = null;
+  function videoStrips(v) { spare = spare || mkTex(); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.bindTexture(gl.TEXTURE_2D, spare); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, v); return strips(spare, v.videoWidth, v.videoHeight, false); }
   let vidOK = false, vidFor = null, vidAt = -1e9, vidT = -1, redraws = 0;
   const HOLD = 1500;                                       // a camera that skips a beat: its last picture stays up this long instead of a dark flash
   function frame(qi, wins) {
@@ -1777,18 +1813,22 @@ const GL = (() => {
     const v = E0.video, reality = S.env === 'reality';
     vidOK = false;
     const t = performance.now(), show = reality && !MC.active, peek = !show && LIGHT.due(t, 600);     // your hands are still being watched when the room itself isn't shown
-    let got = false; if (vidFor !== v.srcObject) { vidFor = v.srcObject; vidT = -1; }
-    if ((show || peek) && v.readyState >= 2 && v.videoWidth) {
+    let got = false; if (vidFor !== v.srcObject) { vidFor = v.srcObject; vidT = -1; calmN = 0; }
+    if (next && (show || peek)) {
+      const { b, ts, ref } = next, w = b.width, h = b.height; next = null; gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, vidTex);
+      try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, b); vidFlip = true; straightAt = vidAt = t; got = true; if (ref && onStraight) onStraight(ts, strips(vidTex, w, h, true)); room = calm(w, h); } catch (e) { FACTS.missed++; if (FACTS.missed === 3) USBCAM.straight(false); } b.close();
+    } else if (t - straightAt < 1000) got = true;            // between two pictures
+    else if ((show || peek) && v.readyState >= 2 && v.videoWidth) {
       // the same picture again (the screen is quicker than the camera, or the camera is slow): it's on the graphics chip already
       if (v.currentTime === vidT && t - vidAt < 1000 && redraws < 6) { redraws++; got = true; }
-      else { gl.bindTexture(gl.TEXTURE_2D, vidTex); try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, v); got = true; vidT = v.currentTime; vidAt = t; redraws = 0; } catch { FACTS.missed++; } } }
+      else { gl.bindTexture(gl.TEXTURE_2D, vidTex); try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, v); got = true; vidFlip = false; vidT = v.currentTime; vidAt = t; redraws = 0; room = calm(v.videoWidth, v.videoHeight); } catch { FACTS.missed++; } } }
     vidOK = show && (got || t - vidAt < HOLD); if (show && !got && vidAt > 0) FACTS.held++;
     measure(got && (peek || LIGHT.due(t))); LIGHT.tick(t);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.disable(gl.SCISSOR_TEST);
     gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
     for (const e of eyes) {
       if (!e.on) continue;
-      let tex = vidTex, has = vidOK, scale = [1, 1], mirror = false;
+      let tex = room, has = vidOK, scale = [1, 1], mirror = false;
       if (MC.active) {}
       else if (reality) {
         const ea = e.w/e.h, va = (v.videoWidth || 16)/(v.videoHeight || 9);
@@ -1826,7 +1866,7 @@ const GL = (() => {
       gl.disable(gl.BLEND);
     }
   }
-  return { ok: true, gl, prog, mkTex, resize, frame, get dpr() { return dpr; }, get vidOK() { return vidOK; } };
+  return { ok: true, gl, prog, mkTex, resize, frame, give, cut, videoStrips, roomStrips: () => strips(room, ...size.split('x').map(Number), room === vidTex && vidFlip), set onStraight(f) { onStraight = f; }, get straight() { return performance.now() - straightAt < 1500; }, get calm() { return calmN > 0; }, get dpr() { return dpr; }, get vidOK() { return vidOK; } };
 })();
 
 /* ================= storage: photos & videos (IndexedDB) ================= */
@@ -12544,7 +12584,7 @@ const WIN = {
     <div class="sect lbl" style="margin-top:12px">CAMERA DELAY</div><div class="sub" data-b="caldelay">Optional: draw windows for the moment the camera picture was taken. Off by default (the simple way works best on most phones).</div>
     ${toggle('syncCam', 'Lock windows to the camera picture')}${toggle('camDelayAuto', 'Measure it automatically')}${slider('camDelay', 0, 250, 'Delay')}${slider('camLever', 0, .2, 'Camera to eyes')}
     <div class="row hit" ${k('cal:hs', 'data-act="headsensor"')}><label>Head sensor</label><span class="valbtn" data-b="hsname">New</span></div>
-    <div class="sect lbl" style="margin-top:12px">CAMERA</div>${toggle('fovAuto', 'Match field of view to the camera')}${slider('camFov', 40, 130, 'Field of view')}${slider('camRoll', -15, 15, 'Roll')}${slider('camDX', -.2, .2, 'Left / right')}${slider('camDY', -.2, .2, 'Up / down')}</div>${WCTL('cal')}` },
+    <div class="sect lbl" style="margin-top:12px">CAMERA</div>${actRow('pic:fix', 'Fix streaks and flicker', 'Start')}${toggle('fovAuto', 'Match field of view to the camera')}${slider('camFov', 40, 130, 'Field of view')}${slider('camRoll', -15, 15, 'Roll')}${slider('camDX', -.2, .2, 'Left / right')}${slider('camDY', -.2, .2, 'Up / down')}</div>${WCTL('cal')}` },
   settings: { html: () => `<div class="win settings"><h2>Settings</h2><div class="scroller" ${k('set:list', 'data-scroll')}><div class="inner">
     <div class="sect lbl">USER</div><div data-b="userrows"></div><div class="sub" style="padding:2px 4px 8px">Pinch someone to switch. Add, rename or clear users on the start page.</div>
     <div class="sect lbl">DESK</div>
@@ -12554,7 +12594,7 @@ const WIN = {
     ${slider('ipd', 260, 560, 'Lens spacing')}${slider('lens', 0, .6, 'Lens correction')}${slider('eyeSize', 0.6, 1, 'View size')}${slider('eyeY', -80, 80, 'Vertical offset')}${slider('depth', 0, 120, '3D depth')}
     ${toggle('frosted', 'Frosted glass')}
     <div class="sect lbl">CAMERA</div>
-    ${actRow('cam', 'Camera', '…')}${actRow('camsize', 'Camera sharpness', 'Automatic')}${actRow('open:picture', 'Picture check', 'Open')}<div class="sub" style="padding:2px 4px 8px">View flashing, blurry, or the wrong colors? Picture check says what the camera is really doing.</div>${toggle('track', 'Room tracking (experimental)')}<div class="sub trks" data-b="trkstat"></div>${toggle('fovAuto', 'Match field of view to the camera')}${slider('camFov', 40, 130, 'Field of view')}${slider('zoom', 1, 4, 'Zoom')}${toggle('mirror', 'Mirror camera')}${toggle('lightAuto', 'Brighten dark rooms')}${slider('light', -2, 2, 'Camera brightness')}<div class="sub" style="padding:2px 4px 8px">Or say "brighter" or "darker". If everything looks dim, windows too, turn off Adaptive brightness on your phone: it can’t see the room from inside the headset.</div>
+    ${actRow('cam', 'Camera', '…')}${actRow('camsize', 'Camera sharpness', 'Automatic')}${actRow('pic:fix', 'Auto-calibrate the picture', 'Start')}${actRow('open:picture', 'Picture check', 'Open')}<div class="sub" style="padding:2px 4px 8px">Streaks, flashing, or the wrong colors? Auto-calibrate finds the cause and picks the fix. Picture check shows what the camera is really doing.</div>${toggle('track', 'Room tracking (experimental)')}<div class="sub trks" data-b="trkstat"></div>${toggle('fovAuto', 'Match field of view to the camera')}${slider('camFov', 40, 130, 'Field of view')}${slider('zoom', 1, 4, 'Zoom')}${toggle('mirror', 'Mirror camera')}${toggle('lightAuto', 'Brighten dark rooms')}${toggle('grain', 'Calm pixel flicker')}${slider('light', -2, 2, 'Camera brightness')}<div class="sub" style="padding:2px 4px 8px">Or say "brighter" or "darker". If everything looks dim, windows too, turn off Adaptive brightness on your phone: it can’t see the room from inside the headset.</div>
     <div class="sect lbl">HANDS</div>
     ${actRow('lapcam', 'Lap camera', 'Off')}${toggle('lapFlip', 'Flip lap camera')}${toggle('air', 'Air Fingers: point for a mouse arrow')}${slider('airReach', 1, 2, 'Arrow reach')}${actRow('open:air', 'Learn Air Fingers', 'Open')}${toggle('handCursor', 'Aim with hand circle (not head)')}${slider('pinchOn', 0.15, 0.6, 'Pinch sensitivity')}${slider('smooth', 0, 0.9, 'Smoothing')}${toggle('skeleton', 'Show hand skeleton')}
     <div class="sect lbl">SOUND & VOICE</div>
@@ -12567,7 +12607,7 @@ const WIN = {
     ${toggle('stats', 'Show stats')}${actRow('rerunsetup', 'Run setup again', 'Start')}${actRow('recenter2', 'Recenter', 'Now')}${actRow('reset', 'Reset display settings', 'Reset')}
     <div style="height:20px"></div></div></div></div>${WCTL('settings')}` },
   about: { html: () => `<div class="win about"><div class="top"><svg viewBox="0 0 1024 1024">${LOGO_STATIC}</svg>
-    <div><h2>oVision UnPro 3.9</h2><div class="sub">Spatial interface for phone headsets, by Oddly, Inc.</div></div></div>
+    <div><h2>oVision UnPro 4.0</h2><div class="sub">Spatial interface for phone headsets, by Oddly, Inc.</div></div></div>
     <div class="spec"><div><span>Camera</span><span data-b="ab:cam">–</span></div><div><span>Video</span><span data-b="ab:res">–</span></div><div><span>Lap camera</span><span data-b="ab:lap">–</span></div><div><span>Room tracking</span><span data-b="ab:trk">–</span></div>
     <div><span>Hand tracking</span><span data-b="ab:hands">–</span></div><div><span>Glass renderer</span><span data-b="ab:gl">–</span></div>
     <div><span>Library</span><span data-b="ab:lib">–</span></div><div><span>Storage used</span><span data-b="ab:store">–</span></div>
@@ -13291,6 +13331,7 @@ const VOICE = (() => {
       if (/^(switch|change) users?$|^(manage |open )?users$/.test(t)) { openWin('users'); return ok('Users'); }
       if (/^(open |show |manage )?(my |the )?storage$|^(free up|clear up) (space|storage|room)$/.test(t)) { openWin('storage'); return ok('Storage'); }
       if (/^(open |show |run )?(the |a )?(picture|camera|view) (check|test|facts)$|^check (the |my )?(picture|camera|view)$/.test(t)) { openWin('picture'); return ok('Picture check'); }
+      if (/^(auto ?calibrate|calibrate|fix|repair)( the| my)? (picture|camera|view|streaks?|flicker|stripes?|lines)$|^auto ?calibrate$/.test(t)) { CALIB.run(); return ok('Checking the picture'); }
       const su = t.match(/^(?:switch|change)(?: user)? to (.+)$|^(?:log ?in|sign in|switch) as (.+)$/);
       if (su) { const n = (su[1] || su[2]).replace(/^user /, ''), u = OVU.users.find(x => norm(x.name) === n) || OVU.users.find(x => norm(x.name).startsWith(n));
         if (u) { act('user:sw:' + u.id); return true; } return ok(`No user called "${n}"`); }
@@ -14197,7 +14238,7 @@ const USBCAM = (() => {
     const d = G.cams.find(c => c.deviceId === id); if (!d) return Promise.reject(new DOMException('The USB camera isn’t there', 'NotFoundError'));
     return new Promise((yes, no) => {
       const want = { w: pickNum(v.width, 1280), h: pickNum(v.height, 720), fps: pickNum(v.frameRate, 30) }, size = { w: want.w, h: want.h };
-      const w = new Worker('usbcam-worker.js?v=3.9'); let track, out = null, ink = null, ok = false, over = false;
+      const w = new Worker('usbcam-worker.js?v=4.0'); let track, out = null, ink = null, ok = false, over = false;
       if (window.MediaStreamTrackGenerator) { track = new MediaStreamTrackGenerator({ kind: 'video' }); out = track.writable; }
       else { const c = document.createElement('canvas'); c.width = want.w; c.height = want.h; ink = c.getContext('bitmaprenderer'); track = c.captureStream().getVideoTracks()[0]; }
       const stop = track.stop.bind(track), shut = () => { if (over) return; over = true; G.open.delete(track); w.postMessage({ type: 'close' }); setTimeout(() => w.terminate(), 1500); stop(); };
@@ -14206,17 +14247,22 @@ const USBCAM = (() => {
       const url = () => `${T.base}/stream?cam=${encodeURIComponent(id.slice(PRE.length))}&w=${want.w}&h=${want.h}&fps=${want.fps}`;
       const late = setTimeout(() => { if (!ok) { shut(); no(new DOMException('The USB camera isn’t sending a picture', 'NotReadableError')); } }, 7000);
       const resize = (a, b) => { if (over || want.w === a) return; want.w = a; want.h = b; w.postMessage({ type: 'size', w: a, url: url() }); };      // same stream, another picture size
-      G.open.set(track, { w, id, want, resize, lap: () => LAP.stream && LAP.stream.getVideoTracks()[0] === track });
+      const mine = () => stream && stream.getVideoTracks()[0] === track; let on = GL.ok && !G.detour;
+      const straight = v => { if (on === v) return; on = v; if (!v) GL.cut(); w.postMessage({ type: 'view', on: v }); };
+      G.open.set(track, { w, id, want, resize, straight, get on() { return on; }, lap: () => LAP.stream && LAP.stream.getVideoTracks()[0] === track });
       w.onerror = e => { console.warn('usb camera', e.message); if (!ok) { clearTimeout(late); shut(); no(new DOMException('The USB camera picture could not be opened', 'NotReadableError')); } };
       w.onmessage = e => { const m = e.data;
-        if (m.type === 'bitmap') { if (ink.canvas.width !== m.b.width || ink.canvas.height !== m.b.height) { ink.canvas.width = m.b.width; ink.canvas.height = m.b.height; } ink.transferFromImageBitmap(m.b); }
+        if (m.type === 'view') { w.postMessage({ type: 'took' }); if (on && GL.ok && mine() && !over) GL.give(m); else m.b.close(); }
+        else if (m.type === 'ref') { if (mine()) CALIB.ref(m); }
+        else if (m.type === 'controls') { if (mine()) CALIB.controls(m); }
+        else if (m.type === 'bitmap') { if (ink.canvas.width !== m.b.width || ink.canvas.height !== m.b.height) { ink.canvas.width = m.b.width; ink.canvas.height = m.b.height; } ink.transferFromImageBitmap(m.b); }
         else if (m.type === 'live') { size.w = m.w; size.h = m.h; if (!ok) { ok = true; clearTimeout(late); yes(new MediaStream([track])); } else if (started && stream && stream.getVideoTracks()[0] === track) { if (m.back) toast('Camera’s back'); } }
         else if (m.type === 'lost') { if (started && stream && stream.getVideoTracks()[0] === track) toast(G.state !== 'on' ? 'Lost touch with the USB Cam app. Trying again.' : G.cams.some(c => c.deviceId === id) ? 'The USB camera went quiet. Trying again.' : 'USB camera unplugged. Check its cable.'); }
         else if (m.type === 'facts') { size.w = m.w || size.w; size.h = m.h || size.h; if (stream && stream.getVideoTracks()[0] === track) KEEPUP.facts(m); }
         else if (m.type === 'state') { if (stream && stream.getVideoTracks()[0] === track) KEEPUP.F.state = m.state; }
         else if (m.type === 'lag') { if (!stream || stream.getVideoTracks()[0] === track) G.lag = m.lag + 1000/Math.max(15, want.fps); }        // plus the time the camera itself needs for one picture
       };
-      w.postMessage({ type: 'open', url: url(), w: want.w, secret: G.secret, out }, out ? [out] : []);
+      w.postMessage({ type: 'open', url: url(), w: want.w, secret: G.secret, out, view: on, set: CALIB.wishes(id) }, out ? [out] : []);
       if (document.visibilityState === 'hidden') w.postMessage({ type: 'pause' });
     });
   }
@@ -14245,7 +14291,7 @@ const USBCAM = (() => {
     document.addEventListener('visibilitychange', () => { const on = document.visibilityState === 'visible'; for (const x of G.open.values()) x.w.postMessage({ type: on ? 'resume' : 'pause' }); if (on) { G.tries = 0; connect(); } });
   }
   const main = () => { const t = stream && stream.getVideoTracks()[0]; return t && G.open.get(t) || null; };
-  return { boot, first, is, arrive, wake, fetchApp, NEXT, G, T, main, get offer() { return android && !G.secret && !INSIDE; }, get paired() { return !!G.secret; }, lagOf: v => { const s = v && v.srcObject, t = s && s.getVideoTracks && s.getVideoTracks()[0]; return t && G.open.has(t) ? G.lag : 0; } };
+  return { boot, first, is, arrive, wake, fetchApp, NEXT, G, T, main, straight: v => { G.detour = !v; const m = main(); if (m) m.straight(v); }, get offer() { return android && !G.secret && !INSIDE; }, get paired() { return !!G.secret; }, lagOf: v => { const s = v && v.srcObject, t = s && s.getVideoTracks && s.getVideoTracks()[0]; return t && G.open.has(t) ? G.lag : 0; } };
 })();
 
 /* ================= keeping up =================
@@ -14259,6 +14305,7 @@ const KEEPUP = (() => {
   const size = () => S.camSize === 'hd' ? HD : S.camSize === 'small' || S.camSize === 'auto' && tired() ? SMALL : HD;
   let slow = 0, good = 0, trial = null, rest = 0, done = false, t0 = 0;
   const begin = () => { slow = good = 0; trial = null; done = false; F.log.length = 0; F.note = ''; rest = performance.now() + 9000; };       // starting up is always slow
+  const small = () => { trial = null; S.camSlow = { id: S.camId, day: day() }; done = true; F.note = 'on 720p for a steadier picture'; save(); syncSettings(); go(SMALL); }, large = () => { trial = null; S.camSlow = null; done = true; F.note = ''; save(); syncSettings(); go(HD); };
   const go = z => { const m = USBCAM.main(); if (m) { m.resize(z[0], z[1]); rest = performance.now() + 2500; } };
   /** once a second, from the picture worker */
   function facts(m) {
@@ -14286,7 +14333,7 @@ const KEEPUP = (() => {
   const name = () => NAMES[S.camSize] + (S.camSize === 'auto' && tired() ? ' · 720p today' : '');
   function next() { const l = Object.keys(NAMES); S.camSize = l[(l.indexOf(S.camSize) + 1) % l.length]; S.camSlow = null; begin(); save(); syncSettings(); go(size()); }
   const X = { draws: () => fps };
-  return { F, X, facts, size, next, name, begin, NAMES, get busy() { return !!trial; } };
+  return { F, X, small, large, facts, size, next, name, begin, NAMES, get busy() { return !!trial; } };
 })();
 
 /* ================= camera ================= */
@@ -14294,7 +14341,7 @@ let stream = null, cams = [], noCam = false, booted = false;   // booted: the fi
 const label = d => (d && d.label) || 'Camera';
 async function openCam(deviceId) {
   if (CAM.rec) stopRecording();
-  if (stream) stream.getTracks().forEach(t => t.stop());
+  if (stream) stream.getTracks().forEach(t => t.stop()); GL.cut && GL.cut();
   if (deviceId && deviceId === S.lapId) { closeLap(); S.lapId = ''; save(); }
   const z = USBCAM.is(deviceId) ? KEEPUP.size() : [1280, 720]; KEEPUP.begin();
   const base = { width: { ideal: z[0] }, height: { ideal: z[1] }, frameRate: { ideal: 60 } };
@@ -15750,7 +15797,7 @@ function loop() {
   MC.frame(dt); DD.frame(dt); TH.frame(dt); SS.frame(dt); PET.frame(dt); ESC.frame(dt); RD.frame(dt); CC.frame(dt); BTD.frame(dt); DINO.frame(dt); EL.frame(dt); BP.frame(dt); WAR.frame(dt); FOCUS.frame(dt); DRAW.frame(dt); BUILD.frame(dt); CUBE.frame(dt); EGG.frame(dt); GS.frame(dt); TR.frame(dt); FM.frame(dt); FK.frame(dt); TRC.frame(dt); SN.frame(dt); UAPP.tick(dt); ORB.frame(dt); MAC.frame(dt); AIR.frame(dt);
   letGoLost();
   if (!act0.src) { aim = computeAim(); noteBar(); }
-  twoHands(); DESK.tick(dt); PILOT.tick(dt); HB.tick(dt);
+  CALIB.tick(nowT); twoHands(); DESK.tick(dt); PILOT.tick(dt); HB.tick(dt);
   render();
   setHover(act0.src ? hovKey : aim.el && aim.el.dataset.k);
   const qi = qConj(head.q), pinching = [...handSrcs, touchSrc, btnSrc, lapSrc, mouseSrc].some(s => s.pinching);
@@ -16213,7 +16260,8 @@ const USERS = (() => {
   return { boot, act, rows, bar, reload, brainNow, needAny, dlText, EMO, opened, closed, firstRun, vrender, addFromLock, get overLock() { return overLock; }, get blocking() { return V.mode === 'first' && WIN.users.open; }, get G() { return G; }, V };
 })();
 USERS.boot();
-const PICT = makePicture({ S, KEEPUP, SHARP, FACTS, LIGHT, GL, ORI, USBCAM, video: () => E0.video, head, fps: () => fps, esc, bind: (b, t) => bind(b, t), bindHTML: (b, h) => bindHTML(b, h), toast: (m, t) => toast(m, t), version: '3.9' });
+const CALIB = makeCalibration({ S, save, KEEPUP, LIGHT, GL, USBCAM, FACTS, video: () => E0.video, head, busy: () => UP.on || document.visibilityState !== 'visible' || !started || !booted || S.env !== 'reality', toast: (m, t) => toast(m, t), sync: () => syncSettings() });
+const PICT = makePicture({ k, CALIB, S, KEEPUP, SHARP, FACTS, LIGHT, GL, ORI, USBCAM, video: () => E0.video, head, fps: () => fps, esc, bind: (b, t) => bind(b, t), bindHTML: (b, h) => bindHTML(b, h), toast: (m, t) => toast(m, t), version: '4.0' });
 PICT.startPage($('#picCopy'));
 const STO = makeStorage({ BRAINS, STORE, k, esc, bindHTML: (b, h) => bindHTML(b, h), bind: (b, t) => bind(b, t), toast: (m, t) => toast(m, t), getAll: () => USERS.brainNow() });
 // once oVision is up: throw out the old one-per-app brains (nothing can use them any more) and check that every brain is really here
@@ -16443,7 +16491,7 @@ USBCAM.boot(); MAC.boot(); layout(); syncSettings(); WEL.boot();
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { stopDictation(); if (CAM.rec) stopRecording(); } });
 
 /* test hooks */
-window.__ov = { KEEPUP, SHARP, FACTS, PICT, LIGHT, AIR, HB, lost, center, twoHands, realPinch, airRight, airWheel, CYO, KIT, MAC, USBCAM, WEL, HELLO, DESK, PILOT, FILES, UP, S, MUS, aimNow: () => computeAim(), TRC, BRAINS, PHONE, STORE, SENSES, STO, SN, FK, TR, FM, openWin, closeWin, WEB, SIRI, LLM, SND, VOICE, GES, CUBE, EGG, GS, UAPP, CC, BTD, CUBECORE, PYRACORE, LENS, UP, MUS, HW, SU, FOCUS, DRAW, BUILD, get handSrcs() { return handSrcs; }, qRot, WAR, DINO, EL, BP, TRK, ESC, RD, PET, SS, GES, DD, ST, TH, get LAP() { return LAP; }, get lapSrc() { return lapSrc; }, get stream() { return stream; }, MC, zlist, head, WIN, S, eyes, act0, pz, LK, CAM, V, NT, GL, setOrient: (a, b, g) => onOrient({ alpha: a, beta: b, gamma: g }), hands: processHands, recenter, act, showHome, showLock, lockTry: p => { LK.path = p.slice(); return submitPattern(); }, USERS,
+window.__ov = { CALIB, KEEPUP, SHARP, FACTS, PICT, LIGHT, AIR, HB, lost, center, twoHands, realPinch, airRight, airWheel, CYO, KIT, MAC, USBCAM, WEL, HELLO, DESK, PILOT, FILES, UP, S, MUS, aimNow: () => computeAim(), TRC, BRAINS, PHONE, STORE, SENSES, STO, SN, FK, TR, FM, openWin, closeWin, WEB, SIRI, LLM, SND, VOICE, GES, CUBE, EGG, GS, UAPP, CC, BTD, CUBECORE, PYRACORE, LENS, UP, MUS, HW, SU, FOCUS, DRAW, BUILD, get handSrcs() { return handSrcs; }, qRot, WAR, DINO, EL, BP, TRK, ESC, RD, PET, SS, GES, DD, ST, TH, get LAP() { return LAP; }, get lapSrc() { return lapSrc; }, get stream() { return stream; }, MC, zlist, head, WIN, S, eyes, act0, pz, LK, CAM, V, NT, GL, setOrient: (a, b, g) => onOrient({ alpha: a, beta: b, gamma: g }), hands: processHands, recenter, act, showHome, showLock, lockTry: p => { LK.path = p.slice(); return submitPattern(); }, USERS,
   get media() { return media; }, get notes() { return notes; }, get noteSel() { return noteSel; },
   get hover() { return hovKey; }, get aim() { return { by: aim.by, key: aim.el && aim.el.dataset.k }; }, state: () => ({ count, playing, zoom: S.zoom, env: S.env, locked: locked(), lockMode: LK.mode }) };
 }
