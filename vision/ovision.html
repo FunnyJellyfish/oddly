@@ -1279,7 +1279,7 @@ a.suagain{display:inline-flex;align-items:center;padding:0 6px;text-decoration:n
 </script>
 
 <!-- the version makes sure that a new page never runs with parts saved from an older one. Bump it with sw.js -->
-<script type="importmap">{ "imports": { "./mac.js": "./mac.js?v=4.0.2", "./air.js": "./air.js?v=4.0.2", "./create-kit.js": "./create-kit.js?v=4.0.2", "./create.js": "./create.js?v=4.0.2", "./brains.js": "./brains.js?v=4.0.2", "./senses.js": "./senses.js?v=4.0.2", "./storage.js": "./storage.js?v=4.0.2", "./picture.js": "./picture.js?v=4.0.2", "./calibrate.js": "./calibrate.js?v=4.0.2" } }</script>
+<script type="importmap">{ "imports": { "./mac.js": "./mac.js?v=4.0.3", "./air.js": "./air.js?v=4.0.3", "./create-kit.js": "./create-kit.js?v=4.0.3", "./create.js": "./create.js?v=4.0.3", "./brains.js": "./brains.js?v=4.0.3", "./senses.js": "./senses.js?v=4.0.3", "./storage.js": "./storage.js?v=4.0.3", "./picture.js": "./picture.js?v=4.0.3", "./calibrate.js": "./calibrate.js?v=4.0.3" } }</script>
 <script type="module">
 import { makeMac } from './mac.js';
 import { makeAir } from './air.js';
@@ -1687,7 +1687,7 @@ const LIGHT = (() => {
 })();
 
 // how sharp the view is drawn, turned down a step only when the phone can't keep up (see KEEPUP), and a few counts for Picture check
-const SHARP = { dpr: 3 }, FACTS = { missed: 0, held: 0, chip: 0, slow: 0 };
+const SHARP = { dpr: 3 }, FACTS = { missed: 0, held: 0, chip: 0, slow: 0, swaps: 0, sized: 0 };
 
 /* ================= Liquid Glass renderer (WebGL2) =================
    The camera (or environment) is drawn on the GPU behind the windows. Each window's glass samples a
@@ -1840,23 +1840,25 @@ const GL = (() => {
   function videoStrips(v) { spare = spare || mkTex(); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.bindTexture(gl.TEXTURE_2D, spare); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, v); return strips(spare, v.videoWidth, v.videoHeight, false); }
   let vidOK = false, vidFor = null, vidAt = -1e9, vidT = -1, redraws = 0;
   const HOLD = 1500;                                       // a camera that skips a beat: its last picture stays up this long instead of a dark flash
+  let pics = 0, froze = 0;                                  // froze: until when the last picture stays up, for the flicker test
   function frame(qi, wins) {
-    if (dpr !== Math.min(devicePixelRatio || 1, SHARP.dpr)) resize();
+    if (dpr !== Math.min(devicePixelRatio || 1, SHARP.dpr)) { FACTS.sized++; resize(); }
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
     const v = E0.video, reality = S.env === 'reality';
     vidOK = false;
     const t = performance.now(), show = reality && !MC.active, peek = !show && LIGHT.due(t, 600);     // your hands are still being watched when the room itself isn't shown
     let got = false; if (vidFor !== v.srcObject) { vidFor = v.srcObject; vidT = -1; calmN = 0; }
-    if (next && (show || peek)) {
+    if (t < froze && room && show) { if (next) { next.b.close(); next = null; } vidAt = t; got = true; }
+    else if (next && (show || peek)) {
       const { b, ts, ref } = next, w = b.width, h = b.height; next = null; gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, vidTex);
-      try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, b); vidFlip = true; straightAt = vidAt = t; got = true; if (ref && onStraight) onStraight(ts, strips(vidTex, w, h, true)); room = calm(w, h); } catch (e) { FACTS.missed++; if (FACTS.missed === 3) USBCAM.straight(false); } b.close();
+      try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, b); if (!vidFlip) FACTS.swaps++; vidFlip = true; straightAt = vidAt = t; got = true; pics++; if (ref && onStraight) onStraight(ts, strips(vidTex, w, h, true)); room = calm(w, h); } catch (e) { FACTS.missed++; if (FACTS.missed === 3) USBCAM.straight(false); } b.close();
     } else if (t - straightAt < 1000) got = true;            // between two pictures
     else if ((show || peek) && v.readyState >= 2 && v.videoWidth) {
       // the same picture again (the screen is quicker than the camera, or the camera is slow): it's on the graphics chip already
       if (v.currentTime === vidT && t - vidAt < 1000 && redraws < 6) { redraws++; got = true; }
-      else { gl.bindTexture(gl.TEXTURE_2D, vidTex); try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, v); got = true; vidFlip = false; vidT = v.currentTime; vidAt = t; redraws = 0; room = calm(v.videoWidth, v.videoHeight); } catch { FACTS.missed++; } } }
+      else { gl.bindTexture(gl.TEXTURE_2D, vidTex); try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, v); got = true; pics++; if (vidFlip) FACTS.swaps++; vidFlip = false; vidT = v.currentTime; vidAt = t; redraws = 0; room = calm(v.videoWidth, v.videoHeight); } catch { FACTS.missed++; } } }
     vidOK = show && (got || t - vidAt < HOLD); if (show && !got && vidAt > 0) FACTS.held++;
-    measure(got && (peek || LIGHT.due(t))); LIGHT.tick(t);
+    measure(got && t >= froze && (peek || LIGHT.due(t))); LIGHT.tick(t);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.disable(gl.SCISSOR_TEST);
     gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
     for (const e of eyes) {
@@ -1899,7 +1901,7 @@ const GL = (() => {
       gl.disable(gl.BLEND);
     }
   }
-  return { ok: true, gl, prog, mkTex, resize, frame, give, cut, videoStrips, roomStrips: () => strips(room, ...size.split('x').map(Number), room === vidTex && vidFlip), set onStraight(f) { onStraight = f; }, get straight() { return performance.now() - straightAt < 1500; }, get calm() { return calmN > 0; }, get dpr() { return dpr; }, get vidOK() { return vidOK; } };
+  return { ok: true, gl, prog, mkTex, resize, frame, give, cut, videoStrips, get pics() { return pics; }, freeze(ms) { froze = ms ? performance.now() + ms : 0; }, get frozen() { return performance.now() < froze; }, rawStrips: () => strips(vidTex, ...size.split('x').map(Number), vidFlip), roomStrips: () => strips(room, ...size.split('x').map(Number), room === vidTex && vidFlip), set onStraight(f) { onStraight = f; }, get straight() { return performance.now() - straightAt < 1500; }, get calm() { return calmN > 0; }, get dpr() { return dpr; }, get vidOK() { return vidOK; } };
 })();
 
 /* ================= storage: photos & videos (IndexedDB) ================= */
@@ -12714,7 +12716,7 @@ const WIN = {
     ${toggle('stats', 'Show stats')}${actRow('rerunsetup', 'Run setup again', 'Start')}${actRow('recenter2', 'Recenter', 'Now')}${actRow('reset', 'Reset display settings', 'Reset')}
     <div style="height:20px"></div></div></div></div>${WCTL('settings')}` },
   about: { html: () => `<div class="win about"><div class="top"><svg viewBox="0 0 1024 1024">${LOGO_STATIC}</svg>
-    <div><h2>oVision UnPro 4.0.2</h2><div class="sub">Spatial interface for phone headsets, by Oddly, Inc.</div></div></div>
+    <div><h2>oVision UnPro 4.0.3</h2><div class="sub">Spatial interface for phone headsets, by Oddly, Inc.</div></div></div>
     <div class="spec"><div><span>Camera</span><span data-b="ab:cam">–</span></div><div><span>Video</span><span data-b="ab:res">–</span></div><div><span>Lap camera</span><span data-b="ab:lap">–</span></div><div><span>Room tracking</span><span data-b="ab:trk">–</span></div>
     <div><span>Hand tracking</span><span data-b="ab:hands">–</span></div><div><span>Glass renderer</span><span data-b="ab:gl">–</span></div>
     <div><span>Library</span><span data-b="ab:lib">–</span></div><div><span>Storage used</span><span data-b="ab:store">–</span></div>
@@ -13438,6 +13440,7 @@ const VOICE = (() => {
       if (/^(switch|change) users?$|^(manage |open )?users$/.test(t)) { openWin('users'); return ok('Users'); }
       if (/^(open |show |manage )?(my |the )?storage$|^(free up|clear up) (space|storage|room)$/.test(t)) { openWin('storage'); return ok('Storage'); }
       if (/^(open |show |run )?(the |a )?(picture|camera|view) (check|test|facts)$|^check (the |my )?(picture|camera|view)$/.test(t)) { openWin('picture'); return ok('Picture check'); }
+      if (/^(run |start |do )?(the |a )?flicker (test|check)$|^(test|check) (the |for )?flicker(ing)?$/.test(t)) { openWin('picture'); PICT.act('flick'); return ok('Flicker test'); }
       if (/^(auto ?calibrate|calibrate|fix|repair)( the| my)? (picture|camera|view|streaks?|flicker|stripes?|lines)$|^auto ?calibrate$/.test(t)) { CALIB.run(); return ok('Checking the picture'); }
       const su = t.match(/^(?:switch|change)(?: user)? to (.+)$|^(?:log ?in|sign in|switch) as (.+)$/);
       if (su) { const n = (su[1] || su[2]).replace(/^user /, ''), u = OVU.users.find(x => norm(x.name) === n) || OVU.users.find(x => norm(x.name).startsWith(n));
@@ -16402,8 +16405,8 @@ const USERS = (() => {
   return { boot, act, rows, bar, reload, brainNow, resume, needAny, dlText, EMO, opened, closed, firstRun, vrender, addFromLock, get overLock() { return overLock; }, get blocking() { return V.mode === 'first' && WIN.users.open; }, get G() { return G; }, V };
 })();
 USERS.boot();
-const CALIB = makeCalibration({ S, save, KEEPUP, LIGHT, GL, USBCAM, FACTS, video: () => E0.video, head, busy: () => UP.on || document.visibilityState !== 'visible' || !started || !booted || S.env !== 'reality', toast: (m, t) => toast(m, t), sync: () => syncSettings() });
-const PICT = makePicture({ k, CALIB, S, KEEPUP, SHARP, FACTS, LIGHT, GL, ORI, USBCAM, video: () => E0.video, head, fps: () => fps, esc, bind: (b, t) => bind(b, t), bindHTML: (b, h) => bindHTML(b, h), toast: (m, t) => toast(m, t), version: '4.0.2' });
+const CALIB = makeCalibration({ S, save, KEEPUP, LIGHT, GL, USBCAM, FACTS, video: () => E0.video, head, busy: () => UP.on || PICT.G.busy === 'flick' || document.visibilityState !== 'visible' || !started || !booted || S.env !== 'reality', toast: (m, t) => toast(m, t), sync: () => syncSettings() });
+const PICT = makePicture({ k, CALIB, S, KEEPUP, SHARP, FACTS, LIGHT, GL, ORI, USBCAM, video: () => E0.video, head, fps: () => fps, esc, bind: (b, t) => bind(b, t), bindHTML: (b, h) => bindHTML(b, h), toast: (m, t) => toast(m, t), version: '4.0.3' });
 PICT.startPage($('#picCopy'));
 // the way back that needs no hands: everything about the camera's picture, for this user, as it was on the first day
 $('#picReset').onclick = () => { CALIB.reset(); S.camSet = {}; Object.assign(S, { light: 0, lightAuto: true, grain: true, camSize: 'auto', camSlow: null }); save(); syncSettings(); $('#picReset').textContent = 'Picture reset ✓ Start whenever you like'; };
