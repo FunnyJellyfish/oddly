@@ -1148,7 +1148,7 @@ a.suagain{display:inline-flex;align-items:center;padding:0 6px;text-decoration:n
   </div>
   <div class="err" id="setupErr"></div>
   <button class="suagain" id="goSetup" hidden>Run the setup again</button>
-  <a class="suagain" id="usbGet" href="USB-Cam-1.1.apk" download>Download the USB Cam app (Android)</a>
+  <a class="suagain" id="usbGet" href="USB-Cam-1.2.apk" download>Download the USB Cam app (Android)</a>
   <button class="suagain" id="picCopy" hidden>Copy picture check</button>
   <button class="install" id="usbBtn" hidden></button>
   <button class="install" id="macBtn" hidden></button>
@@ -14224,7 +14224,7 @@ const USBCAM = (() => {
     let w; try { w = G.ws = new WebSocket(T.base + '/cameras'); } catch (e) { console.warn(e); return; }
     if (G.state === 'off') set('looking');
     w.onopen = () => w.send(G.secret);
-    w.onmessage = e => { const m = JSON.parse(e.data); G.tries = 0; G.cams = m.cameras.map(dev); set('on'); changed(); };
+    w.onmessage = e => { const m = JSON.parse(e.data); G.tries = 0; G.app = m.app || 1; G.cams = m.cameras.map(dev); set('on'); changed(); };
     w.onclose = async e => {
       if (G.ws === w) G.ws = null; const had = G.cams.length; G.cams = [];
       if (e.code === 4401) { localStorage.removeItem(KEY); G.secret = ''; set('stranger'); if (had) changed(); return; }
@@ -14278,7 +14278,7 @@ const USBCAM = (() => {
         else if (m.type === 'bitmap') { if (ink.canvas.width !== m.b.width || ink.canvas.height !== m.b.height) { ink.canvas.width = m.b.width; ink.canvas.height = m.b.height; } ink.transferFromImageBitmap(m.b); }
         else if (m.type === 'live') { size.w = m.w; size.h = m.h; if (!ok) { ok = true; clearTimeout(late); yes(new MediaStream([track])); } else if (started && stream && stream.getVideoTracks()[0] === track) { if (m.back) toast('Camera’s back'); } }
         else if (m.type === 'lost') { if (started && stream && stream.getVideoTracks()[0] === track) toast(G.state !== 'on' ? 'Lost touch with the USB Cam app. Trying again.' : G.cams.some(c => c.deviceId === id) ? 'The USB camera went quiet. Trying again.' : 'USB camera unplugged. Check its cable.'); }
-        else if (m.type === 'facts') { size.w = m.w || size.w; size.h = m.h || size.h; if (stream && stream.getVideoTracks()[0] === track) KEEPUP.facts(m); }
+        else if (m.type === 'facts') { size.w = m.w || size.w; size.h = m.h || size.h; if (mine()) { KEEPUP.facts(m); newer(); } }
         else if (m.type === 'state') { if (stream && stream.getVideoTracks()[0] === track) KEEPUP.F.state = m.state; }
         else if (m.type === 'lag') { if (!stream || stream.getVideoTracks()[0] === track) G.lag = m.lag + 1000/Math.max(15, want.fps); }        // plus the time the camera itself needs for one picture
       };
@@ -14286,6 +14286,8 @@ const USBCAM = (() => {
       if (document.visibilityState === 'hidden') w.postMessage({ type: 'pause' });
     });
   }
+  // someone with an older app hears about the new one once, a while after the start, and never again
+  let secs = 0; const newer = () => { if (G.app !== 1 || !started || !android || ++secs < 40 || CALIB.busy) return; secs = -1e9; if (localStorage.getItem('ovision-usbcam-told') === '1.2') return; localStorage.setItem('ovision-usbcam-told', '1.2'); toast('There’s a new USB Cam. It sets your camera’s colors and light. You’ll find it on the start page, whenever you like.', 6500); };
   const wanted = c => { const v = c && c.video, d = v && v.deviceId, x = d && (d.exact || d.ideal || d); const id = Array.isArray(x) ? x[0] : x; return is(id) ? id : ''; };
 
   /* ---- the start page: a card, only for people who have the app ---- */
@@ -14296,7 +14298,7 @@ const USBCAM = (() => {
       blocked: ['Chrome is keeping the USB camera out', 'Tap the icon left of the web address, open Permissions, and allow apps on this device. Then reload.'],
       stranger: ['Connect your USB camera again', 'Open the USB Cam app and tap Open oVision.'],
       off: android && (G.got ? ['USB Cam is downloading', NEXT] : ['USB camera not showing up?', 'Get the USB Cam app. It lets oVision see a camera plugged into this phone.']) }[G.state];
-    b.hidden = !t; $('#usbGet').hidden = G.state === 'off' && android; if (t) b.innerHTML = `<b>🔌 ${t[0]}</b><span>${t[1]}</span>`;
+    b.hidden = !t; $('#usbGet').hidden = G.state === 'off' && android; $('#usbGet').textContent = G.app === 1 ? 'Get USB Cam 1.2: it sets your camera’s colors and light. It installs over the one you have.' : 'Download the USB Cam app (Android)'; if (t) b.innerHTML = `<b>🔌 ${t[0]}</b><span>${t[1]}</span>`;
   }
   // the app itself, for Android phones. A new version gets a new file name, in the start page's link and in the folder.
   const APK = $('#usbGet').getAttribute('href'), android = /Android/i.test(navigator.userAgent), NEXT = 'Open the download and tap Install. Then open USB Cam, allow your camera, and tap Open oVision there.';
