@@ -1,7 +1,17 @@
 {
   "headers": [
     {
-      "source": "/(.*)",
+      "source": "/vision/(.*)",
+      "headers": [
+        { "key": "Document-Isolation-Policy", "value": "isolate-and-credentialless" }
+      ]
+    },
+    {
+      "source": "/((?!vision/).*)",
+      "has": [
+        { "type": "header", "key": "sec-fetch-dest", "value": "iframe" },
+        { "type": "header", "key": "referer", "value": "https://[^/]+/vision/.*" }
+      ],
       "headers": [
         { "key": "Document-Isolation-Policy", "value": "isolate-and-credentialless" }
       ]

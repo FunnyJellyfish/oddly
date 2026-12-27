@@ -2818,7 +2818,11 @@ const WEB = (() => {
   const frames = () => holders().map(h => h.querySelector('iframe')).filter(Boolean);
   const docOf = f => { try { return f.contentDocument; } catch { return null; } };
   function onLoad(f, i) {
-    const d = docOf(f); if (!d || i) return;
+    const d = docOf(f);
+    if (!d) { if (G.same) { G.same = false; render(true); toast('Pinches can’t click on this page. In Handheld mode, touch it with your finger.', 4200); } return; }
+    // a link to another page of this site is opened from here: a page that goes there by itself comes without the header that lets oVision reach into it (see vercel.json)
+    d.addEventListener('click', e => { const a = e.target && e.target.closest && e.target.closest('a[href]'); if (!a || e.defaultPrevented || a.hasAttribute('download') || a.origin !== location.origin || a.pathname === d.location.pathname && a.search === d.location.search) return; e.preventDefault(); if (!i) setTimeout(() => go({ kind: 'frame', url: a.href })); });
+    if (i) return;
     // a page from this site: follow where it went, and keep the address bar honest
     try { const href = f.contentWindow.location.href; if (href && href !== 'about:blank') { G.url = href; G.q = href.replace(/^https?:\/\//, ''); if (G.cur) G.cur.url = href; render(true); } } catch {}
   }
@@ -3044,7 +3048,8 @@ const LLM = (() => {
   const got = (key, where) => { if (keyOk(key) === 'main' && P.auto) { P.auto = false; P.pick = 'main'; } note(haveKey(key, where), true); if (where === 'cpu') PHONE.done(keyOk(key)); };
   // how many of the phone's cores it may think with. More than one only works where the site's headers allow it (vercel.json:
   // Document-Isolation-Policy, Chrome 146 and up on Android); anywhere else it's one. The rest stay free for the camera, your hands and the view
-  const CORES = Math.max(1, Math.min(3, (navigator.hardwareConcurrency || 2) - 2));
+  // for the view (KEEPUP asks for one fewer when the camera view stuttered while it thought: from the next time it wakes)
+  const cores = () => Math.max(1, Math.min(3, (navigator.hardwareConcurrency || 2) - 2) - (P.fewer || 0));
   const quiet = { debug() {}, log() {}, warn: (...a) => console.warn(...a), error: (...a) => console.error(...a) };
   const urlOf = (g, file) => `https://huggingface.co/${g.repo}/resolve/main/${file}`;
   let loadedChip = null;
@@ -3068,7 +3073,7 @@ const LLM = (() => {
     const w = new wlLib.Wllama({ default: `${WL}/wasm/wllama.wasm` }, { suppressNativeLog: true, allowOffline: true, logger: quiet });
     try {
       // n_gpu_layers 0: everything on the processor, and the worker never even opens the graphics chip
-      await w.loadModelFromUrl(urlOf(MODELS[key].gguf, file), { n_ctx: MODELS[key].ctx, n_gpu_layers: 0, n_threads: CORES,
+      await w.loadModelFromUrl(urlOf(MODELS[key].gguf, file), { n_ctx: MODELS[key].ctx, n_gpu_layers: 0, n_threads: cores(),
         progressCallback: ({ loaded: a, total: b }) => cb(b ? Math.min(1, a / b) : 0) });
       wl = w;
     } catch (e) { console.warn('oSiri brain:', file, e); try { await w.exit(); } catch {} throw e; }
@@ -3317,6 +3322,7 @@ const LLM = (() => {
   return { MODELS, ROLES, RETIRED, load, chat, stream, borrow, prime, wake, knows: who => read.has(who) && reading !== who, set keep(f) { keep = f; }, learn, learnSoon, get learnt() { return P.learnt === LEARN; }, set teach(t) { teach = t; }, fetchOnly, fetchCopy, arriving, found: (k, c) => got(k, c), stop, rest, files, forget, supported: cpuOk || gpuOk, gpuOk, cpuOk,
     // what oSiri and oPet see: their own pick, in the place they think. The shared brain busy somewhere else reads as "nothing loaded"
     get loaded() { return loaded === pickOk(P.pick) && loadedChip === chip() ? loaded : null; }, get loadingKey() { return loadingKey === pickOk(P.pick) ? loadingKey : null; },
+    ease() { if (cores() < 2) return false; P.fewer = (P.fewer || 0) + 1; store(); return true; }, get cores() { return cores(); },
     get writer() { return writer; }, get busy() { return !!loading; }, get pick() { return pickOk(P.pick); }, set pick(k) { k = pickOk(k); if (k !== P.pick) P.auto = false; P.pick = k; store(); },
     get chip() { return chip(); }, set chip(c) { P.chip = c === 'gpu' ? 'gpu' : 'cpu'; store(); },
     get inWorker() { return engine === WORKER; }, get onCpu() { return engine === CPU; },
@@ -14407,6 +14413,8 @@ const KEEPUP = (() => {
     const now = performance.now(), was = F.last; F.tot.secs++; for (const k of ['torn', 'checked', 'bad', 'late', 'drops', 'blanks']) F.tot[k] += m[k]; if (m.why) F.tot.why = m.why; F.last = m; const draws = X.draws();
     F.log.push([+m.fps.toFixed(0), +draws.toFixed(0), +m.gap.toFixed(0)]); if (F.log.length > 60) F.log.shift();
     // not a fair second: just started or changed over, out of sight, the camera gone, or a brain being loaded
+    // while a brain thinks, the view may slow down for a moment: that says nothing about the camera. If it's bad, the brain gets a core less
+    if (LLM.writer) { rest = Math.max(rest, now + 1500); if (started && m.live && !m.fresh && draws < 36) { if (++F.think === 6) { F.think = -30; if (LLM.ease()) F.note = 'fewer cores for thinking'; } } } else F.think = Math.max(0, F.think || 0);
     const fair = started && booted && !UP.on && document.visibilityState === 'visible' && m.live && !m.fresh && !m.drops && now > rest && (!was || now - t0 < 1700); t0 = now;
     if (!fair || S.camSize !== 'auto' && !trial) { if (!trial) slow = 0; return; }
     const rate = Math.min(m.fps, draws || m.fps);
