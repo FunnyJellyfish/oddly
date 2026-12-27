@@ -1,6 +1,12 @@
 {
   "headers": [
     {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "Document-Isolation-Policy", "value": "isolate-and-credentialless" }
+      ]
+    },
+    {
       "source": "/vision/(.*).apk",
       "headers": [
         { "key": "Content-Type", "value": "application/vnd.android.package-archive" },

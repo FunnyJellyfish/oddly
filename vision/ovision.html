@@ -1317,6 +1317,10 @@ if (!S.fovV) { S.fovAuto = true; S.fovFor = ''; S.fovV = 1; save(); }   // measu
 // Hardware Setup used to offer a 120° lens as "your front camera", but the headset's camera has a 100° one. Too wide a guess makes windows slide against the room
 if (S.fovV < 2) { if (S.camFov === 118) { S.camFov = 100; S.fovAuto = true; S.fovFor = ''; } S.fovV = 2; save(); }
 
+// that measurement came out too wide while you were turning, which made the desk and every window drift along with you: measure once more,
+// also for anyone who picked a lens from the list in Hardware Setup (that switched the matching off)
+if (!S.fovM) { if ([100, 118, 78, 62].includes(S.camFov)) S.fovAuto = true; S.fovFor = ''; S.fovM = 1; save(); }
+
 /* ================= math (three.js conventions) ================= */
 // view matrix for an eye: head rotation, head position (metres → mm), then the eye's sideways offset
 function viewM(qi, offPx) { const m = compose([0, 0, 0], qi, 1), t = qRot(qi, [head.pos[0]*1000, head.pos[1]*1000, head.pos[2]*1000]); m[12] = -t[0] - offPx; m[13] = -t[1]; m[14] = -t[2]; return m; }
@@ -1419,17 +1423,53 @@ const ORI = (() => {
      windows run ahead of it (jiggle) whenever your head moves a little. Instead: watch how the picture shifts from
      frame to frame, and find how long ago the gyroscope turned the same way. That gap is the real delay. */
   const MO = { c: null, x: null, px: null, py: null, t: 0, samp: [], lastEst: 0, busy: false, raw: [], since: 0, rest: 0, got: false, vw: 16, vh: 9 };
-  // the same motion also tells how wide the camera sees: degrees turned vs. pixels the picture slid. If the view's
-  // field of view doesn't match the camera's, windows slide less (or more) than the room and seem to follow you.
-  const FOV = { raw: [] };
+  // The same pictures tell how wide the camera sees. If the view's field of view doesn't match the camera's, windows slide
+  // less (or more) than the room and seem to follow you. Measuring that from pictures taken while you turn came out too wide
+  // (a late or skipped picture looks like a smaller turn), so this only uses moments when your head rests: two pictures a
+  // look apart, and the one lens width that lays the first exactly over the second.
+  const FOV = { keys: [], got: [], last: 0 }, N128 = 128, N96 = 96;
+  const turned = (a, b) => 2*Math.acos(Math.min(1, Math.abs(a[0]*b[0] + a[1]*b[1] + a[2]*b[2] + a[3]*b[3])));
+  function edges(L) {                                       // the picture without its slow light and dark, so a lamp or the exposure doesn't count
+    const o = new Float32Array(N128*N96), I = new Float32Array((N128 + 1)*(N96 + 1)), W1 = N128 + 1, r = 5;
+    for (let y = 0; y < N96; y++) { let row = 0; for (let x = 0; x < N128; x++) { row += L[y*N128 + x]; I[(y + 1)*W1 + x + 1] = I[y*W1 + x + 1] + row; } }
+    for (let y = 0; y < N96; y++) for (let x = 0; x < N128; x++) { const x0 = Math.max(0, x - r), x1 = Math.min(N128, x + r + 1), y0 = Math.max(0, y - r), y1 = Math.min(N96, y + r + 1); o[y*N128 + x] = L[y*N128 + x] - (I[y1*W1 + x1] - I[y0*W1 + x1] - I[y1*W1 + x0] + I[y0*W1 + x0])/((x1 - x0)*(y1 - y0)); }
+    return o;
+  }
+  // how well picture a, turned by r (from b's view into a's), lies over picture b if half the long side spans tl: -1 to 1
+  function overlap(a, b, r, tl) {
+    const wide = MO.vw >= MO.vh, tx = wide ? tl : tl*MO.vw/MO.vh, ty = wide ? tl*MO.vh/MO.vw : tl, m = S.mirror ? -1 : 1, ex = qRot(r, [1, 0, 0]), ey = qRot(r, [0, 1, 0]), ez = qRot(r, [0, 0, -1]);
+    let n = 0, sa = 0, sb = 0, saa = 0, sbb = 0, sab = 0;
+    for (let y = 1; y < N96; y += 2) { const Y = -(y + .5 - 48)/48*ty; for (let x = 1; x < N128; x += 2) { const X = (x + .5 - 64)/64*tx*m, dz = -(ex[2]*X + ey[2]*Y + ez[2]); if (dz < .1) continue;
+      const u = (ex[0]*X + ey[0]*Y + ez[0])/dz/tx*m*64 + 63.5, v = -(ex[1]*X + ey[1]*Y + ez[1])/dz/ty*48 + 47.5; if (u < 0 || v < 0 || u >= 127 || v >= 95) continue;
+      const i = u | 0, j = v | 0, fu = u - i, fv = v - j, k = j*N128 + i, A = (a[k]*(1 - fu) + a[k + 1]*fu)*(1 - fv) + (a[k + N128]*(1 - fu) + a[k + N128 + 1]*fu)*fv, B = b[y*N128 + x]; n++; sa += A; sb += B; saa += A*A; sbb += B*B; sab += A*B; } }
+    if (n < 700) return null; const va = saa - sa*sa/n, vb = sbb - sb*sb/n; return va > 0 && vb > 0 ? (sab - sa*sb/n)/Math.sqrt(va*vb) : null;
+  }
+  function pairFov(a, b) {
+    const r = qMul(qConj(a.q), b.q), sc = [], lo = 42, step = 2; for (let d = lo; d <= 130; d += step) sc.push(overlap(a.L, b.L, r, Math.tan(d/2*D2R)));
+    let i = -1; sc.forEach((c, j) => { if (c != null && (i < 0 || c > sc[i])) i = j; }); if (i < 1 || i > sc.length - 2 || sc[i - 1] == null || sc[i + 1] == null) return null;
+    const ok = sc.filter(c => c != null).sort((x, y) => x - y), mid = ok[ok.length >> 1]; if (sc[i] < .5 || sc[i] - mid < .15) return null;      // no clear winner: a plain wall, or something moved
+    const den = sc[i - 1] - 2*sc[i] + sc[i + 1]; return lo + step*(i + (den < 0 ? .5*(sc[i - 1] - sc[i + 1])/den : 0));
+  }
+  // every picture while it's wanted: keep the ones taken with your head at rest, and compare each with the others from the last few looks
+  function lookFov(L, now) {
+    if (!fovWanted()) return; if (FOV.key !== fovKey()) { FOV.key = fovKey(); FOV.keys.length = FOV.got.length = 0; }
+    const q = baseAt(now - 200); if (!q || now - FOV.last < 250) return; for (const d of [0, 100, 300, 420]) { const p = baseAt(now - d); if (!p || turned(p, q) > .9*D2R) return; }
+    const K = FOV.keys; while (K.length && (now - K[0].t > 15000 || K.length > 9)) K.shift(); const l = K[K.length - 1]; if (l && turned(l.q, q) < 3*D2R && now - l.t < 3000) return;
+    FOV.last = now; const me = { t: now, q, L: edges(L) }; for (const o of K) { const a = turned(o.q, q); if (a < 8*D2R || a > 30*D2R) continue; const d = pairFov(o, me); if (d != null) FOV.got.push(d); } K.push(me);
+    if (FOV.got.length) MO.got = true; if (FOV.got.length < 5) return; while (FOV.got.length > 15) FOV.got.shift();
+    const g = FOV.got.slice().sort((a, b) => a - b), at = f => g[Math.round((g.length - 1)*f)]; if (at(.75) - at(.25) > 5) return;      // they don't agree yet: keep looking
+    const mid = Math.round(at(.5)); FOV.keys.length = FOV.got.length = 0; S.fovFor = fovKey();
+    if (Math.abs(mid - S.camFov) >= 2) { S.camFov = mid; fit(); toast(`Matched your camera: field of view ${mid}°`); }
+    save(); if (typeof syncSettings === 'function') syncSettings();
+  }
   const fovKey = () => (S.camId || 'cam') + (USBCAM.is(S.camId) ? '@' + (E0.video.videoHeight || 0) : '');         // a USB camera can see wider or narrower at another picture size
   const fovWanted = () => S.fovAuto !== false && S.fovFor !== fovKey();   // once per camera
   const diff = a => { const o = new Float32Array(a.length - 1); for (let i = 1; i < a.length; i++) o[i - 1] = a[i] - a[i - 1]; return o; };
   function profiles(v) {                                  // the picture squashed to brightness per column and per row (edges only)
     if (!MO.c) { MO.c = document.createElement('canvas'); MO.c.width = 128; MO.c.height = 96; MO.x = MO.c.getContext('2d', { willReadFrequently: true }); }
-    MO.x.drawImage(v, 0, 0); const d = MO.x.getImageData(0, 0, 128, 96).data, px = new Float32Array(128), py = new Float32Array(96);
-    for (let y = 0; y < 96; y++) for (let x = 0; x < 128; x++) { const i = (y*128 + x)*4, l = d[i]*.3 + d[i + 1]*.59 + d[i + 2]*.11; px[x] += l; py[y] += l; }
-    return [diff(px), diff(py)];
+    MO.x.drawImage(v, 0, 0); const d = MO.x.getImageData(0, 0, 128, 96).data, px = new Float32Array(128), py = new Float32Array(96), L = new Float32Array(128*96);
+    for (let y = 0; y < 96; y++) for (let x = 0; x < 128; x++) { const i = (y*128 + x)*4, l = L[y*128 + x] = d[i]*.3 + d[i + 1]*.59 + d[i + 2]*.11; px[x] += l; py[y] += l; }
+    return [diff(px), diff(py), L];
   }
   function shift(a, b, M = 14) {                           // how many pixels b has slid relative to a (sub-pixel)
     const n = a.length, e = []; let best = 0, bv = Infinity;
@@ -1453,30 +1493,14 @@ const ORI = (() => {
     if (bestL <= 0 || bestL >= 236 || Math.abs(bestC) < .6) return;                              // no clear peak (or stuck at an end): don't trust it
     const i = bestL/4; let L = bestL;                                                              // refine between the steps
     if (i > 0 && i < cs.length - 1) { const a = Math.abs(cs[i - 1]), b = Math.abs(cs[i]), c = Math.abs(cs[i + 1]), den = a - 2*b + c; if (den < 0) L += 4*.5*(a - c)/den; }
-    MO.got = true; fovFrom(P, L);
+    MO.got = true;
     // only believe it once three measurements in a row agree, then use the middle one
     MO.raw.push(L); if (MO.raw.length > 3) MO.raw.shift(); CAM.estC = bestC;
     if (MO.raw.length < 3 || Math.max(...MO.raw) - Math.min(...MO.raw) > 40) return;
     const mid = MO.raw.slice().sort((a, b) => a - b)[1];
     CAM.est = CAM.estN ? CAM.est*.5 + mid*.5 : mid; CAM.estN++; CAM.lastGood = now; MO.raw.length = 0;
   }
-  function fovFrom(P, L) {
-    if (!fovWanted()) return;
-    let sxy = 0, syy = 0, n = 0;                          // pixels slid per radian turned (left out: frames that slid too far to measure)
-    for (const s of P) { if (Math.abs(s.dx) > 12.5) continue; const a = baseAt(s.t0 - L), b = baseAt(s.t - L); if (!a || !b) continue;
-      const r = qMul(qConj(a), b), yaw = r[1]*(r[3] < 0 ? -2 : 2); if (Math.abs(yaw) < .004) continue; sxy += s.dx*yaw; syy += yaw*yaw; n++; }
-    if (n < 30 || !syy) return;
-    const f128 = Math.abs(sxy/syy); if (f128 < 10) return;   // focal length in the 128-pixel-wide copy
-    const tl = 64*Math.max(MO.vw, MO.vh)/(MO.vw*f128), deg = 2*Math.atan(tl)/D2R;   // field of view across the long side, as the slider means it
-    if (deg < 40 || deg > 130) return;
-    FOV.raw.push(deg); if (FOV.raw.length > 3) FOV.raw.shift();
-    if (FOV.raw.length < 3 || Math.max(...FOV.raw) - Math.min(...FOV.raw) > 5) return;
-    const mid = Math.round(FOV.raw.slice().sort((a, b) => a - b)[1]);
-    FOV.raw.length = 0; S.fovFor = fovKey();
-    if (Math.abs(mid - S.camFov) >= 2) { S.camFov = mid; fit(); toast(`Matched your camera: field of view ${mid}°`); }
-    save(); if (typeof syncSettings === 'function') syncSettings();
-  }
-  function resetFov() { FOV.raw.length = 0; S.fovFor = ''; MO.rest = 0; MO.since = 0; }
+  function resetFov() { FOV.keys.length = FOV.got.length = 0; S.fovFor = ''; MO.rest = 0; MO.since = 0; }
   function measure(v, now) {
     // only while it's needed (until it has settled, then a fresh look every 30 s), about 15 times a second, and never
     // blocking: the camera picture lives on the graphics chip, so it's shrunk there in the background before it's read
@@ -1491,9 +1515,9 @@ const ORI = (() => {
     createImageBitmap(v, { resizeWidth: 128, resizeHeight: 96, resizeQuality: 'low' }).then(bmp => {
       MO.busy = false; let p; try { p = profiles(bmp); } catch { return; } finally { bmp.close && bmp.close(); }
       if (MO.px && now - MO.t < 300) MO.samp.push({ t: now, t0: MO.t, dx: shift(MO.px, p[0]), dy: shift(MO.py, p[1]) });
-      MO.px = p[0]; MO.py = p[1]; MO.t = now;
+      MO.px = p[0]; MO.py = p[1]; MO.t = now; lookFov(p[2], now);
       while (MO.samp.length && MO.samp[0].t < now - 20500) MO.samp.shift();
-      const t = performance.now(); if (t - MO.lastEst > 1500) { MO.lastEst = t; estimate(now); }
+      const t = performance.now(); if (wantDelay && t - MO.lastEst > 1500) { MO.lastEst = t; estimate(now); }
     }).catch(() => { MO.busy = false; MO.rest = performance.now() + 60000; });
   }
   // the camera: Chrome tells us when each frame was captured (if the camera reports it)
@@ -2978,6 +3002,9 @@ const LLM = (() => {
   const haveKey = (k, c = chipFor(k)) => (c === 'cpu' ? 'cpu:' : '') + keyOk(k);
   // it's on the phone now: note it, and if oSiri was only on Quick while waiting for the shared one, move it over
   const got = (key, where) => { if (keyOk(key) === 'main' && P.auto) { P.auto = false; P.pick = 'main'; } note(haveKey(key, where), true); if (where === 'cpu') PHONE.done(keyOk(key)); };
+  // how many of the phone's cores it may think with. More than one only works where the site's headers allow it (vercel.json:
+  // Document-Isolation-Policy, Chrome 146 and up on Android); anywhere else it's one. The rest stay free for the camera, your hands and the view
+  const CORES = Math.max(1, Math.min(3, (navigator.hardwareConcurrency || 2) - 2));
   const quiet = { debug() {}, log() {}, warn: (...a) => console.warn(...a), error: (...a) => console.error(...a) };
   const urlOf = (g, file) => `https://huggingface.co/${g.repo}/resolve/main/${file}`;
   let loadedChip = null;
@@ -3001,16 +3028,16 @@ const LLM = (() => {
     const w = new wlLib.Wllama({ default: `${WL}/wasm/wllama.wasm` }, { suppressNativeLog: true, allowOffline: true, logger: quiet });
     try {
       // n_gpu_layers 0: everything on the processor, and the worker never even opens the graphics chip
-      await w.loadModelFromUrl(urlOf(MODELS[key].gguf, file), { n_ctx: MODELS[key].ctx, n_gpu_layers: 0,
+      await w.loadModelFromUrl(urlOf(MODELS[key].gguf, file), { n_ctx: MODELS[key].ctx, n_gpu_layers: 0, n_threads: CORES,
         progressCallback: ({ loaded: a, total: b }) => cb(b ? Math.min(1, a / b) : 0) });
       wl = w;
     } catch (e) { console.warn('oSiri brain:', file, e); try { await w.exit(); } catch {} throw e; }
   }
   // The start of an app's questions never changes (its instructions and examples: o.fixed says how many messages that is).
   // Read once, the brain's memory of it is saved (makeMind in brains.js) and put back whenever the brain wakes up
-  const MIND = makeMind(MODELS.main.gguf.files[0] + ' ' + WL), SLOT = { siri: 0, pilot: 1, recap: 2, maker: 3 }, read = new Set();
+  const MIND = makeMind(MODELS.main.gguf.files[0] + ' ' + WL), SLOT = { siri: 0, pilot: 1, recap: 2, maker: 3 }, read = new Set(); let reading = null;
   async function recall(who, fixed, abortSignal) {
-    if (!wl || loaded !== 'main' || !(who in SLOT) || !fixed.length || read.has(who) || !wl.saveSlotState) return; read.add(who);
+    if (!wl || loaded !== 'main' || !(who in SLOT) || !fixed.length || read.has(who) || !wl.saveSlotState) return; read.add(who); reading = who;
     const w = wl, text = JSON.stringify(fixed).replace(/Today is [^"]*"/, '"');
     try {
       const kept = await MIND.get(who, text); if (kept) { await w.restoreSlotState(kept, SLOT[who]); return; }
@@ -3020,6 +3047,7 @@ const LLM = (() => {
       // it picks a slot by itself: the one it just filled is the biggest that changed (an empty one is a few bytes)
       const mem = (await sizes()).filter((d, i) => d && d.byteLength !== before[i] && d.byteLength > 1e5).sort((a, b) => b.byteLength - a.byteLength)[0]; if (mem) await MIND.put(who, text, mem);
     } catch (e) { if (abortSignal.aborted) { read.delete(who); return; } console.warn('brain: could not keep what it read', who, e); }          // it only saves time: the question works without it
+    finally { reading = null; }
   }
   // give the graphics chip back before the processor brain takes over (and the other way round)
   async function dropGpu() {
@@ -3120,16 +3148,16 @@ const LLM = (() => {
   };
   const locked = fn => { const r = busy.then(fn, fn).catch(lost); busy = r.catch(() => {}); return r; };
   const need = () => { if (!engine || !loaded) throw new Error('not loaded'); return engine; };
-  let writer = null, last = null, nodT = 0;
+  let writer = null, last = null, nodT = 0, usedT = 0, keep = () => false;      // keep(): an app that's open wants it awake a while longer (set further down)
   // nobody has asked it anything for five minutes: give its memory back (about 1 GB). It wakes up by itself when it's needed
-  function nod() { clearTimeout(nodT); nodT = setTimeout(() => { if (engine === CPU && !writer && !ahead && !loading) locked(async () => { if (engine === CPU) await dropCpu(); }); else nod(); }, 3e5); }
+  function nod() { clearTimeout(nodT); nodT = setTimeout(() => { if (keep() && performance.now() - usedT < 9e5) return nod(); if (engine === CPU && !writer && !ahead && !loading) locked(async () => { if (engine === CPU) await dropCpu(); }); else nod(); }, 3e5); }
   async function write(messages, o, onText, who) {
-    writer = last = who; nod();
+    writer = last = who; usedT = performance.now(); nod();
     try { return await write1(messages, o, onText, who); } finally { writer = null; nod(); }
   }
   async function write1(messages, o, onText, who) {
     const e = need(), fixed = (o && o.fixed) || 0;
-    let s = ''; if (o) { o = { ...o }; delete o.fixed; }
+    let s = ''; if (o) { o = { ...o }; delete o.fixed; delete o.live; }
     if (e === CPU) {
       // the processor brain sends each piece as it's written; it thinks in its own worker on the processor,
       // so nothing here has to wait for the headset (the answer on screen is still updated once a frame at most)
@@ -3172,7 +3200,7 @@ const LLM = (() => {
     cutIn(who);
     for (let tries = 0; ; tries++) {
       await load(who, onProg);
-      try { return await locked(() => { if (loaded !== keyOk(who) || loadedChip !== chipFor(who)) throw new Error('moved'); return write(messages, o, onText, who); }); }
+      try { return await locked(() => { if (loaded !== keyOk(who) || loadedChip !== chipFor(who)) throw new Error('moved'); if (o && o.live && !o.live()) return ''; return write(messages, o, onText, who); }); }
       catch (e) { if (e.message !== 'moved' || tries > 1) throw e; }   // oSiri took the slot back in between: load it again
     }
   }
@@ -3184,6 +3212,8 @@ const LLM = (() => {
     try { await recall(who, fixed, ac.signal); } finally { ahead = null; if (cpuStop === ac) cpuStop = null; nod(); }
   }).catch(() => {}) : null;
   const cutIn = who => { if (ahead && ahead.who !== who) ahead.ac.abort(); };
+  // someone is about to ask this app something: wake the brain and have it read that app's instructions now
+  const wake = async (who, fixed) => { cutIn(who); await load(who); await busy; return prime(who, fixed); };
   // the shared brain has just been downloaded: wake it once and let it read every app's instructions. That's a minute or
   // two of quiet reading in the background, only ever once, and every app answers sooner from its first question on
   // It waits for any other downloads, so the phone never does two big things at once
@@ -3244,7 +3274,7 @@ const LLM = (() => {
     if (loaded === k && loadedChip === c) await locked(async () => { if (c === 'cpu') await dropCpu(); else await dropGpu(); });
     if (k === 'main' && c === 'cpu') delete P.learnt; note((c === 'cpu' ? 'cpu:' : '') + k, false);
   }
-  return { MODELS, ROLES, RETIRED, load, chat, stream, borrow, prime, learn, learnSoon, get learnt() { return P.learnt === LEARN; }, set teach(t) { teach = t; }, fetchOnly, fetchCopy, arriving, found: (k, c) => got(k, c), stop, rest, files, forget, supported: cpuOk || gpuOk, gpuOk, cpuOk,
+  return { MODELS, ROLES, RETIRED, load, chat, stream, borrow, prime, wake, knows: who => read.has(who) && reading !== who, set keep(f) { keep = f; }, learn, learnSoon, get learnt() { return P.learnt === LEARN; }, set teach(t) { teach = t; }, fetchOnly, fetchCopy, arriving, found: (k, c) => got(k, c), stop, rest, files, forget, supported: cpuOk || gpuOk, gpuOk, cpuOk,
     // what oSiri and oPet see: their own pick, in the place they think. The shared brain busy somewhere else reads as "nothing loaded"
     get loaded() { return loaded === pickOk(P.pick) && loadedChip === chip() ? loaded : null; }, get loadingKey() { return loadingKey === pickOk(P.pick) ? loadingKey : null; },
     get writer() { return writer; }, get busy() { return !!loading; }, get pick() { return pickOk(P.pick); }, set pick(k) { k = pickOk(k); if (k !== P.pick) P.auto = false; P.pick = k; store(); },
@@ -11790,6 +11820,8 @@ function refreshHome() { const w = WIN.home; if (!w.els[0]) return; bindHTML('ho
    which way it went), draws a ring round what it's about to press, and can also teach: it points,
    you pinch. Say or type something new at any time and it changes course; pinch anything yourself and it
    lets go; Stop is always there. It asks first before anything that deletes, clears or downloads.
+   It listens to one request each time you call it, then the microphone closes. It never opens it again by itself.
+   Its window stays where it is in the room; the bar under it moves it, and calling it brings it in front of you.
 
    How it thinks:
    - Plain commands ("open oNotes and put it on the left") are understood right here, with no waiting.
@@ -11856,9 +11888,10 @@ const PILOT = (() => {
     if (far) return { ...far, far: true };
     for (const w of up) { const b = best(items(w)); if (b) return b; } return null;
   }
-  function describe(max = 22) {
+  // the screen in words. Every word costs reading time on a phone, so the controls go in only when the task could be about them, likeliest first
+  function describe(max = 22, task = '') {
     const up = visible(), f = up[0]; let s = `Front: ${f ? DESK.label(f.id === 'uapp' && UAPP.current ? 'u:' + UAPP.current.id : f.id) : 'nothing'}`; if (up.length > 1) s += `\nAlso open: ${up.slice(1, 5).map(w => DESK.label(w.id)).join(', ')}`;
-    if (f) { const l = items(f).slice(0, max).map(x => x.label.replace(/"/g, '') + (x.tog === null ? '' : x.tog ? ' (on)' : ' (off)')); if (l.length) s += `\nOn screen: ${l.join(', ')}`; }
+    if (f) { const l = (task ? items(f).map((x, i) => [like(x.label, task) < 9 || norm(x.label).split(' ').some(q => q.length > 3 && norm(task).includes(q)) ? 0 : 1, i, x]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]) : items(f)).slice(0, max).map(x => x.label.replace(/"/g, '') + (x.tog === null ? '' : x.tog ? ' (on)' : ' (off)')); if (l.length) s += `\nOn screen: ${l.join(', ')}`; }
     return s;
   }
 
@@ -11867,6 +11900,21 @@ const PILOT = (() => {
   const tidy = t => String(t).trim().replace(CALL, '').replace(/^(?:um|uh|so|okay|ok|alright|now)[, ]+/i, '').replace(/^(?:can|could|would|will) you (?:please )?|^please |^i (?:want|would like|d like|need) (?:you )?to |^i'd like (?:you )?to |^(?:let's|lets) /i, '').replace(/,? (?:for me|please|thanks|thank you)[.!?]*$/i, '').replace(/[.!?]+$/, '').trim();
   const MADE = /\b(poem|haiku|story|joke|letter|paragraph|sentence|essay|limerick|song|speech|summary|caption|slogan|message|email|list of|ideas?|recipe|rhyme|riddle|fact|about|explaining|describing)\b/i;     // words it has to come up with itself
   const say = t => ({ do: 'say', arg: t });
+  // "what's 15 percent of 80", "7 times 8": worked out here, never guessed
+  function sum(t) {
+    let q = String(t).toLowerCase().replace(/[’']/g, '').replace(/[?!]+$/, '').replace(/^(?:whats|what is|how much is|how many is|calculate|work out|compute)\s+/, '').trim(); if (!/\d/.test(q)) return null;
+    const ask = q; q = q.replace(/(\d),(?=\d{3}\b)/g, '$1').replace(/(\d+(?:\.\d+)?)\s*(?:%|percent)\s+of\s+/g, '$1/100*').replace(/\s+(?:divided by|over)\s+/g, '/').replace(/\s+(?:multiplied by|times|x)\s+/g, '*').replace(/\s+plus\s+/g, '+').replace(/\s+(?:minus|take away)\s+/g, '-').replace(/[×✕]/g, '*').replace(/÷/g, '/').replace(/\s+/g, '');
+    if (!/^-?\d+(?:\.\d+)?(?:[-+*/]\d+(?:\.\d+)?)+$/.test(q)) return null; const N = q.match(/[-+*/]|\d+(?:\.\d+)?/g); if (N[0] === '-') N.splice(0, 2, '-' + N[1]);
+    const o = [+N[0]]; for (let i = 1; i < N.length; i += 2) { const v = +N[i + 1]; if (N[i] === '*') o.push(o.pop()*v); else if (N[i] === '/') o.push(o.pop()/v); else o.push(N[i] === '-' ? -v : v); } const v = o.reduce((a, b) => a + b, 0);
+    return isFinite(v) ? `${ask.replace(/^./, c => c.toUpperCase())} is ${+v.toFixed(6)}.` : 'You can’t divide by zero. I checked twice.';
+  }
+  // a short sentence that names one app and asks for nothing else: "I feel like using the camera", "can you get me into settings"
+  const WANTS = /\b(?:open|launch|start|show|bring|pull|get|go|take|switch|use|using|see|want|need|try|into|play)\b/, MORE = /\b(?:and|then|not|dont|no|never|rid|remove|delete|hide|close|write|type|search|find|how|what|why|when|who|where|which|is|are|bigger|smaller|left|right|behind|to be|with|about|on|off|song|video|picture of|by)\b/;
+  function mention(n) {
+    const w = n.split(' '); if (w.length > 9 || !WANTS.test(n) || MORE.test(n)) return null; const got = new Set();
+    for (let len = 3; len; len--) for (let i = 0; i + len <= w.length; i++) { const p = w.slice(i, i + len).join(' '), a = APPS.find(x => { const m = norm(x[1]); return m === p || (/^o[a-z]{3}/.test(m) && m.slice(1) === p); }); if (a && a[0] !== 'pilot') got.add(a[0]); }
+    return got.size === 1 ? [...got][0] : null;
+  }
   function rule(t) {
     const n = norm(t); let m; if (!n) return null;
     if (/^(who are you|whats your name|what are you)$/.test(n)) return [say('I’m oSiri Parachute Failure. I work the screen for you, and so far I have always landed.')];
@@ -11875,6 +11923,7 @@ const PILOT = (() => {
     if (/^(show|go to|see|open)( me)? (the |my )?(desk|desktop)$|^(desk|desktop)$/.test(n)) return [{ do: 'open', arg: 'desk' }];
     if (/^(minimi[sz]e|hide|put away) (everything|all|all windows|all the windows|all my windows)$|^clear the room$/.test(n)) return [{ do: 'minall' }];
     if (/^(arrange|spread|tidy|line up|organi[sz]e)( out| up)?( all)?( my| the)? (windows|apps|room|everything)( around me| around| in a row)?$|^(arrange|spread) (everything|all)( out)?( around me)?$/.test(n)) return [{ do: 'arrange' }];
+    if (/^(?:bring|put|move|get)(?: me)?(?: the| my)? desk(?:top)?(?: over| back)?(?: here| back| to me| in front(?: of me)?)?$/.test(n)) return [{ do: 'cmd', arg: 'bring the desk here' }];
     if (/^tidy( up)?( my| the)? desk$/.test(n)) return [{ do: 'cmd', arg: 'tidy desk' }];
     if (/^close (everything|all|all windows|all the windows|all apps|all my apps)$/.test(n)) return [{ do: 'closeall' }];
     if (/^(close|exit|quit)( it| this| that| the window| this window| the app)?$/.test(n)) return [{ do: 'close' }];
@@ -11902,9 +11951,12 @@ const PILOT = (() => {
     if (m = t.match(/^(?:set|change|turn|put) (?:the )?(.+?) to (\d+(?:\.\d+)?) ?(%|percent|degrees?|px|pixels)?$/i)) { const f = find(m[1], 'slider'); return f && f.s <= 2 ? [{ do: 'set', arg: f.label, to: +m[2], pct: /%|perc/i.test(m[3] || '') }] : null; }
     if (m = t.match(/^(?:press|click|tap|pinch|hit|select|choose|push)(?: on)? (?:the )?(.+)$/i)) { const f = find(m[1]); return f && f.s <= 2 ? [{ do: 'press', arg: f.label }] : null; }
     if (m = n.match(/^scroll( a bit| a little)? ?(up|down|to the top|to the bottom)?(?: a bit| a little| more)?$/)) return [{ do: 'scroll', arg: m[2] || 'down' }];
-    if (/^(take a |snap a )(photo|picture|selfie)$|^what time is it$|^whats the time$|^recenter$|^(start|make) a sticky note |^sticky note |^where are my |^(who am i)$/.test(n)) return [{ do: 'cmd', arg: t }];
+    if (/^(take a |snap a )(photo|picture|selfie)$|^what time is it$|^whats the time$|^recenter$|^(?:go )?(?:back )?home$|^(?:make |turn )?(?:it |the (?:room|camera|picture|view) )?(?:a (?:bit|little) )?(?:brighter|lighter|darker|dimmer)$|^(?:start|begin) (?:recording|a video|video)$|^record(?: a)? video$|^stop (?:recording|the video|video)$|^(?:open |show |my )*storage$|^(?:save|bookmark) this(?: video)?$|^(start|make) a sticky note |^sticky note |^where are my |^(who am i)$/.test(n)) return [{ do: 'cmd', arg: t }];
     if (m = n.match(/^(?:open|launch|start|run|show|show me|bring up|go to|switch to|pull up|i want|play)(?: up)? (.+)$/)) { const a = app(m[1]); return a ? [{ do: 'open', arg: a }] : null; }
     { const a = n.split(' ').length <= 3 && app(n); if (a) return [{ do: 'open', arg: a }]; }
+    { const v = sum(t); if (v != null) return [say(v)]; }
+    if (/^(?:whats|what is|what) (?:the |todays |is )*(?:date|day)(?: is it)?(?: today)?$|^what day is (?:it|today)$/.test(n)) return [say(`It’s ${new Date().toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' })}.`)];
+    { const a = mention(n); if (a) return [{ do: 'open', arg: a }]; }
     return null;
   }
   const CUT = /\s*(?:,?\s+and then\s+|,?\s+then\s+|,?\s+and also\s+|,?\s+after that,?\s+|,\s+and\s+|\s+and\s+|[;,]\s+|\.\s+)/gi;
@@ -11943,8 +11995,8 @@ const PILOT = (() => {
   const hasBrain = () => LLM.has('pilot');
   // tests put a stand-in here: (messages, options, onText) => Promise
   let think = (msgs, o, onText) => LLM.borrow('pilot', msgs, o, onText, p => { if (G.st === 'think' && p < 1) { G.sub = hasBrain() ? 'Waking Qwen up…' : `Downloading Qwen… ${Math.round(p*100)}%`; draw(); } });
-  // let it read its instructions ahead of time, so your first question only costs the question
-  function warm() { if (G.warm || !hasBrain() || busy()) return; G.warm = true; think(messages('Front: nothing\nTask:'), { ...OPTS(), max_tokens: 1, grammar: undefined }, null).catch(e => { console.warn('pilot warm-up', e); G.warm = false; }); }
+  // wake it and let it read its instructions as soon as you call it, so your question only costs the question
+  function warm() { if (G.warm || !hasBrain() || api.fake || LLM.writer) return; G.warm = true; LLM.wake('pilot', messages('').slice(0, -1)).catch(e => { console.warn('pilot warm-up', e); if (G.on && !hasBrain()) draw(); }).finally(() => { G.warm = false; }); }
   async function getBrain() { if (G.dl >= 0) return; G.dl = 0; draw(); try { await LLM.fetchOnly('pilot', p => { G.dl = p; draw(); }); G.dl = -1; if (G.on) { toast('Qwen is ready'); warm(); } } catch (e) { console.warn('pilot brain', e); G.dl = -1; G.sub = 'The download stopped. Check the Wi-Fi and try again.'; } draw(); }
 
   /* ---------- flying around the room ---------- */
@@ -11954,7 +12006,7 @@ const PILOT = (() => {
   async function rest(ms, my) { const t = performance.now(); while (performance.now() - t < ms) { await nap(Math.min(40, ms)); check(my); } await gate(my); }
   const box = el => DESK.rect(el);
   // where it waits when it has nothing to do: beside its bar
-  const perch = () => { const w = WIN.dpilot; return w.pos ? DESK.world(w, -400, -20, 30) : head.pos.map((v, i) => v*1000 + dirOf(head.yaw + .3, head.pitch)[i]*800); };
+  const perch = () => { const w = WIN.dpilot; return w.pos ? DESK.world(w, -600, 30, 30) : head.pos.map((v, i) => v*1000 + dirOf(head.yaw + .3, head.pitch)[i]*800); };
   // fly to a point in the room. It goes around you, not through you, and slows down for long trips
   function fly(v, my) {
     const p = G.p; if (!p.v || !p.on) { p.v = perch(); p.on = true; } const a = DESK.toward(p.v), b = DESK.toward(v), dy = DESK.wrap(b.yaw - a.yaw), dp = b.pitch - a.pitch, ang = Math.hypot(dy, dp);
@@ -11984,7 +12036,7 @@ const PILOT = (() => {
     await rest(170, my); ring(null); return true;
   }
   async function until(f, my) { G.sawAct = null; for (;;) { check(my); if (f()) return; await nap(60); } }
-  const ask = (text, my) => new Promise((res, rej) => { G.review = { text, res: v => { G.review = null; G.st = G.teach ? 'teach' : 'run'; draw(); my === G.run ? res(v) : rej(STOP); } }; G.st = 'review'; draw(); speak(text); });
+  const ask = (text, my) => new Promise((res, rej) => { G.review = { text, res: v => { G.review = null; G.st = G.teach ? 'teach' : 'run'; draw(); ears(false); my === G.run ? res(v) : rej(STOP); } }; G.st = 'review'; draw(); if (angleTo(WIN.dpilot) > 30*D2R) fly(perch(), my).catch(() => {}); speak(text, () => { if (G.review && G.voice && my === G.run) ears(true); }); });
   // pick a window up by its bar and carry it through the room
   async function carry(w, dst, my) {
     const g = keyed(w.id + ':grab')[0], b = g && box(g); if (!b) return DESK.glide(w, dst); ring(b); await to(b, .5, .5, my); ring(null); w.mine = true; w.o = head.pos.slice(); const y0 = w.yaw, p0 = w.pitch, dy = dst.yaw == null ? 0 : DESK.wrap(dst.yaw - w.yaw), dp = (dst.pitch ?? w.pitch) - w.pitch, ms = clamp(Math.hypot(dy, dp)*520, 260, 1500);
@@ -12076,13 +12128,15 @@ const PILOT = (() => {
     }
   }
   async function brain(task, my, queue) {
-    let n = 0, whole = ''; const user = `${describe()}\nTask: ${task}`;
-    const eat = (s, all) => { if (my !== G.run) return; const ls = s.split('\n'); const upTo = all ? ls.length : ls.length - 1; for (; n < upTo; n++) { const st = lineToStep(ls[n]); if (st && ls[n] !== ls[n - 1]) queue.list.push({ ...st, own: true }); } whole = s; };
-    const out = await think(messages(user), OPTS(), s => eat(s, false)); check(my); eat(typeof out === 'string' ? out : whole, true); return whole;
+    let n = 0, whole = ''; const talk = ASKS.test(norm(task)) && !SCREEN.test(norm(task)), user = `${describe(talk ? 0 : 12, task)}\nTask: ${task}`;
+    const eat = (s, all) => { if (my !== G.run) return; const ls = s.split('\n'); const upTo = all ? ls.length : ls.length - 1; for (; n < upTo; n++) { const st = lineToStep(ls[n]); if (st && ls[n] !== ls[n - 1]) queue.list.push({ ...st, own: true }); } whole = s; const t = !all && ls[ls.length - 1].match(/^say "(.{4,})$/); if (t && !G.steps.some(x => x.s === 'now')) { G.sub = t[1]; G.wrote = true; draw(); } };
+    const out = await think(messages(user), { ...OPTS(), live: () => my === G.run }, s => eat(s, false)); check(my); eat(typeof out === 'string' ? out : whole, true); return whole;
   }
+  // questions and writing don't need to know what's on the screen, unless they point at it
+  const ASKS = /^(?:what|whats|who|whos|why|when|where|how|which|is|are|do|does|did|tell|explain|write|make up|give me|think of|name|define|describe|compose|come up with|translate|spell|help me)\b/, SCREEN = /\b(?:this|that|these|those|here|screen|button|switch|setting|settings|window|app|apps|open|press|turn|on|off)\b/;
   const TEACH = /^(?:show me how (?:to|i|you)(?: can)?|teach me (?:how )?to|how (?:do|can|would|could) (?:i|you)|how to|where (?:is|are|do i find|can i find)|wheres) (?:the |my )?(.+)$/i;
   async function go(text, opt = {}) {
-    text = tidy(text); if (!text) return; const my = ++G.run; endMove(); G.held = false; if (G.review) { const r = G.review; G.review = null; r.res(false); }
+    text = tidy(text); if (!text) return; const my = ++G.run; endMove(); quiet_(); G.held = false; if (!opt.keep) G.voice = !!opt.voice; if (G.review) { const r = G.review; G.review = null; r.res(false); }
     G.answer = ''; G.needs = false; if (!opt.keep) G.steps = []; G.task = text; G.q = ''; G.kb = false; G.sub = ''; const tm = text.match(TEACH); G.teach = !!tm; const want = tm ? tidy(tm[1]).replace(/ (?:setting|switch)$/i, '') : text; G.st = 'run'; G.head = text; draw();
     G.base = head.yaw; G.it = opt.keep ? G.it : null; G.ended = false; if (WIN.home.open) WIN.home.open = false;
     try {
@@ -12093,95 +12147,113 @@ const PILOT = (() => {
       if (!LLM.cpuOk) { G.answer = 'My brain can’t run in this browser.'; return finish(my); }
       let task = rest0, bad = 0;
       for (let round = 0; round < 3; round++) {
-        G.st = 'think'; G.sub = round ? 'Qwen is looking again…' : 'Qwen is thinking…'; G.thinkT = performance.now(); draw(); const queue = { list: [], closed: false, end: '' };
+        G.st = 'think'; G.wrote = false; G.sub = round ? 'Qwen is looking again…' : 'Qwen is thinking…'; G.thinkT = performance.now(); draw(); const queue = { list: [], closed: false, end: '' };
         const bp = brain(task, my, queue).then(() => { queue.closed = true; }, e => { queue.closed = true; queue.err = e; }); const n = await runSteps(queue, my); await bp; check(my); if (queue.err) throw queue.err; bad = n;
         if (queue.missed && round < 2) { task = `${rest0} (there is no “${queue.missed}”; use a name from On screen)`; continue; } if (queue.end !== 'look') break; await rest(250, my); task = `${rest0}\nDone so far: ${G.steps.filter(x => x.s === 'ok').map(x => x.t).join('; ')}`;
       }
       if (!G.steps.length && !G.answer) G.answer = 'I couldn’t work that one out. Try saying it in smaller steps.';
       finish(my);
-    } catch (e) { if (e === STOP) return; console.warn('parachute', e); if (my !== G.run) return; G.answer = 'Something went wrong there. Ask me again.'; finish(my); }
+    } catch (e) { if (e === STOP) return; console.warn('parachute', e); if (my !== G.run) return; G.answer = hasBrain() ? 'Something went wrong there. Ask me again.' : 'That one needs my Qwen brain, and it isn’t on this phone any more.'; G.needs = !hasBrain(); finish(my); }
   }
-  function finish(my) { if (my !== G.run) return; endMove(); ring(null); G.st = 'idle'; G.teach = false; G.sub = ''; const bad = G.steps.some(s => s.s === 'bad'), n = G.steps.length; G.ended = true; G.home = performance.now() + 1100; G.head = G.answer || (bad ? 'That’s as far as I got.' : n ? 'Done.' : 'Ready.'); G.hideT = performance.now() + 1500; draw(); if (G.followups.length) { const f = G.followups.shift(); setTimeout(() => { if (my === G.run) go(f, { keep: true }); }, 200); } else if (G.ears) hearAgain(); }
+  function finish(my) { if (my !== G.run) return; endMove(); ring(null); G.st = 'idle'; G.teach = false; G.sub = ''; const bad = G.steps.some(s => s.s === 'bad'), n = G.steps.length; G.ended = true; G.home = performance.now() + 1100; G.head = G.answer || (bad ? 'That’s as far as I got.' : n ? 'Done.' : 'Ready.'); G.hideT = performance.now() + 1500; draw(); if (G.followups.length) { const f = G.followups.shift(); setTimeout(() => { if (my === G.run) go(f, { keep: true }); }, 200); } }
+  const quiet_ = () => { try { if (LLM.writer === 'pilot') LLM.stop(); } catch {} };      // whatever it's still writing is for nobody now
   function endMove() { const m = G.move; G.move = null; if (m) m.res(); }
-  function stop(quiet) { G.run++; endMove(); try { if (G.st === 'think' && LLM.writer === 'pilot') LLM.stop(); } catch {} hush(); G.followups = []; G.held = false; G.review = null; G.teach = false; ring(null); const was = busy(); for (const s of G.steps) if (s.s === 'now') s.s = 'bad'; G.st = 'idle'; G.sub = ''; if (was && !quiet) G.head = 'Stopped.'; G.hideT = performance.now() + 600; draw(); }
+  function stop(quiet) { G.run++; G.early = null; ears(false); if (!quiet && !busy()) { G.head = ''; G.steps = []; G.sub = ''; } endMove(); quiet_(); hush(); G.followups = []; G.held = false; G.review = null; G.teach = false; ring(null); const was = busy(); for (const s of G.steps) if (s.s === 'now') s.s = 'bad'; G.st = 'idle'; G.sub = ''; if (was && !quiet) G.head = 'Stopped.'; G.hideT = performance.now() + 600; draw(); }
   // your own hand or mouse on anything but this bar: let go at once
   function yours(el) { if (!busy() || G.st === 'teach' || G.held) return; if (el && el.closest && el.closest('[data-win=dpilot]')) return; G.held = true; draw(); }
 
   /* ---------- hearing you ---------- */
-  function hush() { try { if (G.talk) speechSynthesis.cancel(); } catch {} G.talk = false; }
-  function speak(t) { if (!window.speechSynthesis || !t) return; try { hush(); const u = new SpeechSynthesisUtterance(t); u.rate = 1.06; G.talk = true; if (G.mic) { try { G.mic.abort(); } catch {} } u.onend = u.onerror = () => { G.talk = false; if (G.ears) hearAgain(); }; speechSynthesis.speak(u); } catch { G.talk = false; } }
+  function hush() { G.say = null; try { if (G.talk) speechSynthesis.cancel(); } catch {} if (G.talk) VOICE.resume('pilot-talk'); G.talk = false; }
+  function speak(t, then) { if (!window.speechSynthesis || !t) return then && then(); try { hush(); const u = new SpeechSynthesisUtterance(t); u.rate = 1.06; G.talk = true; VOICE.pause('pilot-talk'); u.onend = u.onerror = () => { if (G.say !== u) return; G.say = null; G.talk = false; VOICE.resume('pilot-talk'); draw(); if (then) then(); }; G.say = u; speechSynthesis.speak(u); } catch { G.talk = false; if (then) then(); } }
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   function said(text) {      // something you finished saying, or typed
-    text = String(text).trim(); if (!text) return; const n = norm(text); G.earT = performance.now(); G.heard = '';
-    if (/^(stop|cancel|never ?mind|forget it|quit it|enough|halt)( it| that| now| please)?$/.test(n)) { stop(); return; }
+    text = String(text).trim(); if (!text) return; const n = norm(text), spoke = G.byVoice; G.byVoice = false; G.heard = ''; ears(false);
+    if (HALT.test(n)) { stop(); if (/listen/.test(n) && S.voice) VOICE.setOn(false); return; }
     if (G.review) { if (/^(?:(?:yes|yeah|yep|yup|sure|ok|okay|do it|do that|go ahead|go on|go for it|confirm|please|delete it)(?: |$))+$/.test(n)) return G.review.res(true); if (/^(?:(?:no|nope|nah|dont|do not|do it|do that|skip it|leave it|keep it|thanks|thank you|please)(?: |$))+$/.test(n)) return G.review.res(false); }
+    if (/^(?:go away|good ?bye|bye(?: bye)?|dismiss|(?:close|hide) (?:yourself|(?:the )?parachute(?: failure)?))$/.test(n)) return open(false);
+    if (/^(?:come (?:here|back|to me|over here)|(?:get )?over here|where are you|bring (?:yourself|your window)(?: over)? here|move (?:over )?here)$/.test(n)) { front(); G.head = 'Here I am.'; return draw(); }
+    if (G.review && spoke && !/^(no|actually|instead|wait)\b/.test(n)) { G.sub = 'Say yes or no, or pinch one.'; return draw(); }
     if (G.held && /^(go on|continue|carry on|keep going|resume|go ahead)( please)?$/.test(n)) { G.held = false; return draw(); } if (busy() && /^(wait|pause|hold on|hang on|one second)$/.test(n)) { G.held = true; return draw(); }
     if (/^(thanks|thank you|great|nice|cool|good job)( parachute( failure)?| pilot)?$/.test(n)) { G.head = 'Any time.'; return draw(); }
     { const m = !CALL.test(text) && text.match(/^(?:(?:hey|ok|okay|hi)[, ]+)?(?:o ?|oh,? )?siri\b[,.!: ]*(.*)$/i); if (m) { stop(true); ears(false); return SIRI.summon(m[1]); } }      // that's for oSiri
     const more = text.match(/^(?:and then |and also |after that,? |and |then |also )(.+)$/i); if (more && busy()) { G.followups.push(more[1]); toast('Next: ' + more[1]); return; }
     const e = G.early; G.early = null; if (e && busy() && norm(text).startsWith(e.n)) { const rest = text.slice(0).replace(new RegExp('^.{' + e.len + '}\\s*(?:,?\\s*(?:and then|then|and also|after that|and)\\s+|[,;.]\\s*)', 'i'), ''); if (rest !== text) { G.followups.unshift(rest); return; } }
-    go(text.replace(/^(?:(?:no|wait|actually|sorry|hold on|instead)[, ]+)+/i, '').replace(/ instead$/i, ''));
+    go(text.replace(/^(?:(?:no|wait|actually|sorry|hold on|instead)[, ]+)+/i, '').replace(/ instead$/i, ''), { voice: spoke });
   }
   // still talking, but the first part is already clear: start on it
-  function hint(t) { if (busy() || G.early || TEACH.test(tidy(t))) return; const l = lead(t); if (!l || l.steps.length > 2 || !l.steps.every(s => s.do === 'open' && !DESK.FULL.has(s.arg)) || l.rest.split(' ').length < 2) return; G.early = { n: norm(l.said), len: l.said.length }; go(l.said); }
-  function hearAgain() { if (!G.ears || G.mic || !G.on) return; if (!busy() && performance.now() - G.earT > 25000) { ears(false); return; } clearTimeout(G.micT); G.micT = setTimeout(listen, 260); }
-  function ears(v) { if (v && !SR) { G.kb = true; G.sub = 'Talking needs Chrome with speech recognition. You can type instead.'; return draw(); } if (v === G.ears) return; G.ears = v; if (v) { G.earT = performance.now(); G.early = null; hush(); const was = VOICE.pause('pilot'); clearTimeout(G.micT); G.micT = setTimeout(listen, was ? 350 : 0); } else { const m = G.mic; G.mic = null; clearTimeout(G.micT); if (m) try { m.abort(); } catch {} G.heard = ''; VOICE.resume('pilot'); } draw(); }
+  function hint(t) { if (busy() || G.early || TEACH.test(tidy(t))) return; const l = lead(t); if (!l || l.steps.length > 2 || !l.steps.every(s => s.do === 'open' && !DESK.FULL.has(s.arg)) || l.rest.split(' ').length < 2) return; G.early = { n: norm(l.said), len: l.said.length }; go(l.said, { voice: true }); }
+  // The microphone is open for one request, only after you call it: the mic button, "hey parachute", or its own yes-or-no question
+  // to someone who was talking to it. It closes when you've said it, when you say stop, or when nobody is talking to it.
+  const QUIET = 7000, LONGEST = 20000, HALT = /^(?:(?:ok|okay|hey|please|no|just|now|and|o|oh|siri|osiri|parachute|failure|pilot) )*(?:(?:stop|cancel|halt|quit it|enough|never ?mind|forget it|shut up|be quiet|quiet|hush|shush|thats (?:all|it|enough)|go away|(?:dont|do not|quit) listen(?:ing)?)(?: (?:it|that|this|now|please|listening|talking|thinking|working|parachute|failure|to me|ok|okay))* ?)+$/;
+  function ears(v, why = '') {
+    if (v && !SR) { G.kb = true; G.sub = 'Talking needs Chrome with speech recognition. You can type instead.'; return draw(); } if (v === G.ears) return; G.ears = v; clearTimeout(G.micT);
+    if (v) { G.earT = G.ear0 = performance.now(); G.early = null; G.heard = ''; G.sub = ''; hush(); const was = VOICE.pause('pilot'); G.micT = setTimeout(listen, was ? 350 : 0); if (!busy()) warm(); }
+    else { const m = G.mic; G.mic = null; if (m) try { m.abort(); } catch {} G.heard = ''; if (why) G.sub = why; onFlag('vlisten', false); VOICE.resume('pilot'); }
+    draw();
+  }
   function listen() {
-    if (!G.ears || G.mic || G.talk) return; const r = new SR(); r.continuous = true; r.interimResults = true; r.lang = navigator.language || 'en-US'; G.mic = r;
-    r.onresult = ev => { let live = ''; for (let i = ev.resultIndex; i < ev.results.length; i++) { const x = ev.results[i]; if (x.isFinal) said(x[0].transcript); else live += x[0].transcript; } G.heard = live; if (live) { G.earT = performance.now(); hint(live); } draw(); };
-    r.onerror = ev => { if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') { ears(false); G.sub = 'Allow the microphone in Chrome’s site settings, or type instead.'; draw(); } else if (ev.error === 'network') { ears(false); G.sub = 'Hearing you needs an internet connection. You can type instead.'; G.kb = true; draw(); } };
-    r.onend = () => { if (G.mic === r) { G.mic = null; hearAgain(); } }; try { r.start(); } catch { G.mic = null; }
+    if (!G.ears || G.mic || G.talk) return; const r = new SR(); r.continuous = false; r.interimResults = true; r.lang = navigator.language || 'en-US'; G.mic = r; let last = '';
+    const mine = () => G.mic === r, take = t => { ears(false); G.byVoice = true; said(t); };
+    r.onstart = () => { if (mine()) onFlag('vlisten', true); };
+    r.onresult = ev => { if (!mine()) return; let live = '', fin = ''; for (let i = 0; i < ev.results.length; i++) { const x = ev.results[i]; if (x.isFinal) fin += x[0].transcript; else live += x[0].transcript; } last = (fin + live).trim();
+      if (fin.trim() && !live.trim()) return take(fin); clearTimeout(G.haltT); if (HALT.test(norm(last))) G.haltT = setTimeout(() => { if (mine()) take(last); }, 450);      // "stop" doesn't wait for Chrome to be sure, only long enough to see it isn't "stop the music"
+      G.heard = last; if (last) { G.earT = performance.now(); if (!G.review) hint(last); } draw(); };
+    r.onerror = ev => { if (!mine()) return; if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') ears(false, 'Allow the microphone in Chrome’s site settings, or type instead.'); else if (ev.error === 'network') { G.kb = true; ears(false, 'Hearing you needs an internet connection. You can type instead.'); } };
+    r.onend = () => { if (!mine()) return; if (last) take(last); else ears(false, G.review ? '' : 'I didn’t hear anything, so I stopped listening.'); }; try { r.start(); } catch { ears(false); }
   }
 
   /* ---------- the bar ---------- */
   const TRY = ['Put notes and music side by side', 'Write a haiku about pizza', 'Move music behind me'];
   function draw() {
     if (G.on && G.dl < 0 && !hasBrain() && LLM.arriving('pilot') != null) return void getBrain();         // it's downloading already, for everyone: show that instead of offering it
-    const st = G.st, b = busy(), last = G.steps.slice(b ? -4 : -3), orb = G.held ? 'idle' : G.ears && !b ? 'listen' : st; let h = '';
+    const st = G.st, b = busy(), last = G.steps.slice(b ? -4 : -3), orb = G.held ? 'idle' : G.ears ? 'listen' : st; let h = '';
     if (last.length) h += `<div class="psteps">${last.map(s => `<div class="pst ${s.s}"><i>${{ now: '▸', ok: '✓', bad: '–' }[s.s]}</i>${esc(s.t)}</div>`).join('')}</div>`;
     if (G.review) h += `<div class="prev"><span>${esc(G.review.text)}</span><div class="btnp hit warn" ${k('pi:yes', 'data-act="pilot:yes"')}>Yes, do it</div><div class="btnp hit" ${k('pi:no', 'data-act="pilot:no"')}>No</div></div>`;
     const main = G.kb ? `${esc(G.q)}<i class="ytcaret"></i>` : G.heard ? `“${esc(G.heard)}”` : G.held ? 'You’ve got it.' : esc(G.head || NAME);
-    const sub = G.held ? 'I stopped where I was.' : G.sub || (b ? G.st === 'teach' ? 'Follow the ring. Pinch what I point at.' : 'Pinch anything to take over' : G.ears ? 'Listening' : 'Say it or type it, and watch me do it.');
-    h += `<div class="prow"><div class="porb hit" data-st="${orb}" ${k('pi:mic', 'data-act="pilot:mic"')}>${LOGO}</div><div class="ptx"><b>${main}</b><small>${esc(sub)}</small></div><div class="pbtns">${G.held ? `<div class="btnp hit pri" ${k('pi:go', 'data-act="pilot:on"')}>Go on</div>` : ''}${b ? `<div class="btnp hit stop" ${k('pi:stop', 'data-act="pilot:stop"')}>Stop</div>` : `<div class="btnp ic hit ${G.ears ? 'on' : ''}" ${k('pi:mic2', 'data-act="pilot:mic"')}>${ICON.mic}</div>`}<div class="btnp ic hit ${G.kb ? 'on' : ''}" ${k('pi:kb', 'data-act="pilot:kb"')}>⌨</div><div class="btnp ic hit" ${k('pi:x', 'data-act="pilot:close"')}>✕</div></div></div>`;
+    const sub = G.held ? 'I stopped where I was.' : G.sub || (b ? G.st === 'teach' ? 'Follow the ring. Pinch what I point at.' : 'Pinch anything to take over' : G.ears ? 'Listening to one thing. Say stop, or pinch Stop.' : 'Pinch the microphone, then say what you want.');
+    h += `<div class="prow"><div class="porb hit" data-st="${orb}" ${k('pi:mic', 'data-act="pilot:mic"')}>${LOGO}</div><div class="ptx"><b>${main}</b><small>${esc(sub)}</small></div><div class="pbtns">${G.held ? `<div class="btnp hit pri" ${k('pi:go', 'data-act="pilot:on"')}>Go on</div>` : ''}${b || G.ears || G.talk ? `<div class="btnp hit stop" ${k('pi:stop', 'data-act="pilot:stop"')}>Stop</div>` : `<div class="btnp ic hit" ${k('pi:mic2', 'data-act="pilot:mic"')}>${ICON.mic}</div>`}<div class="btnp ic hit ${G.kb ? 'on' : ''}" ${k('pi:kb', 'data-act="pilot:kb"')}>⌨</div><div class="btnp ic hit" ${k('pi:x', 'data-act="pilot:close"')}>✕</div></div></div>`;
     if (!b && !G.kb && !G.steps.length) h += `<div class="pchips">${TRY.map((t, i) => `<div class="pill hit" ${k('pi:try' + i, `data-act="pilot:try:${i}"`)}>${t}</div>`).join('')}</div>`;
     if (!b && (G.dl >= 0 || G.needs || (!hasBrain() && !G.steps.length)) && LLM.cpuOk && !hasBrain()) h += G.dl >= 0 ? `<div class="pbrain"><span><b>Downloading Qwen</b> ${Math.round(G.dl*100)}%</span><div class="pbar"><i style="width:${Math.round(G.dl*100)}%"></i></div></div>` : `<div class="pbrain"><span><b>Plain commands work now.</b> For anything trickier I use Qwen, the brain every app here shares. It’s a ${LLM.mb('pilot')} MB download, once for the whole phone.</span><div class="btnp hit pri" ${k('pi:dl', 'data-act="pilot:get"')}>Get Qwen</div></div>`;
     bindHTML('dpilot', h); onFlag('pkb', G.kb); onFlag('dpiloton', G.on);
   }
-  function open(v = true) { if (v && !DESK.free()) return toast(DESK.gaming ? 'Leave the game first, then I can help' : 'Unlock oVision first'); if (v === G.on) return; G.on = v; const w = WIN.dpilot; w.open = v; if (v) { G.steps = []; G.head = ''; G.answer = ''; G.sub = ''; Object.assign(w, { o: head.pos.slice(), yaw: head.yaw, pitch: want(), s: .8, dist: 820, zz: 66, bar: null }); G.p.on = true; G.p.v = null; draw(); setTimeout(warm, 600); } else { stop(true); ears(false); G.p.on = false; onFlag('dpiloton', false); } }
+  function open(v = true) { if (v && !DESK.free()) return toast(DESK.gaming ? 'Leave the game first, then I can help' : 'Unlock oVision first'); if (v && G.on) return angleTo(WIN.dpilot) > 26*D2R ? front() : undefined; if (v === G.on) return; G.on = v; const w = WIN.dpilot; w.open = v; if (v) { G.steps = []; G.head = ''; G.answer = ''; G.sub = ''; Object.assign(w, { o: head.pos.slice(), yaw: head.yaw, pitch: want(), s: .8, dist: 820, zz: 66, min: false, fly: null }); G.peek = performance.now() + 6000; G.p.on = true; G.p.v = null; draw(); setTimeout(warm, 600); } else { stop(true); ears(false); G.p.on = false; onFlag('dpiloton', false); } }
   function key(c) { if (c === 'go') { const q = G.q; G.kb = false; G.q = ''; return said(q); } if (c === 'bs') G.q = G.q.slice(0, -1); else if (c === 'clear') G.q = ''; else G.q = (G.q + (c === 'sp' ? ' ' : c)).slice(0, 160); draw(); }
   function act_(v) {
     const i = v.indexOf(':'), a = i < 0 ? v : v.slice(0, i), b = i < 0 ? '' : v.slice(i + 1);
     switch (a) {
-      case 'open': return open(!G.on); case 'close': return open(false); case 'mic': G.kb = false; return ears(!G.ears); case 'kb': G.kb = !G.kb; if (G.kb) ears(false); return draw(); case 'k': return key(b);
+      case 'open': return open(!G.on); case 'close': return open(false); case 'mic': G.kb = false; return busy() || G.ears || G.talk ? stop() : ears(true); case 'kb': G.kb = !G.kb; if (G.kb) ears(false); return draw(); case 'k': return key(b);
       case 'stop': return stop(); case 'on': G.held = false; return draw(); case 'yes': return G.review && G.review.res(true); case 'no': return G.review && G.review.res(false); case 'get': G.needs = false; return getBrain(); case 'try': return said(TRY[+b]);
     }
   }
   // asked from Start, by voice or from another app
-  function ask1(text) { open(true); if (text && text.trim()) setTimeout(() => said(text), 260); else ears(true); }
+  function ask1(text) { open(true); if (text && text.trim()) setTimeout(() => { G.byVoice = true; said(text); }, 260); else if (!busy()) ears(true); }
+  // with voice commands on, these work while it's busy or talking without calling its name first
+  function overhear(t) {
+    if (!G.on || G.ears) return false; const n = norm(t); if (HALT.test(n) && (busy() || G.talk || /listen/.test(n))) { said(n); return true; }
+    if (busy() && (G.review ? /^(yes|yeah|yep|no|nope|do it|dont|go ahead|leave it)\b/ : G.held ? /^(go on|continue|carry on|keep going|resume)$/ : /^(wait|pause|hold on|hang on)$/).test(n)) { said(n); return true; } return false;
+  }
   function voice(said0) { if (!CALL.test(said0)) return null; ask1(String(said0).replace(CALL, '')); return NAME; }
 
-  // its bar stays in the upper part of your view, and only follows once you've turned well away from it
-  const want = () => clamp(head.pitch + 17*D2R, -60*D2R, 62*D2R);
-  function follow(dt) {
-    const w = WIN.dpilot; w.o = head.pos.slice(); const off = angleTo(w); if (off > (G.kb ? 40 : 33)*D2R && !(act0.src && act0.mode !== null && act0.el && act0.el.closest('[data-win=dpilot]'))) G.go = true; if (!G.go) return;
-    const dy = DESK.wrap(head.yaw - w.yaw), dp = want() - w.pitch, k = 1 - Math.exp(-dt*5.5); w.yaw += dy*k; w.pitch += dp*k; if (Math.hypot(dy, dp) < 2*D2R) G.go = false;
-  }
+  // its window hangs where you called it, a little above where you were looking, and stays there. The bar under it moves it;
+  // calling it again ("hey parachute", Home, the desk) brings it back in front of you
+  const want = () => clamp(Math.max(head.pitch, 0) + 19*D2R, 0, 50*D2R);
+  function front() { const w = WIN.dpilot; w.o = head.pos.slice(); DESK.glide(w, { yaw: head.yaw, pitch: want() }, 380); G.peek = performance.now() + 6000; }
   /* ---------- every frame ---------- */
   function tick(dt) {
     const m = G.move, p = G.p, t = performance.now(); let lean = 0;
     if (m && !G.held) { m.t = Math.min(1, m.t + dt/m.dur); const e = m.t < .5 ? 2*m.t*m.t : 1 - (2 - 2*m.t)**2/2, arc = Math.sin(m.t*Math.PI), y = m.a.yaw + m.dy*e, pt = clamp(m.a.pitch + m.dp*e + arc*m.bow, -1.35, 1.35), r = m.a.r + (m.b.r - m.a.r)*e - arc*m.dip, d = dirOf(y, pt); p.v = head.pos.map((v, i) => v*1000 + d[i]*r); lean = -m.dy/m.dur*arc*9; if (m.t >= 1) { p.v = m.v.slice(); G.move = null; m.res(); } }
     if (G.on && !busy() && t > (G.home || 0)) { const h = perch(); if (!p.v) p.v = h; else { const k = 1 - Math.exp(-dt*4); p.v = p.v.map((v, i) => v + (h[i] - v)*k); } p.on = true; }
     p.lean += ((m ? lean : p.lean*.9) - p.lean)*Math.min(1, dt*8); p.sq = Math.max(0, p.sq - dt*4); const show = p.on && p.v && G.on && DESK.free(), sway = Math.sin(t/620)*5 + clamp(p.lean, -38, 38), bob = Math.sin(t/480)*3;
-    for (const e of eyes) { if (!e.on) continue; const q = show ? DESK.toPx(e, p.v) : null, inV = q && q[0] > e.w*.06 && q[0] < e.w*.94 && q[1] > e.h*.05 && q[1] < e.h*.97, on = show && !!q && q[0] > -90 && q[0] < e.w + 90 && q[1] > -90 && q[1] < e.h + 90, ed = show && !inV && busy();
+    for (const e of eyes) { if (!e.on) continue; const q = show ? DESK.toPx(e, p.v) : null, inV = q && q[0] > e.w*.06 && q[0] < e.w*.94 && q[1] > e.h*.05 && q[1] < e.h*.97, on = show && !!q && q[0] > -90 && q[0] < e.w + 90 && q[1] > -90 && q[1] < e.h + 90, ed = show && !inV && (busy() || t < (G.peek || 0));
       if (!!e.pOn !== !!on) { e.pOn = !!on; e.pptr.classList.toggle('on', !!on); } if (on) e.pptr.style.transform = `translate(${q[0].toFixed(1)}px,${(q[1] + bob*q[2]).toFixed(1)}px) scale(${(q[2]*(1 - p.sq*.12)).toFixed(3)}) rotate(${(sway*(busy() && !m ? .35 : 1)).toFixed(1)}deg)`;
       if (!!e.pEd !== !!ed) { e.pEd = !!ed; e.pedge.classList.toggle('on', !!ed); }
       if (ed) { const v = qRot(qConj(head.q), p.v.map((c, i) => c - head.pos[i]*1000)); let ax = v[0], ay = -v[1]; if (v[2] > 0) { ay *= .25; if (Math.abs(ax) < 60) ax = ax < 0 ? -60 : 60; } const an = Math.atan2(ay, ax), c = Math.cos(an), s = Math.sin(an), kx = (e.w/2 - 46)/Math.max(.001, Math.abs(c)), ky = (e.h/2 - 44)/Math.max(.001, Math.abs(s)), k = Math.min(kx, ky); e.pedge.style.transform = `translate(${(e.w/2 + retDX(e) + c*k).toFixed(1)}px,${(e.h/2 + s*k).toFixed(1)}px)`; e.pedge.firstElementChild.style.transform = `rotate(${(an/D2R).toFixed(0)}deg)`; } }
-    if (!G.on) return; follow(dt); if (G.steps.length && !busy() && !G.ears && t - G.hideT > 14000) { G.steps = []; draw(); }
-    if (G.st === 'think' && t - (G.tk || 0) > 1000) { G.tk = t; const s = Math.round((t - G.thinkT)/1000); if (G.steps.some(x => x.s === 'now')) { if (G.sub) { G.sub = ''; draw(); } } else if (s > 2) { G.sub = `Qwen is thinking… ${s} s`; draw(); } }
-    if (G.ears && !busy() && !G.heard && t - G.earT > 25000) ears(false);
+    if (!G.on) return; if (G.steps.length && !busy() && !G.ears && t - G.hideT > 14000) { G.steps = []; draw(); }
+    if (G.st === 'think' && t - (G.tk || 0) > 1000) { G.tk = t; const s = Math.round((t - G.thinkT)/1000); if (G.steps.some(x => x.s === 'now')) { if (G.sub) { G.sub = ''; draw(); } } else if (s > 2) { if (!G.wrote) { G.sub = LLM.knows('pilot') || api.fake ? `Qwen is thinking… ${s} s` : `Waking up and reading my instructions… ${s} s`; draw(); } } }
+    if (G.ears && (t - G.earT > QUIET || t - G.ear0 > LONGEST)) ears(false, G.review ? '' : t - G.ear0 > LONGEST ? 'I stopped listening. Pinch the microphone and say it again.' : 'I didn’t hear anything, so I stopped listening.');
   }
-  const html = () => `<div class="win dpilotw"><div data-b="dpilot"></div>${DESK.kbHTML('pilot', 'pkb', 'Do it')}</div>`, spotHTML = () => '<div class="win dspotw"><span data-b="dspot"></span></div>';
-  const api = { html, spotHTML, LOGO, NAME, BG, CHAR, open, act: act_, ask: ask1, said, go, stop, yours, voice, tick, draw, saw: a => { G.sawAct = a; }, G, plain, lead, rule, find, items, describe, lineToStep, grammar, messages, fixed: () => messages('').slice(0, -1), box, hint, warm, getBrain, fake: false, set think(f) { think = f; api.fake = true; }, get busy() { return busy(); }, winOf, fly, perch, get on() { return G.on; } };
+  const html = () => `<div class="win dpilotw"><div data-b="dpilot"></div>${DESK.kbHTML('pilot', 'pkb', 'Do it')}</div><div class="wctl"><div class="grab" ${k('dpilot:grab', 'data-grab="dpilot"')}></div></div>`, spotHTML = () => '<div class="win dspotw"><span data-b="dspot"></span></div>';
+  const api = { html, spotHTML, LOGO, NAME, BG, CHAR, open, act: act_, ask: ask1, said, go, stop, yours, voice, overhear, front, ears, tick, draw, saw: a => { G.sawAct = a; }, G, plain, lead, rule, find, items, describe, lineToStep, grammar, messages, fixed: () => messages('').slice(0, -1), box, hint, warm, getBrain, fake: false, set think(f) { think = f; api.fake = true; }, get busy() { return busy(); }, winOf, fly, perch, get on() { return G.on; } };
   return api;
 })();
 
@@ -12249,7 +12321,7 @@ const DESK = (() => {
     if (ROOM.has(w.id)) return; const l = others(w).filter(x => !ROOM.has(x.id));
     for (const x of l) if (!x.mine && Math.abs(wrap(x.yaw - w.yaw)) < (half(x) + half(w))*.86) glide(x, { yaw: spot(x.yaw, x, [...l.filter(q => q !== x), w]) }, 480);
   }
-  function putAway(w) { if (!w || !w.open || w.min) return; const d = WIN.desk, home = d.open && w !== d, s = w.s; w.back = { yaw: w.yaw, pitch: w.pitch, s }; const end = () => { w.min = true; w.s = s; w.yaw = w.back.yaw; w.pitch = w.back.pitch; if (front === w) front = zlist.filter(x => !x.min).pop() || null; };
+  function putAway(w) { if (!w || !w.open || w.min || OWN.has(w.id)) return; const d = WIN.desk, home = d.open && w !== d, s = w.s; w.back = { yaw: w.yaw, pitch: w.pitch, s }; const end = () => { w.min = true; w.s = s; w.yaw = w.back.yaw; w.pitch = w.back.pitch; if (front === w) front = zlist.filter(x => !x.min).pop() || null; };
     if (home) glide(w, { yaw: d.yaw, pitch: d.pitch + 6*D2R, s: s*.12 }, 380, end); else { glide(w, { s: s*.12 }, 260, end); toast(`${label(w.id)} is put away. Open it again from Home or the desk`); } G.sig = ''; }
   function bringBack(w) { w.min = false; const b = w.back; if (b && angleTo(w) < 40*D2R) { const s = b.s; w.s = s*.15; glide(w, { s }, 300); } else { put(w); } focusWin(w); G.sig = ''; }
   const front0 = () => { for (let i = zlist.length - 1; i >= 0; i--) { const w = zlist[i]; if (w.open && !w.min && w.id !== 'desk' && w.id !== 'lock' && w.id !== 'home') return w; } return null; };
@@ -12341,7 +12413,7 @@ const DESK = (() => {
   function heldDir(h) { const g = h.src.id.startsWith('hand') && !h.src.air ? 1.6 : 1, b = h.src.id === 'button'; return { yaw: head.yaw + h.off[0] - (b ? 0 : Math.atan((h.src.x - h.sx)/E0.persp)*g), pitch: clamp(head.pitch + h.off[1] - (b ? 0 : Math.atan((h.src.y - h.sy)/E0.persp)*g), -75*D2R, 65*D2R) }; }
   function up(mode) {
     if (mode === 'rsz') { G.rs = null; return; }
-    if (mode === 'drag' && act0.w && act0.w.id !== 'desk') { act0.w.mine = true; const g = rect(keyed(act0.w.id + ':grab')[0]), d = g && toward(at(g)), m = d && WIN.desk.open && meet(d.yaw, d.pitch); if (onDesk(m) && m[1] > 120) putAway(act0.w); return; }     // let go of a window over the desk: it's put away there
+    if (mode === 'drag' && act0.w && act0.w.id !== 'desk' && !OWN.has(act0.w.id)) { act0.w.mine = true; const g = rect(keyed(act0.w.id + ':grab')[0]), d = g && toward(at(g)), m = d && WIN.desk.open && meet(d.yaw, d.pitch); if (onDesk(m) && m[1] > 120) putAway(act0.w); return; }     // let go of a window over the desk: it's put away there
     const h = G.held; G.held = null; if (!h) return; cls(h.k, 'press', false); if (!h.go) { click(); return act('obj:' + h.key); }
     WIN.dheld.open = false; cls(h.k, 'gone', false); const d = heldDir(h), m = meet(d.yaw, d.pitch);
     if (onDesk(m)) { if (!h.key.startsWith('st:')) { P.pos[h.key] = [Math.round(clamp(m[0] - 52, 208, DW - 118)), Math.round(clamp(m[1] - 61, 90, DH - 176))]; store(); } paint(); return; }
@@ -12350,9 +12422,9 @@ const DESK = (() => {
 
   /* ---------- every frame ---------- */
   function tick(dt) {
-    const gm = gaming(); if (gm && !G.gm) G.back = !!G.was; if (!gm && G.gm && G.back && !WIN.desk.open && free()) setTimeout(() => { if (free() && !WIN.desk.open) { const f = front0(), home = WIN.home.open; openWin('desk'); if (f && f.open && f.id !== 'desk') focusWin(f); if (home) WIN.home.open = true; } }, 60);      // a game takes the whole room; the desk is there again after it
+    const gm = gaming(); if (gm && !G.gm) G.back = !!G.was; if (!gm && G.gm && G.back && !WIN.desk.open && free()) setTimeout(() => { if (free() && !WIN.desk.open) { const f = front0(), home = WIN.home.open; WIN.desk.open = true; WIN.desk.min = false; focusWin(WIN.desk); movies(); paint(); if (f && f.open && f.id !== 'desk') focusWin(f); if (home) WIN.home.open = true; } }, 60);      // a game takes the whole room; the desk is there again after it, right where it was
     G.gm = gm; if (!gm) G.was = WIN.desk.open;
-    for (const w of zlist) if (w.fly) { const f = w.fly; f.t = Math.min(1, f.t + dt*1000/f.ms); if (act0.mode === 'drag' && act0.w === w) { w.fly = null; w.s = f.s1; continue; } const e = 1 - (1 - f.t)**3; w.yaw = f.y0 + (f.y1 - f.y0)*e; w.pitch = f.p0 + (f.p1 - f.p0)*e; w.s = f.s0 + (f.s1 - f.s0)*e; if (f.t >= 1) { w.fly = null; if (f.then) f.then(); } }
+    for (const w of [...zlist, WIN.dpilot]) if (w.fly) { const f = w.fly; f.t = Math.min(1, f.t + dt*1000/f.ms); if (act0.mode === 'drag' && act0.w === w) { w.fly = null; w.s = f.s1; continue; } const e = 1 - (1 - f.t)**3; w.yaw = f.y0 + (f.y1 - f.y0)*e; w.pitch = f.p0 + (f.p1 - f.p0)*e; w.s = f.s0 + (f.s1 - f.s0)*e; if (f.t >= 1) { w.fly = null; if (f.then) f.then(); } }
     if (act0.mode === 'drag' && act0.src && act0.src.id === 'button') pinchMove(act0.src);      // held with a controller button: the window follows your head
     if (G.rs) { const r = G.rs; if (act0.mode !== 'rsz') G.rs = null; else { const b = r.src.id === 'button', dx = wrap(r.yaw - head.yaw) + (b ? 0 : Math.atan((r.src.x - r.sx)/E0.persp)*1.4), dy = r.pitch - head.pitch + (b ? 0 : Math.atan((r.src.y - r.sy)/E0.persp)*1.4); r.w.s = clamp(r.s0*Math.exp((dx + dy)*2.1), .5, 2.2); } }
     const h = G.held; if (h) { if (act0.mode !== 'dobj') { cls(h.k, 'press', false); cls(h.k, 'gone', false); WIN.dheld.open = false; G.held = null; } else {
@@ -12366,7 +12438,7 @@ const DESK = (() => {
   const mousePx = () => [G.mouse.x, G.mouse.y];
 
   function voice(t) {
-    if (/^(show |open |go to |where is |wheres )?(the |my )?(desk|desktop)$/.test(t)) { if (WIN.desk.open) { WIN.desk.min = false; putDesk(WIN.desk); } else openWin('desk'); return 'Desk'; }
+    if (/^(show |open |go to |where is |wheres )?(the |my )?(desk|desktop)$|^(?:bring|put|move|get)(?: me)? (?:the |my )?(?:desk|desktop)(?: over| back)?(?: here| back| to me| in front(?: of me)?)?$/.test(t)) { if (WIN.desk.open) { WIN.desk.min = false; putDesk(WIN.desk); } else openWin('desk'); return 'Desk'; }
     if (/^(hide|close|put away) (the |my )?(desk|desktop)$/.test(t)) { closeWin('desk'); return 'Desk closed'; }
     if (/^(mini(mi[sz]e|mum)|put away)( (it|this|that|window|this window))?$/.test(t)) { const w = looked(); if (!w) return 'Nothing to put away'; putAway(w); return 'Put away'; }
     if (/^tidy( up)?( (the|my) desk)?$/.test(t) && WIN.desk.open) { tidy(); return 'Tidied up'; }
@@ -12801,7 +12873,7 @@ function openWin(id) {
   if (id === 'pilot') { if (!locked()) { WIN.home.open = false; DESK.used('pilot'); PILOT.open(true); } return; }
   if (id === 'music') MUS.load();
   const w = WIN[id]; if (!w || locked()) return;
-  if (id === 'desk') { if (!w.open || w.min || angleTo(w) > 50*D2R) DESK.putDesk(w); w.min = false; }
+  if (id === 'desk') { if (!w.open || w.min || angleTo(w) > 50*D2R || Math.abs(DESK.wrap(w.yaw - head.yaw)) > 15*D2R) DESK.putDesk(w); w.min = false; }
   else if (w.open && w.min) DESK.bringBack(w);
   else if (!w.open || angleTo(w) > 35*D2R) DESK.put(w);
   w.open = true; w.min = false; focusWin(w); WIN.home.open = false;
@@ -13281,7 +13353,7 @@ const VOICE = (() => {
   function run(said, tell) {
     let t = norm(said).replace(/^(hey |ok |okay )?(o ?vision|oh vision)\b ?/, '').replace(/ please$/, '').replace(/^please /, ''); if (!t) return false;
     const ok = msg => { if (tell) tell(msg); else toast('🎙 ' + msg, 1600); return true; };
-    if (!tell && PILOT.voice(said)) return true;       // "hey parachute, open notes on the left", "oSiri Parachute Failure, …" (before oSiri, who has the same first name)
+    if (!tell && (PILOT.overhear(t) || PILOT.voice(said))) return true;       // "hey parachute, open notes on the left", "oSiri Parachute Failure, …" (before oSiri, who has the same first name)
     // "Hey oSiri, …" / "oh Siri …": the assistant (not when oSiri itself is asking)
     const sw = !tell && t.match(/^(?:hey |ok |okay |hi )?(?:o ?|oh )?siri\b ?(.*)$/);
     if (sw) { SIRI.summon(sw[1]); return true; }
@@ -13345,7 +13417,8 @@ const VOICE = (() => {
       else if (ev.error === 'audio-capture') fails++;
     };
     r.onstart = () => onFlag('vlisten', true);
-    r.onend = () => { rec = null; onFlag('vlisten', false); clearTimeout(restartT);
+    r.onend = () => { if (rec && rec !== r) return;      // an older one closing late: the one that's open now stays the one we can close
+      rec = null; onFlag('vlisten', false); clearTimeout(restartT);
       if (live && !pausedBy.size) restartT = setTimeout(begin, Math.min(15000, 250 * 2 ** Math.min(fails, 6))); };   // Chrome stops after a pause in speech: keep going
     try { r.start(); rec = r; } catch (e) { console.warn('voice', e); }
   }
@@ -13474,7 +13547,7 @@ function act(a, el) {
       if (v === 'track') { TRK.setOn(S.track === false); syncSettings(); toast(S.track ? 'Room tracking on' : 'Room tracking off'); return; }
       if (v === 'voice') { VOICE.setOn(!S.voice); return; }
       if (v === 'spatial') { S.spatial = S.spatial === false; save(); syncSettings(); toast(S.spatial ? '3D sound on' : '3D sound off'); return; } S[v] = !S[v]; save(); syncSettings(); if (v === 'mirror') fit();
-      if (v === 'fovAuto' && S.fovAuto) { ORI.resetFov(); toast('Turn your head slowly left and right for a few seconds'); } return;
+      if (v === 'fovAuto' && S.fovAuto) { ORI.resetFov(); toast('Look around: at one thing, then at something beside it, a few times'); } return;
     case 'mode': S.mode = S.mode === 'stereo' ? 'mono' : 'stereo'; save(); layout(); syncSettings(); return;
     case 'cam': return nextCamera();
     case 'camsize': if (!USBCAM.main()) return toast('This is for a camera that comes in through USB Cam.'); KEEPUP.next(); return toast('Camera sharpness: ' + KEEPUP.name());
@@ -13649,7 +13722,7 @@ function barNear(pt, by) {
   if (DESK.gaming || locked() || WIN.home.open) return null;
   if (lastBar.el && lastBar.el.isConnected && lastBar.by === by && performance.now() - lastBar.t < 220) return lastBar.el;
   const m = E0.h*.055; let best = null, bd = m;
-  for (const w of Object.values(WIN)) { if (!w.open || w.min || !w.els[0] || w.els[0].classList.contains('hidden') || DESK.OWN.has(w.id)) continue; const g = $('[data-grab]', w.els[0]); if (!g) continue;
+  for (const w of Object.values(WIN)) { if (!w.open || w.min || !w.els[0] || w.els[0].classList.contains('hidden') || (DESK.OWN.has(w.id) && w.id !== 'dpilot')) continue; const g = $('[data-grab]', w.els[0]); if (!g) continue;
     const r = g.getBoundingClientRect(), x = pt[0] + E0.x, y = pt[1] + E0.y, d = Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom)); if (d < bd) { bd = d; best = g; } }
   return best;
 }
@@ -15934,7 +16007,7 @@ const HW = (() => {
   async function onClick(ev) {
     const cam = ev.target.closest('.hwcam'), hw = ev.target.closest('[data-hw]'), fov = ev.target.closest('[data-fov]'), sit = ev.target.closest('[data-sit]');
     if (cam && H.step === 0) { const id = cam.dataset.id; if (!H.front) H.front = id; else if (id !== H.front) H.lap = id; else return; render(); return; }
-    if (fov) { S.camFov = +fov.dataset.fov; S.fovAuto = false; save(); render(); return; }
+    if (fov) { S.camFov = +fov.dataset.fov; S.fovAuto = true; S.fovFor = '';/* a first guess: the headset measures the real one */ save(); render(); return; }
     if (sit) { pref.sitting = sit.dataset.sit === '1'; localStorage.setItem('dino', JSON.stringify(pref)); render(); return; }
     if (!hw) return; const a = hw.dataset.hw;
     if (a === 'refresh') { stopAll(); await list(); render(); }
@@ -16069,6 +16142,7 @@ const BRAINS = (() => {
   // why a brain isn't here, in words, or ''
   const WHY = { full: 'The phone ran out of room', elsewhere: 'Open in another oVision page. Close that one', offline: 'Waiting for the internet', stopped: 'The download was cut off. It carries on by itself', gone: 'Chrome cleared it to make room' };
   const whyNot = it => it.has() || progress(it) != null ? '' : wanted(it) && PHONE.why(it.id) !== 'full' ? S.running ? 'Next in line' : mobile() ? 'Waiting for Wi-Fi' : navigator.onLine === false ? WHY.offline : WHY[PHONE.why(it.id)] || WHY.stopped : WHY[PHONE.why(it.id)] || '';
+  LLM.keep = () => PILOT.on;
   LLM.teach = { list: () => [['siri', SIRI.fixed()], ['pilot', PILOT.fixed()], ['maker', CYO.fixed()], ['recap', TRC.fixed()]], wait: () => !!S.running || DL.size > 0 };
   return { ITEMS, need, offer, later, mobile, whyNot, mb, size, apps, run, S, fetch, progress, look, inUse, remove, tidy, get running() { return !!S.running; } };
 })();
