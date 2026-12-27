@@ -17,7 +17,7 @@
    ===================================================================== */
 export function makeStore() {
   const BOXES = ['ovmodels', 'transformers-cache', 'webllm/model', 'webllm/config', 'webllm/wasm', 'ovmind'], TESS = /(?:^|\/)([a-z_]+)\.traineddata$/;
-  const folder = async () => { try { return await (await navigator.storage.getDirectory()).getDirectoryHandle('cache'); } catch { return null; } };
+  const folder = async () => { try { return await (await navigator.storage.getDirectory()).getDirectoryHandle('cache'); } catch (e) { if (e && e.name === 'NotFoundError') return null; throw e; } };   // no folder yet isn't the same as one that couldn't be opened
   const ask = r => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
   // Tesseract's little database, only if it's already there (opening one that isn't would make it)
   async function words() {
@@ -32,12 +32,16 @@ export function makeStore() {
     try { return (await r.blob()).size; } catch { return 0; }
   }
 
-  // every model file on the phone: { at, box, key, size }. "ok" says which places could be read
+  // every model file on the phone: { at, box, key, size }. "ok" says which places could be read.
+  // wllama writes a note beside a file once all of it is here, and another kind of note while it's still coming: "whole" is
+  // true, false or (no note at all) undefined
+  const memo = async (dir, name) => { try { return JSON.parse(await (await (await dir.getFileHandle(name)).getFile()).text()); } catch { return null; } };
   async function scan() {
     const out = [], ok = {};
     try {
       const dir = await folder(); ok.gguf = true;
-      if (dir) for await (const [key, h] of dir.entries()) if (h.kind === 'file' && /^(?!__metadata__).*\.gguf$/.test(key)) out.push({ at: 'folder', key, size: (await h.getFile()).size });
+      if (dir) for await (const [key, h] of dir.entries()) if (h.kind === 'file' && /^(?!__metadata__).*\.gguf$/.test(key)) { const size = (await h.getFile()).size, m = await memo(dir, '__metadata__' + key);
+        out.push({ at: 'folder', key, size, whole: m ? m.originalSize === size : await memo(dir, '__metadata____partial__' + key) ? false : undefined }); }
     } catch (e) { ok.gguf = false; console.warn('storage: file folder', e); }
     try {
       if (window.caches) for (const box of await caches.keys()) {
@@ -64,6 +68,15 @@ export function makeStore() {
     if (f.box === 'transformers-cache') return !!s.hf && f.key.includes(`/${s.hf}/`);
     return !!s.urls && s.urls.includes(f.key);
   }
+  // is all of that brain here, among these files? true, false, or undefined when the files don't say
+  function whole(files, s) {
+    const l = files.filter(f => owns(f, s) && f.box !== 'ovmind');
+    if (s.gguf) return l.some(f => f.whole) ? true : l.some(f => f.whole === undefined) ? undefined : false;
+    if (s.webllm) return l.length ? undefined : false;
+    if (s.tess) return s.tess.every(t => l.some(f => f.key.match(TESS)[1] === t));
+    if (s.hf) return (s.parts || [/\.onnx$/]).every(p => l.some(f => p.test(f.key)));
+    return !!s.urls && s.urls.every(u => l.some(f => f.key === u));
+  }
   const total = l => l.reduce((n, f) => n + f.size, 0);
 
   // delete files from a scan (and wllama's little note about each). Gives back how many bytes that freed
@@ -83,8 +96,20 @@ export function makeStore() {
     return freed;
   }
   const bytes = n => n >= 1e9 ? (n/1e9).toFixed(n >= 1e10 ? 0 : 1) + ' GB' : n >= 1e6 ? Math.round(n/1e6) + ' MB' : n > 0 ? 'under 1 MB' : '0 MB';
-  return { scan, owns, drop, total, bytes };
+  return { scan, owns, whole, drop, total, bytes };
 }
+
+/* One page at a time. oVision can be open twice (the installed app and a tab), and both would fetch the same file. The second
+   one waits a little for the first to finish or close, then gives up for now. A page that's gone lets go by itself. */
+export async function oneAtATime(id, fn, wait = 15000) {
+  if (!navigator.locks) return fn();
+  const ac = new AbortController(), t = setTimeout(() => ac.abort(), wait); let mine = false;
+  try { return await navigator.locks.request('ovision-get-' + id, { signal: ac.signal }, () => { mine = true; clearTimeout(t); return fn(); }); }
+  catch (e) { clearTimeout(t); if (mine) throw e; throw Object.assign(new Error('another oVision page has it'), { name: 'Elsewhere' }); }
+}
+// why a download stopped, in one word (Storage says it in a sentence)
+export const whyStopped = e => { const n = (e && e.name) || '', t = n + ' ' + ((e && e.message) || e);
+  return /Quota|full/i.test(t) ? 'full' : /Elsewhere|NoModificationAllowed/.test(t) ? 'elsewhere' : navigator.onLine === false ? 'offline' : 'stopped'; };
 
 /* What a brain has already read. Every app starts its questions with the same instructions, and a phone takes a while to
    read them. The first time, the brain's memory of just those instructions is saved here, and put back the next time it

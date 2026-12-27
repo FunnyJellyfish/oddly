@@ -22,10 +22,10 @@ export function makeStorage(o) {
   }
   function row(it) {
     const L = G.looked, size = L.sizes[it.id] || 0, here = it.has(), dl = BRAINS.progress(it), armed = G.arm === it.id, off = !it.can();
-    const st = dl != null ? `Downloading… ${Math.round(dl*100)}%` : here ? B(size) : size ? `${B(size)} · not finished` : off ? 'Not for this browser' : 'Not downloaded';
+    const st = dl != null ? `Downloading… ${Math.round(dl*100)}%` : here ? B(size) : off ? 'Not for this browser' : size ? `${B(size)} of ${MB(it.mb())}` : 'Not downloaded', why = off ? '' : o.whyNot(it);
     const rm = `<div class="pill hit ${armed ? 'armed' : ''}" ${k('sto:rm:' + it.id, `data-act="sto:rm:${it.id}"`)}>${G.busy === it.id ? 'Removing…' : armed ? 'Pinch again to remove' : 'Remove'}</div>`;
     const get = `<div class="pill hit pri" ${k('sto:get:' + it.id, `data-act="sto:get:${it.id}"`)}>Get · ${MB(it.mb())}</div>`;
-    return `<div class="vu sto ${here ? 'me' : ''}"><i>${it.ic}</i><div class="vun"><b>${esc(it.title)}</b><small>${esc(it.uses)}</small>${dl != null ? `<span class="ubar"><i style="width:${Math.round(dl*100)}%"></i></span>` : ''}</div>
+    return `<div class="vu sto ${here ? 'me' : ''}"><i>${it.ic}</i><div class="vun"><b>${esc(it.title)}</b><small>${esc(it.uses)}</small>${why ? `<small class="stowhy">${esc(why)}</small>` : ''}${dl != null ? `<span class="ubar"><i style="width:${Math.round(dl*100)}%"></i></span>` : ''}</div>
       <span class="vuin">${st}</span>${dl != null || off ? '' : it.fixed ? '<span class="stokeep">Always on</span>' : (here || size ? rm : '') + (here ? '' : get)}</div>`;
   }
   function render() {

@@ -1096,7 +1096,7 @@ a.suagain{display:inline-flex;align-items:center;padding:0 6px;text-decoration:n
 .vulist{display:flex;flex-direction:column;gap:8px}
 .vu{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;background:rgba(255,255,255,.06)}.vu.me{background:rgba(46,233,165,.12);box-shadow:inset 0 0 0 1px rgba(46,233,165,.45)}
 .vu>i{font-style:normal;font-size:28px;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.1);flex:none}
-.vun{flex:1;min-width:0}.vun b{display:block;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vun small{color:var(--dim);font-size:12.5px}
+.vun{flex:1;min-width:0}.vun b{display:block;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vun small{color:var(--dim);font-size:12.5px}.vun small.stowhy{display:block;color:#ffc45a}
 .vu .pill{height:40px;padding:0 13px;font-size:14px;white-space:nowrap}.vuin{color:var(--mint);font:500 13px var(--mono);padding:0 8px}
 .vu .pill.armed{background:#ff5a5a;color:#fff;animation:ytpulse 1s ease-in-out infinite}.vu .vudel{color:#ff9a9a}
 .vuadd{margin-top:10px;padding:14px;border-radius:16px;text-align:center;font:600 17px var(--body);border:1.5px dashed rgba(46,233,165,.5);color:var(--mint)}.vuadd.hov{background:rgba(46,233,165,.12)}
@@ -1282,7 +1282,7 @@ import { makeMac } from './mac.js';
 import { makeAir } from './air.js';
 import * as KIT from './create-kit.js';
 import { makeCreate } from './create.js';
-import { makeStore, makeMind } from './brains.js';
+import { makeStore, makeMind, oneAtATime, whyStopped } from './brains.js';
 import { makeSenses } from './senses.js';
 import { makeStorage, storageHTML } from './storage.js';
 import { makePicture, pictureHTML } from './picture.js';
@@ -2909,6 +2909,13 @@ const PHONE = {
   all() { try { return JSON.parse(localStorage.getItem('ovision-brains') || '{}') || {}; } catch { return {}; } },
   get(k) { return this.all()[k]; },
   set(k, v = 1) { try { const s = this.all(); s[k] = v; localStorage.setItem('ovision-brains', JSON.stringify(s)); } catch {} },
+  // brains someone asked for that aren't here yet, whoever asked and in whichever app. Kept until they're here, so a download
+  // that got cut off (a switch to another user, oVision closed, the Wi-Fi gone) carries on by itself. See BRAINS.resume
+  get asked() { const a = this.get('asked'); return Array.isArray(a) ? a : []; },
+  ask(id) { if (!this.asked.includes(id)) this.set('asked', [...this.asked, id]); this.why(id, 0); },
+  done(id) { if (this.asked.includes(id)) this.set('asked', this.asked.filter(x => x !== id)); this.why(id, 0); },
+  // why one isn't here, in one word: full, elsewhere, offline, stopped (see whyStopped) or gone. 0 clears it
+  why(id, w) { if (w === undefined) return this.get('why:' + id) || ''; if ((this.get('why:' + id) || 0) !== w) this.set('why:' + id, w); },
 };
 
 const STORE = makeStore();                // finds, measures and deletes model files (brains.js)
@@ -2949,7 +2956,12 @@ const LLM = (() => {
   const WL = 'https://cdn.jsdelivr.net/npm/@wllama/wllama@4.0.0/esm';   // the processor brain (MIT)
   const P = (() => { try { return JSON.parse(localStorage.getItem('ollm') || '{}'); } catch { return {}; } })();
   P.have = P.have || {};
-  const store = () => { if (INSIDE) return; try { localStorage.setItem('ollm', JSON.stringify(P)); } catch {} };
+  // oVision can be open twice (the installed app and a tab): what's downloaded is always read from what's saved, never from this page's older copy
+  const saved = () => { try { const s = JSON.parse(localStorage.getItem('ollm') || 'null'); return s && s.v >= 2 && s.have ? s : null; } catch { return null; } };
+  const sync = () => { const s = saved(); if (s) P.have = s.have; };
+  const store = () => { if (INSIDE) return; sync(); try { localStorage.setItem('ollm', JSON.stringify(P)); } catch {} };
+  const note = (k, on) => { sync(); if (on) P.have[k] = true; else delete P.have[k]; if (INSIDE) return; try { localStorage.setItem('ollm', JSON.stringify(P)); } catch {} };
+  addEventListener('storage', e => { if (e.key === 'ollm') sync(); });
   // from a brain per app to one for all: Create your Own!'s is the shared one now. Until it's on this phone, oSiri keeps using Quick if that is
   if (!(P.v >= 2)) {
     if (P.have['cpu:maker']) P.have['cpu:main'] = true;
@@ -2965,7 +2977,7 @@ const LLM = (() => {
   const chipFor = k => ROLES[k] ? 'cpu' : chip();
   const haveKey = (k, c = chipFor(k)) => (c === 'cpu' ? 'cpu:' : '') + keyOk(k);
   // it's on the phone now: note it, and if oSiri was only on Quick while waiting for the shared one, move it over
-  const got = (key, where) => { P.have[haveKey(key, where)] = true; if (keyOk(key) === 'main' && P.auto) { P.auto = false; P.pick = 'main'; } store(); };
+  const got = (key, where) => { if (keyOk(key) === 'main' && P.auto) { P.auto = false; P.pick = 'main'; } note(haveKey(key, where), true); if (where === 'cpu') PHONE.done(keyOk(key)); };
   const quiet = { debug() {}, log() {}, warn: (...a) => console.warn(...a), error: (...a) => console.error(...a) };
   const urlOf = (g, file) => `https://huggingface.co/${g.repo}/resolve/main/${file}`;
   let loadedChip = null;
@@ -2974,21 +2986,25 @@ const LLM = (() => {
   const CPU = { cpu: true };                // stands in for the engine while wllama holds the model
   let wlLib = null, wl = null, cpuStop = null;
   async function dropCpu() { const w = wl; wl = null; read.clear(); if (cpuStop) try { cpuStop.abort(); } catch {} if (w) try { await w.exit(); } catch {} if (engine === CPU) { engine = null; loaded = null; } }
+  const manager = async () => { wlLib = wlLib || await import(`${WL}/index.js`); return new wlLib.ModelManager({ logger: quiet, allowOffline: true }); };
+  // which of a brain's files is on this phone, all of it. Undefined if none is
+  async function here(key) { const g = MODELS[key].gguf, l = await (await manager()).getModels(); return g.files.find(f => l.some(m => m.url === urlOf(g, f))); }
+  // Waking a brain never downloads one that was here already. If it can't wake (no memory left, say), another file wouldn't help:
+  // it used to try, and that quietly fetched a second copy of almost 1 GB
   async function loadCpu(key, cb) {
-    wlLib = wlLib || await import(`${WL}/index.js`);
     await dropCpu();
-    const m = MODELS[key].gguf;
-    let last = null;
-    for (const file of m.files) {          // the usual file first; a second one in case it ever moves
-      const w = new wlLib.Wllama({ default: `${WL}/wasm/wllama.wasm` }, { suppressNativeLog: true, allowOffline: true, logger: quiet });
-      try {
-        // n_gpu_layers 0: everything on the processor, and the worker never even opens the graphics chip
-        await w.loadModelFromUrl(urlOf(m, file), { n_ctx: MODELS[key].ctx, n_gpu_layers: 0,
-          progressCallback: ({ loaded: a, total: b }) => cb(b ? Math.min(1, a / b) : 0) });
-        wl = w; return;
-      } catch (e) { last = e; console.warn('oSiri brain:', file, e); try { await w.exit(); } catch {} }
+    let file = await here(key);
+    if (!file) {
+      if (P.have['cpu:' + key]) { note('cpu:' + key, false); PHONE.why(key, 'gone'); throw new Error('gone'); }       // Chrome cleared it away: say so, and let the person decide
+      await coming(key, cb); file = await here(key); if (!file) throw new Error('load failed');
     }
-    throw last || new Error('load failed');
+    const w = new wlLib.Wllama({ default: `${WL}/wasm/wllama.wasm` }, { suppressNativeLog: true, allowOffline: true, logger: quiet });
+    try {
+      // n_gpu_layers 0: everything on the processor, and the worker never even opens the graphics chip
+      await w.loadModelFromUrl(urlOf(MODELS[key].gguf, file), { n_ctx: MODELS[key].ctx, n_gpu_layers: 0,
+        progressCallback: ({ loaded: a, total: b }) => cb(b ? Math.min(1, a / b) : 0) });
+      wl = w;
+    } catch (e) { console.warn('oSiri brain:', file, e); try { await w.exit(); } catch {} throw e; }
   }
   // The start of an app's questions never changes (its instructions and examples: o.fixed says how many messages that is).
   // Read once, the brain's memory of it is saved (makeMind in brains.js) and put back whenever the brain wakes up
@@ -3061,7 +3077,6 @@ const LLM = (() => {
         await busy;                               // let an answer being written finish (or be stopped) first
         if (where === 'cpu') {
           await dropGpu(); loaded = null;
-          if (DL.has(key)) await coming(key, cb).catch(() => {});       // it's already on its way: wait for that download
           await loadCpu(key, cb);
           engine = CPU; loaded = key; loadedChip = 'cpu'; got(key, 'cpu'); nod();
           return engine;
@@ -3178,6 +3193,7 @@ const LLM = (() => {
   async function learn() {
     if (!P.have['cpu:main'] || loading || writer || (engine && engine !== CPU)) return;
     try {
+      if (!(await here('main'))) return;
       await load('maker'); const list = teach.list(); for (const [who, fixed] of list) { if (writer || loaded !== 'main') return; await prime(who, fixed); }
       if (list.every(([who]) => read.has(who))) { P.learnt = LEARN; store(); }
     } catch (e) { console.warn('brain: reading ahead', e); }
@@ -3201,17 +3217,19 @@ const LLM = (() => {
     return d.done;
   }
   async function download(key, onProg) {
-    wlLib = wlLib || await import(`${WL}/index.js`);
-    const g = MODELS[key].gguf, mm = new wlLib.ModelManager({ logger: quiet, allowOffline: true });
-    let last = null;
-    for (const file of g.files) {
-      try {
-        await mm.getModelOrDownload({ url: urlOf(g, file) }, { progressCallback: ({ loaded: a, total: b }) => { if (onProg) onProg(b ? Math.min(1, a/b) : 0); } });
-        got(key, 'cpu'); if (key === 'main') learnSoon(); return;
-      } catch (e) { last = e; console.warn('brain download:', file, e); }
-    }
-    throw last || new Error('download failed');
+    PHONE.ask(key);
+    try { await oneAtATime(key, () => download1(key, onProg)); } catch (e) { PHONE.why(key, whyStopped(e)); throw e; }
+    got(key, 'cpu'); if (key === 'main') learnSoon();
   }
+  async function download1(key, onProg) {
+    const g = MODELS[key].gguf, mm = await manager(); if (await here(key)) return;             // it was here all along, or another page just finished it
+    // the usual file. The second one is only for the day the first has moved: after a lost connection, the first carries on where it stopped
+    for (const file of g.files) {
+      try { await mm.getModelOrDownload({ url: urlOf(g, file) }, { progressCallback: ({ loaded: a, total: b }) => { if (onProg) onProg(b ? Math.min(1, a/b) : 0); } }); return; }
+      catch (e) { console.warn('brain download:', file, e); if (file === g.files[g.files.length - 1] || !/HTTP 4(01|03|04|10)\b/.test(String(e && e.message))) throw e; }
+    }
+  }
+  const arriving = (k, c = chipFor(k)) => { const d = c === 'cpu' && DL.get(keyOk(k)); return d ? d.p : null; };
   const stop = () => {
     if (engine === CPU) { if (cpuStop) cpuStop.abort(); return; }
     if (engine === WORKER) { if (W) W.postMessage({ type: 'stop' }); return; }
@@ -3224,9 +3242,9 @@ const LLM = (() => {
   async function forget(k, c) {
     if (loading) await loading.catch(() => {});
     if (loaded === k && loadedChip === c) await locked(async () => { if (c === 'cpu') await dropCpu(); else await dropGpu(); });
-    delete P.have[(c === 'cpu' ? 'cpu:' : '') + k]; if (k === 'main' && c === 'cpu') delete P.learnt; store();
+    if (k === 'main' && c === 'cpu') delete P.learnt; note((c === 'cpu' ? 'cpu:' : '') + k, false);
   }
-  return { MODELS, ROLES, RETIRED, load, chat, stream, borrow, prime, learn, learnSoon, get learnt() { return P.learnt === LEARN; }, set teach(t) { teach = t; }, fetchOnly, fetchCopy, stop, rest, files, forget, supported: cpuOk || gpuOk, gpuOk, cpuOk,
+  return { MODELS, ROLES, RETIRED, load, chat, stream, borrow, prime, learn, learnSoon, get learnt() { return P.learnt === LEARN; }, set teach(t) { teach = t; }, fetchOnly, fetchCopy, arriving, found: (k, c) => got(k, c), stop, rest, files, forget, supported: cpuOk || gpuOk, gpuOk, cpuOk,
     // what oSiri and oPet see: their own pick, in the place they think. The shared brain busy somewhere else reads as "nothing loaded"
     get loaded() { return loaded === pickOk(P.pick) && loadedChip === chip() ? loaded : null; }, get loadingKey() { return loadingKey === pickOk(P.pick) ? loadingKey : null; },
     get writer() { return writer; }, get busy() { return !!loading; }, get pick() { return pickOk(P.pick); }, set pick(k) { k = pickOk(k); if (k !== P.pick) P.auto = false; P.pick = k; store(); },
@@ -3351,8 +3369,8 @@ const SIRI = (() => {
   /* ---------- the brain ---------- */
   async function loadBrain(key) {
     if (!LLM.supported) { G.err = 'nogpu'; render(); return; }
-    G.err = ''; G.prog = 0; LLM.pick = key; render();
-    try { await LLM.load(key, p => { G.prog = p; bind('siriprog', Math.round(p*100) + '%'); $$('[data-siribar]').forEach(b => b.style.width = Math.round(p*100) + '%'); }); }
+    G.err = ''; G.prog = 0; LLM.pick = key;
+    try { const on = LLM.load(key, p => { G.prog = p; bind('siriprog', Math.round(p*100) + '%'); $$('[data-siribar]').forEach(b => b.style.width = Math.round(p*100) + '%'); }); render(); await on; }
     catch (e) { console.warn(e); G.err = e && e.message === 'nogpu' ? 'nogpu' : 'error'; }
     if (!G.err && G.live == null) LLM.prime('siri', [{ role: 'system', content: prompt() }]);
     render();
@@ -3467,7 +3485,7 @@ const SIRI = (() => {
     }
   }
   // opening oSiri always gives the full window
-  function opened() { setOrb(false); render(); if (!LLM.loaded && !LLM.loadingKey && LLM.supported && LLM.has(LLM.pick)) loadBrain(LLM.pick); }
+  function opened() { setOrb(false); render(); if (!LLM.loaded && !LLM.loadingKey && LLM.supported && (LLM.has(LLM.pick) || LLM.arriving(LLM.pick) != null)) loadBrain(LLM.pick); }     // already downloading for everyone: show that one
   function closed() { hush(); if (G.mic) try { G.mic.abort(); } catch {} G.mic = null; G.st = 'idle'; VOICE.resume('siri-mic'); orb(); }
   // "Hey oSiri, …" from anywhere
   function summon(rest) { if (!WIN.siri.open) openWin('siri'); else focusWin(WIN.siri); if (rest && rest.trim()) ask(rest); else setTimeout(listen, 250); }
@@ -4245,7 +4263,7 @@ const PET = (() => {
     bind('petfloor', 'Floor: ' + FLOORS[D.floor][0]);
     const tr = actionsFor().map(w => { const n = stars(w); return `<div class="ptrick hit ${n === 3 ? 'known' : ''}" ${k('pt:' + w, `data-act="pet:cmd:${w}"`)}>${TRICKS[w]}<span>${'★'.repeat(n)}${'☆'.repeat(3 - n)}</span></div>`; }).join('');
     bindHTML('pettricks', tr);
-    const bs = { off: `Smart brain: off · <b>Turn on</b>`, confirm: LLM.has(LLM.pick) ? 'Wake it up? <b>Tap again</b>' : `Download about ${LLM.mb(LLM.pick)} MB once? <b>Tap again</b>`, loading: 'Loading smart brain…', on: 'Smart brain: on', nogpu: "Smart brain isn't supported on this browser", error: 'Smart brain failed · <b>Retry</b>' }[brainState];
+    const bs = { off: `Smart brain: off · <b>Turn on</b>`, confirm: LLM.has(LLM.pick) ? 'Wake it up? <b>Tap again</b>' : LLM.arriving(LLM.pick) != null ? 'It’s downloading now. Use it when it’s here? <b>Tap again</b>' : `Download about ${LLM.mb(LLM.pick)} MB once? <b>Tap again</b>`, loading: 'Loading smart brain…', on: 'Smart brain: on', nogpu: "Smart brain isn't supported on this browser", error: 'Smart brain failed · <b>Retry</b>' }[brainState];
     bindHTML('petbrain', bs); bind('petrehome', delArm ? 'Sure? Tap again' : 'Adopt a different pet');
   }
   function drawPreviews() {
@@ -9791,7 +9809,8 @@ const TRC = (() => {
     ['Keep them', '<b>Pin</b> the to-dos around your room as sticky notes, or <b>save</b> the whole talk in oNotes. Your last recaps stay here too. Everything is heard and written on your phone; nothing is sent anywhere.']];
   const demo = () => `<div class="rcdemo"><div class="rcdt"><i>“I’ll send you the slides tonight.”</i><i>“Can you book the room for Friday?”</i></div><span>→</span>
     <div class="rcdl"><b>☐ Send the slides tonight</b><b>☐ Book the room for Friday</b></div></div>`;
-  const dlNote = () => { const e = !earsHave(), w = !writerHave() && LLM.cpuOk; return e || w ? `First time: downloads about <b>${(e ? EARS_MB : 0) + (w ? LLM.mb('recap') : 0)} MB</b> (use Wi-Fi), then it works offline.` : ''; };
+  const missing = () => ['speech', 'main'].filter(id => id === 'speech' ? !earsHave() : !writerHave() && LLM.cpuOk), onWay = () => BRAINS.running && missing().every(id => PHONE.asked.includes(id));
+  const dlNote = () => { const e = !earsHave(), w = !writerHave() && LLM.cpuOk; return (e || w) && onWay() ? 'The AI for this is downloading now, once for the whole phone. You can already start.' : e || w ? `First time: downloads about <b>${(e ? EARS_MB : 0) + (w ? LLM.mb('recap') : 0)} MB</b> (use Wi-Fi), then it works offline.` : ''; };
   const row = (r, i) => `<div class="rcrow hit" ${k('rc:v' + i, `data-act="rc:view:${i}"`)}><div><b>${r.todos.length ? esc(r.todos[0]) : 'No to-dos'}</b>
     <small>${dateOf(r.t)} · ${mmss(r.ms || 0)} talk · ${r.todos.length} to-do${r.todos.length === 1 ? '' : 's'}</small></div></div>`;
   function body() {
@@ -9800,8 +9819,8 @@ const TRC = (() => {
       best: G.made ? `Recaps made: <b>${G.made}</b> · To-dos found: <b>${G.found}</b>` : 'No recaps yet',
       buttons: [{ key: 'rc:start', act: 'rc:start', label: 'Start', pri: G.tutDone }, { key: 'rc:tut', act: 'rc:tut', label: 'Tutorial', pri: !G.tutDone },
         ...(G.list.length ? [{ key: 'rc:past', act: 'rc:past', label: 'Past recaps' }] : [])] });
-    if (G.phase === 'need') return `<div class="trtut"><div class="trstep">One-time download</div><h2>Talk Recap needs two small AI models</h2>
-      <p><b>Ears</b> that write down what’s said (about ${EARS_MB} MB) and a <b>writer</b> that finds the to-dos (about ${LLM.mb('recap')} MB). They download once, then work without internet. You can start talking right away; nothing said is lost while they download.</p>
+    if (G.phase === 'need') return `<div class="trtut"><div class="trstep">One-time download</div><h2>Talk Recap needs ${earsHave() ? 'the shared brain' : writerHave() ? 'its ears' : 'two AI models'}</h2>
+      <p>${[earsHave() ? '' : `<b>Ears</b> that write down what’s said (about ${EARS_MB} MB)`, writerHave() ? '' : `the <b>shared brain</b>, which finds the to-dos (about ${LLM.mb('recap')} MB)`].filter(Boolean).join(' and ')}. One download for everyone on this phone, then it works without internet. You can start talking right away; nothing said is lost during the download.</p>
       <div class="gs-btns">${B('go', 'Download and start', 'pri')}${B('menu', 'Back')}</div></div>`;
     if (G.phase === 'tut') { const [t, p] = TUT[G.tut];
       const btns = G.tut === TUT.length - 1 ? B('start', 'Start', 'pri') + B('menu', 'Main menu') : B('next', 'Next', 'pri') + B('menu', 'Main menu');
@@ -9867,7 +9886,7 @@ const TRC = (() => {
     const i = v.indexOf(':'), a = i < 0 ? v : v.slice(0, i), b = i < 0 ? '' : v.slice(i + 1);
     switch (a) {
       case 'start': if (G.phase === 'tut') { G.tutDone = true; store(); }
-        if (!earsHave() || (!writerHave() && LLM.cpuOk)) { G.phase = 'need'; tone(523, 0, .06); break; }
+        if (missing().length && !onWay()) { G.phase = 'need'; tone(523, 0, .06); break; }
         start(); break;
       case 'go': start(); break;
       case 'tut': G.phase = 'tut'; G.tut = 0; front(); break;
@@ -9893,7 +9912,7 @@ const TRC = (() => {
     if (locked()) return null;
     if (!WIN.recap.open) openWin('recap'); else focusWin(WIN.recap);
     if (G.phase === 'live') return 'Talk Recap is already listening';
-    if (!earsHave() || (!writerHave() && LLM.cpuOk)) { G.phase = 'need'; memo.body = null; return 'Talk Recap needs a one-time download'; }
+    if (missing().length && !onWay()) { G.phase = 'need'; memo.body = null; return 'Talk Recap needs a one-time download'; }
     start(); return 'Talk Recap is listening';
   }
   function opened() { G.active = true; memo.body = null; if (!['live', 'writing', 'done', 'past'].includes(G.phase)) G.phase = 'menu'; if (G.phase === 'live') tuck(); }
@@ -11923,10 +11942,10 @@ const PILOT = (() => {
   }
   const hasBrain = () => LLM.has('pilot');
   // tests put a stand-in here: (messages, options, onText) => Promise
-  let think = (msgs, o, onText) => LLM.borrow('pilot', msgs, o, onText, p => { if (G.st === 'think' && p < 1) { G.sub = 'Waking Qwen up…'; draw(); } });
+  let think = (msgs, o, onText) => LLM.borrow('pilot', msgs, o, onText, p => { if (G.st === 'think' && p < 1) { G.sub = hasBrain() ? 'Waking Qwen up…' : `Downloading Qwen… ${Math.round(p*100)}%`; draw(); } });
   // let it read its instructions ahead of time, so your first question only costs the question
   function warm() { if (G.warm || !hasBrain() || busy()) return; G.warm = true; think(messages('Front: nothing\nTask:'), { ...OPTS(), max_tokens: 1, grammar: undefined }, null).catch(e => { console.warn('pilot warm-up', e); G.warm = false; }); }
-  async function getBrain() { if (G.dl >= 0) return; G.dl = 0; draw(); try { await LLM.fetchOnly('pilot', p => { G.dl = p; draw(); }); G.dl = -1; toast('Qwen is ready'); warm(); } catch (e) { console.warn('pilot brain', e); G.dl = -1; G.sub = 'The download stopped. Check the Wi-Fi and try again.'; } draw(); }
+  async function getBrain() { if (G.dl >= 0) return; G.dl = 0; draw(); try { await LLM.fetchOnly('pilot', p => { G.dl = p; draw(); }); G.dl = -1; if (G.on) { toast('Qwen is ready'); warm(); } } catch (e) { console.warn('pilot brain', e); G.dl = -1; G.sub = 'The download stopped. Check the Wi-Fi and try again.'; } draw(); }
 
   /* ---------- flying around the room ---------- */
   function check(my) { if (my !== G.run) throw STOP; }
@@ -12117,6 +12136,7 @@ const PILOT = (() => {
   /* ---------- the bar ---------- */
   const TRY = ['Put notes and music side by side', 'Write a haiku about pizza', 'Move music behind me'];
   function draw() {
+    if (G.on && G.dl < 0 && !hasBrain() && LLM.arriving('pilot') != null) return void getBrain();         // it's downloading already, for everyone: show that instead of offering it
     const st = G.st, b = busy(), last = G.steps.slice(b ? -4 : -3), orb = G.held ? 'idle' : G.ears && !b ? 'listen' : st; let h = '';
     if (last.length) h += `<div class="psteps">${last.map(s => `<div class="pst ${s.s}"><i>${{ now: '▸', ok: '✓', bad: '–' }[s.s]}</i>${esc(s.t)}</div>`).join('')}</div>`;
     if (G.review) h += `<div class="prev"><span>${esc(G.review.text)}</span><div class="btnp hit warn" ${k('pi:yes', 'data-act="pilot:yes"')}>Yes, do it</div><div class="btnp hit" ${k('pi:no', 'data-act="pilot:no"')}>No</div></div>`;
@@ -12124,7 +12144,7 @@ const PILOT = (() => {
     const sub = G.held ? 'I stopped where I was.' : G.sub || (b ? G.st === 'teach' ? 'Follow the ring. Pinch what I point at.' : 'Pinch anything to take over' : G.ears ? 'Listening' : 'Say it or type it, and watch me do it.');
     h += `<div class="prow"><div class="porb hit" data-st="${orb}" ${k('pi:mic', 'data-act="pilot:mic"')}>${LOGO}</div><div class="ptx"><b>${main}</b><small>${esc(sub)}</small></div><div class="pbtns">${G.held ? `<div class="btnp hit pri" ${k('pi:go', 'data-act="pilot:on"')}>Go on</div>` : ''}${b ? `<div class="btnp hit stop" ${k('pi:stop', 'data-act="pilot:stop"')}>Stop</div>` : `<div class="btnp ic hit ${G.ears ? 'on' : ''}" ${k('pi:mic2', 'data-act="pilot:mic"')}>${ICON.mic}</div>`}<div class="btnp ic hit ${G.kb ? 'on' : ''}" ${k('pi:kb', 'data-act="pilot:kb"')}>⌨</div><div class="btnp ic hit" ${k('pi:x', 'data-act="pilot:close"')}>✕</div></div></div>`;
     if (!b && !G.kb && !G.steps.length) h += `<div class="pchips">${TRY.map((t, i) => `<div class="pill hit" ${k('pi:try' + i, `data-act="pilot:try:${i}"`)}>${t}</div>`).join('')}</div>`;
-    if (!b && (G.dl >= 0 || G.needs || (!hasBrain() && !G.steps.length)) && LLM.cpuOk && !hasBrain()) h += G.dl >= 0 ? `<div class="pbrain"><span><b>Downloading Qwen</b> ${Math.round(G.dl*100)}%</span><div class="pbar"><i style="width:${Math.round(G.dl*100)}%"></i></div></div>` : `<div class="pbrain"><span><b>Plain commands work now.</b> For anything trickier I use Qwen3 0.6B, which runs on your phone. It’s a ${LLM.mb('pilot')} MB download, once.</span><div class="btnp hit pri" ${k('pi:dl', 'data-act="pilot:get"')}>Get Qwen</div></div>`;
+    if (!b && (G.dl >= 0 || G.needs || (!hasBrain() && !G.steps.length)) && LLM.cpuOk && !hasBrain()) h += G.dl >= 0 ? `<div class="pbrain"><span><b>Downloading Qwen</b> ${Math.round(G.dl*100)}%</span><div class="pbar"><i style="width:${Math.round(G.dl*100)}%"></i></div></div>` : `<div class="pbrain"><span><b>Plain commands work now.</b> For anything trickier I use Qwen, the brain every app here shares. It’s a ${LLM.mb('pilot')} MB download, once for the whole phone.</span><div class="btnp hit pri" ${k('pi:dl', 'data-act="pilot:get"')}>Get Qwen</div></div>`;
     bindHTML('dpilot', h); onFlag('pkb', G.kb); onFlag('dpiloton', G.on);
   }
   function open(v = true) { if (v && !DESK.free()) return toast(DESK.gaming ? 'Leave the game first, then I can help' : 'Unlock oVision first'); if (v === G.on) return; G.on = v; const w = WIN.dpilot; w.open = v; if (v) { G.steps = []; G.head = ''; G.answer = ''; G.sub = ''; Object.assign(w, { o: head.pos.slice(), yaw: head.yaw, pitch: want(), s: .8, dist: 820, zz: 66, bar: null }); G.p.on = true; G.p.v = null; draw(); setTimeout(warm, 600); } else { stop(true); ears(false); G.p.on = false; onFlag('dpiloton', false); } }
@@ -15959,16 +15979,19 @@ const BRAINS = (() => {
     llm('quick', 'quick', 'cpu', { ic: '⚡', name: 'the Quick brain', title: 'Quick thinking', apps: ['oSiri', 'oPet'], uses: 'Optional, for oSiri and oPet: answers sooner, gets more wrong', get: p => LLM.fetchCopy('quick', p) }),
     llm('main-gpu', 'main', 'gpu', { ic: '🎮', title: 'Thinking on the graphics chip', apps: ['oSiri', 'oPet'], uses: 'Used by oSiri and oPet when set to Fast', rare: true }),
     llm('quick-gpu', 'quick', 'gpu', { ic: '🎮', title: 'Quick thinking on the graphics chip', apps: ['oSiri', 'oPet'], uses: 'Used by oSiri and oPet when set to Fast', rare: true }),
-    { id: 'hands', ic: '🖐', name: 'the hand finder', title: 'Seeing your hands', apps: [], uses: 'Pinching and Air Fingers, everywhere', mb: () => 8, files: url(MODEL), can: () => !!window.caches, has: () => { const v = PHONE.get('hands'); return v === undefined ? !!PHONE.get('small') : !!v; }, get: p => SENSES.keep(MODEL, p).then(() => PHONE.set('hands')), setup: true, fixed: true },
+    { id: 'hands', ic: '🖐', name: 'the hand finder', title: 'Seeing your hands', apps: [], uses: 'Pinching and Air Fingers, everywhere', mb: () => 8, files: url(MODEL), can: () => !!window.caches, has: () => { const v = PHONE.get('hands'); return v === undefined ? !!PHONE.get('small') : !!v; }, get: p => SENSES.keep(MODEL, p).then(() => { PHONE.set('hands'); PHONE.done('hands'); }), setup: true, fixed: true },
     sense('things', 12, url(SENSES.MODELS.things), { ic: '👀', name: 'the thing finder', title: 'Spotting everyday things', apps: ['Find My Keys', 'Mac'] }),
     sense('faces', 4, url(SENSES.MODELS.faces), { ic: '🙂', name: 'the face finder', title: 'Finding faces', apps: ['Friend Masks'] }),
-    sense('names', 158, { hf: SENSES.MODELS.names }, { ic: '🔍', name: 'the finder that knows names', title: 'Finding anything you name', apps: ['Find My Keys'] }),
-    sense('speech', 67, { hf: SENSES.MODELS.speech }, { ic: '👂', name: 'the ears', title: 'Writing down speech', apps: ['Talk Recap'] }),
+    sense('names', 158, { hf: SENSES.MODELS.names, parts: SENSES.PARTS.names }, { ic: '🔍', name: 'the finder that knows names', title: 'Finding anything you name', apps: ['Find My Keys'] }),
+    sense('speech', 67, { hf: SENSES.MODELS.speech, parts: SENSES.PARTS.speech }, { ic: '👂', name: 'the ears', title: 'Writing down speech', apps: ['Talk Recap'] }),
     sense('words', 27, { tess: SENSES.READ }, { ic: '📖', name: 'the text readers', title: 'Reading text in ten languages', apps: ['Translate'] }),
   ];
   const join = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
   for (const i of ITEMS) i.uses = i.uses || 'Used by ' + join(i.apps);
   const need = () => ITEMS.filter(i => i.setup && i.can() && !i.has());
+  const wanted = i => PHONE.asked.includes(i.id) && i.can() && !i.has();
+  // what a new user can be offered: the ones missing that nobody on this phone has asked for yet. The rest are already on their way
+  const offer = () => need().filter(i => !wanted(i));
   const mb = list => list.reduce((n, i) => n + i.mb(), 0);
   const size = n => n >= 950 ? `about ${(n/1000).toFixed(1)} GB` : `about ${Math.round(n/10)*10 || n} MB`;
   // the apps these models are for, in words ("oSiri, Talk Recap and Translate")
@@ -15979,19 +16002,28 @@ const BRAINS = (() => {
   const DL = new Map();                    // id -> { p, done }
   function fetch(it, onP) {
     let d = DL.get(it.id);
-    if (!d) { d = { p: 0, fns: new Set() }; DL.set(it.id, d); d.done = Promise.resolve().then(() => it.get(f => { d.p = Math.max(d.p, Math.min(1, +f || 0)); for (const g of d.fns) g(d.p); })).finally(() => DL.delete(it.id)); }
+    if (!d) { d = { p: 0, fns: new Set() }; DL.set(it.id, d); PHONE.ask(it.id); keepAll(); d.done = Promise.resolve().then(() => it.get(f => { d.p = Math.max(d.p, Math.min(1, +f || 0)); for (const g of d.fns) g(d.p); })).catch(e => { if (!PHONE.why(it.id)) PHONE.why(it.id, whyStopped(e)); throw e; }).finally(() => DL.delete(it.id)); }
     if (onP) d.fns.add(onP); return d.done;
   }
-  const progress = it => { const d = DL.get(it.id); return d ? d.p : null; };
+  // how far along, or null. An app can have started it by itself
+  const progress = it => { const d = DL.get(it.id); return d ? d.p : it.sense ? SENSES.arriving(it.id) : it.k ? LLM.arriving(it.k, it.c) : null; };
+  // ask Chrome not to clear oVision's files when the phone runs low
+  let kept = false; const keepAll = () => { if (kept) return; kept = true; try { navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); } catch {} };
+  // on mobile data, or told to save it: nothing big starts by itself
+  const mobile = () => { const c = navigator.connection; return !!c && (c.type === 'cellular' || c.saveData === true); };
 
   /* ---------- what's really on the phone ---------- */
-  // measures every brain, and puts right any note that says a brain is here when its files are gone (Chrome clears storage when a phone runs very low)
+  // measures every brain and goes by the files, not the notes: a note is put right when its files are gone (Chrome clears storage
+  // when a phone runs very low) or only partly here, and a brain that's all here counts even if nobody noted it
   async function look() {
+    const had = new Set(ITEMS.filter(i => i.has()).map(i => i.id));               // from before measuring: one that arrives meanwhile isn't missing
     const { files, ok } = await STORE.scan(), sizes = {}, place = f => f.gguf ? ok.gguf : f.tess ? ok.tess : ok.cache;
     for (const it of ITEMS) {
-      const mine = files.filter(f => STORE.owns(f, it.files)), real = it.files.mind ? mine.filter(f => f.box !== 'ovmind') : mine; sizes[it.id] = STORE.total(mine);
-      if (!real.length && place(it.files) && !DL.has(it.id) && it.has()) { console.warn('brain gone from this phone:', it.id); forget(it); }
-      if (it.files.urls && real.length && !it.has()) { if (it.sense) SENSES.found(it.id); else PHONE.set(it.id); }       // one whole file, saved by the offline worker
+      const mine = files.filter(f => STORE.owns(f, it.files)), real = mine.filter(f => f.box !== 'ovmind'); sizes[it.id] = STORE.total(real);
+      const all = STORE.whole(files, it.files), busy = progress(it) != null; if (busy || !place(it.files)) continue;
+      if (all === false && had.has(it.id) && it.has()) { console.warn('brain gone from this phone:', it.id); forget(it); if (!real.length) PHONE.why(it.id, 'gone'); }
+      else if (all && !it.has()) { if (it.k) LLM.found(it.k, it.c); else if (it.sense && !it.files.tess) SENSES.found(it.id); else if (it.files.tess) it.files.tess.forEach(l => PHONE.set('read:' + l)); else PHONE.set(it.id); PHONE.done(it.id); }
+      else if (it.c === 'cpu' && real.some(f => f.whole === false) && !it.has() && !PHONE.why(it.id) && !PHONE.asked.includes(it.id)) PHONE.ask(it.id);         // half of it came with an older version of oVision, which never went back for the rest
     }
     return { sizes, files, total: STORE.total(files), old: STORE.total(files.filter(f => LLM.RETIRED.some(r => STORE.owns(f, r)))) };
   }
@@ -16005,22 +16037,23 @@ const BRAINS = (() => {
   }
   // take one off the phone. Gives back how many bytes that freed
   async function remove(it) {
-    if (it.k) await LLM.forget(it.k, it.c); else { forget(it); SENSES.letGo(it.id); if (it.id === 'words') TR.sleep(); }
+    PHONE.done(it.id); if (it.k) await LLM.forget(it.k, it.c); else { forget(it); SENSES.letGo(it.id); if (it.id === 'words') TR.sleep(); }
     return STORE.drop((await STORE.scan()).files.filter(f => STORE.owns(f, it.files)));
   }
   // brains from before one did everything: nothing can use them any more
   async function tidy() { return STORE.drop((await STORE.scan()).files.filter(f => LLM.RETIRED.some(r => STORE.owns(f, r)))); }
 
   const S = { running: null, p: 0, cur: null, i: 0, n: 0, fails: [] };
-  // download everything that's missing. onState() is called as it goes; resolves with the names that failed
-  function run(onState) {
+  // download these, or everything that's missing, after anything asked for before. Asking again while it's going adds to it.
+  // onState() is called as it goes; resolves with the ones that failed
+  function run(onState, list = need()) {
+    for (const i of list) PHONE.ask(i.id);
     if (S.running) return S.running;
-    const list = need(), tot = mb(list) || 1;
-    Object.assign(S, { p: 0, cur: null, i: 0, n: list.length, fails: [] });
+    Object.assign(S, { p: 0, cur: null, i: 0, n: 0, fails: [] }); const tried = new Set(), rest = () => ITEMS.filter(i => wanted(i) && !tried.has(i.id) && PHONE.why(i.id) !== 'full');
     S.running = (async () => {
       let done = 0;
-      for (let i = 0; i < list.length; i++) {
-        const it = list[i], w = it.mb(); S.cur = it; S.i = i + 1; if (onState) onState(S);
+      for (let l; (l = rest()).length;) {
+        const it = l[0], w = it.mb(), tot = done + mb(l); tried.add(it.id); S.cur = it; S.i++; S.n = S.i - 1 + l.length; if (onState) onState(S);
         let last = 0;
         try { await fetch(it, f => { f = Math.max(0, Math.min(1, +f || 0)); if (f < last) return; last = f; S.p = (done + f*w)/tot; if (onState) onState(S); }); }
         catch (e) { console.warn('brain download:', it.id, e); S.fails.push(it); }
@@ -16031,8 +16064,13 @@ const BRAINS = (() => {
     })().finally(() => { S.running = null; });
     return S.running;
   }
+  // carry on with what was asked for and got cut off. Not on mobile data, and not one that ran out of room: that would only fail again
+  const later = () => mobile() || navigator.onLine === false ? [] : ITEMS.filter(i => wanted(i) && progress(i) == null && PHONE.why(i.id) !== 'full');
+  // why a brain isn't here, in words, or ''
+  const WHY = { full: 'The phone ran out of room', elsewhere: 'Open in another oVision page. Close that one', offline: 'Waiting for the internet', stopped: 'The download was cut off. It carries on by itself', gone: 'Chrome cleared it to make room' };
+  const whyNot = it => it.has() || progress(it) != null ? '' : wanted(it) && PHONE.why(it.id) !== 'full' ? S.running ? 'Next in line' : mobile() ? 'Waiting for Wi-Fi' : navigator.onLine === false ? WHY.offline : WHY[PHONE.why(it.id)] || WHY.stopped : WHY[PHONE.why(it.id)] || '';
   LLM.teach = { list: () => [['siri', SIRI.fixed()], ['pilot', PILOT.fixed()], ['maker', CYO.fixed()], ['recap', TRC.fixed()]], wait: () => !!S.running || DL.size > 0 };
-  return { ITEMS, need, mb, size, apps, run, S, fetch, progress, look, inUse, remove, tidy, get running() { return !!S.running; } };
+  return { ITEMS, need, offer, later, mobile, whyNot, mb, size, apps, run, S, fetch, progress, look, inUse, remove, tidy, get running() { return !!S.running; } };
 })();
 
 /* =====================================================================
@@ -16048,9 +16086,10 @@ const USERS = (() => {
   const noLockPass = id => { const c = U && U.lockOf(id); if (!c || !c.hash) U.pass(id); };
   let overLock = false;          // "New user" pinched on the start screen, before anyone unlocked
   // the AI downloads offered when a user is made: every app's models (see BRAINS), once for the whole phone
-  const needAny = () => BRAINS.need().length > 0, WHO = 'every app';
+  const needAny = () => BRAINS.offer().length > 0, WHO = 'every app';
   function dlText() {
-    const list = BRAINS.need();
+    const list = BRAINS.offer();
+    if (!list.length && BRAINS.need().length) return { title: 'AI models: already downloading', for: '', size: '', small: 'Once for the whole phone, so this user gets them too.' };
     if (!list.length) return { title: 'AI models: already on this phone ✓', for: '', size: '', small: 'Every app will use them right away.' };
     const all = list.length === BRAINS.ITEMS.filter(i => i.setup && i.can()).length;
     return { title: 'Download the AI models', size: BRAINS.size(BRAINS.mb(list)), for: ' for ' + (all ? 'every app' : BRAINS.apps(list)),
@@ -16087,17 +16126,26 @@ const USERS = (() => {
   // the brain download picked in the new-user setup starts as soon as that user's first start page opens.
   // Every app's models, one after the other (see BRAINS), with one progress line here and in the headset's Users app
   let lastShow = 0;
-  function brainNow() {
-    if (!needAny() || BRAINS.running) return;
+  // Also used to carry on with one that got cut off (list: only those)
+  let again = 0, againT = 0, wl = null;
+  // while it downloads on the start page, keep the screen on: a phone that goes to sleep stops the download
+  const awake = async on => { try { if (!on) { const w = wl; wl = null; if (w) await w.release(); } else if (!wl && !started && navigator.wakeLock) wl = await navigator.wakeLock.request('screen'); } catch {} };
+  function resume() { clearTimeout(againT); const l = BRAINS.later(); if (l.length && !BRAINS.running) brainNow(l); }
+  function brainNow(list) {
+    if (BRAINS.running) { BRAINS.run(null, list); return; }
+    if (!list && !BRAINS.need().length) return;
+    awake(true);
     const show = force => { if (G.prog === 'done' || G.prog === 'err') return; G.prog = BRAINS.S.p;
       const now = performance.now(); if (!force && now - lastShow < 150) return; lastShow = now;     // the page needn't redraw for every piece of every file
       const t = $('#users .ubrain b'), w = $('#users .ubar i'), c = $('#users .ucur');
       if (t) t.textContent = pct() + '%'; else bar(); if (w) w.style.width = pct() + '%'; if (c) c.textContent = curName(); bind('ubrain', brainLine()); };
-    G.prog = 0; bar(); if (started) toast('Downloading the AI models in the background. See it in Users.', 3000);
+    G.prog = 0; bar(); if (started) toast(list ? 'Finishing the AI download in the background' : 'Downloading the AI models in the background. See it in Users.', 3000);
     let curId = null;
-    BRAINS.run(S => { const id = S.cur && S.cur.id; show(id !== curId); curId = id; }).then(fails => {
-      if (fails.length) { G.prog = 'err'; G.err = (navigator.onLine === false ? 'Check your internet. ' : '') + `Couldn’t download ${fails.map(i => i.name).join(', ')}. Each app asks again when you open it.`; }
-      else { G.prog = 'done'; toast('AI models ready for every app'); }
+    BRAINS.run(S => { const id = S.cur && S.cur.id; show(id !== curId); curId = id; }, list).then(fails => {
+      awake(false);
+      if (fails.length && BRAINS.later().length && again < 5) againT = setTimeout(resume, 30000*2**again++); else if (!fails.length) again = 0;
+      if (fails.length) { G.prog = 'err'; G.err = (navigator.onLine === false ? 'Check your internet. ' : '') + `Couldn’t download ${fails.map(i => i.name).join(', ')}. ${fails.some(i => PHONE.why(i.id) === 'full') ? 'The phone is out of room. Free some up, then get it in Settings, Storage.' : 'It tries again by itself.'}`; }
+      else { G.prog = 'done'; toast(BRAINS.need().length ? 'Download finished' : 'AI models ready for every app'); }
       bar(); bind('ubrain', brainLine());
     });
   }
@@ -16209,17 +16257,19 @@ const USERS = (() => {
     $('#users') && $('#users').addEventListener('click', onClick);
     if (!U || U.fresh) return;
     bar(); rows(); if (U.takeBrain()) brainNow();
+    if (!INSIDE) { setTimeout(resume, 4000); addEventListener('online', () => { again = 0; setTimeout(resume, 3000); }); const c = navigator.connection; if (c && c.addEventListener) c.addEventListener('change', () => setTimeout(resume, 3000)); }
   }
-  return { boot, act, rows, bar, reload, brainNow, needAny, dlText, EMO, opened, closed, firstRun, vrender, addFromLock, get overLock() { return overLock; }, get blocking() { return V.mode === 'first' && WIN.users.open; }, get G() { return G; }, V };
+  return { boot, act, rows, bar, reload, brainNow, resume, needAny, dlText, EMO, opened, closed, firstRun, vrender, addFromLock, get overLock() { return overLock; }, get blocking() { return V.mode === 'first' && WIN.users.open; }, get G() { return G; }, V };
 })();
 USERS.boot();
 const PICT = makePicture({ S, KEEPUP, SHARP, FACTS, LIGHT, GL, ORI, USBCAM, video: () => E0.video, head, fps: () => fps, esc, bind: (b, t) => bind(b, t), bindHTML: (b, h) => bindHTML(b, h), toast: (m, t) => toast(m, t), version: '3.9' });
 PICT.startPage($('#picCopy'));
-const STO = makeStorage({ BRAINS, STORE, k, esc, bindHTML: (b, h) => bindHTML(b, h), bind: (b, t) => bind(b, t), toast: (m, t) => toast(m, t), getAll: () => USERS.brainNow() });
+const STO = makeStorage({ BRAINS, STORE, k, esc, bindHTML: (b, h) => bindHTML(b, h), bind: (b, t) => bind(b, t), toast: (m, t) => toast(m, t), getAll: () => USERS.brainNow(), whyNot: BRAINS.whyNot });
 // once oVision is up: throw out the old one-per-app brains (nothing can use them any more) and check that every brain is really here
 if (!INSIDE) setTimeout(async () => {
   try {
     const L = await BRAINS.look(); if (LLM.has('main', 'cpu') && !LLM.learnt) LLM.learnSoon();        // it was here already, or never got to finish reading
+    USERS.resume();
     if (!L.old) return; const n = await BRAINS.tidy();
     if (n) { console.info('old brains removed:', STORE.bytes(n)); toast(`Old AI brains cleared out: ${STORE.bytes(n)} freed. One brain does it all now`, 4200); }
   } catch (e) { console.warn('brain check', e); }
@@ -16323,7 +16373,7 @@ const WEL = (() => {
       body: `<div class="wcams ${lap ? 'duo' : ''}"><div class="wcam"><video muted playsinline autoplay data-c="${C.front}"></video>${OK}<span>${esc(front ? HW.nice(front) : '')}</span></div>${lap ? `<div class="wcam ${S.lapFlip ? 'up' : ''}"><video muted playsinline autoplay data-c="${C.lap}"></video><span>Lap</span></div>` : ''}</div><p class="wmsg" id="wMsg" role="status"></p>`,
       links: [...(lap ? [['flip', 'Flip the lap camera'], ['swap', 'Swap them']] : []), ...(C.own ? [['replug', 'Use a plug-in camera instead']] : [])] });
   }
-  const onMobile = () => { const c = navigator.connection; return !!c && (c.type === 'cellular' || c.saveData === true); };
+  const onMobile = BRAINS.mobile;
   function render(dir = '') {
     if (!G.on) return; if (G.ai == null) G.ai = !onMobile() && !G.again;
     const w = box.querySelector('.wscroll'); w.innerHTML = `<div class="wpage p-${G.step} ${dir}">${html()}</div>`; if (dir !== 'still') w.scrollTop = 0; top();
