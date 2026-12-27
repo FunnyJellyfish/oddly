@@ -19,7 +19,8 @@ self.addEventListener('install', e => {
     await c.addAll(SHELL);
     // the big hand-tracking files: best effort, one at a time, so one failure doesn't stop the rest
     for (const url of HEAVY) {
-      try { if (!(await c.match(url))) { const r = await fetch(url, { mode: 'cors' }); if (r.ok) await c.put(url, r); } } catch (err) {}
+      // an older version, or the new-user download, may have it already: a new version is no reason to fetch it again
+      try { if (!(await c.match(url))) { const r = await caches.match(url, { ignoreVary: true }) || await fetch(url, { mode: 'cors' }); if (r.ok) await c.put(url, r); } } catch (err) {}
     }
     self.skipWaiting();
   })());
@@ -27,6 +28,10 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
+    // small AI models an app fetched by itself went into the old version's copy: move them somewhere that lasts
+    try { const keep = await caches.open(KEEP);
+      for (const k of await caches.keys()) if (k.startsWith('ovision-') && k !== VERSION) { const old = await caches.open(k);
+        for (const q of await old.keys()) if (/\/mediapipe-models\//.test(q.url) && !(await keep.match(q.url, { ignoreVary: true }))) { const r = await old.match(q); if (r && r.ok) await keep.put(q.url, r); } } } catch (err) {}
     // only clear oVision UnPro's own old copies; the AI models (ovmodels, the model loaders' own stores) stay
     for (const k of await caches.keys()) if (k.startsWith('ovision-') && k !== VERSION) await caches.delete(k);
     await self.clients.claim();

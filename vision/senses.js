@@ -24,6 +24,7 @@
    Every brain is downloaded once for the phone and shared by all its users. has(id), get(id, onProgress) and lost(id)
    keep track of which are here. All of them stay on the phone: no picture and no sound is sent anywhere.
    ===================================================================== */
+import { oneAtATime, whyStopped } from './brains.js';
 export function makeSenses({ PHONE, MP_URL, MP_WASM, audio }) {
   const TF_URL = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/transformers.min.js';
   const CDN = 'https://cdn.jsdelivr.net/npm', TV = '7.0.0', MPM = 'https://storage.googleapis.com/mediapipe-models';
@@ -43,20 +44,29 @@ export function makeSenses({ PHONE, MP_URL, MP_WASM, audio }) {
   const SHARE = 'ovision-finder', ls = k => { try { return localStorage.getItem(k); } catch { return null; } };
   const flag = id => { const v = PHONE.get(id); if (v !== undefined) return !!v; return id === 'names' ? ls(SHARE) === '1' : id === 'speech' ? !!PHONE.get('ears') : id === 'faces' || id === 'things' ? !!PHONE.get('small') : false; };
   const has = id => id === 'words' ? READ.every(l => PHONE.get('read:' + l)) : flag(id);
-  const got = id => PHONE.set(id, 1);
+  const got = id => { PHONE.set(id, 1); PHONE.done(id); };
   const lost = id => { if (id === 'words') READ.forEach(l => PHONE.set('read:' + l, 0)); else PHONE.set(id, 0); };
   // the names finder downloaded long ago, before anything kept count
   if (!has('names') && PHONE.get('names') === undefined && window.caches) caches.open('transformers-cache').then(c => c.keys()).then(ks => { if (ks.some(r => /owlvit-base-patch32\/resolve\/[^/]+\/onnx\/.+\.onnx/.test(r.url))) got('names'); }).catch(() => {});
+
+  // the files themselves. A note can be wrong: a full phone, or a page closed in between
+  const PARTS = { speech: [/\/encoder[^/]*\.onnx$/, /\/decoder[^/]*\.onnx$/], names: [/\.onnx$/] };
+  async function saved(id) {
+    if (!window.caches) return false;
+    if (!PARTS[id]) return !!(await (await caches.open('ovmodels')).match(MODELS[id]));
+    const l = (await (await caches.open('transformers-cache')).keys()).map(r => r.url).filter(u => u.includes(`/${MODELS[id]}/`));
+    return PARTS[id].every(p => l.some(u => p.test(u)));
+  }
 
   /* ---------- a worker used only to download: started, watched, let go ---------- */
   function fetchBy(file, first, onP, next) {
     return new Promise((res, rej) => {
       let w; try { w = new Worker(file, { type: 'module' }); } catch (e) { rej(e); return; }
-      let last = performance.now();
+      let idle = 0, tick = performance.now();          // time without news. A phone that's asleep stops this page's clock too, and that isn't the download's fault
       const end = e => { clearInterval(iv); try { w.terminate(); } catch {} e ? rej(e) : res(); };
-      const iv = setInterval(() => { if (performance.now() - last > 120000) end(new Error('the download stopped')); }, 2000);
+      const iv = setInterval(() => { const t = performance.now(); if (t - tick < 6000) idle += t - tick; tick = t; if (idle > 120000) end(new Error('the download stopped')); }, 2000);
       w.onerror = e => { if (e && e.preventDefault) e.preventDefault(); end(new Error((e && e.message) || 'worker error')); };
-      w.onmessage = ({ data: m }) => { last = performance.now();
+      w.onmessage = ({ data: m }) => { idle = 0;
         if (m.type === 'progress' && m.mb) { if (onP) onP(Math.min(1, m.got/m.mb)); } else if (m.type === 'fail') end(new Error(m.error)); else if (m.type === 'ready') { if (onP) onP(1); end(); } };
       w.postMessage(first);
     });
@@ -77,15 +87,32 @@ export function makeSenses({ PHONE, MP_URL, MP_WASM, audio }) {
     }
     if (fails.length) throw new Error('readers: ' + fails.join(', '));
   }
-  // download one for the phone without starting it
-  async function get(id, onP) {
-    if (has(id)) { if (onP) onP(1); return; }
-    if (id === 'words') return getWords(onP);
+  // download one for the phone without starting it. Whoever asks while it's on its way gets the same download
+  const DL = new Map();
+  function get(id, onP) {
+    if (has(id)) { if (onP) onP(1); return Promise.resolve(); }
+    let d = DL.get(id);
+    if (!d) { d = { p: 0, fns: new Set() }; DL.set(id, d); PHONE.ask(id);
+      d.done = oneAtATime(id, () => fetchIt(id, p => { d.p = p; for (const f of d.fns) try { f(p); } catch {} }))
+        .catch(e => { PHONE.why(id, whyStopped(e)); throw e; }).finally(() => DL.delete(id)); }
+    if (onP) { d.fns.add(onP); onP(d.p); }
+    return d.done;
+  }
+  const arriving = id => { const d = DL.get(id); return d ? d.p : null; };
+  async function fetchIt(id, onP) {
+    if (has(id)) return;                                            // another page finished it while this one waited
+    if (id === 'words') return getWords(onP).then(() => PHONE.done(id));
+    if (await saved(id)) return got(id);                            // it was here all along
     if (id === 'faces' || id === 'things') await keep(MODELS[id], onP);
     else if (id === 'names') await fetchBy('find-worker.js', { type: 'init', kind: 'deep', tfUrl: TF_URL, model: MODELS.names, warm: false }, onP);
     else if (id === 'speech') await fetchBy('recap-worker.js', { type: 'init', tfUrl: TF_URL, model: MODELS.speech, warm: false }, onP);
+    if (!(await saved(id))) throw Object.assign(new Error('the phone is full'), { name: 'full' });      // it came, but Chrome had no room to keep it
     got(id);
   }
+
+  const NAMES_MB = 158, EARS_MB = 63;
+  // before an app starts one: wait until it's on the phone. A phone with no room can still use it, just not keep it
+  const here = (id, onP) => has(id) ? Promise.resolve() : get(id, onP).catch(e => { if (whyStopped(e) !== 'full') throw e; });
 
   /* ---------- finding things: one worker, each finder loaded only when needed ---------- */
   // wanted(): false once the app that opened it has closed, so a finder that was still loading lets go again
@@ -96,9 +123,9 @@ export function makeSenses({ PHONE, MP_URL, MP_WASM, audio }) {
       const w = new Worker('find-worker.js', { type: 'module' });
       w.onerror = e => { e.preventDefault && e.preventDefault(); console.warn('find worker', e.message); for (const k of ['quick', 'deep']) if (FE.wait[k]) FE.wait[k].rej(new Error(e.message || 'find worker error')); };
       w.onmessage = ({ data: m }) => {
-        if (m.type === 'ready') { FE.ready[m.kind] = true; FE.delegate[m.kind] = m.delegate; got(m.kind === 'deep' ? 'names' : 'things'); if (FE.wait[m.kind]) FE.wait[m.kind].res(); }
+        if (m.type === 'ready') { FE.ready[m.kind] = true; FE.delegate[m.kind] = m.delegate; if (FE.wait[m.kind]) FE.wait[m.kind].res(); }
         else if (m.type === 'fail') { if (FE.wait[m.kind]) FE.wait[m.kind].rej(new Error(m.error)); }
-        else if (m.type === 'progress') { FE.prog = m.p; FE.mb = m.mb; FE.got = m.got || 0; FE.lastProg = performance.now(); }
+        else if (m.type === 'progress') FE.lastProg = performance.now();        // only reading it off the phone: it was downloaded before this worker began
         else if (m.type === 'dets') {
           FE.ms[m.kind] = FE.ms[m.kind] ? FE.ms[m.kind]*.8 + m.ms*.2 : m.ms;
           // each answer goes back to the frame it was asked about (and so to that frame's head position), never to a newer one
@@ -111,13 +138,14 @@ export function makeSenses({ PHONE, MP_URL, MP_WASM, audio }) {
       if (FE.ready[kind]) return Promise.resolve();
       if (FE.loading[kind]) return FE.loading[kind];
       FE.err[kind] = ''; if (kind === 'deep') { FE.prog = -1; FE.lastProg = performance.now(); }
-      const p = new Promise((res, rej) => {
+      const id = kind === 'deep' ? 'names' : 'things';
+      const p = here(id, f => { FE.prog = Math.round(f*100); FE.mb = NAMES_MB; FE.got = Math.round(f*NAMES_MB); }).then(() => { if (!wanted()) return; FE.mb = FE.got = 0; FE.lastProg = performance.now(); return new Promise((res, rej) => {
         let w; try { w = worker(); } catch (e) { rej(e); return; }
         // the names finder is a big download: only give up if it stops moving for a while
         const lim = kind === 'quick' ? 60000 : 120000, iv = setInterval(() => { if (performance.now() - (kind === 'deep' ? FE.lastProg : t0) > lim) { clearInterval(iv); rej(new Error(kind + ' finder took too long')); } }, 2000), t0 = performance.now();
         FE.wait[kind] = { res: () => { clearInterval(iv); res(); }, rej: e => { clearInterval(iv); rej(e); } };
         w.postMessage(kind === 'quick' ? { type: 'init', kind, mpUrl: MP_URL, wasm: MP_WASM, model: MODELS.things } : { type: 'init', kind, tfUrl: TF_URL, model: MODELS.names });
-      });
+      }); });
       FE.loading[kind] = p.then(() => { if (!wanted()) FE.shutdown(); })
         .catch(e => { FE.err[kind] = why(); console.warn('finding things: ' + kind + ' finder', e); if (FE.w && !FE.ready.quick && !FE.ready.deep) FE.shutdown(); })
         .finally(() => { FE.loading[kind] = null; FE.wait[kind] = null; });
@@ -175,8 +203,9 @@ export function makeSenses({ PHONE, MP_URL, MP_WASM, audio }) {
       if (FE.loading) return FE.loading;
       FE.err = '';
       const p = (async () => {
+        await here('faces'); if (!wanted()) return;                 // closed while it was downloading
         try { await startWorker(); } catch (e) { console.warn('face worker unavailable, finding faces on this page', e); await startMain(); }
-        FE.ready = true; got('faces');
+        FE.ready = true;
         if (!wanted()) FE.shutdown();                           // closed while it was loading
       })();
       FE.loading = p.catch(e => { FE.err = why(); console.warn('face finder', e); }).finally(() => { FE.loading = null; });
@@ -243,7 +272,8 @@ export function makeSenses({ PHONE, MP_URL, MP_WASM, audio }) {
     const E = { w: null, state: 'off', prog: -1, mb: 0, got: 0, ready: null, last: 0, flushed: null, ms: 0, sess: 0 };
     const MIC = E.mic = { stream: null, src: null, node: null, sp: null, mod: null };
     const done = () => { const f = E.flushed; E.flushed = null; if (f) f(); };
-    // load the ears. Talk heard while they load is kept and written down once they're ready
+    // load the ears, downloading them first if they aren't here. Talk heard meanwhile is kept and written down once they're ready.
+    // mb and got only count a real download: reading them off the phone isn't one
     E.start = () => {
       if (E.ready) return E.ready;
       E.state = 'loading'; E.prog = -1; E.mb = E.got = 0; E.last = performance.now();
@@ -256,14 +286,16 @@ export function makeSenses({ PHONE, MP_URL, MP_WASM, audio }) {
         w.onerror = e => { if (e && e.preventDefault) e.preventDefault(); fail(new Error((e && e.message) || 'ears worker error')); };
         w.onmessage = ({ data: m }) => {
           if (E.w !== w || !m) return;
-          if (m.type === 'progress') { E.last = performance.now(); E.prog = m.p; E.mb = m.mb; E.got = m.got; }
-          else if (m.type === 'ready') { clearInterval(iv); E.state = 'ready'; E.ms = m.ms || 0; got('speech'); res(); }
+          if (m.type === 'progress') E.last = performance.now();
+          else if (m.type === 'ready') { clearInterval(iv); E.state = 'ready'; E.ms = m.ms || 0; res(); }
           else if (m.type === 'fail') fail(new Error(m.error));
           else if (m.type === 'level') level(m.v);
           else if (m.type === 'line') line(sess + ':' + m.id, m.text, m.final);
           else if (m.type === 'flushed') done();
         };
-        w.postMessage({ type: 'init', tfUrl: TF_URL, model: MODELS.speech });
+        w.postMessage({ type: 'soon' });
+        here('speech', f => { if (E.w !== w) return; E.last = performance.now(); E.prog = Math.round(f*100); E.mb = EARS_MB; E.got = Math.round(f*EARS_MB); })
+          .then(() => { if (E.w !== w) return; E.last = performance.now(); E.mb = E.got = 0; w.postMessage({ type: 'init', tfUrl: TF_URL, model: MODELS.speech }); }, fail);
       });
       E.ready = p; p.catch(e => console.warn('ears', e));
       return p;
@@ -339,5 +371,5 @@ export function makeSenses({ PHONE, MP_URL, MP_WASM, audio }) {
   }
   // Storage is about to remove one: let go of anything asleep here that uses it
   const letGo = id => { const o = ONE[id === 'names' ? 'things' : id]; if (o && o.x && !o.n) { clearTimeout(o.t); o.x.shutdown(); o.x = null; } };
-  return { MODELS, LANGS, READ, KNOWN, has, get, keep, found: got, lost, letGo, find, faces, read, listen, openThings, openFaces, openWords, openEars };
+  return { MODELS, LANGS, READ, KNOWN, PARTS, has, get, arriving, keep, found: got, lost, letGo, find, faces, read, listen, openThings, openFaces, openWords, openEars };
 }
