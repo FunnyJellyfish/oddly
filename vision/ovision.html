@@ -1278,6 +1278,8 @@ a.suagain{display:inline-flex;align-items:center;padding:0 6px;text-decoration:n
 })();
 </script>
 
+<!-- the version makes sure that a new page never runs with parts saved from an older one. Bump it with sw.js -->
+<script type="importmap">{ "imports": { "./mac.js": "./mac.js?v=4.0.2", "./air.js": "./air.js?v=4.0.2", "./create-kit.js": "./create-kit.js?v=4.0.2", "./create.js": "./create.js?v=4.0.2", "./brains.js": "./brains.js?v=4.0.2", "./senses.js": "./senses.js?v=4.0.2", "./storage.js": "./storage.js?v=4.0.2", "./picture.js": "./picture.js?v=4.0.2", "./calibrate.js": "./calibrate.js?v=4.0.2" } }</script>
 <script type="module">
 import { makeMac } from './mac.js';
 import { makeAir } from './air.js';
@@ -1321,7 +1323,7 @@ if (S.fovV < 2) { if (S.camFov === 118) { S.camFov = 100; S.fovAuto = true; S.fo
 
 // that measurement came out too wide while you were turning, which made the desk and every window drift along with you: measure once more,
 // also for anyone who picked a lens from the list in Hardware Setup (that switched the matching off)
-if (S.picV !== 2) { S.camSet = {}; S.calib = null; S.picV = 2; save(); }            // 4.0 could keep a camera setting that left the view black: everyone starts from automatic again
+if (S.picV !== 3) { S.camSet = {}; S.calib = null; S.picV = 3; save(); }            // 4.0 could keep a camera setting that left the view black (and right after an update its old calibration could run once more): everyone starts from automatic again
 if (!S.fovM) { if ([100, 118, 78, 62].includes(S.camFov)) S.fovAuto = true; S.fovFor = ''; S.fovM = 1; save(); }
 
 /* ================= math (three.js conventions) ================= */
@@ -1716,17 +1718,20 @@ const GL = (() => {
     vec2 t = 0.5 + q*uScale; if (uMirror > 0.5) t.x = 1.0 - t.x; if (uFlip > 0.5) t.y = 1.0 - t.y;
     vec3 base = mix(vec3(0.05,0.055,0.08), vec3(0.11,0.12,0.17), vUv.y);
     o = (uHas > 0.5 && t.x >= 0.0 && t.x <= 1.0 && t.y >= 0.0 && t.y <= 1.0) ? vec4(lit(calm(t, texture(uTex, t).rgb)), 1.0) : vec4(base, 1.0); }`;
-  // calms grain: where the picture holds still, a little of the one before is kept. A real change (a hand, a turn of the head) shows
-  // at once: the old picture may never leave the range of colors around the new pixel, and counts for nothing where the two differ
+  // calms grain: where the picture holds still, a good part of the one before is kept. Grain changes from pixel to pixel and a real
+  // change doesn't, so what decides is the average of the pixels around this one, now and before. Where those differ (a hand, a turn
+  // of the head) the new picture shows at once, and what's kept may never leave the range of colors around the new pixel
   const STILL_FS = `#version 300 es
   precision highp float; in vec2 vUv; uniform sampler2D uTex, uOld; uniform vec2 uPx; uniform float uFlip, uKeep, uGrain; out vec4 o;
   const vec3 Y = vec3(0.3, 0.59, 0.11);
-  void main(){ vec2 t = vUv; if (uFlip > 0.5) t.y = 1.0 - t.y; vec3 c = texture(uTex, t).rgb, old = texture(uOld, vUv).rgb;
-    vec3 a = texture(uTex, t + uPx*vec2(1.0,1.0)).rgb, b = texture(uTex, t + uPx*vec2(-1.0,1.0)).rgb, d = texture(uTex, t + uPx*vec2(1.0,-1.0)).rgb, e = texture(uTex, t - uPx).rgb;
-    vec3 lo = min(c, min(min(a, b), min(d, e))) - uGrain, hi = max(c, max(max(a, b), max(d, e))) + uGrain; old = clamp(old, lo, hi);
-    vec3 m = (c*2.0 + a + b + d + e)/6.0; float yc = dot(c, Y), yo = dot(old, Y), dy = abs(dot(m, Y) - yo); vec3 cc = c - yc, co = old - yo; float dc = length((m - dot(m, Y)) - co);
-    float ky = uKeep*(1.0 - smoothstep(uGrain*1.5, uGrain*4.0, dy)), kc = min(0.9, uKeep*1.25)*(1.0 - smoothstep(uGrain*2.0, uGrain*6.0, dc + dy*0.5));       // color grain is the ugliest and matters least for sharpness: it's calmed the most
-    o = vec4(mix(yc, yo, ky) + mix(cc, co, kc), 1.0); }`;
+  void main(){ vec2 t = vUv, f = vec2(1.0); if (uFlip > 0.5) { t.y = 1.0 - t.y; f.y = -1.0; } vec3 c = texture(uTex, t).rgb, old = texture(uOld, vUv).rgb;
+    vec2 p = uPx*vec2(1.5, 0.5), q = uPx*vec2(-0.5, 1.5);       // each of these reads four pixels at once
+    vec3 a = texture(uTex, t + p*f).rgb, b = texture(uTex, t - p*f).rgb, d = texture(uTex, t + q*f).rgb, e = texture(uTex, t - q*f).rgb;
+    vec3 m = (c + 2.0*(a + b + d + e))/9.0, w = (old + 2.0*(texture(uOld, vUv + p).rgb + texture(uOld, vUv - p).rgb + texture(uOld, vUv + q).rgb + texture(uOld, vUv - q).rgb))/9.0;
+    vec3 lo = min(c, min(min(a, b), min(d, e))) - uGrain*1.5, hi = max(c, max(max(a, b), max(d, e))) + uGrain*1.5; old = clamp(old, lo, hi);
+    vec3 g = m - w; float dy = abs(dot(g, Y)), dc = length(g - dot(g, Y)), yc = dot(c, Y), yo = dot(old, Y);
+    float ky = uKeep*(1.0 - smoothstep(uGrain, uGrain*3.0, dy)), kc = min(0.9, uKeep*1.15)*(1.0 - smoothstep(uGrain*1.6, uGrain*4.5, dc + dy*0.5));       // color grain is the ugliest and matters least for sharpness: it's calmed the most
+    o = vec4(mix(yc, yo, ky) + mix(c - yc, old - yo, kc), 1.0); }`;
   const GLASS_VS = `#version 300 es
   in vec2 aLocal; uniform mat4 uMVP; out vec2 vLocal;
   void main(){ vLocal = aLocal; gl_Position = uMVP * vec4(aLocal.x, -aLocal.y, 0.0, 1.0); }`;
@@ -1812,13 +1817,15 @@ const GL = (() => {
   function give(v) { if (next) next.b.close(); next = v; }
   function cut() { if (next) { next.b.close(); next = null; } straightAt = -1e9; calmN = 0; }
   const old = [0, 1].map(() => ({ tex: null, fbo: null })); let calmN = 0, cur = 0;
+  // 0 while your head is still, 1 once it turns the picture by a few pixels: a turning view hides grain by itself, and keeping much of the last picture would smear faint detail
+  let lastQ = null; function turned(w) { const q = head.q, p = lastQ; lastQ = q.slice(); if (!p) return 1; const a = 2*Math.acos(Math.min(1, Math.abs(q[0]*p[0] + q[1]*p[1] + q[2]*p[2] + q[3]*p[3]))), px = a*w/((S.camFov || 88)*D2R), x = clamp(px - .15, 0, 1); return x*x*(3 - 2*x); }
   function calm(w, h) {                                     // once for each new picture: gives back the calmer one, or the picture itself
     const g = LIGHT.G.slope; if (!CALM || S.grain === false) { calmN = 0; return vidTex; }
     if (size !== w + 'x' + h) { size = w + 'x' + h; calmN = 0; for (const x of old) { x.tex = x.tex || mkTex(); x.fbo = x.fbo || gl.createFramebuffer(); gl.bindTexture(gl.TEXTURE_2D, x.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); gl.bindFramebuffer(gl.FRAMEBUFFER, x.fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, x.tex, 0); } }
     const from = old[cur], to = old[cur ^= 1]; gl.bindFramebuffer(gl.FRAMEBUFFER, to.fbo); gl.viewport(0, 0, w, h); gl.disable(gl.SCISSOR_TEST); gl.disable(gl.BLEND); gl.useProgram(CALM.p);
     gl.bindBuffer(gl.ARRAY_BUFFER, quad); const l = gl.getAttribLocation(CALM.p, 'aPos'); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0);
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, calmN ? from.tex : vidTex); gl.uniform1i(CALM.u.uOld, 1); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, vidTex); gl.uniform1i(CALM.u.uTex, 0);
-    gl.uniform2f(CALM.u.uPx, 1/w, 1/h); gl.uniform1f(CALM.u.uFlip, vidFlip ? 1 : 0); gl.uniform1f(CALM.u.uKeep, calmN ? Math.min(.72, .5 + .09*Math.log2(Math.max(1, g))) : 0); gl.uniform1f(CALM.u.uGrain, Math.min(.018, .012 + .003*Math.log2(Math.max(1, g)))); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    gl.uniform2f(CALM.u.uPx, 1/w, 1/h); gl.uniform1f(CALM.u.uFlip, vidFlip ? 1 : 0); gl.uniform1f(CALM.u.uKeep, calmN ? Math.min(.82, .7 + .05*Math.log2(Math.max(1, g)))*(1 - .5*turned(w)) : 0); gl.uniform1f(CALM.u.uGrain, Math.min(.018, .012 + .003*Math.log2(Math.max(1, g)))); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, null); gl.activeTexture(gl.TEXTURE0); calmN++; return to.tex;
   }
   /** what's really on the graphics chip: the same few columns and rows that the worker cut from the camera's own picture. For checking only: it makes the chip wait */
@@ -12707,7 +12714,7 @@ const WIN = {
     ${toggle('stats', 'Show stats')}${actRow('rerunsetup', 'Run setup again', 'Start')}${actRow('recenter2', 'Recenter', 'Now')}${actRow('reset', 'Reset display settings', 'Reset')}
     <div style="height:20px"></div></div></div></div>${WCTL('settings')}` },
   about: { html: () => `<div class="win about"><div class="top"><svg viewBox="0 0 1024 1024">${LOGO_STATIC}</svg>
-    <div><h2>oVision UnPro 4.0.1</h2><div class="sub">Spatial interface for phone headsets, by Oddly, Inc.</div></div></div>
+    <div><h2>oVision UnPro 4.0.2</h2><div class="sub">Spatial interface for phone headsets, by Oddly, Inc.</div></div></div>
     <div class="spec"><div><span>Camera</span><span data-b="ab:cam">–</span></div><div><span>Video</span><span data-b="ab:res">–</span></div><div><span>Lap camera</span><span data-b="ab:lap">–</span></div><div><span>Room tracking</span><span data-b="ab:trk">–</span></div>
     <div><span>Hand tracking</span><span data-b="ab:hands">–</span></div><div><span>Glass renderer</span><span data-b="ab:gl">–</span></div>
     <div><span>Library</span><span data-b="ab:lib">–</span></div><div><span>Storage used</span><span data-b="ab:store">–</span></div>
@@ -16396,7 +16403,7 @@ const USERS = (() => {
 })();
 USERS.boot();
 const CALIB = makeCalibration({ S, save, KEEPUP, LIGHT, GL, USBCAM, FACTS, video: () => E0.video, head, busy: () => UP.on || document.visibilityState !== 'visible' || !started || !booted || S.env !== 'reality', toast: (m, t) => toast(m, t), sync: () => syncSettings() });
-const PICT = makePicture({ k, CALIB, S, KEEPUP, SHARP, FACTS, LIGHT, GL, ORI, USBCAM, video: () => E0.video, head, fps: () => fps, esc, bind: (b, t) => bind(b, t), bindHTML: (b, h) => bindHTML(b, h), toast: (m, t) => toast(m, t), version: '4.0.1' });
+const PICT = makePicture({ k, CALIB, S, KEEPUP, SHARP, FACTS, LIGHT, GL, ORI, USBCAM, video: () => E0.video, head, fps: () => fps, esc, bind: (b, t) => bind(b, t), bindHTML: (b, h) => bindHTML(b, h), toast: (m, t) => toast(m, t), version: '4.0.2' });
 PICT.startPage($('#picCopy'));
 // the way back that needs no hands: everything about the camera's picture, for this user, as it was on the first day
 $('#picReset').onclick = () => { CALIB.reset(); S.camSet = {}; Object.assign(S, { light: 0, lightAuto: true, grain: true, camSize: 'auto', camSlow: null }); save(); syncSettings(); $('#picReset').textContent = 'Picture reset ✓ Start whenever you like'; };
