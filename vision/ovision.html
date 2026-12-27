@@ -40,7 +40,6 @@ body.gl .eye canvas.env2d{display:none}
 .ret.dim{opacity:.25}
 .vmic{position:absolute;right:10px;top:10px;width:26px;height:26px;border-radius:50%;background:rgba(20,21,34,.55);display:grid;place-items:center;opacity:0;transition:opacity .3s;pointer-events:none;z-index:4}
 .vmic.on{opacity:.85}.vmic svg{width:14px;height:14px}
-.ret.hold{border-color:var(--violet);box-shadow:0 0 0 6px rgba(123,79,255,.35)}
 .estats{position:absolute;left:8px;top:8px;font:500 10px/1.45 var(--mono);background:rgba(0,0,0,.55);padding:5px 7px;border-radius:8px;white-space:pre;pointer-events:none;display:none;z-index:3}
 body.stats .estats{display:block}
 .etoast{position:absolute;left:50%;top:60%;transform:translateX(-50%);max-width:62%;width:max-content;text-align:center;background:rgba(16,16,28,.82);padding:8px 14px;border-radius:14px;font-size:13px;line-height:1.35;opacity:0;transition:opacity .3s;pointer-events:none;z-index:3}
@@ -59,11 +58,13 @@ body.gl .win{background:transparent;box-shadow:0 28px 60px rgba(0,0,0,.28)}
 .hit{border-radius:18px}
 .hit.hov{background:rgba(255,255,255,.18);box-shadow:0 0 0 1px rgba(255,255,255,.16)}
 .hit.press{transform:scale(.95);background:rgba(255,255,255,.3)}
-.wctl{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:14px;height:30px}
+.wctl{display:flex;align-items:center;justify-content:center;gap:20px;margin-top:14px;height:30px}
 .dot{width:28px;height:28px;border-radius:50%;background:rgba(70,70,90,.7);display:grid;place-items:center}
 .dot svg{width:12px;height:12px}
-.grab{width:150px;height:12px;border-radius:8px;background:rgba(235,235,245,.6);transition:transform .15s,background .15s}
+.hbtnw{display:flex;align-items:center;justify-content:center;gap:12px;height:72px;min-width:196px;padding:0 30px 0 26px;border-radius:36px;background:rgba(30,31,48,.94);box-shadow:inset 0 0 0 2px rgba(255,255,255,.26),0 14px 36px rgba(0,0,0,.45);font-weight:600;font-size:25px;white-space:nowrap;animation:hbin .2s ease-out}.hbtnw svg{width:30px;height:30px}.hbtnw.hov{background:var(--violet);box-shadow:inset 0 0 0 2px #fff}@keyframes hbin{from{opacity:0;transform:translateY(-14px) scale(.9)}}
+.grab{position:relative;width:170px;height:12px;border-radius:8px;background:rgba(235,235,245,.6);transition:transform .15s,background .15s}
 .grab.hov,.dot.hov{background:#fff}
+.grab::before{content:'';position:absolute;inset:-16px -7px}
 .grab.hov{transform:scaleY(1.4)}
 .dot.hov svg path{stroke:#222}
 .wrapping.dragging .win{box-shadow:inset 0 0 0 2px var(--mint),0 30px 80px rgba(0,0,0,.45)}
@@ -420,7 +421,7 @@ body.gl .win{background:transparent;box-shadow:0 28px 60px rgba(0,0,0,.28)}
 .suart{display:block;width:300px;height:150px;margin:18px auto 6px;overflow:visible}.suart .ltb{transform-box:fill-box}
 .suart .f1{animation:suf1 2.2s ease-in-out infinite}.suart .f2{animation:suf2 2.2s ease-in-out infinite}.suart .tap{transform-origin:150px 62px;animation:sutap 2.2s ease-out infinite}
 @keyframes suf1{0%,25%,75%,100%{transform:none}42%,58%{transform:translate(0,17px)}}@keyframes suf2{0%,25%,75%,100%{transform:none}42%,58%{transform:translate(0,-17px)}}@keyframes sutap{0%,40%{opacity:0;transform:scale(.3)}46%{opacity:.9}72%,100%{opacity:0;transform:scale(1.7)}}
-.suart .palm{transform-origin:150px 140px;animation:supalm 2.4s ease-in-out infinite}@keyframes supalm{0%,100%{transform:translateY(12px)}45%,70%{transform:none}}
+.suart .up{animation:suup 2.4s ease-in-out infinite}@keyframes suup{0%,100%{transform:translateY(8px)}45%,70%{transform:none}}
 .suair{display:flex;align-items:center;justify-content:center;gap:34px;margin-top:14px}.suair canvas{width:170px;height:170px;border-radius:26px;background:rgba(255,255,255,.07)}.suw .suhint{color:#ffd54a;min-height:22px;margin-top:12px}
 .btnp.subig{height:76px;font-size:23px;padding:0 48px;border-radius:38px;margin-top:8px}
 .sulights{display:flex;gap:26px;justify-content:center;margin:34px 0 26px}.sulights i{width:34px;height:34px;border-radius:50%;background:rgba(255,214,90,.25);box-shadow:inset 0 0 0 3px #ffd65a;transition:all .3s}.sulights i.on{background:#7dffaa;box-shadow:0 0 22px #7dffaa}
@@ -1158,7 +1159,7 @@ a.suagain{display:inline-flex;align-items:center;padding:0 6px;text-decoration:n
     <li><b>Pinch</b> thumb and index finger to tap. Pinch the bar under a window to move it.</li>
     <li><b>Air Fingers:</b> hold up one finger for a mouse arrow. Pinch to click, slide two fingers to scroll, lift a second finger and drop it for a right click.</li>
     <li><b>Two hands:</b> resize a window, zoom a photo, or zoom the room.</li>
-    <li><b>Home:</b> pinch and hold on empty space for about a second.</li>
+    <li><b>Home:</b> look up, then pinch the Home button.</li>
     <li>A controller button, Enter or Space also count as a pinch. Camera, microphone and motion access are requested when you start.</li>
   </ul>
 </div></div>
@@ -1295,7 +1296,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 
 /* ================= settings ================= */
 const DEF = { mode: 'stereo', ipd: 400, eyeSize: 1, eyeY: 0, depth: 60, camFov: 100, zoom: 1, camId: '', usbOff: false, mirror: null,
-  pinchOn: 0.4, smooth: 0.5, skeleton: true, handCursor: false, air: true, airReach: 1, airSeen: false, frosted: false, stats: false, env: 'reality', timer: 0, lapId: '', lapFlip: false, track: false, camRoll: 0, camDX: 0, camDY: 0, lens: 0, lensGrid: false, camDelay: -1, camLever: .1, handPredict: true, syncCam: false, headSensor: 'classic', fovAuto: true, fovFor: '', spatial: true, voice: false, desk: true, deskSize: 1 };
+  pinchOn: 0.4, pinchFold: false, homeUp: false, smooth: 0.5, skeleton: true, handCursor: false, air: true, airReach: 1, airSeen: false, frosted: false, stats: false, env: 'reality', timer: 0, lapId: '', lapFlip: false, track: false, camRoll: 0, camDX: 0, camDY: 0, lens: 0, lensGrid: false, camDelay: -1, camLever: .1, handPredict: true, syncCam: false, headSensor: 'classic', fovAuto: true, fovFor: '', spatial: true, voice: false, desk: true, deskSize: 1 };
 const S = { ...DEF };
 try { Object.assign(S, JSON.parse(localStorage.getItem('ovision') || '{}')); } catch {}
 // your head aims and a pinch only clicks: aiming with the hand circle made too many accidental presses (switched once for everyone)
@@ -1743,7 +1744,7 @@ const DB = (() => {
 let media = [];
 
 /* ================= notes (localStorage) ================= */
-const SEED = [{ id: 'n1', t: Date.now(), text: 'Getting started\nLook at something and pinch to open it, or point at it with your hand.\nPinch the bar under a window to move it. Pinch and hold on empty space for Home.\nTwo hands resize windows, zoom photos, or zoom the room.\nIn oNotes, pinch Dictate and talk. Say "new line" or "new paragraph" to break lines.' }];
+const SEED = [{ id: 'n1', t: Date.now(), text: 'Getting started\nLook at something and pinch to open it, or point at it with your hand.\nPinch the bar under a window to move it. Look up and pinch the Home button to see your apps.\nTwo hands resize windows, zoom photos, or zoom the room.\nIn oNotes, pinch Dictate and talk. Say "new line" or "new paragraph" to break lines.' }];
 let notes = [];
 try { notes = JSON.parse(localStorage.getItem('ovision-notes') || 'null') || SEED.slice(); } catch { notes = SEED.slice(); }
 const saveNotes = () => { try { localStorage.setItem('ovision-notes', JSON.stringify(notes)); } catch {} };
@@ -11268,9 +11269,9 @@ const SU = (() => {
   function hush() { try { window.speechSynthesis && speechSynthesis.cancel(); } catch {} }
   function say(id, text) { if (G.said === id) return; G.said = id; hush(); if (!G.voice || !window.speechSynthesis) return; try { const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = 1; speechSynthesis.speak(u); } catch {} }
 
-  // simple line drawings: two fingertips closing, a drag along a track, an open hand
+  // simple line drawings: two fingertips closing, and the Home button above your head
   const FINGERS = '<circle class="tap" cx="150" cy="62" r="34" stroke="#7dffcf" stroke-width="5"/><g class="f1"><path d="M96 8c30 4 46 14 52 32" stroke="#fff" stroke-width="26"/></g><g class="f2"><path d="M96 124c28-2 46-14 52-38" stroke="#fff" stroke-width="26"/></g>';
-  const PALM = '<g class="palm" stroke="#fff" stroke-width="19"><path d="M112 78V34M137 70V18M162 72V24M186 82V44M92 104L68 82"/><path d="M150 84c-30 0-44 14-44 32 0 20 16 32 40 32s42-12 42-34c0-20-14-30-38-30z" fill="#fff" stroke="none"/></g>';
+  const LOOKUP = '<g class="up" stroke="#fff" stroke-width="7"><rect x="92" y="10" width="116" height="38" rx="19" stroke="#7dffcf" stroke-width="5"/><path d="M138 31l12-11 12 11M142 29v9h16v-9" stroke="#7dffcf" stroke-width="4" stroke-linejoin="round"/><path d="M150 70v26M137 82l13-13 13 13" stroke-width="6" stroke-linejoin="round"/><path d="M108 128a42 30 0 0 1 84 0z" fill="#fff" stroke="none"/></g>';
   const art = d => `<svg class="suart" viewBox="0 0 300 150" fill="none" stroke-linecap="round">${d}</svg>`;
   function lessons() {
     return [
@@ -11279,10 +11280,10 @@ const SU = (() => {
       { h: 'Pinch and drag', p: 'Keep your fingers together and pull this all the way to the right.', body: `<div class="suset" style="margin:44px 0 30px">${sl('suTut', 0, 1, 'Drag me')}</div>` },
       { h: 'Your finger is a mouse', p: 'Hold up one finger and fold the others. Put the arrow on the button, then pinch.', body: `<div class="suair"><canvas data-suair width="264" height="264"></canvas>${btn('navair', 'Click me', 'pri subig')}</div><div class="sub sm suhint" data-b="suairhint"></div>`,
         foot: `Slide two fingers to scroll. For a right click, lift a second finger and drop it.<div class="subtns">${btn('navairlater', 'I’ll try it later')}</div>` },
-      { h: 'Go Home', p: 'Hold up an open hand for a moment. That opens your apps from anywhere.', body: art(PALM) + `<div class="subtns">${btn('navlater', 'I’ll try it later')}</div>` },
+      { h: 'Go Home', p: 'Look up, and a Home button appears. Look at it and pinch. That opens your apps from anywhere.', body: art(LOOKUP) + `<div class="subtns">${btn('navlater', 'I’ll try it later')}</div>` },
     ][G.nav];
   }
-  const TALK = ['Look around. Find the three glowing lights, and look right at each one.', 'Now, look at the button, and tap your thumb and finger together.', 'Pinch the slider, keep your fingers together, and pull it all the way to the right.', 'Your finger can be a mouse, too. Hold up one finger and fold the others. Put the arrow on the button, and pinch.', 'Last one. Hold up an open hand to go Home.'];
+  const TALK = ['Look around. Find the three glowing lights, and look right at each one.', 'Now, look at the button, and tap your thumb and finger together.', 'Pinch the slider, keep your fingers together, and pull it all the way to the right.', 'Your finger can be a mouse, too. Hold up one finger and fold the others. Put the arrow on the button, and pinch.', 'Last one. Look up, find the Home button, and pinch it.'];
 
   function render() {
     const w = WIN.setup, bare = G.step === 'hello'; let h = '';
@@ -11376,6 +11377,7 @@ const SU = (() => {
       return navNext(); }
     if (v === 'navairlater' && G.step === 'nav' && G.nav === 3) return navNext();
     if (v === 'navlater' && G.step === 'nav' && G.nav === 4) return navNext();
+    if (v === 'navhome' && G.step === 'nav' && G.nav === 4) { toast('That’s it! Look up for Home anytime.'); return navNext(); }
     if (v === 'pin') { ALIGN.pin(); return render(); }
     if (v === 'navskip') { G.nav = 4; return navNext(); }
     if (v.startsWith('pick:')) return pick(+v.slice(5));
@@ -11439,10 +11441,8 @@ const SU = (() => {
       g.addColorStop(0, `rgba(255,255,255,.95)`); g.addColorStop(.3, `rgba(${col},.9)`); g.addColorStop(1, `rgba(${col},0)`); c.fillStyle = g; c.beginPath(); c.arc(sx, sy, R*2.4, 0, 7); c.fill();
       if (o) { c.strokeStyle = '#fff'; c.lineWidth = 3; c.beginPath(); c.moveTo(sx - R*.4, sy); c.lineTo(sx - R*.1, sy + R*.35); c.lineTo(sx + R*.45, sy - R*.35); c.stroke(); } });
   }
-  // an open hand during the last lesson
-  setTimeout(() => GES.on(ev => { if (ev.name === 'open' && G.active && G.step === 'nav' && G.nav === 4) { toast('That’s it! That opens Home anytime.'); navNext(); } }), 0);
   const lockDone = () => { if (G.lockStep) { G.lockStep = false; const n = myName(); toast(`You’re all set${n ? ', ' + n : ''}. Welcome to oVision UnPro!`); } };
-  return { drawEye, get active() { return G.active; }, get step() { return G.step; }, get nav() { return G.nav; }, get airTime() { return G.active && G.step === 'nav' && G.nav === 3; }, G, get lockStep() { return G.lockStep; }, needed, begin, act, frame, lockDone, render };
+  return { drawEye, get active() { return G.active; }, get step() { return G.step; }, get nav() { return G.nav; }, get airTime() { return G.active && G.step === 'nav' && G.nav === 3; }, get homeTime() { return G.active && G.step === 'nav' && G.nav === 4; }, G, get lockStep() { return G.lockStep; }, needed, begin, act, frame, lockDone, render };
 })();
 
 /* =====================================================================
@@ -11879,7 +11879,7 @@ const PILOT = (() => {
     if (w && w.open && !w.min) { focusWin(w); if (id !== 'desk') G.it = w; if (w.pos) { const b = box(w.els[0].querySelector('.win')); if (b) await to(b, .5, .06, my); } return true; }
     if (w && w.open && w.min) { const t = WIN.desk.open && keyed('dw:' + w.id)[0]; if (!t || !(await press(t, my, `Pinch ${DESK.label(id)} on the desk`))) DESK.bringBack(w); await rest(320, my); G.it = w; return true; }
     const onDesk = WIN.desk.open && !WIN.desk.min && keyed('ds:' + id)[0]; let ok = false;
-    if (G.teach) { if (onDesk) ok = await press(onDesk, my, `Pinch ${DESK.label(id)}`); else { if (!WIN.home.open) { G.sub = 'Hold up an open hand for Home'; draw(); showHome(); } const el = keyed('app:' + id)[0]; ok = el ? await press(el, my, `Pinch ${DESK.label(id)}`) : false; } }
+    if (G.teach) { if (onDesk) ok = await press(onDesk, my, `Pinch ${DESK.label(id)}`); else { if (!WIN.home.open) { G.sub = 'Your apps are on Home. To get there yourself, look up'; draw(); showHome(); } const el = keyed('app:' + id)[0]; ok = el ? await press(el, my, `Pinch ${DESK.label(id)}`) : false; } }
     else if (onDesk) { const el = onDesk, b = box(el); if (b) { ring(b); await to(b, .5, .5, my); pulse(); await nap(120); check(my); ring(null); ok = true; } }
     if (!G.teach) { if (!ok) await fly(head.pos.map((v, i) => v*1000 + dirOf(G.base, 0)[i]*900), my); check(my); if (w) w.fromDesk = !!onDesk; DESK.used(id); openWin(id); click(); }
     await rest(260, my); w = winOf(id); if (w && w.open) { if (id !== 'desk') G.it = w; if (w.open && !w.min && !G.teach && !DESK.ROOM.has(id) && !DESK.FULL.has(id) && Math.abs(DESK.wrap(w.yaw - G.base)) > 40*D2R) await carry(w, { yaw: G.base }, my); } return true;
@@ -12074,7 +12074,7 @@ ICON.pilot = PILOT.LOGO;
    ===================================================================== */
 const DESK = (() => {
   const DW = 980, DH = 480, DIST = 760, TILT = -21*D2R, KEY = 'ovision-desk';
-  const OWN = new Set(['dpilot', 'dspot', 'dheld', 'macpop', 'amenu']);
+  const OWN = new Set(['dpilot', 'dspot', 'dheld', 'macpop', 'amenu', 'hbtn']);
   // these have the whole view, or put things in the room themselves: they open the way they always did
   const FULL = new Set(['coinquake', 'defender', 'escape', 'destroyer', 'beat', 'war', 'build', 'cannon', 'btd']);
   const ROOM = new Set(['solar', 'dino', 'elements', 'elinfo', 'draw', 'cube', 'transl', 'fmask', 'fkeys', 'sticky', 'pet', 'focus', 'cal', 'recap', 'egg', 'gsays']);
@@ -12171,7 +12171,7 @@ const DESK = (() => {
   // opening the desk: in front of you and low, like a desk
   function putDesk(w) { w.o = head.pos.slice(); w.yaw = head.yaw; w.pitch = -33*D2R; w.s = clamp(+S.deskSize || 1, .7, 1.4); w.fly = null; clock(); movies(); if (!media.length) loadMedia().then(() => { G.sig = ''; }); MUS.load(); G.sig = ''; paint(); }
   // when you start (or unlock) oVision
-  function arrive() { if (S.desk === false) return showHome(); if (WIN.desk.open && angleTo(WIN.desk) < 70*D2R) return; openWin('desk'); if (!P.seen) setTimeout(() => { if (free()) toast('Your desk is just below. Hold up an open hand for Home, with all your apps', 5200); }, 900); }
+  function arrive() { if (P.seen && !S.homeUp) setTimeout(() => toast('New: for Home, look up and pinch the button. An open hand and a long pinch don’t open it any more.', 7000), 1500); if (!S.homeUp) { S.homeUp = true; save(); } if (S.desk === false) return showHome(); if (WIN.desk.open && angleTo(WIN.desk) < 70*D2R) return; openWin('desk'); if (!P.seen) setTimeout(() => { if (free()) toast('Your desk is just below. For Home, look up and pinch the button', 5200); }, 900); }
 
   /* ---------- opening things ---------- */
   // dir: where in the room it was let go; without one it opens in front of you
@@ -12259,7 +12259,7 @@ const DESK = (() => {
       <i>👌</i><span><b>Pinch</b> a file to open it, or <b>pull it off the desk</b> and let go where you want its window.</span>
       <i>📌</i><span>Pull a <b>sticky note</b> off and it’s pinned to that spot in your room.</span>
       <i>🪟</i><span>Under every window: <b>✕</b> closes it, <b>–</b> puts it away on the desk, the <b>bar</b> moves it, <b>⤡</b> pulls it bigger.</span>
-      <i>🖐</i><span>Hold up an <b>open hand</b> for Home, with all your apps.</span>
+      <i>🏠</i><span><b>Look up</b> and pinch the <b>Home</b> button for all your apps.</span>
       <i>☝</i><span>Hold up <b>one finger</b> for a mouse arrow. The Air Fingers app teaches the rest.</span>
       <i>🪂</i><span><b>oSiri Parachute Failure</b> flies around and does things for you. Tell it what you want.</span></div>
       <div class="subtns" style="margin-top:16px"><div class="btnp hit pri" ${k('desk:helpok', 'data-act="close:dhelp"')}>Got it</div></div></div>${WCTL('dhelp')}`,
@@ -12375,6 +12375,7 @@ const WIN = {
   desk: { noGlass: true, tilt: -21*D2R, dist: 760, html: DESK.html.desk }, dheld: { noGlass: true, html: DESK.html.dheld }, dhelp: { html: DESK.html.dhelp }, upload: { html: FILES.html },
   create: { html: () => CYO.html() }, mac: { html: () => MAC.html() }, macpop: { noGlass: true, zz: 70, html: () => MAC.popHTML() },
   air: { html: () => AIR.html() }, amenu: { noGlass: true, zz: 84, dist: 800, html: () => AIR.menuHTML() },
+  hbtn: { noGlass: true, zz: 86, dist: 820, html: () => `<div class="hbtnw hit" ${k('hbtn', 'data-act="hb:go"')}><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7M6.500 9.500V19.500h11V9.500"/></svg><span data-b="hbtn">Home</span></div>` },
   dpilot: { noGlass: true, html: PILOT.html }, dspot: { noGlass: true, html: PILOT.spotHTML },
   home: { html: () => `<div class="win"><div class="grid" data-b="homegrid">${homeGrid()}</div>
     <div class="strip">
@@ -12462,7 +12463,7 @@ const WIN = {
     ${toggle('stats', 'Show stats')}${actRow('rerunsetup', 'Run setup again', 'Start')}${actRow('recenter2', 'Recenter', 'Now')}${actRow('reset', 'Reset display settings', 'Reset')}
     <div style="height:20px"></div></div></div></div>${WCTL('settings')}` },
   about: { html: () => `<div class="win about"><div class="top"><svg viewBox="0 0 1024 1024">${LOGO_STATIC}</svg>
-    <div><h2>oVision UnPro 3.6</h2><div class="sub">Spatial interface for phone headsets, by Oddly, Inc.</div></div></div>
+    <div><h2>oVision UnPro 3.7</h2><div class="sub">Spatial interface for phone headsets, by Oddly, Inc.</div></div></div>
     <div class="spec"><div><span>Camera</span><span data-b="ab:cam">–</span></div><div><span>Video</span><span data-b="ab:res">–</span></div><div><span>Lap camera</span><span data-b="ab:lap">–</span></div><div><span>Room tracking</span><span data-b="ab:trk">–</span></div>
     <div><span>Hand tracking</span><span data-b="ab:hands">–</span></div><div><span>Glass renderer</span><span data-b="ab:gl">–</span></div>
     <div><span>Library</span><span data-b="ab:lib">–</span></div><div><span>Storage used</span><span data-b="ab:store">–</span></div>
@@ -12706,7 +12707,52 @@ function openWin(id) {
   if (id === 'elements') EL.opened();
   if (id === 'pet') PET.opened();
 }
-function showHome() { if (locked() || SU.active || USERS.blocking) return; const h = WIN.home; placeInFront(h, -4*D2R); h.open = true; front = null; }
+function showHome(level) { if (locked() || SU.active || USERS.blocking) return; const h = WIN.home; placeInFront(h, -4*D2R); if (level != null) h.pitch = level; h.open = true; front = null; }
+/* ---------- the Home button ----------
+   Home opens when you ask for it and never by itself. An open hand and a long pinch used to open it, but a resting hand
+   and a drag that missed its window look just like those. Now a button waits above your view: look up and it's there,
+   pinch it and you're Home. In a full-screen game it brings that game's own menu.
+   It keeps out of the way of whatever your hands are doing: it doesn't appear while you hold or have just let go of
+   something, it sits clear of any window that's up there, and it has to be under your aim for a moment to count. */
+const HB = (() => {
+  const G = { rest: 0, busyT: -1e9, shown: 0, hovT: 0, topT: 0, top: 0, kind: '', spent: false };
+  const now = () => performance.now(), LOW = 30*D2R, HIGH = 72*D2R;
+  const GAMES = [[() => MC, 'mcmenu'], [() => DD, 'ddmenu'], [() => ESC, 'escmenu'], [() => RD, 'rdmenu'], [() => CC, 'ccmenu'], [() => BTD, 'btdmenu'], [() => BP, 'bpmenu'], [() => BUILD, 'bmmenu'], [() => WAR, 'wartop']];
+  const game = () => { const g = GAMES.find(([f]) => f().active); return g && { g: g[0](), menu: WIN[g[1]], war: g[1] === 'wartop' }; };
+  // the top edge of the windows straight ahead, so the button can sit above them
+  function topEdge() { let top = -9; for (const w of [...zlist, WIN.dpilot, WIN.setup]) { if (!w || !w.open || w.min || w.id === 'desk' || w.id === 'lock' || !w.els[0] || w.els[0].classList.contains('hidden')) continue;
+    if (Math.abs(DESK.wrap(w.yaw - head.yaw)) > DESK.half(w) + 9*D2R) continue; top = Math.max(top, w.pitch + Math.atan((w.els[0].offsetHeight || 400)*w.s/2/(w.r || R))); } return top; }
+  function wanted() {
+    if (!booted && !SU.homeTime || locked() || USERS.blocking || (SU.active && !SU.homeTime)) return '';
+    const g = game(); if (g && g.war) return g.menu.open ? 'Menu' : 'Home'; if (g) return !g.menu.open || angleTo(g.menu) > 50*D2R ? 'Menu' : '';      // its menu is already in front of you, with the way out on it
+    return WIN.home.open && angleTo(WIN.home) < 55*D2R ? '' : 'Home';
+  }
+  function tick(dt) {
+    const w = WIN.hbtn, t = now(), kind = wanted(), a = head.pitch;
+    if (act0.src && act0.key !== 'hbtn') G.busyT = t;
+    // how you usually hold your head: sitting up, or lying back on the sofa
+    if (!w.open || Math.abs(a - w.pitch) > 10*D2R) G.rest += (clamp(a, -20*D2R, 60*D2R) - G.rest)*(1 - Math.exp(-dt/(a > G.rest ? 6 : 2)));
+    if (!w.open) {
+      if (!kind) return; if (t - G.topT > 250 && a > G.rest) { G.topT = t; G.top = topEdge(); }
+      w.yaw = head.yaw; w.pitch = clamp(Math.max(LOW, G.rest + LOW, G.top + 8*D2R), LOW, HIGH);
+      const calm = game() || DRAW.active || BUILD.active || EGG.playing || GS.playing || CUBE.active ? 1500 : 700;
+      if (a < w.pitch - 18*D2R) G.spent = false;
+      if (a > w.pitch - 16*D2R && a < w.pitch + 20*D2R && !G.spent && t - G.busyT > calm) { w.o = head.pos.slice(); w.s = 1; w.open = true; G.shown = t; G.hovT = 0; if (G.kind !== kind) { G.kind = kind; bind('hbtn', kind); } }
+      return;
+    }
+    w.o = head.pos.slice();
+    if (!kind || (kind !== G.kind) || a < w.pitch - 21*D2R || a > w.pitch + 26*D2R || Math.abs(DESK.wrap(w.yaw - head.yaw)) > 34*D2R || (act0.src && act0.key !== 'hbtn')) { w.open = false; return; }
+    if (hovKey === 'hbtn') { G.hovT = G.hovT || t; G.shown = Math.max(G.shown, t - 300); } else G.hovT = 0;
+    if (t - G.shown > 7000) { w.open = false; G.spent = true; }                       // you're looking at something else up there: out of the way until you look down and up again
+  }
+  function press() {
+    const t = now(); if (!WIN.hbtn.open || t - G.shown < 250 || !G.hovT || t - G.hovT < 90) return;
+    WIN.hbtn.open = false; if (SU.homeTime) return SU.act('navhome');
+    const g = game(); if (g) { if (g.menu.open) placeInFront(g.menu); else if (g.war) g.g.quit(); else g.g.act('pause'); return; }
+    if (TH.imm) TH.act('exit'); showHome(clamp(G.rest - 4*D2R, -25*D2R, 25*D2R));      // at eye level, not up where you were just looking
+  }
+  return { tick, press, G, get on() { return WIN.hbtn.open; } };
+})();
 function closeWin(id) { WIN[id].min = false; WIN[id].fly = null; if (id === 'upload') FILES.closed(); WIN[id].open = false; unfocus(WIN[id]); if (id === 'storage') STO.closed(); if (id === 'sticky') SN.closed(); if (id === 'create') CYO.closed(); if (id === 'mac') MAC.closed(); if (id === 'egg') EGG.closed(); if (id === 'gsays') GS.closed(); if (id === 'transl') TR.closed(); if (id === 'fmask') FM.closed(); if (id === 'fkeys') FK.closed(); if (id === 'recap') TRC.closed(); if (id === 'uapp') UAPP.closed(); if (id === 'photos') closeViewer(); if (id === 'notes') stopDictation(); if (id === 'states') ST.closed(); if (id === 'theater') TH.closed(); if (id === 'web') WEB.closed(); if (id === 'siri') SIRI.closed(); if (id === 'users') USERS.closed(); if (id === 'solar') SS.closed(); if (id === 'dino') DINO.closed(); if (id === 'focus') FOCUS.closed(); if (id === 'draw') DRAW.closed(); if (id === 'cube') CUBE.closed(); if (id === 'elements' || id === 'elinfo') EL.closed(id); if (id === 'thimm' || id === 'thbar') TH.exitImm(); }
 
 /* ================= screen lock (pattern) ================= */
@@ -13257,6 +13303,7 @@ function act(a, el) {
     case 'close': return closeWin(v);
     case 'desk': return DESK.act(v);
     case 'pilot': return PILOT.act(v);
+    case 'hb': return HB.press();
     case 'fb': return FILES.act(v);
     case 'recenter': case 'recenter2': recenter(); return;
     case 'zoom': setZoom(v === '+' ? S.zoom + .5 : v === '-' ? S.zoom - .5 : 1); save(); toast('Zoom ' + S.zoom.toFixed(1) + '×'); return;
@@ -13314,7 +13361,7 @@ function render() {
       const t = objCSS(compose(w.pos, w.q, w.s)); for (const el of w.els) { if (el.parentNode.style.zIndex != w.z) el.parentNode.style.zIndex = w.z; if (el.style.transform !== t) el.style.transform = t; }
       continue;
     }
-    const vis = w.open && !w.min && angleTo(w) < 100*D2R && (!locked() || w.id === 'lock' || (w.id === 'users' && USERS.overLock)) && (!MC.active || w.id.startsWith('mc') || w.id === 'lock') && (!DD.active || w.id.startsWith('dd') || w.id === 'lock') && (!TH.imm || w.id === 'thimm' || w.id === 'thbar' || w.id === 'lock') && (!ESC.active || w.id.startsWith('esc') || w.id === 'lock') && (!RD.active || w.id.startsWith('rd') || w.id === 'lock') && (!CC.active || w.id.startsWith('cc') || w.id === 'lock') && (!BTD.active || w.id.startsWith('btd') || w.id === 'lock') && (!BP.active || w.id.startsWith('bp') || w.id === 'lock') && (!WAR.active || w.id.startsWith('war') || w.id === 'lock') && (!BUILD.active || w.id.startsWith('bm') || w.id === 'lock');
+    const vis = w.open && !w.min && angleTo(w) < 100*D2R && (!locked() || w.id === 'lock' || (w.id === 'users' && USERS.overLock)) && (w.id === 'hbtn' || (!MC.active || w.id.startsWith('mc') || w.id === 'lock') && (!DD.active || w.id.startsWith('dd') || w.id === 'lock') && (!TH.imm || w.id === 'thimm' || w.id === 'thbar' || w.id === 'lock') && (!ESC.active || w.id.startsWith('esc') || w.id === 'lock') && (!RD.active || w.id.startsWith('rd') || w.id === 'lock') && (!CC.active || w.id.startsWith('cc') || w.id === 'lock') && (!BTD.active || w.id.startsWith('btd') || w.id === 'lock') && (!BP.active || w.id.startsWith('bp') || w.id === 'lock') && (!WAR.active || w.id.startsWith('war') || w.id === 'lock') && (!BUILD.active || w.id.startsWith('bm') || w.id === 'lock'));
     const dim = WIN.home.open && w.id !== 'home' && !locked() && !DESK.OWN.has(w.id);
     for (const el of w.els) { el.classList.toggle('hidden', !vis); el.classList.toggle('dim', dim); }
     if (!w.open) continue;                                 // open but behind you: still worked out, so Parachute Failure can get to it
@@ -13442,7 +13489,7 @@ function winAt(x, y) {
   return wrap ? WIN[wrap.dataset.win] : null;
 }
 const act0 = { src: null, mode: null, el: null };
-let hovKey = null, aim = { pt: center(), by: 'head' }, resize = null, holdStart = 0;
+let hovKey = null, aim = { pt: center(), by: 'head' }, resize = null;
 const touchSrc = { id: 'touch', x: 0, y: 0, pinching: false };
 const mouseSrc = { id: 'mouse', x: 0, y: 0, pinching: false };
 const btnSrc = { id: 'button', x: 0, y: 0, pinching: false };
@@ -13455,6 +13502,17 @@ function computeAim(hands = true) {
   if (hands && S.handCursor) for (const s of handSrcs) { const t = targetAt(s.x, s.y); if (t) return { pt: [s.x, s.y], by: 'point', src: s, el: t }; }
   const c = center(); return { pt: c, by: 'head', el: targetAt(...c) };
 }
+// Bars are thin. A pinch that lands just beside one, or a moment after your aim slid off it, still means the bar.
+const lastBar = { el: null, t: 0, by: '' };
+function noteBar() { if (aim.el && (aim.el.dataset.grab || aim.el.dataset.rsz)) { lastBar.el = aim.el; lastBar.t = performance.now(); lastBar.by = aim.by; } }
+function barNear(pt, by) {
+  if (DESK.gaming || locked() || WIN.home.open) return null;
+  if (lastBar.el && lastBar.el.isConnected && lastBar.by === by && performance.now() - lastBar.t < 220) return lastBar.el;
+  const m = E0.h*.055; let best = null, bd = m;
+  for (const w of Object.values(WIN)) { if (!w.open || w.min || !w.els[0] || w.els[0].classList.contains('hidden') || DESK.OWN.has(w.id)) continue; const g = $('[data-grab]', w.els[0]); if (!g) continue;
+    const r = g.getBoundingClientRect(), x = pt[0] + E0.x, y = pt[1] + E0.y, d = Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom)); if (d < bd) { bd = d; best = g; } }
+  return best;
+}
 function setHover(key) { if (hovKey === key) return; if (hovKey) cls(hovKey, 'hov', false); hovKey = key; if (key) cls(key, 'hov', true); }
 function pinchStart(src) {
   if (act0.src) return;
@@ -13465,9 +13523,9 @@ function pinchStart(src) {
   else if (src.id === 'mouse') a = aim;
   else if (src.id === 'button' || src.id === 'lap') a = computeAim(false);
   else a = (aim.by === 'point' && aim.src !== src) ? computeAim() : aim;
-  const el = a.el && a.el.isConnected ? a.el : null;
+  let el = a.el && a.el.isConnected ? a.el : null; if (!el && src.id !== 'touch') el = barNear(a.pt, a.by);
   Object.assign(act0, { src, el, key: el && el.dataset.k, sx: src.x, sy: src.y, moved: 0, mode: 'none', t: performance.now(), by: a.by });
-  holdStart = performance.now(); act0.onWin = !!winAt(...a.pt);
+  act0.onWin = !!winAt(...a.pt) || (WIN.home.open && [[0, -1], [0, 1], [-1, 0], [1, 0]].some(([x, y]) => winAt(a.pt[0] + x*E0.h*.07, a.pt[1] + y*E0.h*.07) === WIN.home));      // a near miss on Home isn't a pinch beside it
   PILOT.yours(el);                                              // your own hand always wins
   if (AIR.down(src, el)) { if (act0.mode === 'none') act0.mode = 'picked'; return; }      // the right click menu
   if (el) { const wr = el.closest('.wrapping'); if (wr && wr.dataset.win !== 'home' && WIN.home.open && !locked() && !DESK.OWN.has(wr.dataset.win)) WIN.home.open = false; }
@@ -13554,8 +13612,7 @@ function pinchEnd(src) {
   if (mode === 'cube') CUBE.up();
   if (mode === 'egg') EGG.up();
   if (mode === 'uapp') UAPP.up();
-  if (mode === 'pet' || mode === 'petgo' || mode === 'petball') { const held = performance.now() - act0.t;
-    if (mode === 'petgo' && held > 700 && act0.moved < 50 && !act0.onWin) showHome(); else PET.release(mode, src, act0.petPt, held); }
+  if (mode === 'pet' || mode === 'petgo' || mode === 'petball') PET.release(mode, src, act0.petPt, performance.now() - act0.t);
   if (mode === 'game') { if (!act0.walking) MC.action(act0.gamePt); MC.setWalk(0); act0.walking = false; }
   if (mode === 'press' && el) {
     cls(act0.key, 'press', false);
@@ -13567,9 +13624,8 @@ function pinchEnd(src) {
   if (mode === 'slider') save();
   // a quick pinch on empty space puts Home away (like tapping outside a pop-up)
   if (mode === 'none' && WIN.home.open && !act0.onWin && !locked() && performance.now() - act0.t < 450 && act0.moved < 40) { WIN.home.open = false; front = zlist[zlist.length - 1] || null; }
-  else if (mode === 'none' && !act0.onWin && !TH.imm && !ESC.active && !RD.active && !CC.active && !BTD.active && !BP.active && !WAR.active && !BUILD.active && !DRAW.active && !CUBE.active && performance.now() - act0.t > 700 && act0.moved < 50) showHome();
   AIR.lifted(src, act0);
-  act0.src = null; act0.mode = null; holdStart = 0;
+  act0.src = null; act0.mode = null;
 }
 
 /* ---------- what the arrow's wheel, right click and double click do (air.js decides when) ---------- */
@@ -13614,19 +13670,27 @@ function airDouble(el, pt) {
 }
 
 /* two hands pinching: zoom a photo, resize a window, or zoom the room */
+// stop what a press was doing, without doing what letting go would do
+function dropPress() {
+  const m = act0.mode; cls(act0.key, 'press', false);
+  if (m === 'mac') MAC.cancel(); if (m === 'web') WEB.up(); if (m === 'airpull') AIR.pullUp(); if (m === 'slider') save(); if (m === 'pet') PET.release(m, act0.src, act0.petPt, 0);
+  if (m === 'drag') { act0.w.els.forEach(x => x.classList.remove('dragging')); act0.w.mine = true; }
+  act0.mode = 'cancel';
+}
 function twoHands() {
-  const p = handSrcs.filter(s => s.pinching);
-  if (p.length < 2) { resize = null; return; }
+  const p = handSrcs.filter(s => s.pinching && !s.keep), t = performance.now();
+  if (p.length < 2) { resize = null; twoHands.t = 0; return; }
+  if (!twoHands.t) twoHands.t = t; if (!resize && (t - twoHands.t < 170 || (act0.src && act0.moved > E0.h*.07))) return;      // both really pinching; and what you're already dragging stays in that hand
   if (locked() || MC.active || DD.active || RD.active || CC.active || BTD.active || BP.active || WAR.active || BUILD.active || DRAW.active || CUBE.dragging || EGG.playing || UAPP.pressing) return;
   const d = Math.hypot(p[0].rx - p[1].rx, p[0].ry - p[1].ry);      // where the hands really are, also while one of them holds the arrow
   if (!resize) {
     const w = winAt(...center()) || winAt(p[0].x, p[0].y) || winAt(p[1].x, p[1].y);
-    if (act0.src) { cls(act0.key, 'press', false); if (act0.mode === 'mac') MAC.cancel(); act0.mode = 'cancel'; }
+    if (act0.src) dropPress();
     if (w && w.id === 'photos' && V.id && V.type === 'photo') resize = { kind: 'photo', d0: d, s0: pz.s };
     else if (w && w.id !== 'home' && !DESK.OWN.has(w.id)) resize = { kind: 'win', w, d0: d, s0: w.s };
     else resize = { kind: 'room', d0: d, s0: S.zoom };
   } else {
-    const f = d / Math.max(resize.d0, 1);
+    let f = d / Math.max(resize.d0, 1); if (!resize.go) { if (Math.abs(f - 1) < (resize.kind === 'room' ? .14 : .06)) return; resize.go = true; resize.d0 = d; f = 1; }      // nothing changes until your hands clearly move apart or together
     if (resize.kind === 'photo') { pz.s = resize.s0 * f; applyPZ(); }
     else if (resize.kind === 'win') resize.w.s = clamp(resize.s0 * f, 0.5, 2.2);
     else { setZoom(resize.s0 * f); toast('Zoom ' + S.zoom.toFixed(1) + '×', 900); clearTimeout(resize.saveT); resize.saveT = setTimeout(save, 900); }
@@ -13707,6 +13771,36 @@ function euro(st, key, x, t) {
   f.x += (x - f.x)*alpha(fc); return f.x;
 }
 const FAR_HAND = .055;
+/* Is this really a pinch? The model only says how close the thumb and finger look, and three other things look the same:
+   - a hand closing into a fist or curling up to rest. Its fingertip ends up by its own knuckle; in a pinch it stays out in front.
+     When it's not clear yet, one more look decides. If your pinches keep getting taken for that, two quick tries and oVision stops being picky.
+   - a hand that comes into view already closed. It has to be seen open once.
+   - a fist that wobbles. Once it's a fist, it stays one until it opens. */
+function realPinch(st, lm, ratio, was, ax) {
+  const now = performance.now(); if (ratio > S.pinchOn*1.2) st.open = true;
+  if (!st.pinching) { if (st.not && st.not.fold && now - st.not.t < 420) { st.tries = (st.tries || []).filter(t => now - t < 6000); st.tries.push(now); if (st.tries.length >= 2 && !S.pinchFold) { S.pinchFold = true; save(); toast('Got it. I’ve adjusted to your pinch, so try once more.', 3600); } }
+    const tap = st.look && st.look.tip >= .62; st.not = st.look = null; return !!tap; }                      // open again before the second look: a very quick tap
+  if (st.not) return false; if (was && !st.look) return true;                      // already pressing
+  const d = (a, b) => Math.hypot((lm[a].x - lm[b].x)*ax, lm[a].y - lm[b].y, (lm[a].z - lm[b].z)*ax), tip = d(5, 8)/(d(0, 9) || 1e-3);
+  if (!was && !st.open) { st.not = { t: now }; return false; }
+  if (S.pinchFold) return true;
+  if (!st.look) { if (tip > .73) return true; if (tip < .5) { st.not = { t: now, fold: true }; return false; } st.look = { tip, t: now }; return false; }
+  const m = (st.look.tip + tip)/2; st.look = null; if (m < .6) { st.not = { t: now, fold: true }; return false; } return true;
+}
+/* The camera drops things: a pinch looks open for a frame, or the hand is gone for a moment. What you hold stays in your hand. */
+const lost = { src: null, t: 0, rx: 0, ry: 0 }, KEEP = 170, GONE = 450;
+const carrying = () => { const m = act0.mode, moved = act0.moved > E0.h*.02; return ['drag', 'rsz', 'dobj', 'airpull', 'slider'].includes(m) ? moved || performance.now() - act0.t > 400 : ['scroll', 'mac', 'web'].includes(m) && moved; };      // a quick tap still ends at once
+function keepHold(s, h, t) {
+  if (h.pinching || !s.was || act0.src !== s || !carrying()) { s.keep = 0; return; }
+  if (!s.keep) s.keep = t; if (h.ratio > S.pinchOn*2.6 || t - s.keep > KEEP) { s.keep = 0; return; }      // clearly open, or open for a while: you let go
+  s.pinching = true;
+}
+// the hand that was holding something is back: same place, still closed
+function backAgain(h) {
+  const s = lost.src; if (!s || act0.src !== s) return null; if (Math.hypot(h.ax - lost.rx, h.ay - lost.ry) > E0.h*.3) return null;
+  lost.src = null; s.id = 'hand' + h.slot; const st = hState[h.slot]; st.open = true; st.not = st.look = null; if (h.ratio < S.pinchOn*1.45) { st.pinching = h.pinching = true; s.ox = s.x - h.ax; s.oy = s.y - h.ay; } return s;
+}
+function letGoLost() { const s = lost.src; if (!s) return; if (act0.src !== s) { lost.src = null; return; } if (performance.now() - lost.t > GONE) { lost.src = null; s.pinching = false; pinchEnd(s); } }
 function processHands(list, tCap = performance.now()) {
   const p0 = hState[0] && hState[0].prevLm && hState[0].prevLm[0], p1 = hState[1] && hState[1].prevLm && hState[1].prevLm[0];
   const wd = (lm, p) => p ? Math.hypot(lm[0].x - p.x, lm[0].y - p.y) : 0;
@@ -13726,8 +13820,10 @@ function processHands(list, tCap = performance.now()) {
     const late = Math.min(100, Math.max(0, performance.now() - tCap)), fresh = st.rT && tCap > st.rT && tCap - st.rT < 200;
     st.rv = fresh ? (st.rv || 0)*.4 + (ratio - st.r)/(tCap - st.rT)*.6 : 0; st.r = ratio; st.rT = tCap;
     const soon = ratio + st.rv*(late + 15);
+    const was = st.pinching;
     if (!st.pinching && (ratio < S.pinchOn || (st.rv < 0 && soon < S.pinchOn*.75 && ratio < S.pinchOn*1.15))) st.pinching = true;
     else if (st.pinching && (ratio > S.pinchOn*1.45 || (st.rv > 0 && soon > S.pinchOn*1.8 && ratio > S.pinchOn*1.3))) st.pinching = false;
+    const pressing = realPinch(st, lm, ratio, was, ax);
     const [px, py] = toEye(E0, { x: (lm[4].x + lm[8].x)/2, y: (lm[4].y + lm[8].y)/2 });
     const ox = st.x, oy = st.y, oT = st.cT;
     st.x = euro(st, 'fx', px, tCap); st.y = euro(st, 'fy', py, tCap); st.cT = tCap;
@@ -13741,23 +13837,25 @@ function processHands(list, tCap = performance.now()) {
     else st.vel = null;
     st.prevLm = lm; st.prevT = tCap;
     const ah = S.handPredict ? late : 0;
-    return { lm, ratio, pinching: st.pinching, x: st.x, y: st.y, ax: st.x + st.vx*ah, ay: st.y + st.vy*ah, vx: st.vx, vy: st.vy, slot: i, palm: Math.hypot(lm[0].x - lm[9].x, lm[0].y - lm[9].y), size: d(lm[0], lm[9]), vel: st.vel, t: tCap };
+    return { lm, ratio, pinching: pressing, x: st.x, y: st.y, ax: st.x + st.vx*ah, ay: st.y + st.vy*ah, vx: st.vx, vy: st.vy, slot: i, palm: Math.hypot(lm[0].x - lm[9].x, lm[0].y - lm[9].y), size: d(lm[0], lm[9]), vel: st.vel, t: tCap };
   });
   hState.length = list.length;
   const prev = handSrcs;
-  handSrcs = hands.map(h => { const s = prev.find(p => p.id === 'hand' + h.slot) || { id: 'hand' + h.slot, pinching: false }; s.was = s.pinching; s.x = s.rx = h.ax; s.y = s.ry = h.ay; s.palm = h.palm; s.pinching = h.pinching;
+  handSrcs = hands.map(h => { const s = prev.find(p => p.id === 'hand' + h.slot) || backAgain(h) || { id: 'hand' + h.slot, pinching: false, ox: 0, oy: 0 }; s.was = s.pinching; if (!s.was) s.ox = s.oy = 0; s.rx = h.ax; s.ry = h.ay; s.palm = h.palm; s.pinching = h.pinching;
+    keepHold(s, h, tCap); if (!s.keep) { s.x = h.ax + s.ox; s.y = h.ay + s.oy; }
     // a hand that looks small to the camera is far away: someone else's, across the room. It can't start a pinch.
     // (your own hand, within arm's reach of the phone, palm is ~0.12+ of the picture's height; a person 2m+ away is under ~0.05)
     // With two hands seen, one much smaller than the other is someone else's too.
     s.far = h.size < FAR_HAND || hands.some(o => o !== h && h.size < o.size*.55); return s; });
   AIR.hands(hands, handSrcs, hState, tCap, ax);
-  if (!act0.src) aim = computeAim();
+  if (!act0.src) { aim = computeAim(); noteBar(); }
   for (const s of handSrcs) {
     if (!s.was && s.pinching && !act0.src && !s.far && handSrcs.filter(o => o.pinching).length < 2) pinchStart(s);
-    else if (s.was && s.pinching) pinchMove(s);
+    else if (s.was && s.pinching) { if (!s.keep) pinchMove(s); }
     else if (s.was && !s.pinching) pinchEnd(s);
   }
-  for (const s of prev) if (!handSrcs.includes(s) && s.pinching) { s.pinching = false; pinchEnd(s); }
+  for (const s of prev) if (!handSrcs.includes(s) && s.pinching) { if (act0.src === s && !lost.src) Object.assign(lost, { src: s, t: performance.now(), rx: s.rx, ry: s.ry }); else { s.pinching = false; pinchEnd(s); } }
+  letGoLost();
   GES.update(hands);
 }
 /* ---------- hand gestures: open hand, wave, point, thumbs up, peace, fist ----------
@@ -13814,13 +13912,6 @@ const GES = (() => {
   const current = () => { const s = st.find(x => x && x.cur !== 'none'); return s ? s.cur : 'none'; };
   return { update, on: f => subs.push(f), current, LABEL, ICONS, state: st, shape };
 })();
-// open hand held still = Home, unless an app is using your hands for something else
-GES.on(ev => {
-  if (ev.name !== 'open') return;
-  if (CUBE.realOn) return;                                 // open hands drive the puzzle timer
-  if (locked() || MC.active || DD.active || ESC.active || RD.active || CC.active || BTD.active || BP.active || WAR.active || BUILD.active || DRAW.drawing || BUILD.holding || CUBE.dragging || EGG.playing || TH.imm || (typeof PET !== 'undefined' && PET.active) || (typeof SS !== 'undefined' && SS.active && SS.handsBusy) || (typeof GS !== 'undefined' && GS.playing)) return;
-  if (!WIN.home.open) { showHome(); toast('Home'); }
-});
 
 function drawHands() {
   for (const e of eyes) {
@@ -13839,7 +13930,7 @@ function drawHands() {
       c.beginPath(); c.arc(hx, hy, h.pinching ? 13 : over ? 11 : 9, 0, 7);
       c.fillStyle = h.pinching ? 'rgba(46,233,165,.9)' : over ? 'rgba(46,233,165,.35)' : 'rgba(255,255,255,.22)'; c.fill();
       c.lineWidth = 2; c.strokeStyle = over || h.pinching ? '#2ee9a5' : '#fff'; c.stroke();
-      const gs = GES.state[h.slot], fl = gs && gs.flash;      // a little label when a gesture fires
+      const gs = GES.state[h.slot], fl = (PET.active || GS.playing || CUBE.realOn || WIN.cal.open) && gs && gs.flash;      // a little label when a gesture fires, where something listens for them
       if (fl && performance.now() - fl.t < 900) { const a = 1 - (performance.now() - fl.t)/900, txt = (GES.ICONS[fl.name] || '') + ' ' + GES.LABEL[fl.name];
         c.globalAlpha = a; c.font = '600 14px "Space Grotesk",system-ui,sans-serif'; c.textAlign = 'center';
         const tw = c.measureText(txt).width + 18; c.fillStyle = 'rgba(20,21,34,.8)'; c.beginPath(); c.roundRect(hx - tw/2, hy - 46, tw, 26, 13); c.fill();
@@ -15490,15 +15581,15 @@ function loop() {
   updateHead(); pollPad(); track(); trackLap(); bootTick(); TRK.frame(dt); SND.tick();
   if (act0.mode === 'game' && !act0.walking && nowT - act0.gameT > 260) { act0.walking = true; MC.setWalk(1); }
   MC.frame(dt); DD.frame(dt); TH.frame(dt); SS.frame(dt); PET.frame(dt); ESC.frame(dt); RD.frame(dt); CC.frame(dt); BTD.frame(dt); DINO.frame(dt); EL.frame(dt); BP.frame(dt); WAR.frame(dt); FOCUS.frame(dt); DRAW.frame(dt); BUILD.frame(dt); CUBE.frame(dt); EGG.frame(dt); GS.frame(dt); TR.frame(dt); FM.frame(dt); FK.frame(dt); TRC.frame(dt); SN.frame(dt); UAPP.tick(dt); ORB.frame(dt); MAC.frame(dt); AIR.frame(dt);
-  if (!act0.src) aim = computeAim();
-  twoHands(); DESK.tick(dt); PILOT.tick(dt);
+  letGoLost();
+  if (!act0.src) { aim = computeAim(); noteBar(); }
+  twoHands(); DESK.tick(dt); PILOT.tick(dt); HB.tick(dt);
   render();
   setHover(act0.src ? hovKey : aim.el && aim.el.dataset.k);
   const qi = qConj(head.q), pinching = [...handSrcs, touchSrc, btnSrc, lapSrc, mouseSrc].some(s => s.pinching);
-  const holding = holdStart && act0.mode === 'none' && !act0.onWin && performance.now() - holdStart > 250;
   for (const e of eyes) if (e.on) {
     e.ret.classList.toggle('pinch', pinching && act0.by !== 'point'); e.ret.classList.toggle('hov', !!hovKey && !pinching && aim.by === 'head');
-    e.ret.classList.toggle('dim', aim.by === 'point'); e.ret.classList.toggle('hold', !!holding);
+    e.ret.classList.toggle('dim', aim.by === 'point');
     drawEnv(e, qi); DD.drawEye(e, qi); WAR.drawEye(e, qi); ESC.drawEye(e); RD.drawEye(e, qi); SS.drawEye(e, qi); FOCUS.drawEye(e, qi); SU.drawEye(e, qi); ALIGN.drawEye(e, qi); LENS.drawEye(e); DINO.drawEye(e, qi); BUILD.drawEye(e, qi); PET.drawEye(e, qi); EL.drawEye(e, qi); DRAW.drawEye(e, qi); CUBE.drawEye(e, qi); BP.drawEye(e, qi); CC.drawEye(e, qi); BTD.drawEye(e, qi); TH.overlay(e);
     TR.drawEye(e, qi);                                     // translations sit on the room, after the other games' drawing
     FM.drawEye(e, qi);                                     // friends' masks too
@@ -16183,7 +16274,7 @@ USBCAM.boot(); MAC.boot(); layout(); syncSettings(); WEL.boot();
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { stopDictation(); if (CAM.rec) stopRecording(); } });
 
 /* test hooks */
-window.__ov = { AIR, airRight, airWheel, CYO, KIT, MAC, USBCAM, WEL, HELLO, DESK, PILOT, FILES, UP, S, MUS, aimNow: () => computeAim(), TRC, BRAINS, PHONE, STORE, SENSES, STO, SN, FK, TR, FM, openWin, closeWin, WEB, SIRI, LLM, SND, VOICE, GES, CUBE, EGG, GS, UAPP, CC, BTD, CUBECORE, PYRACORE, LENS, UP, MUS, HW, SU, FOCUS, DRAW, BUILD, get handSrcs() { return handSrcs; }, qRot, WAR, DINO, EL, BP, TRK, ESC, RD, PET, SS, GES, DD, ST, TH, get LAP() { return LAP; }, get lapSrc() { return lapSrc; }, get stream() { return stream; }, MC, zlist, head, WIN, S, eyes, act0, pz, LK, CAM, V, NT, GL, setOrient: (a, b, g) => onOrient({ alpha: a, beta: b, gamma: g }), hands: processHands, recenter, act, showHome, showLock, lockTry: p => { LK.path = p.slice(); return submitPattern(); }, USERS,
+window.__ov = { AIR, HB, lost, center, twoHands, realPinch, airRight, airWheel, CYO, KIT, MAC, USBCAM, WEL, HELLO, DESK, PILOT, FILES, UP, S, MUS, aimNow: () => computeAim(), TRC, BRAINS, PHONE, STORE, SENSES, STO, SN, FK, TR, FM, openWin, closeWin, WEB, SIRI, LLM, SND, VOICE, GES, CUBE, EGG, GS, UAPP, CC, BTD, CUBECORE, PYRACORE, LENS, UP, MUS, HW, SU, FOCUS, DRAW, BUILD, get handSrcs() { return handSrcs; }, qRot, WAR, DINO, EL, BP, TRK, ESC, RD, PET, SS, GES, DD, ST, TH, get LAP() { return LAP; }, get lapSrc() { return lapSrc; }, get stream() { return stream; }, MC, zlist, head, WIN, S, eyes, act0, pz, LK, CAM, V, NT, GL, setOrient: (a, b, g) => onOrient({ alpha: a, beta: b, gamma: g }), hands: processHands, recenter, act, showHome, showLock, lockTry: p => { LK.path = p.slice(); return submitPattern(); }, USERS,
   get media() { return media; }, get notes() { return notes; }, get noteSel() { return noteSel; },
   get hover() { return hovKey; }, get aim() { return { by: aim.by, key: aim.el && aim.el.dataset.k }; }, state: () => ({ count, playing, zoom: S.zoom, env: S.env, locked: locked(), lockMode: LK.mode }) };
 }
