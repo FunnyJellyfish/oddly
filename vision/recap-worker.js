@@ -32,6 +32,7 @@ async function init(m) {
   S.loading = (async () => {
     const T = await import(m.tfUrl);
     T.env.allowLocalModels = false; T.env.useBrowserCache = true;          // kept on the phone after the first download
+    try { T.env.backends.onnx.wasm.numThreads = 1; } catch {}          // the other cores are for the view, the camera and the shared brain
     const seen = {}; let lastP = -1;
     const progress_callback = p => {
       if (p.status !== 'progress' || !p.file || !p.total) return;
