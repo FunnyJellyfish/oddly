@@ -12308,7 +12308,7 @@ const DESK = (() => {
 
   /* ---------- every frame ---------- */
   function tick(dt) {
-    const gm = gaming(); if (gm && !G.gm) G.back = !!G.was; if (!gm && G.gm && G.back && !WIN.desk.open && free()) setTimeout(() => { if (free() && !WIN.desk.open) { const f = front0(); openWin('desk'); if (f && f.open && f.id !== 'desk') focusWin(f); } }, 60);      // a game takes the whole room; the desk is there again after it
+    const gm = gaming(); if (gm && !G.gm) G.back = !!G.was; if (!gm && G.gm && G.back && !WIN.desk.open && free()) setTimeout(() => { if (free() && !WIN.desk.open) { const f = front0(), home = WIN.home.open; openWin('desk'); if (f && f.open && f.id !== 'desk') focusWin(f); if (home) WIN.home.open = true; } }, 60);      // a game takes the whole room; the desk is there again after it
     G.gm = gm; if (!gm) G.was = WIN.desk.open;
     for (const w of zlist) if (w.fly) { const f = w.fly; f.t = Math.min(1, f.t + dt*1000/f.ms); if (act0.mode === 'drag' && act0.w === w) { w.fly = null; w.s = f.s1; continue; } const e = 1 - (1 - f.t)**3; w.yaw = f.y0 + (f.y1 - f.y0)*e; w.pitch = f.p0 + (f.p1 - f.p0)*e; w.s = f.s0 + (f.s1 - f.s0)*e; if (f.t >= 1) { w.fly = null; if (f.then) f.then(); } }
     if (act0.mode === 'drag' && act0.src && act0.src.id === 'button') pinchMove(act0.src);      // held with a controller button: the window follows your head
@@ -12797,10 +12797,19 @@ function showHome(level) { if (locked() || SU.active || USERS.blocking) return; 
    It keeps out of the way of whatever your hands are doing: it doesn't appear while you hold or have just let go of
    something, it sits clear of any window that's up there, and it has to be under your aim for a moment to count. */
 const HB = (() => {
-  const G = { rest: 0, busyT: -1e9, shown: 0, hovT: 0, topT: 0, top: 0, kind: '', spent: false };
+  const G = { rest: 0, busyT: -1e9, shown: 0, hovT: 0, topT: 0, top: 0, kind: '', spent: false, seen: '', at: '', offT: 0 };
   const now = () => performance.now(), LOW = 30*D2R, HIGH = 72*D2R;
   const GAMES = [[() => MC, 'mcmenu'], [() => DD, 'ddmenu'], [() => ESC, 'escmenu'], [() => RD, 'rdmenu'], [() => CC, 'ccmenu'], [() => BTD, 'btdmenu'], [() => BP, 'bpmenu'], [() => BUILD, 'bmmenu'], [() => WAR, 'wartop']];
   const game = () => { const g = GAMES.find(([f]) => f().active); return g && { g: g[0](), menu: WIN[g[1]], war: g[1] === 'wartop' }; };
+  const stage = g => g.g.G.phase + (g.g.G.paused ? '|paused' : '');
+  // bring up a game's own menu. One that was closed from outside, by voice say, comes back; a game with nothing to show is left
+  function menuOf(g) {
+    if (g.menu.open) return placeInFront(g.menu); if (g.war) return g.g.quit();
+    const gone = G.seen === stage(g); g.g.act('pause'); if (g.menu.open || !gone) return;      // (not gone: between two screens, the next one is on its way)
+    if (/^pause/.test(g.g.G.phase)) { g.g.act('resume'); g.g.act('pause'); } if (!g.menu.open) g.g.quit();
+  }
+  // closing a game's window means the game: its menu leaves the game, anything else pauses it. Otherwise you'd sit in a game with no way out
+  function closes(id) { const g = game(); if (!g || g.war || !id.startsWith(g.menu.id.replace('menu', ''))) return false; if (id === g.menu.id) { if (g.menu.open) g.g.quit(); } else menuOf(g); return true; }
   // the top edge of the windows straight ahead, so the button can sit above them
   function topEdge() { let top = -9; for (const w of [...zlist, WIN.dpilot, WIN.setup]) { if (!w || !w.open || w.min || w.id === 'desk' || w.id === 'lock' || !w.els[0] || w.els[0].classList.contains('hidden')) continue;
     if (Math.abs(DESK.wrap(w.yaw - head.yaw)) > DESK.half(w) + 9*D2R) continue; top = Math.max(top, w.pitch + Math.atan((w.els[0].offsetHeight || 400)*w.s/2/(w.r || R))); } return top; }
@@ -12812,6 +12821,7 @@ const HB = (() => {
   function tick(dt) {
     const w = WIN.hbtn, t = now(), kind = wanted(), a = head.pitch;
     if (act0.src && act0.key !== 'hbtn') G.busyT = t;
+    const g = game(), at = g ? g.menu.id + stage(g) : ''; if (at !== G.at) { G.at = at; G.seen = ''; } if (g && g.menu.open) G.seen = stage(g);      // was this stage's menu ever up?
     // how you usually hold your head: sitting up, or lying back on the sofa
     if (!w.open || Math.abs(a - w.pitch) > 10*D2R) G.rest += (clamp(a, -20*D2R, 60*D2R) - G.rest)*(1 - Math.exp(-dt/(a > G.rest ? 6 : 2)));
     if (!w.open) {
@@ -12824,18 +12834,18 @@ const HB = (() => {
     }
     w.o = head.pos.slice();
     if (!kind || (kind !== G.kind) || a < w.pitch - 21*D2R || a > w.pitch + 26*D2R || Math.abs(DESK.wrap(w.yaw - head.yaw)) > 34*D2R || (act0.src && act0.key !== 'hbtn')) { w.open = false; return; }
-    if (hovKey === 'hbtn') { G.hovT = G.hovT || t; G.shown = Math.max(G.shown, t - 300); } else G.hovT = 0;
+    if (hovKey === 'hbtn') { G.hovT = G.hovT || t; G.shown = Math.max(G.shown, t - 300); } else if (!G.hovT || t - G.offT > 220) G.hovT = 0; if (hovKey === 'hbtn') G.offT = t;      // a pinch nudges your aim: just off it still counts
     if (t - G.shown > 7000) { w.open = false; G.spent = true; }                       // you're looking at something else up there: out of the way until you look down and up again
   }
   function press() {
     const t = now(); if (!WIN.hbtn.open || t - G.shown < 250 || !G.hovT || t - G.hovT < 90) return;
     WIN.hbtn.open = false; if (SU.homeTime) return SU.act('navhome');
-    const g = game(); if (g) { if (g.menu.open) placeInFront(g.menu); else if (g.war) g.g.quit(); else g.g.act('pause'); return; }
+    const g = game(); if (g) return menuOf(g);
     if (TH.imm) TH.act('exit'); showHome(clamp(G.rest - 4*D2R, -25*D2R, 25*D2R));      // at eye level, not up where you were just looking
   }
-  return { tick, press, G, get on() { return WIN.hbtn.open; } };
+  return { tick, press, closes, G, get on() { return WIN.hbtn.open; } };
 })();
-function closeWin(id) { WIN[id].min = false; WIN[id].fly = null; if (id === 'upload') FILES.closed(); WIN[id].open = false; unfocus(WIN[id]); if (id === 'storage') STO.closed(); if (id === 'sticky') SN.closed(); if (id === 'create') CYO.closed(); if (id === 'mac') MAC.closed(); if (id === 'egg') EGG.closed(); if (id === 'gsays') GS.closed(); if (id === 'transl') TR.closed(); if (id === 'fmask') FM.closed(); if (id === 'fkeys') FK.closed(); if (id === 'recap') TRC.closed(); if (id === 'uapp') UAPP.closed(); if (id === 'photos') closeViewer(); if (id === 'notes') stopDictation(); if (id === 'states') ST.closed(); if (id === 'theater') TH.closed(); if (id === 'web') WEB.closed(); if (id === 'siri') SIRI.closed(); if (id === 'users') USERS.closed(); if (id === 'solar') SS.closed(); if (id === 'dino') DINO.closed(); if (id === 'focus') FOCUS.closed(); if (id === 'draw') DRAW.closed(); if (id === 'cube') CUBE.closed(); if (id === 'elements' || id === 'elinfo') EL.closed(id); if (id === 'thimm' || id === 'thbar') TH.exitImm(); }
+function closeWin(id) { if (HB.closes(id)) return; WIN[id].min = false; WIN[id].fly = null; if (id === 'upload') FILES.closed(); WIN[id].open = false; unfocus(WIN[id]); if (id === 'storage') STO.closed(); if (id === 'sticky') SN.closed(); if (id === 'create') CYO.closed(); if (id === 'mac') MAC.closed(); if (id === 'egg') EGG.closed(); if (id === 'gsays') GS.closed(); if (id === 'transl') TR.closed(); if (id === 'fmask') FM.closed(); if (id === 'fkeys') FK.closed(); if (id === 'recap') TRC.closed(); if (id === 'uapp') UAPP.closed(); if (id === 'photos') closeViewer(); if (id === 'notes') stopDictation(); if (id === 'states') ST.closed(); if (id === 'theater') TH.closed(); if (id === 'web') WEB.closed(); if (id === 'siri') SIRI.closed(); if (id === 'users') USERS.closed(); if (id === 'solar') SS.closed(); if (id === 'dino') DINO.closed(); if (id === 'focus') FOCUS.closed(); if (id === 'draw') DRAW.closed(); if (id === 'cube') CUBE.closed(); if (id === 'elements' || id === 'elinfo') EL.closed(id); if (id === 'thimm' || id === 'thbar') TH.exitImm(); }
 
 /* ================= screen lock (pattern) ================= */
 const LK = { cfg: null, mode: 'off', first: null, path: [], fails: 0, until: 0, fromSettings: false };
@@ -13611,7 +13621,7 @@ function pinchStart(src) {
   Object.assign(act0, { src, el, key: el && el.dataset.k, sx: src.x, sy: src.y, moved: 0, mode: 'none', t: performance.now(), by: a.by });
   act0.onWin = !!winAt(...a.pt) || (WIN.home.open && [[0, -1], [0, 1], [-1, 0], [1, 0]].some(([x, y]) => winAt(a.pt[0] + x*E0.h*.07, a.pt[1] + y*E0.h*.07) === WIN.home));      // a near miss on Home isn't a pinch beside it
   PILOT.yours(el);                                              // your own hand always wins
-  if (AIR.down(src, el)) { if (act0.mode === 'none') act0.mode = 'picked'; return; }      // the right click menu
+  if (AIR.down(src, el) && act0.key !== 'hbtn') { if (act0.mode === 'none') act0.mode = 'picked'; return; }      // the right click menu
   if (el) { const wr = el.closest('.wrapping'); if (wr && wr.dataset.win !== 'home' && WIN.home.open && !locked() && !DESK.OWN.has(wr.dataset.win)) WIN.home.open = false; }
   if (DESK.down(src, el)) return;
   if (!el && DD.playing) { DD.pinch(src); return; }
