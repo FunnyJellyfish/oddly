@@ -61,7 +61,7 @@ export function makePicture(o) {
     return [`oVision ${version} picture check`, `browser: ${(navigator.userAgent.match(/Chrome\/[\d.]+/) || ['?'])[0]}, ${(navigator.userAgent.match(/Android \d+/) || ['not Android'])[0]}, graphics ${chip}`,
       `camera: ${v.videoWidth}x${v.videoHeight}, ${USBCAM.main() ? 'through USB Cam' : 'directly'}, asked ${KEEPUP.size().join('x')} (${KEEPUP.name()})${F.note ? ', ' + F.note : ''}`,
       `pictures: ${n(m.fps, 1)}/s, ${n(m.kb)} KB, unpack ${n(m.unpack, 1)} ms (${m.way || '?'}), age ${n(m.lag)} ms, longest gap ${n(m.gap)} ms, ${m.info || ''}`,
-      m.jump == null ? '' : `light from one picture to the next: jumps ${pct(m.jump)}, evened out to ${pct(m.left)}`,
+      m.jump == null ? '' : `light from one picture to the next: jumps ${pct(m.jump)}, evened out to ${pct(m.left)}; movement followed in ${pct(1 - m.lost)} of them, ${n(m.move, 1)} ms`,
       `since start (${T.secs} s): damaged ${T.torn} of ${T.checked} looked at${T.why ? ' (' + T.why + ')' : ''}, unreadable ${T.bad}, late ${T.late}, dropouts ${T.drops}, blank ${T.blanks}, missed ${FACTS.missed}, held ${FACTS.held}, graphics lost ${FACTS.chip}, slow ${FACTS.slow}`,
       `view: ${n(fps(), 1)}/s, ${GL.ok ? GL.gl.canvas.width + 'x' + GL.gl.canvas.height : 'basic'}, screen ${innerWidth}x${innerHeight} x${n(devicePixelRatio, 2)}, ${S.mode}, zoom ${n(S.zoom, 1)}, lens ${n(S.lens, 2)}, field of view ${Math.round(S.camFov)} (${ORI.fovDone ? S.fovAuto ? 'measured' : 'set by hand' : 'not measured yet'})`,
       `brightness: ${S.lightAuto ? 'auto' : 'off'} x${n(LIGHT.G.slope, 2)}, own ${n(S.light, 1)}, changed ${LIGHT.G.moves} times`,
