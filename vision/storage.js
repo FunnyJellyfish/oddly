@@ -10,7 +10,7 @@ export function storageHTML(k, WCTL) {
 }
 
 export function makeStorage(o) {
-  const { BRAINS, STORE, k, esc, bindHTML, bind, toast } = o;
+  const { APPLE, BRAINS, STORE, k, esc, bindHTML, bind, toast } = o;
   const G = { open: false, looked: null, looking: false, arm: null, armT: 0, busy: null, iv: 0, used: 0, sig: '' };
   const B = STORE.bytes, MB = n => n >= 950 ? (n/1000).toFixed(1) + ' GB' : n + ' MB';
 
@@ -22,11 +22,11 @@ export function makeStorage(o) {
   }
   function row(it) {
     const L = G.looked, size = L.sizes[it.id] || 0, here = it.has(), dl = BRAINS.progress(it), armed = G.arm === it.id, off = !it.can();
-    const st = dl != null ? `Downloading… ${Math.round(dl*100)}%` : here ? B(size) : off ? 'Not for this browser' : size ? `${B(size)} of ${MB(it.mb())}` : 'Not downloaded', why = off ? '' : o.whyNot(it);
+    const st = dl != null ? `Downloading… ${Math.round(dl*100)}%` : here ? B(size) : off ? size ? B(size) : `Not for ${APPLE ? 'an ' + APPLE : 'this browser'}` : size ? `${B(size)} of ${MB(it.mb())}` : 'Not downloaded', why = off ? size ? `${APPLE ? 'An ' + APPLE : 'This browser'} can’t use this one. Remove it to free the room` : '' : o.whyNot(it);
     const rm = `<div class="pill hit ${armed ? 'armed' : ''}" ${k('sto:rm:' + it.id, `data-act="sto:rm:${it.id}"`)}>${G.busy === it.id ? 'Removing…' : armed ? 'Pinch again to remove' : 'Remove'}</div>`;
     const get = `<div class="pill hit pri" ${k('sto:get:' + it.id, `data-act="sto:get:${it.id}"`)}>Get · ${MB(it.mb())}</div>`;
     return `<div class="vu sto ${here ? 'me' : ''}"><i>${it.ic}</i><div class="vun"><b>${esc(it.title)}</b><small>${esc(it.uses)}</small>${why ? `<small class="stowhy">${esc(why)}</small>` : ''}${dl != null ? `<span class="ubar"><i style="width:${Math.round(dl*100)}%"></i></span>` : ''}</div>
-      <span class="vuin">${st}</span>${dl != null || off ? '' : it.fixed ? '<span class="stokeep">Always on</span>' : (here || size ? rm : '') + (here ? '' : get)}</div>`;
+      <span class="vuin">${st}</span>${dl != null || (off && !size) ? '' : off ? rm : it.fixed ? '<span class="stokeep">Always on</span>' : (here || size ? rm : '') + (here ? '' : get)}</div>`;
   }
   function render() {
     if (!G.open) return; const L = G.looked;
