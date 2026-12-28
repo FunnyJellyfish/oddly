@@ -1279,7 +1279,7 @@ a.suagain{display:inline-flex;align-items:center;padding:0 6px;text-decoration:n
 </script>
 
 <!-- the version makes sure that a new page never runs with parts saved from an older one. Bump it with sw.js -->
-<script type="importmap">{ "imports": { "./mac.js": "./mac.js?v=4.0.4", "./air.js": "./air.js?v=4.0.4", "./create-kit.js": "./create-kit.js?v=4.0.4", "./create.js": "./create.js?v=4.0.4", "./brains.js": "./brains.js?v=4.0.4", "./senses.js": "./senses.js?v=4.0.4", "./storage.js": "./storage.js?v=4.0.4", "./picture.js": "./picture.js?v=4.0.4", "./calibrate.js": "./calibrate.js?v=4.0.4" } }</script>
+<script type="importmap">{ "imports": { "./mac.js": "./mac.js?v=4.0.5", "./air.js": "./air.js?v=4.0.5", "./create-kit.js": "./create-kit.js?v=4.0.5", "./create.js": "./create.js?v=4.0.5", "./brains.js": "./brains.js?v=4.0.5", "./senses.js": "./senses.js?v=4.0.5", "./storage.js": "./storage.js?v=4.0.5", "./picture.js": "./picture.js?v=4.0.5", "./calibrate.js": "./calibrate.js?v=4.0.5" } }</script>
 <script type="module">
 import { makeMac } from './mac.js';
 import { makeAir } from './air.js';
@@ -1302,7 +1302,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 
 /* ================= settings ================= */
 const DEF = { mode: 'stereo', ipd: 400, eyeSize: 1, eyeY: 0, depth: 60, camFov: 100, zoom: 1, camId: '', usbOff: false, mirror: null,
-  pinchOn: 0.4, pinchFold: false, homeUp: false, smooth: 0.5, skeleton: true, handCursor: false, air: true, airReach: 1, airSeen: false, frosted: false, stats: false, env: 'reality', timer: 0, lapId: '', lapFlip: false, track: false, camRoll: 0, camDX: 0, camDY: 0, lens: 0, lensGrid: false, camDelay: -1, camLever: .1, handPredict: true, syncCam: false, headSensor: 'classic', fovAuto: true, fovFor: '', spatial: true, voice: false, desk: true, deskSize: 1, lightAuto: true, light: 0, camSize: 'auto', camSlow: null, grain: true, camSet: {}, calib: null };
+  pinchOn: 0.4, pinchFold: false, homeUp: false, smooth: 0.5, skeleton: true, handCursor: false, air: true, airReach: 1, airSeen: false, frosted: false, stats: false, env: 'reality', timer: 0, lapId: '', lapFlip: false, track: false, camRoll: 0, camDX: 0, camDY: 0, lens: 0, lensGrid: false, camDelay: -1, camLever: .1, handPredict: true, syncCam: false, headSensor: 'classic', fovAuto: true, fovFor: '', spatial: true, voice: false, desk: true, deskSize: 1, lightAuto: true, light: 0, camSize: 'auto', camSlow: null, grain: true, camSet: {}, camHand: {}, calib: null };
 const S = { ...DEF };
 try { Object.assign(S, JSON.parse(localStorage.getItem('ovision') || '{}')); } catch {}
 // your head aims and a pinch only clicks: aiming with the hand circle made too many accidental presses (switched once for everyone)
@@ -1323,7 +1323,7 @@ if (S.fovV < 2) { if (S.camFov === 118) { S.camFov = 100; S.fovAuto = true; S.fo
 
 // that measurement came out too wide while you were turning, which made the desk and every window drift along with you: measure once more,
 // also for anyone who picked a lens from the list in Hardware Setup (that switched the matching off)
-if (S.picV !== 3) { S.camSet = {}; S.calib = null; S.picV = 3; save(); }            // 4.0 could keep a camera setting that left the view black (and right after an update its old calibration could run once more): everyone starts from automatic again
+if (S.picV !== 3 && S.picV !== 4) { S.camSet = {}; S.calib = null; } if (S.picV !== 4) { S.camSlow = null; S.picV = 4; save(); }      // 4.0.5 unpacks pictures much quicker: full HD gets another go            // 4.0 could keep a camera setting that left the view black (and right after an update its old calibration could run once more): everyone starts from automatic again
 if (!S.fovM) { if ([100, 118, 78, 62].includes(S.camFov)) S.fovAuto = true; S.fovFor = ''; S.fovM = 1; save(); }
 
 /* ================= math (three.js conventions) ================= */
@@ -1764,8 +1764,13 @@ const GL = (() => {
     c += vec3(0.03) * (1.0 - t);                     // faint inner glow
     o = vec4(c, inside);
   }`;
-  let BG, GLS, CALM = null;
-  try { BG = prog(BG_VS, BG_FS); try { CALM = prog(BG_VS, STILL_FS); } catch (e) { console.warn('grain', e); } GLS = prog(GLASS_VS, GLASS_FS); }
+  // a JPEG's light and color to red, green and blue, by the JPEG standard's own rule
+  const YUV_FS = `#version 300 es
+  precision highp float; in vec2 vUv; uniform sampler2D uY, uU, uV; uniform float uEven; out vec4 o;
+  void main(){ float y = texture(uY, vUv).r, u = texture(uU, vUv).r - 128.0/255.0, v = texture(uV, vUv).r - 128.0/255.0;
+    o = vec4(y + 1.402*v, y - 0.344136*u - 0.714136*v, y + 1.772*u, 1.0); o.rgb *= uEven; }`;
+  let BG, GLS, CALM = null, YUV = null;
+  try { BG = prog(BG_VS, BG_FS); try { CALM = prog(BG_VS, STILL_FS); } catch (e) { console.warn('grain', e); } YUV = prog(BG_VS, YUV_FS); GLS = prog(GLASS_VS, GLASS_FS); }
   catch (err) { console.warn(err); document.body.classList.remove('gl'); document.body.classList.add('nogl'); return { ok: false, resize() {}, frame() {} }; }
   const quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
   const wquad = gl.createBuffer();
@@ -1814,8 +1819,19 @@ const GL = (() => {
   }
   /* ---- pictures that come straight from the USB camera's worker, without the detour through a video ---- */
   let vidFlip = false, room = vidTex, next = null, straightAt = -1e9, size = '';
-  function give(v) { if (next) next.b.close(); next = v; }
-  function cut() { if (next) { next.b.close(); next = null; } straightAt = -1e9; calmN = 0; }
+  function give(v) { if (!v.done) v.done = () => v.b.close(); if (next) next.done(); next = v; }
+  function cut() { if (next) { next.done(); next = null; } straightAt = -1e9; calmN = 0; }
+  let vidSize = '', planeTex = null, vidFbo = null;
+  function colors(p) {                                      // the picture as it was in the JPEG, into vidTex
+    planeTex = planeTex || [mkTex(), mkTex(), mkTex()]; const id = [p.w, p.h, p.cw, p.ch].join(), same = vidSize === id, B = new Uint8Array(p.buf), P = [[p.w, p.h, 0], [p.cw, p.ch, p.w*p.h], [p.cw, p.ch, p.w*p.h + p.cw*p.ch]];
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+    P.forEach(([w, h, at], i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, planeTex[i]); const d = B.subarray(at, at + w*h); if (same) gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, w, h, gl.RED, gl.UNSIGNED_BYTE, d); else gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, w, h, 0, gl.RED, gl.UNSIGNED_BYTE, d); });
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+    if (!same) { gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, vidTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, p.w, p.h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); gl.bindTexture(gl.TEXTURE_2D, null); vidSize = id; }
+    vidFbo = vidFbo || gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, vidFbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, vidTex, 0); gl.viewport(0, 0, p.w, p.h); gl.disable(gl.SCISSOR_TEST); gl.disable(gl.BLEND);
+    gl.useProgram(YUV.p); gl.uniform1i(YUV.u.uY, 0); gl.uniform1i(YUV.u.uU, 1); gl.uniform1i(YUV.u.uV, 2); gl.uniform1f(YUV.u.uEven, Math.sqrt(p.even || 1)); gl.bindBuffer(gl.ARRAY_BUFFER, quad); const l = gl.getAttribLocation(YUV.p, 'aPos'); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    for (const i of [2, 1]) { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, null); } gl.activeTexture(gl.TEXTURE0); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.bindTexture(gl.TEXTURE_2D, vidTex);
+  }
   const old = [0, 1].map(() => ({ tex: null, fbo: null })); let calmN = 0, cur = 0;
   // 0 while your head is still, 1 once it turns the picture by a few pixels: a turning view hides grain by itself, and keeping much of the last picture would smear faint detail
   let lastQ = null; function turned(w) { const q = head.q, p = lastQ; lastQ = q.slice(); if (!p) return 1; const a = 2*Math.acos(Math.min(1, Math.abs(q[0]*p[0] + q[1]*p[1] + q[2]*p[2] + q[3]*p[3]))), px = a*w/((S.camFov || 88)*D2R), x = clamp(px - .15, 0, 1); return x*x*(3 - 2*x); }
@@ -1848,15 +1864,15 @@ const GL = (() => {
     vidOK = false;
     const t = performance.now(), show = reality && !MC.active, peek = !show && LIGHT.due(t, 600);     // your hands are still being watched when the room itself isn't shown
     let got = false; if (vidFor !== v.srcObject) { vidFor = v.srcObject; vidT = -1; calmN = 0; }
-    if (t < froze && room && show) { if (next) { next.b.close(); next = null; } vidAt = t; got = true; }
+    if (t < froze && room && show) { if (next) { next.done(); next = null; } vidAt = t; got = true; }
     else if (next && (show || peek)) {
-      const { b, ts, ref } = next, w = b.width, h = b.height; next = null; gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, vidTex);
-      try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, b); if (!vidFlip) FACTS.swaps++; vidFlip = true; straightAt = vidAt = t; got = true; pics++; if (ref && onStraight) onStraight(ts, strips(vidTex, w, h, true)); room = calm(w, h); } catch (e) { FACTS.missed++; if (FACTS.missed === 3) USBCAM.straight(false); } b.close();
+      const { b, y, ts, ref, done } = next, w = y ? y.w : b.width, h = y ? y.h : b.height; next = null; gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, vidTex);
+      try { if (y) colors(y); else { vidSize = ''; gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, b); } if (!vidFlip) FACTS.swaps++; vidFlip = true; straightAt = vidAt = t; got = true; pics++; if (ref && onStraight) onStraight(ts, strips(vidTex, w, h, true)); room = calm(w, h); } catch (e) { FACTS.missed++; if (FACTS.missed === 3) USBCAM.straight(false); } done();
     } else if (t - straightAt < 1000) got = true;            // between two pictures
     else if ((show || peek) && v.readyState >= 2 && v.videoWidth) {
       // the same picture again (the screen is quicker than the camera, or the camera is slow): it's on the graphics chip already
       if (v.currentTime === vidT && t - vidAt < 1000 && redraws < 6) { redraws++; got = true; }
-      else { gl.bindTexture(gl.TEXTURE_2D, vidTex); try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, v); got = true; pics++; if (vidFlip) FACTS.swaps++; vidFlip = false; vidT = v.currentTime; vidAt = t; redraws = 0; room = calm(v.videoWidth, v.videoHeight); } catch { FACTS.missed++; } } }
+      else { vidSize = ''; gl.bindTexture(gl.TEXTURE_2D, vidTex); try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, v); got = true; pics++; if (vidFlip) FACTS.swaps++; vidFlip = false; vidT = v.currentTime; vidAt = t; redraws = 0; room = calm(v.videoWidth, v.videoHeight); } catch { FACTS.missed++; } } }
     vidOK = show && (got || t - vidAt < HOLD); if (show && !got && vidAt > 0) FACTS.held++;
     measure(got && t >= froze && (peek || LIGHT.due(t))); LIGHT.tick(t);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.disable(gl.SCISSOR_TEST);
@@ -12750,7 +12766,7 @@ const WIN = {
     ${toggle('stats', 'Show stats')}${actRow('rerunsetup', 'Run setup again', 'Start')}${actRow('recenter2', 'Recenter', 'Now')}${actRow('reset', 'Reset display settings', 'Reset')}
     <div style="height:20px"></div></div></div></div>${WCTL('settings')}` },
   about: { html: () => `<div class="win about"><div class="top"><svg viewBox="0 0 1024 1024">${LOGO_STATIC}</svg>
-    <div><h2>oVision UnPro 4.0.4</h2><div class="sub">Spatial interface for phone headsets, by Oddly, Inc.</div></div></div>
+    <div><h2>oVision UnPro 4.0.5</h2><div class="sub">Spatial interface for phone headsets, by Oddly, Inc.</div></div></div>
     <div class="spec"><div><span>Camera</span><span data-b="ab:cam">–</span></div><div><span>Video</span><span data-b="ab:res">–</span></div><div><span>Lap camera</span><span data-b="ab:lap">–</span></div><div><span>Room tracking</span><span data-b="ab:trk">–</span></div>
     <div><span>Hand tracking</span><span data-b="ab:hands">–</span></div><div><span>Glass renderer</span><span data-b="ab:gl">–</span></div>
     <div><span>Library</span><span data-b="ab:lib">–</span></div><div><span>Storage used</span><span data-b="ab:store">–</span></div>
@@ -14383,7 +14399,7 @@ const USBCAM = (() => {
     const d = G.cams.find(c => c.deviceId === id); if (!d) return Promise.reject(new DOMException('The USB camera isn’t there', 'NotFoundError'));
     return new Promise((yes, no) => {
       const want = { w: pickNum(v.width, 1280), h: pickNum(v.height, 720), fps: pickNum(v.frameRate, 30) }, size = { w: want.w, h: want.h };
-      const w = new Worker('usbcam-worker.js?v=4.0'); let track, out = null, ink = null, ok = false, over = false;
+      const w = new Worker('usbcam-worker.js?v=4.0.5'); let track, out = null, ink = null, ok = false, over = false;
       if (window.MediaStreamTrackGenerator) { track = new MediaStreamTrackGenerator({ kind: 'video' }); out = track.writable; }
       else { const c = document.createElement('canvas'); c.width = want.w; c.height = want.h; ink = c.getContext('bitmaprenderer'); track = c.captureStream().getVideoTracks()[0]; }
       const stop = track.stop.bind(track), shut = () => { if (over) return; over = true; G.open.delete(track); w.postMessage({ type: 'close' }); setTimeout(() => w.terminate(), 1500); stop(); };
@@ -14397,8 +14413,9 @@ const USBCAM = (() => {
       G.open.set(track, { w, id, want, resize, straight, get on() { return on; }, lap: () => LAP.stream && LAP.stream.getVideoTracks()[0] === track });
       w.onerror = e => { console.warn('usb camera', e.message); if (!ok) { clearTimeout(late); shut(); no(new DOMException('The USB camera picture could not be opened', 'NotReadableError')); } };
       w.onmessage = e => { const m = e.data;
-        if (m.type === 'view') { w.postMessage({ type: 'took' }); if (on && GL.ok && mine() && !over) GL.give(m); else m.b.close(); }
+        if (m.type === 'view') { w.postMessage({ type: 'took' }); m.done = () => { if (m.b) m.b.close(); else if (!over) w.postMessage({ type: 'buf', buf: m.y.buf }, [m.y.buf]); }; if (on && GL.ok && mine() && !over) GL.give(m); else m.done(); }
         else if (m.type === 'ref') { if (mine()) CALIB.ref(m); }
+        else if (m.type === 'row') { if (mine()) CALIB.row(m); }
         else if (m.type === 'controls') { if (mine()) CALIB.controls(m); }
         else if (m.type === 'bitmap') { if (ink.canvas.width !== m.b.width || ink.canvas.height !== m.b.height) { ink.canvas.width = m.b.width; ink.canvas.height = m.b.height; } ink.transferFromImageBitmap(m.b); }
         else if (m.type === 'live') { size.w = m.w; size.h = m.h; if (!ok) { ok = true; clearTimeout(late); yes(new MediaStream([track])); } else if (started && stream && stream.getVideoTracks()[0] === track) { if (m.back) toast('Camera’s back'); } }
@@ -14458,10 +14475,10 @@ const KEEPUP = (() => {
   function facts(m) {
     const now = performance.now(), was = F.last; F.tot.secs++; for (const k of ['torn', 'checked', 'bad', 'late', 'drops', 'blanks']) F.tot[k] += m[k]; if (m.why) F.tot.why = m.why; F.last = m; const draws = X.draws();
     F.log.push([+m.fps.toFixed(0), +draws.toFixed(0), +m.gap.toFixed(0)]); if (F.log.length > 60) F.log.shift();
-    // not a fair second: just started or changed over, out of sight, the camera gone, or a brain being loaded
+    // not a fair second: just started or changed over, a calibration measuring (another size halfway spoils it), out of sight, the camera gone, or a brain being loaded
     // while a brain thinks, the view may slow down for a moment: that says nothing about the camera. If it's bad, the brain gets a core less
     if (LLM.writer) { rest = Math.max(rest, now + 1500); if (started && m.live && !m.fresh && draws < 36) { if (++F.think === 6) { F.think = -30; if (LLM.ease()) F.note = 'fewer cores for thinking'; } } } else F.think = Math.max(0, F.think || 0);
-    const fair = started && booted && !UP.on && document.visibilityState === 'visible' && m.live && !m.fresh && !m.drops && now > rest && (!was || now - t0 < 1700); t0 = now;
+    const fair = started && booted && !UP.on && (trial || !CALIB.busy) && document.visibilityState === 'visible' && m.live && !m.fresh && !m.drops && now > rest && (!was || now - t0 < 1700); t0 = now;
     if (!fair || S.camSize !== 'auto' && !trial) { if (!trial) slow = 0; return; }
     const rate = Math.min(m.fps, draws || m.fps);
     if (trial) {                                             // stepped down: is it any better?
@@ -16442,7 +16459,7 @@ const USERS = (() => {
 })();
 USERS.boot();
 const CALIB = makeCalibration({ S, save, KEEPUP, LIGHT, GL, USBCAM, FACTS, video: () => E0.video, head, busy: () => UP.on || PICT.G.busy === 'flick' || document.visibilityState !== 'visible' || !started || !booted || S.env !== 'reality', toast: (m, t) => toast(m, t), sync: () => syncSettings() });
-const PICT = makePicture({ k, CALIB, S, KEEPUP, SHARP, FACTS, LIGHT, GL, ORI, USBCAM, video: () => E0.video, head, fps: () => fps, esc, bind: (b, t) => bind(b, t), bindHTML: (b, h) => bindHTML(b, h), toast: (m, t) => toast(m, t), version: '4.0.4' });
+const PICT = makePicture({ k, CALIB, S, KEEPUP, SHARP, FACTS, LIGHT, GL, ORI, USBCAM, video: () => E0.video, head, fps: () => fps, esc, bind: (b, t) => bind(b, t), bindHTML: (b, h) => bindHTML(b, h), toast: (m, t) => toast(m, t), version: '4.0.5' });
 PICT.startPage($('#picCopy'));
 // the way back that needs no hands: everything about the camera's picture, for this user, as it was on the first day
 $('#picReset').onclick = () => { CALIB.reset(); S.camSet = {}; Object.assign(S, { light: 0, lightAuto: true, grain: true, camSize: 'auto', camSlow: null }); save(); syncSettings(); $('#picReset').textContent = 'Picture reset ✓ Start whenever you like'; };

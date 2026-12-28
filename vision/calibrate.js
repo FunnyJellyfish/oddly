@@ -6,11 +6,12 @@
    3. in front of the camera: lamps that flicker, seen as stripes that move while your head doesn't. Fix: the camera's
       own lamp setting (USB Cam 1.2 and later), or the picture size whose timing hides them.
    Each fix is tried and measured on this phone, and kept only if it really helped and the picture stayed as bright.
-   It never sets the light time by itself: with that fixed, a camera stops making up for a dim room and the view goes black.
+   It sets the light time only for a camera whose own automatic leaves the picture nearly black, only as long as it can be, and only when
+   that measures brighter. The gain then follows the room, and a view that goes black gets the automatic back.
    ===================================================================== */
 export function makeCalibration(o) {
   const { S, save, KEEPUP, LIGHT, GL, USBCAM, FACTS, video, head, busy, toast, sync } = o;
-  const G = { running: '', lines: [], path: null, last: null, ctl: {}, hz: 0, app: 0, stripes: null, chose: '' };
+  const BANDS = 36, G = { running: '', lines: [], path: null, last: null, ctl: {}, hz: 0, app: 0, stripes: null, chose: '' };
   const wait = ms => new Promise(r => setTimeout(r, ms)), pct = x => (x*100).toFixed(x < .1 ? 1 : 0) + '%';
 
   /* ---- the camera's own settings, kept for each camera ---- */
@@ -21,7 +22,7 @@ export function makeCalibration(o) {
     const m = USBCAM.main(); if (m) m.w.postMessage({ type: 'set', set: wishes(id()), now: [`${k}=${v == null ? '' : v}`] });
   }
   /** back to how the camera and the view choose by themselves. It also stops the quiet lamp check from trying again, until you ask for it */
-  function reset() { S.calibOff = true; S.calib = null; G.stripes = null; G.tried = null; if (S.camSet) delete S.camSet[id()]; save(); sync(); const m = USBCAM.main(); if (m) m.w.postMessage({ type: 'set', set: wishes(id()), now: ['reset'] }); }
+  function reset() { S.calibOff = true; S.calib = null; G.stripes = null; G.tried = null; if (S.camSet) delete S.camSet[id()]; if (S.camHand) delete S.camHand[id()]; save(); sync(); const m = USBCAM.main(); if (m) m.w.postMessage({ type: 'set', set: wishes(id()), now: ['reset'] }); }
   function controls(m) { G.app = 2; G.hz = m.hz || 0; G.ctl = Object.fromEntries(m.controls.map(c => [c.k, c])); }
 
   /* ---- 1. is the picture on the graphics chip the one the camera sent? ---- */
@@ -65,12 +66,19 @@ export function makeCalibration(o) {
   }
   /* ---- 3. stripes from lamps ---- */
   /** rows of the picture over time, while the head should be still */
+  let onRow = null; const row = m => { if (onRow) onRow(m); };
   async function watch(ms) {
-    const v = video(), R = 36, c = document.createElement('canvas'); c.width = 24; c.height = R; const x = c.getContext('2d', { willReadFrequently: true }), rows = [], q0 = head.q.slice(), t0 = performance.now(); let far = 0;
+    const m = USBCAM.main(), q0 = head.q.slice(); let far = 0; const turn = () => { const q = head.q; far = Math.max(far, 2*Math.acos(Math.min(1, Math.abs(q[0]*q0[0] + q[1]*q0[1] + q[2]*q0[2] + q[3]*q0[3])))); };
+    // straight from the worker, which sees every picture. The video track skips many when the phone is busy, and a beat can't be told from those that are left
+    if (m && m.on && KEEPUP.F.last && /as it is/.test(KEEPUP.F.last.way)) {
+      let rows = [], w = 0; onRow = x => { if (w !== x.w) { w = x.w; rows = []; } const a = new Float64Array(BANDS + 1); a.set(x.a); a[BANDS] = x.at; rows.push(a); turn(); };          // another size halfway: start over, they can't be compared
+      m.w.postMessage({ type: 'rows', on: true }); await wait(ms); m.w.postMessage({ type: 'rows', on: false }); onRow = null; if (rows.length >= 20) return { ...judge(rows, BANDS), moved: far > .05 };
+    }
+    const v = video(), R = BANDS, c = document.createElement('canvas'); c.width = 24; c.height = R; const x = c.getContext('2d', { willReadFrequently: true }), rows = [], t0 = performance.now(); far = 0;
     if (!v.videoWidth || !v.requestVideoFrameCallback) return null;
     await new Promise(done => { const stop = setTimeout(done, ms + 1500), cb = now => { try { x.drawImage(v, 0, 0, 24, R); const d = x.getImageData(0, 0, 24, R).data, a = new Float64Array(R + 1); a[R] = now;
         for (let y = 0; y < R; y++) { let s = 0; for (let i = 0; i < 24; i++) { const j = (y*24 + i)*4, l = (.3*d[j] + .59*d[j + 1] + .11*d[j + 2])/255; s += l*l; } a[y] = s/24 + 1e-4; } rows.push(a);
-        const q = head.q; far = Math.max(far, 2*Math.acos(Math.min(1, Math.abs(q[0]*q0[0] + q[1]*q0[1] + q[2]*q0[2] + q[3]*q0[3])))); } catch (e) { console.warn('watching the picture', e); }
+        turn(); } catch (e) { console.warn('watching the picture', e); }
       if (performance.now() - t0 < ms) v.requestVideoFrameCallback(cb); else { clearTimeout(stop); done(); } }; v.requestVideoFrameCallback(cb); });
     return { ...judge(rows, R), moved: far > .05 };
   }
@@ -80,9 +88,9 @@ export function makeCalibration(o) {
     const all = rows.map(a => { let s = 0; for (let y = 0; y < R; y++) s += a[y]; return s/R; }), mean = all.reduce((a, b) => a + b)/n, sd = a => { const m = a.reduce((x, y) => x + y)/a.length; return Math.sqrt(a.reduce((s, x) => s + (x - m)**2, 0)/a.length)/m; };
     const per = []; for (let y = 0; y < R; y++) per.push([sd(rows.map((a, i) => a[y]/all[i])), y]); per.sort((a, b) => a[0] - b[0]);
     const [mid, y0] = per[R >> 1], bands = mid*Math.SQRT2, whole = sd(all)*Math.SQRT2;                     // half the way from darkest to brightest
-    const sig = rows.map((a, i) => bands > whole ? a[y0]/all[i] : all[i]/mean), t = rows.map(a => (a[R] - rows[0][R])/1000), m = sig.reduce((a, b) => a + b)/n, tt = sig.reduce((s, x) => s + (x - m)**2, 0) || 1; let hz = 0, best = 0;
+    const sig = rows.map((a, i) => bands > whole ? a[y0]/all[i] : all[i]/mean), t = rows.map(a => (a[R] - rows[0][R])/1000), m = sig.reduce((a, b) => a + b)/n, tt = sig.reduce((s, x) => s + (x - m)**2, 0) || 1, top = Math.min(30, Math.max(1, .45*(n - 1)/(t[n - 1] || 1))); let hz = 0, best = 0;                 // no faster than this many pictures can tell
     // one slow change isn't a beat: a small turn of the head or a cloud does that too. It has to come round at least twice while we look
-    for (let f = Math.max(.2, 2/(t[n - 1] || 1)); f <= 30; f += .1) { let c = 0, s = 0; for (let i = 0; i < n; i++) { const w = 2*Math.PI*f*t[i]; c += (sig[i] - m)*Math.cos(w); s += (sig[i] - m)*Math.sin(w); } const p = c*c + s*s; if (p > best) { best = p; hz = f; } }
+    for (let f = Math.max(.2, 2/(t[n - 1] || 1)); f <= top; f += .1) { let c = 0, s = 0; for (let i = 0; i < n; i++) { const w = 2*Math.PI*f*t[i]; c += (sig[i] - m)*Math.cos(w); s += (sig[i] - m)*Math.sin(w); } const p = c*c + s*s; if (p > best) { best = p; hz = f; } }
     return { whole, bands, hz, tone: Math.min(1, 2*best/(n*tt)), light: mean, n };
   }
   const score = q => q ? Math.max(q.bands, q.whole*.8) : 1, lamp = (q, at) => q && !q.moved && score(q) > at && q.tone > .5;
@@ -118,25 +126,47 @@ export function makeCalibration(o) {
     if (pairs < 5) return null; const mid = Math.exp(l/n); return { mid, hot: hot/n, grain: jumps/px*Math.sqrt(Math.max(1, AIM/mid)), moved: far > .05 };
   }
   async function steady() { for (let i = 0; i < 3; i++) { const q = await sample(); if (!q || !q.moved) return q; if (i < 2) toast('Hold your head still for a moment', 1800); } return null; }
+  /** the longest light time that fits between two pictures, in ten-thousandths of a second: a whole flicker of a lamp or two, so no stripes */
+  const longest = () => { const m = USBCAM.main(); return m && m.want.w > 1300 ? 166 : 83; };
   async function checkLight() {
     G.light = null; if (G.app < 2 || LIGHT.G.slope < 2.5 || !UP.some(([k]) => G.ctl[k])) return ''; const first = await steady(); if (!first) return 'moved'; if (first.mid > AIM/2.5) return '';
-    let now = first; const tried = [], kept = []; G.light = { first, tried, kept };
-    for (const [key, name] of UP) {
-      const c = G.ctl[key]; if (!c || c.no || !(c.max > c.def)) continue; const had = key in mine() ? mine()[key] : null, from = had == null ? c.def : had; let good = null;
-      for (const f of [.33, .66, 1]) {
-        const v = Math.round(from + (c.max - from)*f); if (v <= from || now.mid > AIM*.6) break; set(key, v); await wait(1700); if (G.ctl[key] && G.ctl[key].no) break;
-        const q = await steady(); tried.push([key, v, q]); if (!q) break; if (q.mid > now.mid*1.2 && q.grain < Math.max(.4, now.grain*1.12) && q.hot < now.hot + .03) { now = q; good = v; } else if (q.mid < now.mid*.95 || q.grain > now.grain*1.25) break;
+    let now = first; const tried = [], kept = [], better = q => q.mid > now.mid*1.2 && q.grain < Math.max(.4, now.grain*(q.mid > now.mid*2 ? 1.3 : 1.12)) && q.hot < now.hot + .03, no = k => G.ctl[k] && G.ctl[k].no; G.light = { first, tried, kept }; G.testing = true;
+    const look = async (key, v) => { if (no(key)) { tried.push([key, v, 'refused']); return null; } const q = await steady(); tried.push([key, v, q]); return q; };
+    try {
+      // while the camera sets its own light. All the way up first: a setting that does nothing there does nothing halfway either
+      for (const [key, name] of UP) {
+        const c = G.ctl[key]; if (!c || c.no || !(c.max > c.def) || now.mid > AIM*.6) continue; const had = key in mine() ? mine()[key] : null, from = had == null ? c.def : had; let good = null;
+        for (const f of [1, .66, .33]) {
+          const v = Math.round(from + (c.max - from)*f); if (v <= from) break; set(key, v); await wait(1700); const q = await look(key, v); if (!q) break;
+          if (better(q)) { now = q; good = v; break; } if (q.mid < now.mid*1.1) break;
+        }
+        if (good == null) set(key, had); else { set(key, good); kept.push(name); } await wait(900);
       }
-      if (good == null) set(key, had); else { set(key, good); kept.push(name); } await wait(900);
-    }
-    if (kept.length) { await wait(900); const q = await steady(); if (q && q.mid < first.mid*1.15) { for (const [k] of UP) if (k in mine()) set(k, null); kept.length = 0; } else if (q) now = q; }                  // a last look at all of it together
-    G.light.now = now; return kept.length ? `The camera’s picture was very dark. I turned up its ${kept.join(' and ')}: ${(now.mid/first.mid).toFixed(1)} times brighter, without more grain.` : 'The camera’s picture is very dark, and none of its own settings made it brighter without more grain. More light in the room helps most.';
+      // still very dark: some cameras only listen to their gain when they don't set their own light. The light time stays as long as it can be, and from then on the gain follows the room (see follow)
+      const g = G.ctl.gain; if (now.mid < AIM*.4 && G.ctl.aemode && G.ctl.exposure && !no('aemode') && g && !('exposure' in mine())) {
+        const had = 'gain' in mine() ? mine().gain : null, T = longest(); let good = null; set('aemode', 1); set('exposure', T);
+        for (const f of [1, .5, .2]) { const v = Math.round(g.min + (g.max - g.min)*f); set('gain', v); await wait(1700); const q = await look(`light time 1/${Math.round(1e4/T)} with gain`, v); if (no('aemode') || no('exposure')) { tried.push(['light time', T, 'refused']); break; } if (!q) break; if (better(q)) { now = q; good = v; break; } if (q.mid < now.mid*1.1) break; }
+        if (good == null) { set('aemode', null); set('exposure', null); set('gain', had); } else { set('gain', good); kept.push('gain by hand'); hand(true); } await wait(900);
+      }
+      if (kept.length) { await wait(900); const q = await steady(); if (q && q.mid < first.mid*1.15) { for (const k of ['aemode', 'exposure', ...UP.map(u => u[0])]) if (k in mine()) set(k, null); hand(false); kept.length = 0; } else if (q) now = q; }                  // a last look at all of it together
+    } finally { G.testing = false; }
+    G.light.now = now; return kept.length ? `The camera’s picture was very dark. I turned up its ${kept.map(x => x === 'gain by hand' ? 'gain' : x).join(' and ')}: ${(now.mid/first.mid).toFixed(1)} times brighter, without more grain.` : 'The camera’s picture is very dark, and none of its own settings made it brighter without more grain. More light in the room helps most.';
+  }
+  /* A camera whose light is set from here doesn't make up for a brighter or darker room anymore. So its gain follows the room, in small steps,
+     and when even the lowest gain is too bright the camera gets its own automatic back. */
+  const hand = on => { S.camHand = { ...(S.camHand || {}) }; if (on) S.camHand[id()] = 1; else delete S.camHand[id()]; save(); }, byHand = () => !!(S.camHand && S.camHand[id()] && 'exposure' in mine());
+  let nudged = 0;
+  function follow(now) {
+    const c = G.ctl.gain, L = LIGHT.G; if (!byHand() || !c || G.testing || now - nudged < 1500 || !(now - L.midAt < 1000)) return; nudged = now; if (mine().exposure !== longest()) { set('exposure', longest()); return; }
+    const g = mine().gain ?? c.cur; if (L.mid > .25) { if (g <= c.min + 2) { hand(false); for (const k of ['aemode', 'exposure', 'gain']) set(k, null); } else set('gain', Math.max(c.min, Math.round(g*.75))); } else if (L.mid < .12 && g < c.max) set('gain', Math.min(c.max, Math.ceil(g*1.25)));
   }
 
   async function run() {
     S.calibOff = false;
     if (!USBCAM.main()) return toast('This is for a camera that comes in through USB Cam.'); if (G.running && G.running !== 'quiet') return;
     for (let i = 0; i < 100 && G.running; i++) await wait(100); if (G.running) return;                       // its own quiet check first gets to finish
+    for (let i = 0; i < 120 && KEEPUP.busy; i++) await wait(100);                                            // and so does a try at another picture size
+    if (G.running) return;
     G.running = 'Checking the picture…'; G.lines = []; toast('Checking the picture. Face a plain wall and hold still.', 3000);
     try {
       const a = await checkPath(); if (a) { G.lines.push(a); await wait(600); } G.running = 'Looking for missing pieces…';
@@ -152,14 +182,14 @@ export function makeCalibration(o) {
   // a setting of the camera's that leaves the view nearly black takes your hands away too, and with them the way back: undo it
   let dark = 0; const DIM = ['aemode', 'exposure', 'bright', 'gain', 'contrast', 'gamma', 'backlight'];
   function lift(now) {
-    const me = mine(), L = LIGHT.G; if (!DIM.some(k => k in me) || !(L.mid < .006) || !(now - L.midAt < 1500)) { dark = 0; return; } if (!dark) dark = now; if (now - dark < 4000) return;
-    dark = 0; for (const k of DIM) if (k in me) set(k, null); toast('The picture went dark, so the camera sets its own light again.', 5000);
+    const me = mine(), L = LIGHT.G; if (G.testing || !DIM.some(k => k in me) || !(L.mid < .006) || !(now - L.midAt < 1500)) { dark = 0; return; } if (!dark) dark = now; if (now - dark < 4000) return;
+    dark = 0; for (const k of DIM) if (k in me) set(k, null); hand(false); toast('The picture went dark, so the camera sets its own light again.', 5000);
   }
   /* ---- by itself: the first two checks soon after the camera starts, the third the first time your head is still ---- */
   let cam = null, size = 0, since = 0, did = 0, tries = 0, q0 = null, qt = 0;
   function tick(now) {
     const m = USBCAM.main(); if (m !== cam) { cam = m; since = now; did = 0; tries = 0; G.path = null; G.ctl = m ? G.ctl : {}; }
-    if (m) lift(now);
+    if (m) { lift(now); follow(now); }
     if (!m || G.running || busy() || KEEPUP.busy || now - since < 6000) return;
     if (did && m.want.w > size) did = 0;                                                                     // the camera moved up to bigger pictures since: look again
     if (did === 0) { did = 1; size = m.want.w; G.running = 'quiet'; (async () => { const a = await checkPath(), b = a ? '' : await checkWhole(); if (a || b) { G.lines = [a || b]; keep(); toast(a || b, 5000); } })().catch(e => console.warn('calibrate', e)).finally(() => { G.running = ''; since = performance.now() - 5000; size = Math.min(size, m.want.w); }); return; }
@@ -169,7 +199,7 @@ export function makeCalibration(o) {
     (async () => { const w = await watch(2400); if (!w || w.moved) return; did = 2; G.stripes = w; if (!lamp(w, .07)) return; G.running = 'Fixing stripes…'; toast('Your lamps make stripes in the picture. Hold still while I fix that.', 3000); const c = await checkLamps(w); if (c && c !== 'moved') { G.lines = [c]; keep(); toast(c, 6000); } })().catch(e => console.warn('calibrate', e)).finally(() => { G.running = ''; });
   }
   const f = x => x ? `off by ${x.err.toFixed(1)}, streaks ${pct(x.streak)}, ${x.shift < 0 ? 'darker' : 'lighter'} by ${Math.abs(x.shift).toFixed(1)} (${x.n})` : 'not seen';
-  const lt = x => x ? `${(x.mid*100).toFixed(1)}/${x.grain.toFixed(1)}${x.hot > .01 ? '/' + pct(x.hot) : ''}` : 'moved';
+  const lt = x => x === 'refused' ? 'refused' : x ? `${(x.mid*100).toFixed(1)}/${x.grain.toFixed(1)}${x.hot > .01 ? '/' + pct(x.hot) : ''}` : 'moved';
   function text() {
     const q = G.stripes, c = Object.values(G.ctl);
     return [`way in: ${USBCAM.main() ? USBCAM.main().on ? 'straight' : 'through video' : 'none'}; straight ${f(G.path && G.path.straight)}; video ${f(G.path && G.path.video)}`,
@@ -177,5 +207,5 @@ export function makeCalibration(o) {
       G.light ? `light: at first ${lt(G.light.first)}; ${G.light.tried.map(([k, v, x]) => `${k} ${v} ${lt(x)}`).join(', ')}; kept ${G.light.kept.join(' and ') || 'nothing'}` : '',
       `camera's settings: ${c.length ? `mains ${G.hz || '?'}, ` + c.map(x => `${x.k} ${x.cur}${x.max > x.min && x.k !== 'plf' && x.k !== 'aemode' && x.k !== 'wbauto' ? ` (${x.min} to ${x.max}, usual ${x.def})` : ''}${x.no ? ' refused' : x.set ? ' set' : ''}`).join(', ') : 'USB Cam 1.2 needed'}`, S.calib ? `last fix: ${S.calib.lines.join(' ')}` : ''].filter(Boolean).join('\n');
   }
-  return { run, checkLight, tick, ref, controls, wishes, set, reset, watch, judge, path, compare, text, mine, G, get busy() { return !!G.running; } };
+  return { run, checkLight, tick, ref, row, hand, controls, wishes, set, reset, watch, judge, path, compare, text, mine, G, get busy() { return !!G.running; } };
 }

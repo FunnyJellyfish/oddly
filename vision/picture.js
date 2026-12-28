@@ -10,7 +10,7 @@ export function pictureHTML(k, WCTL) {
 }
 
 export function makePicture(o) {
-  const { k, CALIB, S, KEEPUP, SHARP, FACTS, LIGHT, GL, ORI, USBCAM, video, head, fps, esc, bind, bindHTML, toast, version } = o;
+  const { k, CALIB, S, KEEPUP, SHARP, FACTS, LIGHT, GL, ORI, USBCAM, video, head, fps, esc, bind, toast, version } = o;
   const G = { open: false, iv: 0, busy: '', color: null, flick: null, asks: false };
   const F = KEEPUP.F, pct = x => (x*100).toFixed(x < .1 ? 1 : 0) + '%';
 
@@ -49,6 +49,7 @@ export function makePicture(o) {
   const TIMES = [10, 20, 42, 83, 100, 166];                 // ten-thousandths of a second; 83 is one flicker of a 60 Hz lamp, 100 of a 50 Hz one, and 166 two
   function turn(key, up) {
     const c = CALIB.G.ctl[key], me = CALIB.mine(), d = up ? 1 : -1; if (!c) return;
+    if (key === 'exposure' || key === 'gain') CALIB.hand(false);                                            // from here on it's yours: nothing changes it but you
     if (key === 'plf') CALIB.set('plf', (c.cur + d + 3)%3);
     else if (key === 'exposure') { let i = 'exposure' in me ? TIMES.reduce((b, t, j) => Math.abs(t - me.exposure) < Math.abs(TIMES[b] - me.exposure) ? j : b, 0) + d : up ? 3 : 2; if (i < 0 || i >= TIMES.length) { CALIB.set('exposure', null); CALIB.set('aemode', null); } else { CALIB.set('aemode', 1); CALIB.set('exposure', TIMES[i]); } }
     else if (key === 'wb') { const v = ('wb' in me ? me.wb : 4600) + d*400; if (v < c.min || v > c.max) { CALIB.set('wb', null); CALIB.set('wbauto', null); } else { CALIB.set('wbauto', 0); CALIB.set('wb', v); } }
@@ -60,13 +61,14 @@ export function makePicture(o) {
     return [`oVision ${version} picture check`, `browser: ${(navigator.userAgent.match(/Chrome\/[\d.]+/) || ['?'])[0]}, ${(navigator.userAgent.match(/Android \d+/) || ['not Android'])[0]}, graphics ${chip}`,
       `camera: ${v.videoWidth}x${v.videoHeight}, ${USBCAM.main() ? 'through USB Cam' : 'directly'}, asked ${KEEPUP.size().join('x')} (${KEEPUP.name()})${F.note ? ', ' + F.note : ''}`,
       `pictures: ${n(m.fps, 1)}/s, ${n(m.kb)} KB, unpack ${n(m.unpack, 1)} ms (${m.way || '?'}), age ${n(m.lag)} ms, longest gap ${n(m.gap)} ms, ${m.info || ''}`,
+      m.jump == null ? '' : `light from one picture to the next: jumps ${pct(m.jump)}, evened out to ${pct(m.left)}`,
       `since start (${T.secs} s): damaged ${T.torn} of ${T.checked} looked at${T.why ? ' (' + T.why + ')' : ''}, unreadable ${T.bad}, late ${T.late}, dropouts ${T.drops}, blank ${T.blanks}, missed ${FACTS.missed}, held ${FACTS.held}, graphics lost ${FACTS.chip}, slow ${FACTS.slow}`,
       `view: ${n(fps(), 1)}/s, ${GL.ok ? GL.gl.canvas.width + 'x' + GL.gl.canvas.height : 'basic'}, screen ${innerWidth}x${innerHeight} x${n(devicePixelRatio, 2)}, ${S.mode}, zoom ${n(S.zoom, 1)}, lens ${n(S.lens, 2)}, field of view ${Math.round(S.camFov)} (${ORI.fovDone ? S.fovAuto ? 'measured' : 'set by hand' : 'not measured yet'})`,
       `brightness: ${S.lightAuto ? 'auto' : 'off'} x${n(LIGHT.G.slope, 2)}, own ${n(S.light, 1)}, changed ${LIGHT.G.moves} times`,
       CALIB.text(), `grain: ${S.grain === false ? 'left alone' : GL.calm ? 'calmed' : 'on, not needed'}`,
       flickText(),
       `color test: ${G.color ? G.color.err == null ? G.color.why : `off by ${n(G.color.err, 1)} ${JSON.stringify(G.color.got)}` : 'not run'}`,
-      `last minute (pictures/draws/longest gap): ${F.log.map(x => x.join('/')).join(' ')}`].join('\n');
+      `last minute (pictures/draws/longest gap): ${F.log.map(x => x.join('/')).join(' ')}`].filter(Boolean).join('\n');
   }
 
   /* ---- colors: a small picture whose colors are known, sent the same way the camera's pictures go ---- */
@@ -147,11 +149,23 @@ export function makePicture(o) {
   }
   function startPage(b) { let t = null; try { t = localStorage.getItem(KEY); } catch {} if (!b) return; b.hidden = !t; b.onclick = async () => { try { await navigator.clipboard.writeText(localStorage.getItem(KEY)); b.textContent = 'Copied ✓'; } catch { b.textContent = 'Chrome didn’t allow copying'; } }; }
 
+  // Putting a whole new list in once a second made the window blink: the phone has to paint all of it again. Only what's different is touched now
+  const tree = h => { const t = document.createElement('template'); t.innerHTML = h; return t.content; };
+  function patch(live, was, now) {
+    if (live.nodeType !== now.nodeType || live.nodeName !== now.nodeName || live.childNodes.length !== now.childNodes.length || was.childNodes.length !== now.childNodes.length) { live.replaceWith(now.cloneNode(true)); return; }
+    if (live.nodeType === 3) { if (was.data !== now.data) live.data = now.data; return; }
+    for (const a of now.attributes || []) if (was.getAttribute(a.name) !== a.value) live.setAttribute(a.name, a.value); for (const a of [...(was.attributes || [])]) if (!now.hasAttribute(a.name)) live.removeAttribute(a.name);
+    const L = [...live.childNodes], W = [...was.childNodes], N = [...now.childNodes]; L.forEach((x, i) => patch(x, W[i], N[i]));
+  }
+  function show(was, now) {
+    const A = tree(was), B = tree(now), n = Math.min(A.childNodes.length, B.childNodes.length);
+    document.querySelectorAll('[data-b="picbody"]').forEach(x => { if (!was || x.childNodes.length !== A.childNodes.length || n !== B.childNodes.length || A.childNodes.length !== n) { x.innerHTML = now; return; } const L = [...x.childNodes], W = [...A.childNodes], N = [...B.childNodes]; L.forEach((y, i) => patch(y, W[i], N[i])); });
+  }
   let sig = '';
   function render(now) {
     if (!G.open) return; const h = verdicts().map(([ok, a, b]) => `<div class="vu sto ${ok ? 'me' : ''}"><i>${ok ? '✓' : '!'}</i><div class="vun"><b>${esc(a)}</b><small>${esc(b)}</small></div></div>`).join('');
     const ask = G.asks === true ? `<div class="sect lbl" style="margin:2px 2px 8px">THE PICTURE STANDS STILL. DOES IT STILL FLICKER?</div><div class="picb" style="margin:0 0 12px"><div class="pill hit" ${k('pic:yes', 'data-act="pic:yes"')}>Still flickers</div><div class="pill hit" ${k('pic:no', 'data-act="pic:no"')}>It stopped</div></div>` : '';
-    const q = ask + `<div class="vulist">${h}</div>` + knobs(); if (q !== sig) { sig = q; bindHTML('picbody', q); } if (now || !G.busy) bind('picwho', G.busy || CALIB.G.running && CALIB.G.running !== 'quiet' ? 'Testing…' : 'oVision ' + version);
+    const q = ask + `<div class="vulist">${h}</div>` + knobs(); if (q !== sig) { const was = sig; sig = q; show(was, q); } if (now || !G.busy) bind('picwho', G.busy || CALIB.G.running && CALIB.G.running !== 'quiet' ? 'Testing…' : 'oVision ' + version);
   }
   function opened() { G.open = true; sig = ''; render(true); clearInterval(G.iv); G.iv = setInterval(render, 1000); }
   function closed() { G.open = false; clearInterval(G.iv); }
