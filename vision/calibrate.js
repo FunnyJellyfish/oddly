@@ -113,21 +113,19 @@ export function makeCalibration(o) {
      Brightening here multiplies the grain too. The camera can lift the light before it squeezes the picture, but which of its settings does
      that is different for each camera. So each one is turned up in steps and measured, and kept only when the picture gets
      clearly brighter and the grain you'd see doesn't grow. */
-  const AIM = .2, UP = [['backlight', 'light target'], ['gain', 'gain'], ['gamma', 'gamma']];
+  const AIM = .2, UP = [['contrast', 'contrast'], ['backlight', 'light target'], ['gain', 'gain'], ['gamma', 'gamma']];
   /** mid: how bright the picture is (linear); grain: how much single pixels jump, once it's brightened to where the view needs it; hot: how much of it is pure white */
   async function sample() {
-    if (!GL.ok) return null; const q0 = head.q.slice(), end = performance.now() + 2600; let last = null, p = GL.pics, n = 0, l = 0, hot = 0, px = 0, jumps = 0, pairs = 0, far = 0;
+    if (!GL.ok) return null; const q0 = head.q.slice(), end = performance.now() + 2600; let last = null, p = GL.pics, n = 0, l = 0, hot = 0, px = 0, jumps = 0, pairs = 0, far = 0; const bars = new Uint32Array(256), at = f => { let c = 0; for (let v = 0; v < 256; v++) if ((c += bars[v]) >= f*n) return v; return 255; };
     while (pairs < 20 && performance.now() < end) {
       await new Promise(r => requestAnimationFrame(r)); if (GL.pics === p) continue; p = GL.pics; const s = GL.rawStrips(), now = [...s.cols, ...s.rows];
-      for (const a of now) for (let i = 0; i < a.length; i += 16) { const y = (.3*a[i] + .59*a[i + 1] + .11*a[i + 2])/255; l += Math.log(Math.max(2e-4, y*y)); if (y > .98) hot++; n++; }
+      for (const a of now) for (let i = 0; i < a.length; i += 16) { const y = (.3*a[i] + .59*a[i + 1] + .11*a[i + 2])/255; l += Math.log(Math.max(2e-4, y*y)); bars[Math.min(255, y*255 | 0)]++; if (y > .98) hot++; n++; }
       if (last && last[0].length === now[0].length) { pairs++; now.forEach((a, k) => { const b = last[k], d = []; for (let i = 0; i < a.length; i += 8) d.push(Math.abs(.3*(a[i] - b[i]) + .59*(a[i + 1] - b[i + 1]) + .11*(a[i + 2] - b[i + 2]))); d.sort((x, y) => x - y); const m = d.length*.8 | 0; for (let i = 0; i < m; i++) jumps += d[i]; px += m; }); }        // the fifth that changes most is left out: that's where something moves
       last = now; const q = head.q; far = Math.max(far, 2*Math.acos(Math.min(1, Math.abs(q[0]*q0[0] + q[1]*q0[1] + q[2]*q0[2] + q[3]*q0[3]))));
     }
-    if (pairs < 5) return null; const mid = Math.exp(l/n); return { mid, hot: hot/n, grain: jumps/px*Math.sqrt(Math.max(1, AIM/mid)), moved: far > .05 };
+    if (pairs < 5) return null; const mid = Math.exp(l/n); return { mid, hot: hot/n, low: at(.02), half: at(.5), top: at(.98), fps: KEEPUP.F.last ? KEEPUP.F.last.fps : 0, grain: jumps/px*Math.sqrt(Math.max(1, AIM/mid)), moved: far > .05 };
   }
   async function steady() { for (let i = 0; i < 3; i++) { const q = await sample(); if (!q || !q.moved) return q; if (i < 2) toast('Hold your head still for a moment', 1800); } return null; }
-  /** the longest light time that fits between two pictures, in ten-thousandths of a second: a whole flicker of a lamp or two, so no stripes */
-  const longest = () => { const m = USBCAM.main(); return m && m.want.w > 1300 ? 166 : 83; };
   async function checkLight() {
     G.light = null; if (G.app < 2 || LIGHT.G.slope < 2.5 || !UP.some(([k]) => G.ctl[k])) return ''; const first = await steady(); if (!first) return 'moved'; if (first.mid > AIM/2.5) return '';
     let now = first; const tried = [], kept = [], better = q => q.mid > now.mid*1.2 && q.grain < Math.max(.4, now.grain*(q.mid > now.mid*2 ? 1.3 : 1.12)) && q.hot < now.hot + .03, no = k => G.ctl[k] && G.ctl[k].no; G.light = { first, tried, kept }; G.testing = true;
@@ -144,8 +142,12 @@ export function makeCalibration(o) {
       }
       // still very dark: some cameras only listen to their gain when they don't set their own light. The light time stays as long as it can be, and from then on the gain follows the room (see follow)
       const g = G.ctl.gain; if (now.mid < AIM*.4 && G.ctl.aemode && G.ctl.exposure && !no('aemode') && g && !('exposure' in mine())) {
-        const had = 'gain' in mine() ? mine().gain : null, T = longest(); let good = null; set('aemode', 1); set('exposure', T);
-        for (const f of [1, .5, .2]) { const v = Math.round(g.min + (g.max - g.min)*f); set('gain', v); await wait(1700); const q = await look(`light time 1/${Math.round(1e4/T)} with gain`, v); if (no('aemode') || no('exposure')) { tried.push(['light time', T, 'refused']); break; } if (!q) break; if (better(q)) { now = q; good = v; break; } if (q.mid < now.mid*1.1) break; }
+        const had = 'gain' in mine() ? mine().gain : null, e = G.ctl.exposure; let good = null; set('aemode', 1);
+        // cameras don't agree on what a step of light time is: the usual one can be far shorter than the time between two pictures. So from the most down, and what makes the pictures come slower doesn't count
+        for (const [T, v] of [[e.max, g.max], [e.max, g.def], [1000, g.max], [333, g.max], [166, g.max]]) {
+          if (T > e.max) continue; set('exposure', T); set('gain', v); await wait(1900); if (no('aemode') || no('exposure')) { tried.push(['light time', T, 'refused']); break; }
+          const q = await look(`light time ${T} gain`, v); if (!q) break; if (better(q) && q.fps > first.fps*.8) { now = q; good = v; break; }
+        }
         if (good == null) { set('aemode', null); set('exposure', null); set('gain', had); } else { set('gain', good); kept.push('gain by hand'); hand(true); } await wait(900);
       }
       if (kept.length) { await wait(900); const q = await steady(); if (q && q.mid < first.mid*1.15) { for (const k of ['aemode', 'exposure', ...UP.map(u => u[0])]) if (k in mine()) set(k, null); hand(false); kept.length = 0; } else if (q) now = q; }                  // a last look at all of it together
@@ -157,7 +159,7 @@ export function makeCalibration(o) {
   const hand = on => { S.camHand = { ...(S.camHand || {}) }; if (on) S.camHand[id()] = 1; else delete S.camHand[id()]; save(); }, byHand = () => !!(S.camHand && S.camHand[id()] && 'exposure' in mine());
   let nudged = 0;
   function follow(now) {
-    const c = G.ctl.gain, L = LIGHT.G; if (!byHand() || !c || G.testing || now - nudged < 1500 || !(now - L.midAt < 1000)) return; nudged = now; if (mine().exposure !== longest()) { set('exposure', longest()); return; }
+    const c = G.ctl.gain, L = LIGHT.G; if (!byHand() || !c || G.testing || now - nudged < 1500 || !(now - L.midAt < 1000)) return; nudged = now;
     const g = mine().gain ?? c.cur; if (L.mid > .25) { if (g <= c.min + 2) { hand(false); for (const k of ['aemode', 'exposure', 'gain']) set(k, null); } else set('gain', Math.max(c.min, Math.round(g*.75))); } else if (L.mid < .12 && g < c.max) set('gain', Math.min(c.max, Math.ceil(g*1.25)));
   }
 
@@ -199,7 +201,7 @@ export function makeCalibration(o) {
     (async () => { const w = await watch(2400); if (!w || w.moved) return; did = 2; G.stripes = w; if (!lamp(w, .07)) return; G.running = 'Fixing stripes…'; toast('Your lamps make stripes in the picture. Hold still while I fix that.', 3000); const c = await checkLamps(w); if (c && c !== 'moved') { G.lines = [c]; keep(); toast(c, 6000); } })().catch(e => console.warn('calibrate', e)).finally(() => { G.running = ''; });
   }
   const f = x => x ? `off by ${x.err.toFixed(1)}, streaks ${pct(x.streak)}, ${x.shift < 0 ? 'darker' : 'lighter'} by ${Math.abs(x.shift).toFixed(1)} (${x.n})` : 'not seen';
-  const lt = x => x === 'refused' ? 'refused' : x ? `${(x.mid*100).toFixed(1)}/${x.grain.toFixed(1)}${x.hot > .01 ? '/' + pct(x.hot) : ''}` : 'moved';
+  const lt = x => x === 'refused' ? 'refused' : x ? `${(x.mid*100).toFixed(1)}/${x.grain.toFixed(1)}${x.hot > .01 ? '/' + pct(x.hot) : ''} (${x.low} ${x.half} ${x.top})` : 'moved';
   function text() {
     const q = G.stripes, c = Object.values(G.ctl);
     return [`way in: ${USBCAM.main() ? USBCAM.main().on ? 'straight' : 'through video' : 'none'}; straight ${f(G.path && G.path.straight)}; video ${f(G.path && G.path.video)}`,

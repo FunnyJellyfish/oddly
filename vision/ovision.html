@@ -689,6 +689,7 @@ body.mcplay .ghud{display:block}
 @keyframes fade{to{opacity:1}}
 
 /* ---------- the desk ---------- */
+.deskw .hit{transition:none}                                /* a slow fade paints the whole desk again eight times over */
 .deskw{width:980px;height:480px;position:relative;font-family:var(--body);text-shadow:none;border-radius:16px!important;overflow:hidden;color:#fff;box-shadow:0 26px 60px rgba(0,0,0,.55),0 10px 0 #2c1b10!important;
   background:linear-gradient(180deg,rgba(255,226,180,.16),rgba(0,0,0,.18)),repeating-linear-gradient(91deg,rgba(0,0,0,.05) 0 3px,rgba(255,255,255,.02) 3px 9px,rgba(0,0,0,.035) 9px 14px),linear-gradient(100deg,#7a5233,#6a4529 34%,#80573a 58%,#61401f)!important}
 .dmat{position:absolute;left:206px;top:92px;right:14px;bottom:62px;border-radius:14px;background:linear-gradient(160deg,#34306a,#242447);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.12),0 3px 9px rgba(0,0,0,.35)}
@@ -1279,7 +1280,7 @@ a.suagain{display:inline-flex;align-items:center;padding:0 6px;text-decoration:n
 </script>
 
 <!-- the version makes sure that a new page never runs with parts saved from an older one. Bump it with sw.js -->
-<script type="importmap">{ "imports": { "./mac.js": "./mac.js?v=4.0.5", "./air.js": "./air.js?v=4.0.5", "./create-kit.js": "./create-kit.js?v=4.0.5", "./create.js": "./create.js?v=4.0.5", "./brains.js": "./brains.js?v=4.0.5", "./senses.js": "./senses.js?v=4.0.5", "./storage.js": "./storage.js?v=4.0.5", "./picture.js": "./picture.js?v=4.0.5", "./calibrate.js": "./calibrate.js?v=4.0.5" } }</script>
+<script type="importmap">{ "imports": { "./mac.js": "./mac.js?v=4.0.6", "./air.js": "./air.js?v=4.0.6", "./create-kit.js": "./create-kit.js?v=4.0.6", "./create.js": "./create.js?v=4.0.6", "./brains.js": "./brains.js?v=4.0.6", "./senses.js": "./senses.js?v=4.0.6", "./storage.js": "./storage.js?v=4.0.6", "./picture.js": "./picture.js?v=4.0.6", "./calibrate.js": "./calibrate.js?v=4.0.6" } }</script>
 <script type="module">
 import { makeMac } from './mac.js';
 import { makeAir } from './air.js';
@@ -1323,7 +1324,7 @@ if (S.fovV < 2) { if (S.camFov === 118) { S.camFov = 100; S.fovAuto = true; S.fo
 
 // that measurement came out too wide while you were turning, which made the desk and every window drift along with you: measure once more,
 // also for anyone who picked a lens from the list in Hardware Setup (that switched the matching off)
-if (S.picV !== 3 && S.picV !== 4) { S.camSet = {}; S.calib = null; } if (S.picV !== 4) { S.camSlow = null; S.picV = 4; save(); }      // 4.0.5 unpacks pictures much quicker: full HD gets another go            // 4.0 could keep a camera setting that left the view black (and right after an update its old calibration could run once more): everyone starts from automatic again
+if (S.picV !== 3 && S.picV !== 4) { S.camSet = {}; S.calib = null; } if (S.picV !== 4) { S.camSlow = null; S.picV = 4; save(); }      // 4.0.6 unpacks pictures much quicker: full HD gets another go            // 4.0 could keep a camera setting that left the view black (and right after an update its old calibration could run once more): everyone starts from automatic again
 if (!S.fovM) { if ([100, 118, 78, 62].includes(S.camFov)) S.fovAuto = true; S.fovFor = ''; S.fovM = 1; save(); }
 
 /* ================= math (three.js conventions) ================= */
@@ -1722,16 +1723,17 @@ const GL = (() => {
   // change doesn't, so what decides is the average of the pixels around this one, now and before. Where those differ (a hand, a turn
   // of the head) the new picture shows at once, and what's kept may never leave the range of colors around the new pixel
   const STILL_FS = `#version 300 es
-  precision highp float; in vec2 vUv; uniform sampler2D uTex, uOld; uniform vec2 uPx; uniform float uFlip, uKeep, uGrain; out vec4 o;
+  precision highp float; in vec2 vUv; uniform sampler2D uTex, uOld; uniform vec2 uPx; uniform float uFlip, uKeep, uGrain, uSoft; out vec4 o;
   const vec3 Y = vec3(0.3, 0.59, 0.11);
   void main(){ vec2 t = vUv, f = vec2(1.0); if (uFlip > 0.5) { t.y = 1.0 - t.y; f.y = -1.0; } vec3 c = texture(uTex, t).rgb, old = texture(uOld, vUv).rgb;
     vec2 p = uPx*vec2(1.5, 0.5), q = uPx*vec2(-0.5, 1.5);       // each of these reads four pixels at once
     vec3 a = texture(uTex, t + p*f).rgb, b = texture(uTex, t - p*f).rgb, d = texture(uTex, t + q*f).rgb, e = texture(uTex, t - q*f).rgb;
     vec3 m = (c + 2.0*(a + b + d + e))/9.0, w = (old + 2.0*(texture(uOld, vUv + p).rgb + texture(uOld, vUv - p).rgb + texture(uOld, vUv + q).rgb + texture(uOld, vUv - q).rgb))/9.0;
     vec3 lo = min(c, min(min(a, b), min(d, e))) - uGrain*1.5, hi = max(c, max(max(a, b), max(d, e))) + uGrain*1.5; old = clamp(old, lo, hi);
-    vec3 g = m - w; float dy = abs(dot(g, Y)), dc = length(g - dot(g, Y)), yc = dot(c, Y), yo = dot(old, Y);
+    vec3 g = m - w; float dy = abs(dot(g, Y)), dc = length(g - dot(g, Y)), yc = dot(c, Y), yo = dot(old, Y), ym = dot(m, Y);
+    yc = mix(yc, ym, uSoft*(1.0 - smoothstep(uGrain*0.4, uGrain*1.4, abs(yc - ym))));      // a nearly black picture: what differs this little from the pixels around it is grain, and an edge differs more
     float ky = uKeep*(1.0 - smoothstep(uGrain, uGrain*3.0, dy)), kc = min(0.9, uKeep*1.15)*(1.0 - smoothstep(uGrain*1.6, uGrain*4.5, dc + dy*0.5));       // color grain is the ugliest and matters least for sharpness: it's calmed the most
-    o = vec4(mix(yc, yo, ky) + mix(c - yc, old - yo, kc), 1.0); }`;
+    o = vec4(mix(yc, yo, ky) + mix(c - dot(c, Y), old - yo, kc), 1.0); }`;
   const GLASS_VS = `#version 300 es
   in vec2 aLocal; uniform mat4 uMVP; out vec2 vLocal;
   void main(){ vLocal = aLocal; gl_Position = uMVP * vec4(aLocal.x, -aLocal.y, 0.0, 1.0); }`;
@@ -1841,7 +1843,7 @@ const GL = (() => {
     const from = old[cur], to = old[cur ^= 1]; gl.bindFramebuffer(gl.FRAMEBUFFER, to.fbo); gl.viewport(0, 0, w, h); gl.disable(gl.SCISSOR_TEST); gl.disable(gl.BLEND); gl.useProgram(CALM.p);
     gl.bindBuffer(gl.ARRAY_BUFFER, quad); const l = gl.getAttribLocation(CALM.p, 'aPos'); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0);
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, calmN ? from.tex : vidTex); gl.uniform1i(CALM.u.uOld, 1); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, vidTex); gl.uniform1i(CALM.u.uTex, 0);
-    gl.uniform2f(CALM.u.uPx, 1/w, 1/h); gl.uniform1f(CALM.u.uFlip, vidFlip ? 1 : 0); gl.uniform1f(CALM.u.uKeep, calmN ? Math.min(.82, .7 + .05*Math.log2(Math.max(1, g)))*(1 - .5*turned(w)) : 0); gl.uniform1f(CALM.u.uGrain, Math.min(.018, .012 + .003*Math.log2(Math.max(1, g)))); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    gl.uniform2f(CALM.u.uPx, 1/w, 1/h); gl.uniform1f(CALM.u.uFlip, vidFlip ? 1 : 0); gl.uniform1f(CALM.u.uSoft, clamp((g - 4)/5, 0, 1)*(w > 1300 ? .8 : .55)); gl.uniform1f(CALM.u.uKeep, calmN ? Math.min(.82, .7 + .05*Math.log2(Math.max(1, g)))*(1 - .5*turned(w)) : 0); gl.uniform1f(CALM.u.uGrain, Math.min(.018, .012 + .003*Math.log2(Math.max(1, g)))); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, null); gl.activeTexture(gl.TEXTURE0); calmN++; return to.tex;
   }
   /** what's really on the graphics chip: the same few columns and rows that the worker cut from the camera's own picture. For checking only: it makes the chip wait */
@@ -12766,7 +12768,7 @@ const WIN = {
     ${toggle('stats', 'Show stats')}${actRow('rerunsetup', 'Run setup again', 'Start')}${actRow('recenter2', 'Recenter', 'Now')}${actRow('reset', 'Reset display settings', 'Reset')}
     <div style="height:20px"></div></div></div></div>${WCTL('settings')}` },
   about: { html: () => `<div class="win about"><div class="top"><svg viewBox="0 0 1024 1024">${LOGO_STATIC}</svg>
-    <div><h2>oVision UnPro 4.0.5</h2><div class="sub">Spatial interface for phone headsets, by Oddly, Inc.</div></div></div>
+    <div><h2>oVision UnPro 4.0.6</h2><div class="sub">Spatial interface for phone headsets, by Oddly, Inc.</div></div></div>
     <div class="spec"><div><span>Camera</span><span data-b="ab:cam">–</span></div><div><span>Video</span><span data-b="ab:res">–</span></div><div><span>Lap camera</span><span data-b="ab:lap">–</span></div><div><span>Room tracking</span><span data-b="ab:trk">–</span></div>
     <div><span>Hand tracking</span><span data-b="ab:hands">–</span></div><div><span>Glass renderer</span><span data-b="ab:gl">–</span></div>
     <div><span>Library</span><span data-b="ab:lib">–</span></div><div><span>Storage used</span><span data-b="ab:store">–</span></div>
@@ -13835,7 +13837,14 @@ function barNear(pt, by) {
     const r = g.getBoundingClientRect(), x = pt[0] + E0.x, y = pt[1] + E0.y, d = Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom)); if (d < bd) { bd = d; best = g; } }
   return best;
 }
-function setHover(key) { if (hovKey === key) return; if (hovKey) cls(hovKey, 'hov', false); hovKey = key; if (key) cls(key, 'hov', true); }
+/* What you're aiming at is known at once, but it only lights up when your aim rests there for a moment. Lighting up everything a glance passes
+   over makes a full window like the desk flash, and each time the phone has to paint that whole window again, twice. */
+let lit = null, soon = null, soonT = 0;
+function setHover(key, still = 0) {
+  hovKey = key; key = key || null; if (key === lit) { soon = lit; return; }
+  const t = performance.now(); if (key !== soon) { soon = key; soonT = t; } if (t - soonT < (key ? still : still*2)) return;
+  if (lit) cls(lit, 'hov', false); lit = key; if (key) cls(key, 'hov', true);
+}
 function pinchStart(src) {
   if (act0.src) return;
   if (src.id !== 'mouse') DESK.G.mouse.on = false;
@@ -14399,7 +14408,7 @@ const USBCAM = (() => {
     const d = G.cams.find(c => c.deviceId === id); if (!d) return Promise.reject(new DOMException('The USB camera isn’t there', 'NotFoundError'));
     return new Promise((yes, no) => {
       const want = { w: pickNum(v.width, 1280), h: pickNum(v.height, 720), fps: pickNum(v.frameRate, 30) }, size = { w: want.w, h: want.h };
-      const w = new Worker('usbcam-worker.js?v=4.0.5'); let track, out = null, ink = null, ok = false, over = false;
+      const w = new Worker('usbcam-worker.js?v=4.0.6'); let track, out = null, ink = null, ok = false, over = false;
       if (window.MediaStreamTrackGenerator) { track = new MediaStreamTrackGenerator({ kind: 'video' }); out = track.writable; }
       else { const c = document.createElement('canvas'); c.width = want.w; c.height = want.h; ink = c.getContext('bitmaprenderer'); track = c.captureStream().getVideoTracks()[0]; }
       const stop = track.stop.bind(track), shut = () => { if (over) return; over = true; G.open.delete(track); w.postMessage({ type: 'close' }); setTimeout(() => w.terminate(), 1500); stop(); };
@@ -15965,7 +15974,7 @@ function loop() {
   if (!act0.src) { aim = computeAim(); noteBar(); }
   CALIB.tick(nowT); twoHands(); DESK.tick(dt); PILOT.tick(dt); HB.tick(dt);
   render();
-  setHover(act0.src ? hovKey : aim.el && aim.el.dataset.k);
+  setHover(act0.src ? hovKey : aim.el && aim.el.dataset.k, act0.src ? 0 : aim.by === 'head' ? 130 : 60);
   const qi = qConj(head.q), pinching = [...handSrcs, touchSrc, btnSrc, lapSrc, mouseSrc].some(s => s.pinching);
   for (const e of eyes) if (e.on) {
     e.ret.classList.toggle('pinch', pinching && act0.by !== 'point'); e.ret.classList.toggle('hov', !!hovKey && !pinching && aim.by === 'head');
@@ -16459,7 +16468,7 @@ const USERS = (() => {
 })();
 USERS.boot();
 const CALIB = makeCalibration({ S, save, KEEPUP, LIGHT, GL, USBCAM, FACTS, video: () => E0.video, head, busy: () => UP.on || PICT.G.busy === 'flick' || document.visibilityState !== 'visible' || !started || !booted || S.env !== 'reality', toast: (m, t) => toast(m, t), sync: () => syncSettings() });
-const PICT = makePicture({ k, CALIB, S, KEEPUP, SHARP, FACTS, LIGHT, GL, ORI, USBCAM, video: () => E0.video, head, fps: () => fps, esc, bind: (b, t) => bind(b, t), bindHTML: (b, h) => bindHTML(b, h), toast: (m, t) => toast(m, t), version: '4.0.5' });
+const PICT = makePicture({ k, CALIB, S, KEEPUP, SHARP, FACTS, LIGHT, GL, ORI, USBCAM, video: () => E0.video, head, fps: () => fps, esc, bind: (b, t) => bind(b, t), bindHTML: (b, h) => bindHTML(b, h), toast: (m, t) => toast(m, t), version: '4.0.6' });
 PICT.startPage($('#picCopy'));
 // the way back that needs no hands: everything about the camera's picture, for this user, as it was on the first day
 $('#picReset').onclick = () => { CALIB.reset(); S.camSet = {}; Object.assign(S, { light: 0, lightAuto: true, grain: true, camSize: 'auto', camSlow: null }); save(); syncSettings(); $('#picReset').textContent = 'Picture reset ✓ Start whenever you like'; };
