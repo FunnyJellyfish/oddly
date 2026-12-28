@@ -15,8 +15,10 @@ onmessage = e => {
   else if (m.type === 'resume') { paused = false; T.fresh = true; while (held > 0) { held--; ask(); } if (!ws) { retry = 0; clearTimeout(timer); connect(); } }
   else if (m.type === 'size') { o.url = m.url; o.w = m.w; T.small = 0; redo(); }                      // another picture size: the last picture stays up while the camera changes over
   else if (m.type === 'took') { sentView = false; if (waiting) { const w = waiting; waiting = null; show(w); } }      // the page has the last one: the newest since then goes out
-  else if (m.type === 'view') { view = !!(m.on && writer); if (!view && waiting) { waiting.b.close(); waiting = null; } }
+  else if (m.type === 'view') { view = !!(m.on && writer); if (!view && waiting) { drop(waiting); waiting = null; } }
+  else if (m.type === 'buf') { if (pool.length < 4) pool.push(m.buf); }
   else if (m.type === 'proof') proof = m.n;
+  else if (m.type === 'rows') rows = m.on;
   else if (m.type === 'careful') careful = m.n;
   else if (m.type === 'set') { o.set = m.set; tell(m.now); }
   else if (m.type === 'close') { closed = true; clearTimeout(timer); clearInterval(dark); if (ws) ws.close(); if (writer) writer.close().catch(() => {}); setTimeout(() => close(), 50); }
@@ -43,11 +45,11 @@ function connect() {
 }
 
 /* ---- what the last second was like, for the page to act on and for Picture check ---- */
-const T = { n: 0, bad: 0, torn: 0, checked: 0, took: 0, wait: 0, bytes: 0, gap: 0, late: 0, drops: 0, blanks: 0, at: 0, w: 0, h: 0, fresh: true, small: 0, info: '', why: '', since: performance.now() };
+const T = { n: 0, bad: 0, torn: 0, checked: 0, took: 0, wait: 0, bytes: 0, gap: 0, late: 0, drops: 0, blanks: 0, at: 0, w: 0, h: 0, fresh: true, jump: 0, left: 0, steps: 0, small: 0, info: '', why: '', since: performance.now() };
 function report() {
   const now = performance.now(), s = (now - T.since)/1000; if (paused || s < .5) { T.since = now; return; }
-  const k = Math.max(1, T.n); postMessage({ type: 'facts', w: T.w, h: T.h, fps: T.n/s, unpack: T.took/k, lag, kb: T.bytes/k/1024, gap: T.gap, late: T.late, torn: T.torn, checked: T.checked, bad: T.bad, drops: T.drops, blanks: T.blanks, info: T.info, why: T.why, way: view ? 'straight' : codec ? 'ImageDecoder' : 'bitmap', live, fresh: T.fresh });
-  Object.assign(T, { n: 0, bad: 0, torn: 0, checked: 0, took: 0, bytes: 0, gap: 0, late: 0, drops: 0, blanks: 0, since: now, fresh: false });
+  const k = Math.max(1, T.n); postMessage({ type: 'facts', w: T.w, h: T.h, fps: T.n/s, jump: T.steps ? T.jump/T.steps : null, left: T.steps ? T.left/T.steps : null, unpack: T.took/k, lag, kb: T.bytes/k/1024, gap: T.gap, late: T.late, torn: T.torn, checked: T.checked, bad: T.bad, drops: T.drops, blanks: T.blanks, info: T.info, why: T.why, way: view ? planar && planarBad < 3 ? 'straight, as it is' : 'straight' : codec ? 'ImageDecoder' : 'bitmap', live, fresh: T.fresh });
+  Object.assign(T, { jump: 0, left: 0, steps: 0, n: 0, bad: 0, torn: 0, checked: 0, took: 0, bytes: 0, gap: 0, late: 0, drops: 0, blanks: 0, since: now, fresh: false });
 }
 
 /* ---- a picture with a piece missing would show as a flash of garbled blocks, so it's left out and the one before stays up.
@@ -68,11 +70,40 @@ function torn(d, got) {
 async function viaDecoder(jpeg, timestamp) {
   const d = new ImageDecoder({ data: jpeg, type: 'image/jpeg' }); try { const { image } = await d.decode(); const f = new VideoFrame(image, { timestamp, duration: 0 }); image.close(); return f; } finally { d.close(); }
 }
+/* The quickest way in: the picture's light and color as they're stored in the JPEG, not yet turned into red, green and blue. That last step
+   took this worker as long as all the rest, and full HD didn't fit in the time between two pictures. The graphics chip does it in no time, and
+   by the JPEG's own rule, so no phone gets to change the colors on the way. */
+const PLANES = { I420: [2, 2], I422: [2, 1], I444: [1, 1] }, pool = []; let planar = typeof ImageDecoder !== 'undefined', planarBad = 0;
+async function planes(jpeg, timestamp) {
+  const d = new ImageDecoder({ data: jpeg, type: 'image/jpeg' }); let image = null;
+  try {
+    image = (await d.decode()).image; const sub = PLANES[image.format]; if (!sub) { planar = false; return null; }
+    const w = image.visibleRect.width, h = image.visibleRect.height, cw = Math.ceil(w/sub[0]), ch = Math.ceil(h/sub[1]), size = w*h + 2*cw*ch; let buf = pool.pop(); if (!buf || buf.byteLength !== size) buf = new ArrayBuffer(size);
+    await image.copyTo(new Uint8Array(buf), { layout: [{ offset: 0, stride: w }, { offset: w*h, stride: cw }, { offset: w*h + cw*ch, stride: cw }] });
+    const f = new VideoFrame(image, { timestamp, duration: 0 }); planarBad = 0; return { f, y: { buf, w, h, cw, ch, light: light(buf, w*h), even: 1 } };
+  } finally { if (image) image.close(); d.close(); }
+}
+/* Two pictures in a row can differ in brightness although nothing in the room changed: a lamp that pulses, or a camera that keeps nudging its
+   own light. That shows as flicker, more so when a dark picture gets brightened. So each picture is brought to where the last few were heading:
+   a straight line through them, so a real change (a lamp switched on, a window coming into view) goes on as it was. Never by more than a sixth. */
+function light(buf, n) { const d = new Uint8Array(buf, 0, n); let s = 0, k = 0; for (let i = 7; i < n; i += 61, k++) s += d[i]*d[i]; return s/k/65025 + 1e-5; }
+// while the page is looking for lamps: how bright each band of the picture is, from the first row to the last, for every picture there is
+const BANDS = 36; let rows = false;
+function bands(buf, w, h) { const d = new Uint8Array(buf, 0, w*h), o = new Float64Array(BANDS); for (let b = 0; b < BANDS; b++) { const a = Math.floor(b*h/BANDS)*w, z = Math.floor((b + 1)*h/BANDS)*w; let s = 0, k = 0; for (let i = a + b; i < z; i += 61, k++) s += d[i]*d[i]; o[b] = s/k/65025 + 1e-4; } return o; }
+const seen = [];
+function evenOut(y, t) {
+  if (seen.length && (t - seen[seen.length - 1][0] > 250 || seen[0][2] !== y.w)) seen.length = 0; const was = seen.length ? seen[seen.length - 1] : null; seen.push([t, Math.log(y.light), y.w, 0]); while (seen.length > 16) seen.shift();
+  const n = seen.length; let g = 0; if (n >= 6) { let a = 0, b = 0, c = 0, d = 0; for (const [x, l] of seen) { const u = x - t; a += u; b += l; c += u*u; d += u*l; } const q = n*c - a*a; if (q > 0) g = Math.max(-.16, Math.min(.16, (b*c - a*d)/q - seen[n - 1][1])); }
+  let path = 0, lo = 1e9, hi = -1e9; seen.forEach(([, l], i) => { if (i) path += Math.abs(l - seen[i - 1][1]); lo = Math.min(lo, l); hi = Math.max(hi, l); }); const way = path ? (hi - lo)/path : 1; g *= Math.max(0, Math.min(1, (.55 - way)/.2));      // up and down again: flicker. All in one direction: a real change, left alone
+  seen[n - 1][3] = g; if (was) { T.jump += Math.abs(seen[n - 1][1] - was[1]); T.left += Math.abs(seen[n - 1][1] + g - was[1] - was[3]); T.steps++; } return Math.exp(g);
+}
 const OPTS = { colorSpaceConversion: 'none', premultiplyAlpha: 'none' };
 /** { f: for the video track, b: for the view, ref: what the picture really looks like, when the page is checking } */
 async function unpack(jpeg, timestamp) {
   if (!view && !proof) return { f: await track(jpeg, timestamp) };
-  const ref = proof > 0 && proof-- > 0, b = await createImageBitmap(new Blob([jpeg], { type: 'image/jpeg' }), OPTS), r = ref ? strips(b) : null;
+  const ref = proof > 0 && proof-- > 0;
+  if (view && planar && planarBad < 3) try { const p = await planes(jpeg, timestamp); if (p) { if (ref) { const x = await createImageBitmap(new Blob([jpeg], { type: 'image/jpeg' }), OPTS); p.ref = strips(x); x.close(); } return p; } } catch (e) { planarBad++; console.warn('planes', e); }
+  const b = await createImageBitmap(new Blob([jpeg], { type: 'image/jpeg' }), OPTS), r = ref ? strips(b) : null;
   let f; if (ref) { try { f = await viaDecoder(jpeg, timestamp); } catch (e) { console.warn('ImageDecoder', e); } }            // while checking, the track takes the old way, to see what this phone makes of it
   if (!f) f = new VideoFrame(b, { timestamp, alpha: 'discard' });
   if (!view) { b.close(); return { f, ref: r }; } return { f, b, ref: r };
@@ -97,17 +128,20 @@ function start(buf) {
   const p = { got, age, size: d.length, stamp, f: unpack(d, stamp).then(f => { p.done = performance.now(); return f; }) }; p.f.catch(() => {}); return p;
 }
 async function finish(p) {
-  if (p.why) return; const { f, b, ref } = await p.f; if (closed) { f.close(); if (b) b.close(); return; }
+  if (p.why) return; const { f, b, y, ref } = await p.f; if (closed) { f.close(); if (b) b.close(); return; }
   const now = performance.now(), w = f.displayWidth || f.width, h = f.displayHeight || f.height;
   if (!live) { live = true; retry = 0; clearInterval(dark); dark = 0; postMessage({ type: 'live', back: told, w, h }); T.at = 0; }
   const took = now - p.got + p.age; lag = lag ? lag*.95 + took*.05 : took; if (++n%15 === 1) postMessage({ type: 'lag', lag });
   T.n++; T.took += p.done - p.got; T.bytes += p.size; if (T.at) { const g = now - T.at; T.gap = Math.max(T.gap, g); if (g > 50) T.late++; } T.at = now;
   if (ref) postMessage({ type: 'ref', ts: p.stamp, ref });
-  if (b) show({ b, ts: p.stamp, ref: !!ref }); await put(f);
+  if (y && rows) postMessage({ type: 'row', at: p.stamp/1000, w: y.w, a: bands(y.buf, y.w, y.h) });
+  if (y) { const e = evenOut(y, p.got); if (!ref && o.even !== false) y.even = e; }
+  if (b || y) show({ b, y, ts: p.stamp, ref: !!ref }); await put(f);
   // something else on the phone (setup's little preview) asked for a smaller size, and the camera only has one at a time: ask again
   if (o.w && w < o.w*.7 && T.small < 3 && n%90 === 0) { T.small++; redo(); } else if (o.w && w >= o.w*.7) T.small = 0;
 }
-function show(v) { if (sentView) { if (waiting) waiting.b.close(); waiting = v; return; } sentView = true; postMessage({ type: 'view', ...v }, [v.b]); }        // one at a time, always the newest: a busy page never gets a pile of old ones
+function drop(v) { if (v.b) v.b.close(); else if (pool.length < 4) pool.push(v.y.buf); }
+function show(v) { if (sentView) { if (waiting) drop(waiting); waiting = v; return; } sentView = true; postMessage({ type: 'view', ...v }, [v.b || v.y.buf]); }        // one at a time, always the newest: a busy page never gets a pile of old ones
 async function put(f) { if (writer) { await writer.ready; writer.write(f).catch(() => f.close()); } else postMessage({ type: 'bitmap', b: f }, [f]); }
 
 // a frozen picture looks like the real room, and that's not safe to walk around in: go dark and say so
