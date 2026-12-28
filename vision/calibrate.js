@@ -116,7 +116,7 @@ export function makeCalibration(o) {
   const AIM = .2, UP = [['contrast', 'contrast'], ['backlight', 'light target'], ['gain', 'gain'], ['gamma', 'gamma']];
   /** mid: how bright the picture is (linear); grain: how much single pixels jump, once it's brightened to where the view needs it; hot: how much of it is pure white */
   async function sample() {
-    if (!GL.ok) return null; const q0 = head.q.slice(), end = performance.now() + 2600; let last = null, p = GL.pics, n = 0, l = 0, hot = 0, px = 0, jumps = 0, pairs = 0, far = 0; const bars = new Uint32Array(256), at = f => { let c = 0; for (let v = 0; v < 256; v++) if ((c += bars[v]) >= f*n) return v; return 255; };
+    if (!GL.ok) return null; const q0 = head.q.slice(), end = performance.now() + 4500; let last = null, p = GL.pics, n = 0, l = 0, hot = 0, px = 0, jumps = 0, pairs = 0, far = 0; const bars = new Uint32Array(256), at = f => { let c = 0; for (let v = 0; v < 256; v++) if ((c += bars[v]) >= f*n) return v; return 255; };
     while (pairs < 20 && performance.now() < end) {
       await new Promise(r => requestAnimationFrame(r)); if (GL.pics === p) continue; p = GL.pics; const s = GL.rawStrips(), now = [...s.cols, ...s.rows];
       for (const a of now) for (let i = 0; i < a.length; i += 16) { const y = (.3*a[i] + .59*a[i + 1] + .11*a[i + 2])/255; l += Math.log(Math.max(2e-4, y*y)); bars[Math.min(255, y*255 | 0)]++; if (y > .98) hot++; n++; }

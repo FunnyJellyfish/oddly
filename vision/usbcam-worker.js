@@ -5,7 +5,7 @@
    changes the picture's color format and memory several times, which is where streaks and wrong colors can creep in; the USB Cam
    app's own preview, which takes the short way, never had them. The app sends a new one only when asked, so there's never a queue of old pictures.
    Full HD is twice the work of 720p, so two pictures are unpacked side by side, and go out in the order they came. */
-importScripts('jpeg-check.js');
+importScripts('jpeg-check.js', 'motion.js');
 let o = null, ws = null, writer = null, retry = 0, timer = 0, held = 0, paused = false, closed = false, chain = Promise.resolve(), live = false, lostAt = 0, dark = 0, told = true, codec = null, codecBad = 0, last = 0, view = false, sentView = false, waiting = null, proof = 0, n = 0, lag = 0;
 
 onmessage = e => {
@@ -45,11 +45,11 @@ function connect() {
 }
 
 /* ---- what the last second was like, for the page to act on and for Picture check ---- */
-const T = { n: 0, bad: 0, torn: 0, checked: 0, took: 0, wait: 0, bytes: 0, gap: 0, late: 0, drops: 0, blanks: 0, at: 0, w: 0, h: 0, fresh: true, jump: 0, left: 0, steps: 0, small: 0, info: '', why: '', since: performance.now() };
+const T = { n: 0, bad: 0, torn: 0, checked: 0, took: 0, wait: 0, bytes: 0, gap: 0, late: 0, drops: 0, blanks: 0, at: 0, w: 0, h: 0, fresh: true, jump: 0, left: 0, steps: 0, move: 0, lost: 0, small: 0, info: '', why: '', since: performance.now() };
 function report() {
   const now = performance.now(), s = (now - T.since)/1000; if (paused || s < .5) { T.since = now; return; }
-  const k = Math.max(1, T.n); postMessage({ type: 'facts', w: T.w, h: T.h, fps: T.n/s, jump: T.steps ? T.jump/T.steps : null, left: T.steps ? T.left/T.steps : null, unpack: T.took/k, lag, kb: T.bytes/k/1024, gap: T.gap, late: T.late, torn: T.torn, checked: T.checked, bad: T.bad, drops: T.drops, blanks: T.blanks, info: T.info, why: T.why, way: view ? planar && planarBad < 3 ? 'straight, as it is' : 'straight' : codec ? 'ImageDecoder' : 'bitmap', live, fresh: T.fresh });
-  Object.assign(T, { jump: 0, left: 0, steps: 0, n: 0, bad: 0, torn: 0, checked: 0, took: 0, bytes: 0, gap: 0, late: 0, drops: 0, blanks: 0, since: now, fresh: false });
+  const k = Math.max(1, T.n); postMessage({ type: 'facts', w: T.w, h: T.h, fps: T.n/s, jump: T.steps ? T.jump/T.steps : null, left: T.steps ? T.left/T.steps : null, unpack: T.took/k, move: T.move/k, lost: T.lost/k, lag, kb: T.bytes/k/1024, gap: T.gap, late: T.late, torn: T.torn, checked: T.checked, bad: T.bad, drops: T.drops, blanks: T.blanks, info: T.info, why: T.why, way: view ? planar && planarBad < 3 ? 'straight, as it is' : 'straight' : codec ? 'ImageDecoder' : 'bitmap', live, fresh: T.fresh });
+  Object.assign(T, { move: 0, lost: 0, jump: 0, left: 0, steps: 0, n: 0, bad: 0, torn: 0, checked: 0, took: 0, bytes: 0, gap: 0, late: 0, drops: 0, blanks: 0, since: now, fresh: false });
 }
 
 /* ---- a picture with a piece missing would show as a flash of garbled blocks, so it's left out and the one before stays up.
@@ -90,7 +90,7 @@ function light(buf, n) { const d = new Uint8Array(buf, 0, n); let s = 0, k = 0; 
 // while the page is looking for lamps: how bright each band of the picture is, from the first row to the last, for every picture there is
 const BANDS = 36; let rows = false;
 function bands(buf, w, h) { const d = new Uint8Array(buf, 0, w*h), o = new Float64Array(BANDS); for (let b = 0; b < BANDS; b++) { const a = Math.floor(b*h/BANDS)*w, z = Math.floor((b + 1)*h/BANDS)*w; let s = 0, k = 0; for (let i = a + b; i < z; i += 61, k++) s += d[i]*d[i]; o[b] = s/k/65025 + 1e-4; } return o; }
-const seen = [];
+const seen = []; let run = 0;
 function evenOut(y, t) {
   if (seen.length && (t - seen[seen.length - 1][0] > 250 || seen[0][2] !== y.w)) seen.length = 0; const was = seen.length ? seen[seen.length - 1] : null; seen.push([t, Math.log(y.light), y.w, 0]); while (seen.length > 16) seen.shift();
   const n = seen.length; let g = 0; if (n >= 6) { let a = 0, b = 0, c = 0, d = 0; for (const [x, l] of seen) { const u = x - t; a += u; b += l; c += u*u; d += u*l; } const q = n*c - a*a; if (q > 0) g = Math.max(-.16, Math.min(.16, (b*c - a*d)/q - seen[n - 1][1])); }
@@ -135,6 +135,7 @@ async function finish(p) {
   T.n++; T.took += p.done - p.got; T.bytes += p.size; if (T.at) { const g = now - T.at; T.gap = Math.max(T.gap, g); if (g > 50) T.late++; } T.at = now;
   if (ref) postMessage({ type: 'ref', ts: p.stamp, ref });
   if (y && rows) postMessage({ type: 'row', at: p.stamp/1000, w: y.w, a: bands(y.buf, y.w, y.h) });
+  if (y && view) { const t = performance.now(), m = MOTION.add(new Uint8Array(y.buf, 0, y.w*y.h), y.w, y.h); if (!m) run++; y.move = m; y.run = run; T.move += performance.now() - t; T.lost += !m; }       // run: only pictures with the same one can be compared
   if (y) { const e = evenOut(y, p.got); if (!ref && o.even !== false) y.even = e; }
   if (b || y) show({ b, y, ts: p.stamp, ref: !!ref }); await put(f);
   // something else on the phone (setup's little preview) asked for a smaller size, and the camera only has one at a time: ask again
