@@ -18,12 +18,14 @@
    ===================================================================== */
 import { makeStage, node, matrix, label, ease, forget, paper, words, FONT, card, mat, plain, coin } from './story-stage.js';
 import quarter from './story-quarter.js';
-import FUN from './story-fun.js';
+import { CARD } from './cards.js';
+
+const FUN = { shows: {} }, SOON = { 10: 'Wanted', 11: 'Stephen Stubborn', 12: 'Stephen Stupid', 13: 'Vincenzo', 14: 'The Business Dinner', 15: 'Oddly Terafab', 16: 'Oddly Roadster' };      // photo cards that get a short show of their own
 import { elevator } from './story-cast.js';
 
 const ADVENTURES = [quarter];
-// the numbers on the printed cards: 0 is the photo card of The Missing Quarter, 7 the big one that a theatre stands on. A show's number is in story-fun.js
-const CARD = { STORY: 0, A: 1, B: 2, C: 3, D: 4, HELP: 5, DONE: 6, STAGE: 7 }, LETTERS = 'ABCD', isStory = i => i === CARD.STORY || i === CARD.STAGE;
+// the numbers on the printed cards are in cards.js: 0 is the photo card of The Missing Quarter, 7 the big one that a theatre stands on
+const LETTERS = 'ABCD', isStory = i => i === CARD.STORY || i === CARD.STAGE;
 const STOP = Symbol('story stopped');
 
 export function makeStory(D) {
@@ -189,22 +191,12 @@ export function makeStory(D) {
   const model = () => A.M || (A.M = matrix(A.o, [A.rake, A.yaw, 0], A.w));
 
   /* ---------- printed cards (AprilTags), read by tag-worker.js ---------- */
-  const tags = { w: null, ready: false, busy: false, next: 0, seen: false, at: {}, fail: false, ms: 0, looks: 0, every: 200, lastT: 0 };
-  // how wide a card's black square is, metres: the big card 12 cm, the photo cards an inch and a half, the others 6 cm
-  const sizeOf = i => i === CARD.STAGE ? .12 : i === CARD.STORY || FUN.shows[i] ? .0381 : .06;
-  const cardsOn = () => P.opt.cards && S.env === 'reality' && D.hasCam();
-  function tagStart() { if (tags.w || tags.fail || !cardsOn()) return; try { const w = tags.w = new Worker('tag-worker.js'); w.onerror = e => { e.preventDefault && e.preventDefault(); console.warn('cards', e.message); tags.fail = true; tags.busy = false; }; w.onmessage = ({ data: m }) => { if (m.type === 'ready') tags.ready = true; else if (m.type === 'fail') { console.warn('cards', m.error); tags.fail = true; } else if (m.type === 'tags') { const q = now(); tags.busy = false; tags.ms = m.ms; tags.looks++; tags.every += (clamp(q - (tags.lastT || q), 50, 1500) - tags.every)*.3; tags.lastT = q; tags.next = now() + Math.max(45, m.ms*.8); const f = tags.frame; if (f && G.active) for (const x of m.list) saw(x, f); } }; } catch (e) { console.warn('cards', e); tags.fail = true; } }
-  function tagStop() { if (tags.w) tags.w.terminate(); Object.assign(tags, { w: null, ready: false, busy: false, seen: false, at: {} }); }
-  async function tagLook() {
-    if (!tags.ready || tags.busy || tags.fail || now() < tags.next || !cardsOn()) return; const m = D.viewMap(); if (!m) return; tags.busy = true;
-    try { const vw = Math.min(m.vw, m.e.w/m.sc), vh = Math.min(m.vh, m.e.h/m.sc), s = Math.min(1, (tags.looks % 4 === 3 && !tags.seen ? 960 : 640)/Math.max(vw, vh)), W = Math.round(vw*s), H = Math.round(vh*s), q = head().q.slice(), pos = head().pos.slice();
-      const bmp = await createImageBitmap(E0.video, (m.vw - vw)/2, (m.vh - vh)/2, vw, vh, { resizeWidth: W, resizeHeight: H, resizeQuality: 'low' }); tags.frame = { q, pos, mir: m.mir, t: now() }; tags.w.postMessage({ type: 'look', bmp, f: m.persp/m.sc*s }, [bmp]); } catch (e) { tags.busy = false; tags.next = now() + 500; }
-  }
+  const CARDS = D.CARDS, tags = CARDS.tags, cardsOn = () => P.opt.cards && CARDS.camOn(), tagStart = () => { if (P.opt.cards) CARDS.start(); }, tagStop = () => CARDS.stop();
   // one card in one look: x = { id, sure, t: [x, y, z] in card widths from the camera, up: the card's own up, out: which way it faces }
-  function saw(x, f) {
-    const n = now(), c = tags.at[x.id] || (tags.at[x.id] = { first: n, last: 0, looks: 0, fired: false }); if (n - c.last > Math.max(650, tags.every*3.4)) { c.first = n; c.looks = 0; c.fired = false; if (n - c.last > 2500) c.began = false; } c.last = n; c.looks++; const mm = f.mir ? -1 : 1, z = sizeOf(x.id);
-    c.p = qRot(f.q, [x.t[0]*z*mm, -x.t[1]*z, -x.t[2]*z]).map((v, i) => v + f.pos[i]); c.up = qRot(f.q, [x.up[0]*mm, -x.up[1], -x.up[2]]); c.out = qRot(f.q, [x.out[0]*mm, -x.out[1], -x.out[2]]);
+  function saw(x, c, f) {
+    if (!G.active) return; const n = now();
     if (!tags.seen && c.looks > 1) { tags.seen = true; top(); if (G.ask && G.phase === 'play') G.repaint = true; }
+    if (SOON[x.id]) { if (!c.began && c.looks > 1) { c.began = true; sfx('card'); D.toast(`${SOON[x.id]}: this card gets its story soon`, 2600); } return; }
     // a card that begins something: the story, or one of the shows. It has to go away for a while before it can begin again
     const starts = isStory(x.id) || FUN.shows[x.id]; if (starts) {
       if (!c.began && c.looks > 1 && n - c.first > 180 && (G.phase !== 'play' && G.phase !== 'paused' || G.show && G.show !== x.id && !isStory(x.id)) && !(G.phase === 'title' && n - G.titleT < 1200) && WIN.talemenu.open !== (G.phase === 'play')) { c.began = true; sfx('card'); if (isStory(x.id)) { D.toast('Story card found'); begin(!!P.run[G.adv.id + P.opt.level]); } else show(x.id); }
@@ -250,17 +242,18 @@ export function makeStory(D) {
   function again() { if (t && t.last && G.phase === 'play') { const [w, l] = t.last; caption(w, l); speak(w, l); } }
 
   /* ---------- looking at something until the ring closes ---------- */
-  const LOOK = 1.6; let handT = -1e9;
-  // on when your hands aren't being read: nobody has to know there's another way before they need it
-  const looking = () => P.opt.look && stereo() && G.phase === 'play' && G.ask && G.ask.items && (D.handsFailed() || (G.ask.t > 5 && now() - handT > 4000) || G.used === 'look');
-  function lookTick(dt, aim) {
-    if (D.handSeen()) { handT = now(); if (G.used === 'look' && D.pinching()) G.used = ''; } let key = ''; if (looking()) { if (aim.el && /^tale:(o\d|done|undo)/.test(aim.el.dataset.k || '')) key = aim.el.dataset.k; else if (hov && !aim.el) key = 'n:' + hov.pickAs; }
-    if (G.ask !== G.dwellFor) { const same = G.dwellFor && G.ask && G.dwellFor.o === G.ask.o; G.dwellFor = G.ask; if (!same) { G.dwellKey = key; G.dwell = -1; return; } }      // what you happened to be looking at when the question came doesn't count: look away and back
-    if (key !== G.dwellKey) { if (!key && G.dwell > 0 && (G.offT = (G.offT || 0) + dt) < .12) return; G.dwellKey = key; G.dwell = 0; G.offT = 0; return; } G.offT = 0; if (!key || G.dwell < 0) return;
-    G.dwell += dt; if (G.dwell >= LOOK) { G.dwell = -1; const m = key.match(/^tale:o(\d+)$/) || key.match(/^n:(\d+)$/); D.click(); reply(m ? { i: +m[1] } : key === 'tale:done' ? { done: true } : { undo: true }, 'look'); }
+  // It always works in the headset view, whatever your hands do: with hands in use it only takes a little longer, so reading an answer doesn't pick it.
+  const LOOK = 1.6, SLOW = 2.5; let need = LOOK;
+  const looking = () => P.opt.look && stereo() && G.phase === 'play' && G.ask && G.ask.items;
+  function lookTick(dt, el, node) {
+    let key = ''; if (looking()) { if (el && /^tale:(o\d|done|undo)/.test(el.dataset.k || '')) key = el.dataset.k; else if (node && !el) key = 'n:' + node.pickAs; }
+    if (G.ask !== G.dwellFor) { const same = G.dwellFor && G.ask && G.dwellFor.o === G.ask.o; G.dwellFor = G.ask; if (!same) { G.dwellKey = key; G.dwell = -1; G.rest = 0; return; } }
+    if (key !== G.dwellKey) { if (!key && G.dwell > 0 && (G.offT = (G.offT || 0) + dt) < .2) return; G.dwellKey = key; G.dwell = 0; G.offT = 0; G.rest = -1; need = G.used === 'pinch' ? SLOW : LOOK; return; } G.offT = 0; if (!key) return;
+    // you were already looking there when the question came: it counts once the question has been asked, and slowly, so you can still look away
+    if (G.dwell < 0) { if (G.rest >= 0 && !speech.on && (G.rest += dt) > .7) { G.dwell = 0; G.rest = -1; need = SLOW; } return; }
+    G.dwell += dt; if (G.dwell >= need) { G.dwell = -1; G.rest = -1; const m = key.match(/^tale:o(\d+)$/) || key.match(/^n:(\d+)$/); D.click(); reply(m ? { i: +m[1] } : key === 'tale:done' ? { done: true } : { undo: true }, 'look'); }
   }
 
-  /* ---------- the thing you're aiming at on the stage ---------- */
   let hov = null; const V3 = (m, p) => [m[0]*p[0] + m[4]*p[1] + m[8]*p[2] + m[12], m[1]*p[0] + m[5]*p[1] + m[9]*p[2] + m[13], m[2]*p[0] + m[6]*p[1] + m[10]*p[2] + m[14]];
   function px(e, p) { const H = head(), v = qRot(qConj(H.q), p.map((x, i) => x - H.pos[i])); return v[2] < -.05 ? [e.w/2 + e.persp*(v[0] - e.off/1000)/-v[2], e.h/2 - e.persp*v[1]/-v[2], e.persp/-v[2]] : null; }
   function pickAt(pt) {
@@ -273,11 +266,9 @@ export function makeStory(D) {
   function menu(page = G.page) {
     G.page = page; const a = G.adv, saved = P.run[bk()], best = BEST[bk()] | 0, ends = P.ends[a.id] || [], on = (v, s = 'on', n = 'off') => v ? s : n; let h;
     if (page === 'title') h = D.startHTML({ logo: LOGO(), tag: esc(a.tag), about: esc(a.about), extra: `<p class="taleage">Learn ${esc(a.teaches[0].toLowerCase() + a.teaches.slice(1))}.${stereo() ? ' Under 13? Play it handheld, without the headset.' : ''}</p>${P.opt.cards && cardsOn() && !tags.fail ? '<p class="taleage">Printed the cards? Show me the story card to begin.</p>' : ''}`, best: `${best ? `Best: <b>★ ${best} of ${most()}</b>` : 'No stars yet'} · Endings found: <b>${ends.length} of ${a.endings.length}</b>`,
-      buttons: [...(saved ? [{ key: 'tale:mcont', act: 'tale:continue', label: 'Continue', pri: true }] : []), { key: 'tale:mstart', act: 'tale:start', label: saved ? 'Start over' : 'Start', pri: !saved && !!P.tut }, { key: 'tale:mtut', act: 'tale:tut', label: 'Tutorial', pri: !saved && !P.tut }, { key: 'tale:mlev', act: 'tale:level', label: a.levels[P.opt.level] }, { key: 'tale:mcards', act: 'tale:shows', label: 'Card shows' }, { key: 'tale:mopt', act: 'tale:options', label: 'Options' }, { key: 'tale:mquit', act: 'tale:quit', label: 'Back to oVision UnPro' }] });
+      buttons: [...(saved ? [{ key: 'tale:mcont', act: 'tale:continue', label: 'Continue', pri: true }] : []), { key: 'tale:mstart', act: 'tale:start', label: saved ? 'Start over' : 'Start', pri: !saved && !!P.tut }, { key: 'tale:mtut', act: 'tale:tut', label: 'Tutorial', pri: !saved && !P.tut }, { key: 'tale:mlev', act: 'tale:level', label: a.levels[P.opt.level] }, { key: 'tale:mcards', act: 'tale:cards', label: 'Cards' }, { key: 'tale:mopt', act: 'tale:options', label: 'Options' }, { key: 'tale:mquit', act: 'tale:quit', label: 'Back to oVision UnPro' }] });
     if (page === 'options') h = `${LOGO()}<div class="gs-tag">Options</div>${row([mb('v', 'o-voice', `Voices: ${on(P.opt.voice)}`), mb('mu', 'o-music', `Music: ${on(P.opt.music)}`), mb('lk', 'o-look', `Look to pick: ${on(P.opt.look)}`), mb('hr', 'o-hear', `Answer out loud: ${on(P.opt.hear == null ? ear.ok : P.opt.hear)}`), mb('cd', 'o-cards', `Read printed cards: ${on(P.opt.cards)}`)])}<p class="gs-about">Look to pick: when your hands aren’t seen, look at an answer until the ring closes. Answer out loud: it listens only while a question waits, and your words go to the browser’s own speech service, like voice commands.</p>${row([mb('back', 'menu', 'Back', 1)])}`;
-    if (page === 'shows') h = `${LOGO('Card shows')}<p class="gs-about">Short and silly, one for each photo card. Hold up a card, or pick one here. No card needed.</p><div class="gs-btns taleshows">${Object.entries(FUN.shows).map(([i, x]) => mb('s' + i, 'show:' + i, esc(x.name), P.seen && P.seen[i] ? 0 : 1)).join('')}</div>${row([mb('print', 'cards', 'About printed cards'), mb('back', 'menu', 'Back')])}`;
-    if (page === 'showdone') h = `${LOGO(FUN.shows[G.shown].name)}<div class="gs-tag">That was it. Certification: pending</div>${G.learned ? `<div class="talebig">★ ${G.learned.n}<small> of ${G.learned.most}</small></div>${G.learned.fresh ? '<div class="ccnew">🏆 NEW BEST</div>' : ''}` : ''}${row([mb('ag', 'show:' + G.shown, 'Again', 1), mb('more', 'shows', 'More card shows', 1), mb('menu', 'menu', 'Main menu')])}`;
-    if (page === 'cards') h = `${LOGO()}<div class="gs-tag">Printed cards</div><p class="gs-about">You don’t need them. With them, the theatre stands on your table, and you can answer by showing a card.</p><p class="gs-about"><b>Print them</b> on a phone or computer: <b>oddly-inc.com/vision/story-cards.pdf</b><br>Three pages, black and white. Print at full size, on plain paper, then cut them out. You can tape a card to a toy or a box.</p><p class="gs-about">Lay the theatre card on the table, about an arm’s length away, in good light. A small photo card reads best about 10 inches (25 cm) in front of you. ${tags.fail ? 'The card reader could not start on this phone.' : cardsOn() ? seeing() ? `<b>I can see ${esc(seeing())}.</b>` : 'I don’t see a card yet.' : 'The camera is off, so cards can’t be read now.'}</p>${row([...(!stereo() ? [mb('pdf', 'pdf', 'Open the cards')] : []), mb('back', 'shows', 'Back', 1)])}`;
+    if (page === 'cards') h = `${LOGO()}<div class="gs-tag">Printed cards</div><p class="gs-about">You don’t need them. With them, the theatre stands on your table, and you can answer by showing a card.</p><p class="gs-about"><b>Print them</b> on a phone or computer: <b>oddly-inc.com/vision/story-cards.pdf</b><br>Three pages, black and white. Print at full size, on plain paper, then cut them out. You can tape a card to a toy or a box.</p><p class="gs-about">Lay the theatre card on the table, about an arm’s length away, in good light. A small photo card reads best about 10 inches (25 cm) in front of you. ${tags.fail ? 'The card reader could not start on this phone.' : cardsOn() ? seeing() ? `<b>I can see ${esc(seeing())}.</b>` : 'I don’t see a card yet.' : 'The camera is off, so cards can’t be read now.'}</p>${row([...(!stereo() ? [mb('pdf', 'pdf', 'Open the cards')] : []), mb('back', 'menu', 'Back', 1)])}`;
     if (page === 'voices') h = `${LOGO()}<div class="gs-tag">Getting the voices</div><div class="talebig">${Math.round(pack.got*100)}<small>%</small></div><p class="gs-about">About 5 MB, only this once. After that they stay on this phone.</p>${row([mb('nov', 'novoice', 'Start without voices'), mb('back', 'menu', 'Back')])}`;
     if (page === 'pause') h = `${LOGO()}<div class="gs-tag">Paused</div>${row([mb('res', 'resume', 'Resume', 1), mb('again', 'closer', 'Bring the stage here'), ...(P.tutoring || G.show ? [] : [mb('vo', 'o-voice', `Voices: ${on(P.opt.voice)}`), mb('mu', 'o-music', `Music: ${on(P.opt.music)}`)]), mb('menu', 'menu', 'Main menu')])}<p class="taleage">${G.show ? '' : 'Your place is kept each time you finish a floor.'}</p>`;
     if (page === 'tutdone') h = `${LOGO()}<div class="gs-tag">Tutorial complete</div><p class="gs-about">That is all of it. No answer ends the story. If one is wrong, you find out why and try again.</p>${row([mb('st', 'start', 'Start', 1), mb('menu', 'menu', 'Main menu')])}`;
@@ -285,7 +276,7 @@ export function makeStory(D) {
     html('talemenu', h); const w = WIN.talemenu; w.box = null; w.wsize = null; w.layers = []; if (!w.open || page === 'pause' || page === 'over') { D.placeInFront(w); } w.open = true; w.s = Math.min(1, fitTan()*2*.96/.62); D.focusWin(w);
   }
   // the card that's in view right now, by name
-  const NAMES = { 0: 'The Missing Quarter', 1: 'card A', 2: 'card B', 3: 'card C', 4: 'card D', 5: 'the Help card', 6: 'the Done card', 7: 'the theatre card' }, seeing = () => { let b = null; for (const i in tags.at) if (now() - tags.at[i].last < 1500 && (!b || tags.at[i].last > tags.at[b].last)) b = i; return b == null ? '' : NAMES[b] || (FUN.shows[b] ? 'the ' + FUN.shows[b].name + ' card' : 'the Level ' + b + ' card'); };
+  const NAMES = { 0: 'The Missing Quarter', 1: 'card A', 2: 'card B', 3: 'card C', 4: 'card D', 5: 'the Help card', 6: 'the Done card', 7: 'the theatre card' }, seeing = () => { let b = null; for (const i in tags.at) if (now() - tags.at[i].last < 1500 && (!b || tags.at[i].last > tags.at[b].last)) b = i; return b == null ? '' : NAMES[b] || (SOON[b] ? 'the ' + SOON[b] + ' card' : 'the Level ' + b + ' card'); };
   const closeMenu = () => { WIN.talemenu.open = false; D.unfocus(WIN.talemenu); };
 
   /* ---------- beginning, stopping, ending ---------- */
@@ -302,9 +293,9 @@ export function makeStory(D) {
   function toMenu() { halt(); G.show = 0; G.adv = home; G.phase = 'title'; G.titleT = now(); WIN.talebar.open = false; menu('title'); }
   function pause() { if (G.phase !== 'play') return; G.phase = 'paused'; hush(); ear.stop(); menu('pause'); }
   function resume() { if (G.phase !== 'paused') return; closeMenu(); G.phase = 'play'; if (t && t.last) { if (!G.ask || G.ask.kind === 'wait') speak(...t.last); else ear.start(); } }
-  function launch() { if (G.active) return; G.active = true; document.body.classList.add('tale'); for (const w of Object.values(WIN)) if (!w.id.startsWith('tale')) { w.open = false; D.unfocus(w); } A.by = ''; D.audio(); stage.start(); micState(); tagStart(); getVoices(); toMenu(); }
+  function launch(card) { if (G.active) return; G.active = true; document.body.classList.add('tale'); for (const w of Object.values(WIN)) if (!w.id.startsWith('tale')) { w.open = false; D.unfocus(w); } A.by = ''; D.audio(); stage.start(); micState(); CARDS.use(saw); if (!P.opt.cards) tagStop(); getVoices(); toMenu(); if (card === CARD.STORY) { tags.at[card] = { ...tags.at[card], began: true }; begin(!!P.run[bk()]); } }
   function clear() { for (const e of eyes) { const c = e.actx; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, e.ar.width, e.ar.height); } }
-  function quit() { halt(); G.active = false; G.phase = 'title'; tagStop(); closeMenu(); WIN.talebar.open = false; D.unfocus(WIN.talebar); document.body.classList.remove('tale'); clear(); stage.stop(); D.showHome(); }
+  function quit() { halt(); G.active = false; G.phase = 'title'; CARDS.use(null); closeMenu(); WIN.talebar.open = false; D.unfocus(WIN.talebar); document.body.classList.remove('tale'); clear(); stage.stop(); D.showHome(); }
   function act(v) {
     if (v.startsWith('o:')) return reply({ i: +v.slice(2) }, 'press'); if (v === 'done') return reply({ done: true }, 'press'); if (v === 'undo') return reply({ undo: true }, 'press'); if (v === 'help') return G.ask && G.ask.items ? reply({ help: true }, 'press') : undefined; if (v === 'skip') { G.skip = true; return; } if (v === 'again') return again();
     if (v === 'novoice') { const a = G.after || []; pack.state = 'later'; return begin(...a); } if (v === 'start') return begin(false); if (v === 'continue') return begin(true); if (v === 'tut') return begin(false, tutorial); if (v === 'next') { P.opt.level = 2; store(); return begin(false); } if (v === 'menu') return G.phase === 'title' ? menu('title') : toMenu(); if (v === 'quit') return quit(); if (v === 'pause') return pause(); if (v === 'resume') return resume();
@@ -328,16 +319,26 @@ export function makeStory(D) {
   /* ---------- every frame ---------- */
   let slow = 0, res = 0;
   function frame(dt) {
-    if (!G.active) return; tagLook(); settle(dt); if (G.page === 'cards' && G.phase === 'title' && WIN.talemenu.open) { const s = seeing(); if (s !== G.cardSeen) { G.cardSeen = s; menu('cards'); } } music();
+    if (!G.active) return; if (P.opt.cards) CARDS.look(); settle(dt); if (G.page === 'cards' && G.phase === 'title' && WIN.talemenu.open) { const s = seeing(); if (s !== G.cardSeen) { G.cardSeen = s; menu('cards'); } } music();
     if (G.page === 'voices' && G.phase === 'title') { if (pack.state !== 'load') { if (pack.state === 'fail') D.toast('The voices didn’t arrive, so the words are on the screen. Next time with internet they come back.', 4500); begin(...(G.after || [])); } else { const p = Math.round(pack.got*100); if (p !== G.gotWas) { G.gotWas = p; menu('voices'); } } } if (G.phase !== 'play') return;
     dt = Math.min(dt, .05); if (G.ask) G.ask.t = (G.ask.t || 0) + dt; if (G.repaint) { G.repaint = false; optWas = ''; }
     speechTick(dt); alive(root, dt); if (t) for (const a of t.actors) if (a.root.vis) a.tick(dt); for (const q in talkers) if (t && !t.cast[q] && talkers[q].tick) talkers[q].tick(dt); if (t) for (const n of root.kids[0].kids) if (n.tick) n.tick(dt); live = live.filter(x => !x.tick(dt)); for (const b of bits) { b.t += dt; b.v[1] -= 1.5*dt; b.p = b.p.map((v, i) => v + b.v[i]*dt); b.r += b.w*dt; } bits = bits.filter(b => b.t < b.T);
-    const aim = D.aim(); if (hov) hov.hov = false; hov = null; if (G.ask && G.ask.items && !aim.el) { hov = pickAt(aim.pt); if (hov) hov.hov = true; } lookTick(dt, aim);
+    const aim = D.aim(); if (hov) hov.hov = false; hov = null; if (G.ask && G.ask.items && !aim.el) { hov = pickAt(aim.pt); if (hov) hov.hov = true; }
+    const gaze = D.gaze(), look = gaze === aim ? hov : G.ask && G.ask.items && !gaze.el ? pickAt(gaze.pt) : null; if (look && look !== hov) look.hov = true; lookTick(dt, gaze.el, look); if (look && look !== hov) hov = look; dotDepth(gaze.el);
     for (let i = 0; i < waits.length; i++) { const w = waits[i]; let ok = false; try { ok = w.f(dt); } catch (e) { waits.splice(i--, 1); w.rej(e); continue; } if (ok) { waits.splice(i--, 1); w.res(); } }
     slow += (dt - slow)*.02; if (slow > .027 && res < 2) { res++; slow = .017; }      // a phone that can't keep up gets a softer picture, not a jumpy one
     if (root.kids.length) stage.pose(root, model());
   }
   const VM = new Float32Array(16);
+  // how far away the thing under the dot is, metres. The dot is drawn at that depth: drawn further away than the theatre, your two eyes would see two dots
+  function dotDepth(el) {
+    if (el) return D.dotAt(0); const H = head(), f = qRot(H.q, [0, 0, -1]), M = model(), O = H.pos, dot = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2], sub = (a, b) => a.map((x, i) => x - b[i]), len2 = A.w*A.w, X = [M[0], M[1], M[2]], Y = [M[4], M[5], M[6]], Z = [M[8], M[9], M[10]], c = [M[12], M[13], M[14]];
+    // the ray in the stage's own measures: where you are, and which way you look
+    const v = sub(O, c), o = [dot(v, X)/len2, dot(v, Y)/len2, dot(v, Z)/len2], d = [dot(f, X)/len2, dot(f, Y)/len2, dot(f, Z)/len2]; let best = 1e9; const hit = (t, x0, x1, y0, y1, z0, z1) => { if (!(t > .05) || t >= best) return; const p = o.map((q, i) => q + d[i]*t); if (p[0] >= x0 && p[0] <= x1 && p[1] >= y0 && p[1] <= y1 && p[2] >= z0 && p[2] <= z1) best = t; };
+    if (d[1]) hit(-o[1]/d[1], -.6, .6, -.01, .01, -.36, .4); if (d[2]) { hit((-.33 - o[2])/d[2], -.6, .6, 0, .75, -.35, -.31); if (t) for (const a of t.actors) if (a.root.vis) { const p = a.root.p; hit((p[2] - o[2])/d[2], p[0] - .1, p[0] + .1, p[1], p[1] + .48, p[2] - .01, p[2] + .01); } }
+    if (best > 1e8) { const q = dot(sub(c, O), f); best = Math.hypot(...sub(sub(c, O), f.map(x => x*q))) < A.w*.85 && q > .1 ? q : 0; }      // just beside the theatre: as far as its middle
+    D.dotAt(best*1000);
+  }
   function drawEye(e, qi) {
     if (!G.active || (G.phase !== 'play' && G.phase !== 'paused') || !root.kids.length) return; const c = e.actx, H = head(), dpr = e.ar.width/e.w || 1; c.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (stage.ok) {
@@ -346,7 +347,7 @@ export function makeStory(D) {
       const o = stage.draw(VM, e.w, e.h, e.persp, Math.min(dpr, [2, 1.5, 1][res]), r); if (o) { if (G.phase === 'paused') c.globalAlpha = .45; c.drawImage(o.cv, o.sx, o.sy, o.sw, o.sh, o.x, o.y, o.w, o.h); c.globalAlpha = 1; }
     }
     const M = model(); for (const b of bits) { const p = px(e, V3(M, b.p)); if (!p) continue; const q = 1 - b.t/b.T, s = (b.s ? .02 : .011)*A.w*p[2]; c.save(); c.globalAlpha = Math.min(1, q*2); c.translate(p[0], p[1]); c.rotate(b.r); c.fillStyle = b.c; if (b.s) { c.beginPath(); for (let i = 0; i < 10; i++) { const a = i*Math.PI/5, d = i % 2 ? s*.42 : s; c.lineTo(Math.cos(a)*d, Math.sin(a)*d); } c.fill(); } else c.fillRect(-s, -s*.5, s*2, s); c.restore(); }
-    if (G.dwell > 0 && G.phase === 'play') { const x = e.w/2 + D.retDX(e), y = e.h/2, f = G.dwell/LOOK; c.lineCap = 'round'; c.lineWidth = 7; c.strokeStyle = 'rgba(0,0,0,.45)'; c.beginPath(); c.arc(x, y, 21, 0, 6.2832); c.stroke(); c.lineWidth = 5; c.strokeStyle = '#2ee9a5'; c.beginPath(); c.arc(x, y, 21, -Math.PI/2, -Math.PI/2 + f*6.2832); c.stroke(); }
+    if (G.dwell > 0 && G.phase === 'play') { const x = e.w/2 + D.retDX(e), y = e.h/2, f = G.dwell/need; c.lineCap = 'round'; c.lineWidth = 7; c.strokeStyle = 'rgba(0,0,0,.45)'; c.beginPath(); c.arc(x, y, 21, 0, 6.2832); c.stroke(); c.lineWidth = 5; c.strokeStyle = '#2ee9a5'; c.beginPath(); c.arc(x, y, 21, -Math.PI/2, -Math.PI/2 + f*6.2832); c.stroke(); }
   }
   return { launch, act, frame, drawEye, pinch, quit, G, A, P, tags, ear, stage, saw, match, begin, root, CARD, FUN, show, seeing, speech, pack, reply, tutorial, get t() { return t; }, get active() { return G.active; }, get playing() { return G.active && G.phase === 'play'; } };
 }
