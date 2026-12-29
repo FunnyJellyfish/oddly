@@ -125,7 +125,7 @@ export function makeStory(D) {
     T.enter = (...a) => { for (const x of a) { x.root.vis = true; x.root.pop = 0; x.root.popT = 0; x.act('hop'); sfx('pop'); } };
     T.scene = async name => {
       options(''); if (set.kids.length) { for (const x of [...set.kids, ...actors.map(a => a.root)]) x.leave = .8; sfx('whoosh'); await wait(330); }
-      set.kids = []; for (const a of actors) { a.root.vis = false; a.root.leave = 0; a.root.k = 1; } for (const q in talkers) if (!T.cast[q]) delete talkers[q]; MU.base = { lobby: 0, tower: 2, restaurant: -2, cfo: 3, ceo: -4, decide: 5, snack: 0, ...adv.tune }[name] || 0;
+      set.kids = []; forget(/^(wall|floor)/); for (const a of actors) { a.root.vis = false; a.root.leave = 0; a.root.k = 1; } for (const q in talkers) if (!T.cast[q]) delete talkers[q]; MU.base = { lobby: 0, tower: 2, restaurant: -2, cfo: 3, ceo: -4, decide: 5, snack: 0, ...adv.tune }[name] || 0;
       if (T.photo && name !== 'tower') T.photo.away(); adv.sets[name]({ add: T.add, T }); stage.warm(root); sfx('whoosh'); await wait(520);
     };
     T.say = async (who, line, o = {}) => { const a = talkers[who]; caption(who, line); talkBar(); if (o.act && a && a.act) a.act(o.act); else if (a && a.act && Math.random() < .3 && a.who !== 'b') a.act('nod'); await wait(60); speak(who, line); if (a) a.talk(true); G.skip = false; T.last = [who, line];
@@ -305,7 +305,7 @@ export function makeStory(D) {
   const closeMenu = () => { WIN.talemenu.open = false; D.unfocus(WIN.talemenu); };
 
   /* ---------- beginning, stopping, ending ---------- */
-  function halt() { run++; hush(); ear.stop(); letGo(); G.ask = null; G.ans = null; t = null; root.kids = []; bits = []; live = []; hov = null; options(''); capWas = topWas = ''; }
+  function halt() { run++; hush(); ear.stop(); letGo(); G.ask = null; G.ans = null; t = null; root.kids = []; bits = []; live = []; forget(/^(?!st-|el-|wear-|plain:|shadow)/); hov = null; options(''); capWas = topWas = ''; }
   function pick(a) { G.adv = a; P.last = a.id; getVoices(); }
   function begin(cont, fn) {
     halt(); if (fn) { G.back = G.adv; G.adv = quarter; } getVoices(); if (P.opt.voice && pack.state === 'load') { G.phase = 'title'; G.after = [cont, fn]; if (fn) G.adv = G.back; return menu('voices'); }
