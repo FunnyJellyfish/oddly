@@ -19,7 +19,11 @@
   "ref": "voice-out/c12-fr-light.wav",
   "accent": true,
   "lang": "French",
-  "text": "Steffen Stoo-born. Stoo, as in stew. Born, as in born stubborn. I run zis company. I 'ave never been wrong. Zis is my office. Zis is my clock. Ze sword 'as opinions. Ignore ze sword."
+  "text": "Steffen Stoo-born. Stoo, as in stew. Born, as in born stubborn. I run zis company. I 'ave never been wrong. Zis is my office. Zis is my clock. Ze sword 'as opinions. Ignore ze sword.",
+  "say": {
+   "I looked at his hair for years. Then I said, this can be improved.": "I looked at 'is hair for years. Zen I said, zis can be improved.",
+   "No. Stū-born. I can do this all day. I have.": "No. Stoo-born. I can do zis all day. I have."
+  }
  },
  "i": {
   "ref": "voice-out/i12-en-light.wav",
