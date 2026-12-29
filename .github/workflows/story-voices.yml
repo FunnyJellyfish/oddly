@@ -6,17 +6,17 @@ jobs:
   make:
     runs-on: ubuntu-latest
     timeout-minutes: 90
-    strategy: { fail-fast: false, matrix: { key: [b1, b2, b3, p1, p2, p3, e1, k1, v1] } }
+    strategy: { fail-fast: false, matrix: { key: ['d:3:en-plain-o,en-plain-1,fr-plain-1', 'd:3:fr-light-1,fr-mid-1', 'd:3:fr-thick-1,en-mid-1', 'd:4:fr-plain-0,fr-mid-0', 'c0:1:en-plain,fr-plain', 'c0:1:fr-light,fr-mid', 'c0:1:en-mid,fr-thick', 'c1:2:en-plain,fr-plain', 'c1:2:fr-light,fr-mid', 'c1:2:en-mid,fr-thick', old] } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
       - run: sudo apt-get install -y sox ffmpeg >/dev/null; pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu && pip install -q qwen-tts==0.1.1 soundfile
-      - run: mkdir -p out && python voice-work/design.py ${{ matrix.key }}
+      - run: mkdir -p out; if [ '${{ matrix.key }}' = old ]; then cp voice-out/b*.wav out/; else python voice-work/french.py '${{ matrix.key }}'; fi
       - run: for f in out/*.wav; do ffmpeg -loglevel error -y -i $f -af "silenceremove=start_periods=1:start_threshold=-45dB,loudnorm=I=-17:TP=-1.5" -ar 24000 -ac 1 -b:a 64k ${f%.wav}.mp3; done; ls -la out
-      - run: python voice-work/hear.py 'out/*.wav' || true
+      - run: python voice-work/accent.py 'out/*.wav' || true
       - uses: actions/upload-artifact@v4
-        with: { name: 'v-${{ matrix.key }}', path: out }
+        with: { name: 'v-${{ strategy.job-index }}', path: out }
   keep:
     needs: make
     if: always()
