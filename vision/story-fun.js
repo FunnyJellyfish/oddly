@@ -76,7 +76,7 @@ function swarm(home) {
 }
 const pasta = () => cut('pasta', 220, 120, c => { oval(c, 110, 84, 100, 30, '#fbf8f1', '#cfc6b2', 4); for (let i = 0; i < 16; i++) path(c, [[46 + i*8, 80], [70 + i*5, 20 + (i % 4)*9, 100 + (i % 7)*13, 78]], null, i % 2 ? '#f6d36b' : '#ffe08a', 6); oval(c, 110, 46, 30, 15, '#c23a28'); oval(c, 122, 38, 7, 5, '#3f8f4f'); });
 export default {
-  id: 'cards', title: 'Card shows', scored: [], endings: [], teaches: '', levels: { 1: '', 2: '' }, sound: Q.sound, overhear: Q.overhear, cards: {},
+  id: 'cards', title: 'Card shows', scored: [], endings: [], teaches: '', levels: { 1: '', 2: '' }, sound: 'story-cards.voices', overhear: Q.overhear, cards: {},
   voices: { ...Q.voices, i: { name: 'Vincenzo', col: '#ffe08a' } }, cast: () => ({ b: stephen('b'), p: stephen('p'), e: elevator(), i: vincenzo() }), sets: { ...SETS, ...MINE },
   shows: {
     10: { name: 'Wanted', async run(t) {
