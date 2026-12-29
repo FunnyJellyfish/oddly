@@ -548,6 +548,15 @@ body.gl .win{background:transparent;box-shadow:0 28px 60px rgba(0,0,0,.28)}
 .ccscore{font:700 24px var(--mono);min-width:110px}.ccmult{font:700 15px var(--mono);color:#ffd54a}.ccacc{font:600 14px var(--mono);color:#7dffcf}.cctime{font:600 17px var(--mono);color:var(--dim)}.cctime.warn{color:var(--red)}
 .cctop .btnp{height:40px;padding:0 12px}.ccmsg{font-size:14px;margin-top:8px;min-height:18px}
 body.ccplay .ret{opacity:0}
+/* oStory */
+.talemw{width:620px}.talelogo{font:900 26px var(--body);letter-spacing:.02em;color:#ffd54a}.taletitle{font:650 40px/1.05 Fraunces,Georgia,serif;margin-top:2px}.taleage{font-size:14px;line-height:1.4;color:var(--dim);margin:8px 0}.taleage b{color:#fff}.talebig{font:900 54px var(--mono);color:#ffd54a;line-height:1;margin:6px 0}.talebig small{font-size:20px;color:var(--dim)}
+.talew{width:780px;height:250px;box-sizing:border-box;padding:12px 18px 14px;background:rgba(22,20,44,.93);border-radius:28px;font-family:var(--body);display:flex;flex-direction:column;box-shadow:inset 0 0 0 1.500px rgba(255,255,255,.16)}
+.taletopr{display:flex;align-items:center;gap:8px;height:40px}.taletopr .sp{flex:1}.taletopr .btnp{height:40px;padding:0 15px;font-size:15px}.taletops{display:flex;align-items:center;gap:14px}.talestar{font:800 22px var(--mono);color:#ffd54a}.taleear{font-size:14px;color:var(--mint)}
+.talepcs{display:grid;grid-template-columns:14px 14px;gap:2px}.talepcs i{width:14px;height:14px;border-radius:3px;background:rgba(255,255,255,.16)}.talepcs i.on{background:#ff5e7e}
+.talecap{flex:1;display:flex;flex-direction:column;justify-content:center;min-height:0}.talewho{font-size:16px;line-height:1.1}.taletext{margin:3px 0 0;font-size:27px;line-height:1.22;font-weight:600}.taletext.long{font-size:23px}.taletext span{border-radius:7px}.taletext span.on{background:#ffd54a;color:#1b1c2e;box-shadow:0 0 0 3px #ffd54a}
+.taleopts{display:flex;flex-direction:column;gap:6px;justify-content:flex-end;min-height:58px}.taleo,.taleb,.talebd{display:flex;gap:9px;align-items:stretch}.taleo .btnp,.taleb .btnp{flex:1;min-width:0;height:auto;min-height:56px;padding:4px 10px;font-size:20px;line-height:1.12;font-weight:600;white-space:normal;text-align:center;background:#3a3570;box-shadow:inset 0 0 0 1.500px rgba(255,255,255,.28)}
+.taleopts .btnp i{font:800 15px var(--mono);font-style:normal;background:#7b4fff;border-radius:9px;min-width:27px;height:27px;display:inline-flex;align-items:center;justify-content:center;flex:none}.taleopts .btnp.hov{background:#5a50b8;box-shadow:inset 0 0 0 2.500px #fff}.taleopts .btnp.gone{opacity:.32}.taleopts .btnp.glow{box-shadow:inset 0 0 0 3px #2ee9a5,0 0 22px #2ee9a5}.taleopts .btnp.on{background:#2ec4a0;color:#06251e}
+.taleskip{align-self:flex-end;height:44px;font-size:17px}.taleb .btnp{min-height:46px}.taleb.many{flex-wrap:wrap;gap:5px}.taleb.many .btnp{flex:0 0 calc(16.66% - 5px);min-height:33px;font-size:16px;padding:0 4px;border-radius:12px}.talebd{align-items:center;gap:12px}.talebd span{flex:1;font:700 20px var(--mono);color:#ffd54a}.talebd .btnp{height:44px;font-size:17px}
 /* Balloons TD */
 .btdmw{width:580px}.btdmw.btdwide{width:720px}
 .btdm .btdlogo{display:flex;align-items:center;justify-content:center;gap:14px}.btdlogo img{height:46px;margin:0 -6px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.4))}.btdlogo img:nth-child(2){height:54px;margin-top:-10px}
@@ -1162,7 +1171,7 @@ a.suagain{display:inline-flex;align-items:center;padding:0 6px;text-decoration:n
   const REG = 'ov-users';
   const SHARED = /^(ov-users|ollm|ovision-hw-done|ovision-cam-chosen|ovision-autovr|ovision-finder|ovision-brains|ovision-usbcam)$/;
   // the first user's keys have no prefix, and other pages on this website share the storage: only oVision's own get wiped
-  const MINE = /^(ovision|otheater|oweb-|osiri|ovapp:|opet|states-tut|escape-best|rd-|dino$|bp-|war-vr|focus$|airdraw|build-|ocube|egghop|gesture-says|couchcannon|balloonstd|coinquake-|moneycraft-|otranslate|ovwar:|friendmasks|stickynotes$|findkeys|talkrecap$)/;
+  const MINE = /^(ovision|otheater|oweb-|osiri|ovapp:|opet|states-tut|escape-best|rd-|dino$|bp-|war-vr|focus$|airdraw|build-|ocube|egghop|gesture-says|couchcannon|balloonstd|coinquake-|moneycraft-|otranslate|ovwar:|friendmasks|stickynotes$|findkeys|talkrecap$|ostory$)/;
   const DBS = ['ovision', 'otheater', 'omusic', 'ofiles'];
   const rget = k => { try { return raw.get.call(ls, k); } catch { return null; } };
   const rset = (k, v) => { try { raw.set.call(ls, k, v); } catch {} };
@@ -1251,7 +1260,7 @@ a.suagain{display:inline-flex;align-items:center;padding:0 6px;text-decoration:n
 </script>
 
 <!-- the version makes sure that a new page never runs with parts saved from an older one. Bump it with sw.js -->
-<script type="importmap">{ "imports": { "./mac.js": "./mac.js?v=4.0.8", "./air.js": "./air.js?v=4.0.8", "./create-kit.js": "./create-kit.js?v=4.0.8", "./create.js": "./create.js?v=4.0.8", "./brains.js": "./brains.js?v=4.0.8", "./senses.js": "./senses.js?v=4.0.8", "./storage.js": "./storage.js?v=4.0.8", "./picture.js": "./picture.js?v=4.0.8", "./calibrate.js": "./calibrate.js?v=4.0.8" } }</script>
+<script type="importmap">{ "imports": { "./mac.js": "./mac.js?v=4.0.8", "./air.js": "./air.js?v=4.0.8", "./create-kit.js": "./create-kit.js?v=4.0.8", "./create.js": "./create.js?v=4.0.8", "./brains.js": "./brains.js?v=4.0.8", "./senses.js": "./senses.js?v=4.0.8", "./storage.js": "./storage.js?v=4.0.8", "./picture.js": "./picture.js?v=4.0.8", "./calibrate.js": "./calibrate.js?v=4.0.8", "./story.js": "./story.js?v=4.0.8", "./story-stage.js": "./story-stage.js?v=4.0.8", "./story-cast.js": "./story-cast.js?v=4.0.8", "./story-quarter.js": "./story-quarter.js?v=4.0.8" } }</script>
 <script type="module">
 import { makeMac } from './mac.js';
 import { makeAir } from './air.js';
@@ -1952,6 +1961,7 @@ const ICON = {
   coinquake: '<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#4a3f4c" d="M5 7h6v2h1v2h1v2h1v2H2v-2h1v-2h1V9h1z"/><path fill="#ff8a2e" d="M6 7h4v1H9v3H8V9H7V8H6zM5 11h1v2H5zM11 12h1v2h-1z"/><path fill="#ffd54a" d="M6 1h4v1h1v3h-1v1H6V5H5V2h1z"/><path fill="#c08a00" d="M7 2h2v1H8v1h1v1H7z"/><path fill="#fff" d="M2 5h1v2H2zM13 5h1v2h-1zM0 8h1v2H0zM15 8h1v2h-1z"/></svg>',
   escape: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v3M21 12v2"/></svg>',
   btd: '<svg viewBox="0 0 24 24"><path d="M12 15.5v4.5" stroke="#fff" stroke-width="1.4" fill="none" stroke-linecap="round"/><ellipse cx="12" cy="9" rx="5.6" ry="6.6" fill="#fff"/><path d="M10.6 15.4h2.8l-1.4 1.6z" fill="#fff"/><ellipse cx="10" cy="6.6" rx="1.5" ry="2.2" fill="#e53935" opacity=".55"/><path d="M3 21h18" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".7"/></svg>',
+  tale: '<svg viewBox="0 0 24 24" fill="#fff"><path d="M3 18.500h18l-2.200 2.500H5.200z"/><path d="M5 17V8.600c2.600-1 5-.6 7 1 2-1.600 4.400-2 7-1V17c-2.600-1-5-.6-7 1-2-1.600-4.400-2-7-1z" fill-opacity=".55"/><path d="M12 1.500l1.500 3.200 3.500.4-2.600 2.300.7 3.500L12 9.200l-3.100 1.700.7-3.500L7 5.100l3.500-.4z"/></svg>',
   cannon: '<svg viewBox="0 0 24 24" fill="#fff"><path d="M3.6 13.4l11.6-6.7 2.3 4-11.6 6.7z"/><circle cx="8" cy="17" r="3.6"/><circle cx="8" cy="17" r="1.3" fill="#ff5e7e"/><path d="M18.8 4.4c1.6.3 2.5 1.3 2.3 2.6M19.8 2.2c2.5.5 3.8 2.2 3.4 4.3" stroke="#fff" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg>',
   destroyer: '<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2l2.2 5.2 5.6-2.4-2.4 5.6L22 12l-4.6 1.6 2.4 5.6-5.6-2.4L12 22l-2.2-5.2-5.6 2.4 2.4-5.6L2 12l4.6-1.6-2.4-5.6 5.6 2.4z"/></svg>',
   pet: '<svg viewBox="0 0 24 24" fill="#fff"><ellipse cx="12" cy="16" rx="5" ry="4"/><circle cx="6" cy="10.5" r="2.2"/><circle cx="18" cy="10.5" r="2.2"/><circle cx="9.3" cy="6.5" r="2.1"/><circle cx="14.7" cy="6.5" r="2.1"/></svg>',
@@ -1991,7 +2001,7 @@ const APPS = [['pilot', 'oSiri Parachute Failure', 'linear-gradient(135deg,#a9ff
   ['music', 'oMusic', 'linear-gradient(135deg,#ff6b7a,#d41a52)'], ['envs', 'Environments', 'linear-gradient(135deg,#5ad1ff,#2f6bff)'],
   ['air', 'Air Fingers', 'linear-gradient(135deg,#2ee9a5,#1f7ad8)'], ['cal', 'Calibrate', 'linear-gradient(135deg,#9b7bff,#5a2fe0)'], ['settings', 'Settings', 'linear-gradient(135deg,#9aa0ab,#5d636e)'],
   ['about', 'About', 'linear-gradient(135deg,#2a2b48,#1b1c2e)'], ['coinquake', 'Coinquake', 'linear-gradient(135deg,#ffb03a,#b5301f 60%,#4b1d4f)'],
-  ['defender', 'Desk Defender', 'linear-gradient(135deg,#ff5a6e,#7b1fa2)'], ['states', 'States', 'linear-gradient(135deg,#3fa9ff,#1d4fb8)'], ['theater', 'oTheater', 'linear-gradient(135deg,#ff9f43,#c0392b)'], ['web', 'oWeb', 'linear-gradient(135deg,#29c5f6,#2a5bd7)'], ['siri', 'oSiri', '#110d2f'], ['users', 'Users', 'linear-gradient(135deg,#2ee9a5,#1b8f9e)'],['solar', 'Solar System', 'linear-gradient(135deg,#1b2a6b,#6a3fbf)'], ['pet', 'oPet', 'linear-gradient(135deg,#ffb347,#ff5e7e)'], ['escape', 'Escape', 'linear-gradient(135deg,#2c3e50,#8e44ad)'], ['destroyer', 'Room Destroyer', 'linear-gradient(135deg,#ff512f,#3a1c71)'], ['dino', 'Dinosaurs', 'linear-gradient(135deg,#7bc043,#2e6b30)'], ['elements', 'Element Wall', 'linear-gradient(135deg,#26c6da,#3949ab)'], ['beat', 'Beat Pinch', 'linear-gradient(135deg,#ff3cac,#2b86c5)'], ['war', 'Iron Meridian', 'linear-gradient(135deg,#5b6b3a,#1d2416)'], ['build', 'Build Mode', 'linear-gradient(135deg,#f7971e,#c0392b)'], ['draw', 'Air Draw', 'linear-gradient(135deg,#8e2de2,#4a00e0)'], ['focus', 'Focus Room', 'linear-gradient(135deg,#3a7bd5,#1c3a5e)'], ['upload', 'Upload', 'linear-gradient(135deg,#34d1bf,#1b7f9e)'], ['cube', 'oCube', 'linear-gradient(135deg,#ff7a14,#d8202c 55%,#1f62dc)'], ['egg', 'Egg Hop', 'linear-gradient(135deg,#ffd54a,#ff8a00)'], ['gsays', 'Gesture Says', 'linear-gradient(135deg,#2ee9a5,#7b4fff)'], ['transl', 'Translate', 'linear-gradient(135deg,#29c5f6,#7b4fff)'], ['fmask', 'Friend Masks', 'linear-gradient(135deg,#ffb347,#7b4fff)'], ['sticky', 'Sticky Notes', 'linear-gradient(135deg,#ffe066,#ff6fa3)'], ['cannon', 'Couch Cannon', 'linear-gradient(135deg,#ffd54a,#ff5e7e 60%,#7b4fff)'], ['btd', 'Balloons TD', 'linear-gradient(135deg,#ff6b6b,#e53935 55%,#2d8cff)'], ['fkeys', 'Find My Keys', 'linear-gradient(135deg,#35e06f,#ffd54a 55%,#ff4d5e)'], ['recap', 'Talk Recap', 'linear-gradient(135deg,#ff6fa3,#7b4fff 60%,#29c5f6)']];
+  ['defender', 'Desk Defender', 'linear-gradient(135deg,#ff5a6e,#7b1fa2)'], ['states', 'States', 'linear-gradient(135deg,#3fa9ff,#1d4fb8)'], ['theater', 'oTheater', 'linear-gradient(135deg,#ff9f43,#c0392b)'], ['web', 'oWeb', 'linear-gradient(135deg,#29c5f6,#2a5bd7)'], ['siri', 'oSiri', '#110d2f'], ['users', 'Users', 'linear-gradient(135deg,#2ee9a5,#1b8f9e)'],['solar', 'Solar System', 'linear-gradient(135deg,#1b2a6b,#6a3fbf)'], ['pet', 'oPet', 'linear-gradient(135deg,#ffb347,#ff5e7e)'], ['escape', 'Escape', 'linear-gradient(135deg,#2c3e50,#8e44ad)'], ['destroyer', 'Room Destroyer', 'linear-gradient(135deg,#ff512f,#3a1c71)'], ['dino', 'Dinosaurs', 'linear-gradient(135deg,#7bc043,#2e6b30)'], ['elements', 'Element Wall', 'linear-gradient(135deg,#26c6da,#3949ab)'], ['beat', 'Beat Pinch', 'linear-gradient(135deg,#ff3cac,#2b86c5)'], ['war', 'Iron Meridian', 'linear-gradient(135deg,#5b6b3a,#1d2416)'], ['build', 'Build Mode', 'linear-gradient(135deg,#f7971e,#c0392b)'], ['draw', 'Air Draw', 'linear-gradient(135deg,#8e2de2,#4a00e0)'], ['focus', 'Focus Room', 'linear-gradient(135deg,#3a7bd5,#1c3a5e)'], ['upload', 'Upload', 'linear-gradient(135deg,#34d1bf,#1b7f9e)'], ['cube', 'oCube', 'linear-gradient(135deg,#ff7a14,#d8202c 55%,#1f62dc)'], ['egg', 'Egg Hop', 'linear-gradient(135deg,#ffd54a,#ff8a00)'], ['gsays', 'Gesture Says', 'linear-gradient(135deg,#2ee9a5,#7b4fff)'], ['tale', 'oStory', 'linear-gradient(135deg,#7b4fff,#ff5e7e 60%,#ffd54a)'], ['transl', 'Translate', 'linear-gradient(135deg,#29c5f6,#7b4fff)'], ['fmask', 'Friend Masks', 'linear-gradient(135deg,#ffb347,#7b4fff)'], ['sticky', 'Sticky Notes', 'linear-gradient(135deg,#ffe066,#ff6fa3)'], ['cannon', 'Couch Cannon', 'linear-gradient(135deg,#ffd54a,#ff5e7e 60%,#7b4fff)'], ['btd', 'Balloons TD', 'linear-gradient(135deg,#ff6b6b,#e53935 55%,#2d8cff)'], ['fkeys', 'Find My Keys', 'linear-gradient(135deg,#35e06f,#ffd54a 55%,#ff4d5e)'], ['recap', 'Talk Recap', 'linear-gradient(135deg,#ff6fa3,#7b4fff 60%,#29c5f6)']];
 const ENVS = [['reality', 'Reality', 'Your room, live', 'linear-gradient(135deg,#30344a,#0d0e16)'],
   ['dusk', 'Dusk', 'Santa Barbara coast', 'linear-gradient(180deg,#3b2a6b,#ff7a59 70%,#1d3f7a 71%)'],
   ['void', 'Midnight', 'Stars and a quiet floor', 'radial-gradient(circle at 50% 80%,#2a2b48,#07070d 70%)']];
@@ -9434,7 +9444,7 @@ const SN = (() => {
   }
   const toLocal = (p, pt) => { const dx = pt[0] - p[0], dy = pt[1] - p[1], c = Math.cos(-p[3]), s = Math.sin(-p[3]); return [(dx*c - dy*s)/p[2], (dx*s + dy*c)/p[2]]; };
   const dirN = n => dirOf(n.cur != null ? n.cur : yawOf(n), n.pitch);
-  const hidden = () => !G.show && !(G.active && G.phase === 'tut') || locked() || SU.active || USERS.blocking || MC.active || DD.active || TH.imm || ESC.active || RD.active || CC.active || BTD.active || BP.active || WAR.active || BUILD.active;
+  const hidden = () => !G.show && !(G.active && G.phase === 'tut') || locked() || SU.active || USERS.blocking || MC.active || DD.active || TH.imm || ESC.active || RD.active || CC.active || BTD.active || BP.active || WAR.active || BUILD.active || TALE.active;
   let sel = null, delArm = 0, hov = null, hovBtn = null, move = null, lastTick = 0;
   // what the point pt (eye 0 pixels) is on: a button of the open note, or a note
   function hit(pt) {
@@ -12351,12 +12361,12 @@ ICON.pilot = PILOT.LOGO;
 const DESK = (() => {
   const OWN = new Set(['dpilot', 'dspot', 'macpop', 'amenu', 'hbtn']);
   // these have the whole view, or put things in the room themselves: they open the way they always did
-  const FULL = new Set(['coinquake', 'defender', 'escape', 'destroyer', 'beat', 'war', 'build', 'cannon', 'btd']);
+  const FULL = new Set(['coinquake', 'defender', 'escape', 'destroyer', 'beat', 'war', 'build', 'cannon', 'btd', 'tale']);
   const ROOM = new Set(['solar', 'dino', 'elements', 'elinfo', 'draw', 'cube', 'transl', 'fmask', 'fkeys', 'sticky', 'pet', 'focus', 'cal', 'recap', 'egg', 'gsays']);
   const G = { rs: null, mOn: false, mouse: { on: false, x: 0, y: 0, t: 0 } };
   const list = () => [...APPS, ...UAPP.homeApps()], appOf = id => list().find(a => a[0] === id), NAMES = { picture: 'Picture check', storage: 'Storage', elinfo: 'Element' };
   const label = id => id === 'uapp' ? (UAPP.current || { name: 'App' }).name : (appOf(id) || [0, NAMES[id] || id])[1], art = a => a[3] || ICON[a[0]] || '';
-  const gaming = () => !!(MC.active || DD.active || TH.imm || ESC.active || RD.active || CC.active || BTD.active || BP.active || WAR.active || BUILD.active);
+  const gaming = () => !!(MC.active || DD.active || TH.imm || ESC.active || RD.active || CC.active || BTD.active || BP.active || WAR.active || BUILD.active || TALE.active);
   const free = () => !locked() && !SU.active && !USERS.blocking && !gaming();
   const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 
@@ -12547,7 +12557,21 @@ const AIR = makeAir({ $, $$, k, WCTL, clamp, D2R, eyes, qRot, retDX, toggle, S, 
   aim: () => aim, hands: () => hands, failed: () => handsFailed, busy: () => !!act0.src, own: m => { act0.mode = m; }, settled: () => booted, teaching: () => SU.active, wheel: (...a) => airWheel(...a), right: p => airRight(p), dbl: (el, p) => airDouble(el, p), menuPick: id => airPick(id),
   // games and lessons that read your hands themselves keep them
   free: () => !locked() && (!SU.active || SU.airTime) && !USERS.blocking && (!DESK.gaming || TH.imm) && !GS.playing && !EGG.playing && !CUBE.realOn && !CUBE.realBusy });
+/* ================= oStory (story.js): learning adventures on a paper theatre ================= */
+/* The adventures only load when you open them. Until then this stands in for them */
+const TALE = (() => {
+  let T = null, busy = false; const idle = { phase: 'title', paused: false };
+  const deps = { eyes, clamp, D2R, qRot, qConj, dirOf, S, k, esc, get WIN() { return WIN; }, get head() { return head; }, startHTML, retDX, audio: () => audio(), click: () => click(), toast: (m, t) => toast(m, t), bindHTML: (b, h) => bindHTML(b, h), focusWin: w => focusWin(w), unfocus: w => unfocus(w), placeInFront: w => placeInFront(w), showHome: () => showHome(),
+    aim: () => aim, handSeen: () => hands.length > 0, pinching: () => handSrcs.some(s => s.pinching), handsFailed: () => handsFailed, viewMap: () => TR._t.viewMap(), hasCam: () => !!stream, VOICE: { pause: w => VOICE.pause(w), resume: w => VOICE.resume(w) } };
+  async function launch() {
+    if (busy) return; if (!T) { busy = true; try { T = (await import('./story.js')).makeStory(deps); } catch (e) { console.warn(e); toast('Could not open oStory. Connect to the internet once, then try again.', 3500); return; } finally { busy = false; } }
+    if (!locked()) T.launch();
+  }
+  const barHTML = () => `<div class="win talew"><div class="taletopr"><span class="taletops" data-b="taletop"></span><span class="sp"></span><div class="btnp hit" ${k('tale:again', 'data-act="tale:again"')}>Again</div><div class="btnp hit" ${k('tale:hint', 'data-act="tale:help"')}>Hint</div><div class="btnp hit" ${k('tale:pause', 'data-act="tale:pause"')}>${ICON.pause}</div></div><div class="talecap" data-b="talecap"></div><div class="taleopts" data-b="taleopts"></div></div>`;
+  return { launch, barHTML, act: v => T && T.act(v), frame: dt => T && T.frame(dt), drawEye: (e, q) => T && T.drawEye(e, q), pinch: s => T.pinch(s), quit: () => T && T.quit(), get G() { return T ? T.G : idle; }, get active() { return !!T && T.active; }, get playing() { return !!T && T.playing; }, get T() { return T; } };
+})();
 const WIN = {
+  talemenu: { html: () => `<div class="win gsw talemw"><div data-b="talemenu"></div></div>` }, talebar: { noGlass: true, html: () => TALE.barHTML() },
   upload: { html: FILES.html },
   create: { html: () => CYO.html() }, mac: { html: () => MAC.html() }, macpop: { noGlass: true, zz: 70, html: () => MAC.popHTML() },
   air: { html: () => AIR.html() }, amenu: { noGlass: true, zz: 84, dist: 800, html: () => AIR.menuHTML() },
@@ -12844,6 +12868,7 @@ function openWin(id) {
   if (id === 'destroyer') { if (!locked()) RD.launch(); return; }
   if (id === 'cannon') { if (!locked()) CC.launch(); return; }
   if (id === 'btd') { if (!locked()) BTD.launch(); return; }
+  if (id === 'tale') { if (!locked()) TALE.launch(); return; }
   if (id === 'beat') { if (!locked()) BP.launch(); return; }
   if (id === 'war') { if (!locked()) WAR.launch(); return; }
   if (id === 'build') { if (!locked()) BUILD.launch(); return; }
@@ -12890,7 +12915,7 @@ function showHome(level) { if (locked() || SU.active || USERS.blocking) return; 
 const HB = (() => {
   const G = { rest: 0, busyT: -1e9, shown: 0, hovT: 0, topT: 0, top: 0, kind: '', spent: false, seen: '', at: '', offT: 0 };
   const now = () => performance.now(), LOW = 30*D2R, HIGH = 72*D2R;
-  const GAMES = [[() => MC, 'mcmenu'], [() => DD, 'ddmenu'], [() => ESC, 'escmenu'], [() => RD, 'rdmenu'], [() => CC, 'ccmenu'], [() => BTD, 'btdmenu'], [() => BP, 'bpmenu'], [() => BUILD, 'bmmenu'], [() => WAR, 'wartop']];
+  const GAMES = [[() => MC, 'mcmenu'], [() => DD, 'ddmenu'], [() => ESC, 'escmenu'], [() => RD, 'rdmenu'], [() => CC, 'ccmenu'], [() => BTD, 'btdmenu'], [() => TALE, 'talemenu'], [() => BP, 'bpmenu'], [() => BUILD, 'bmmenu'], [() => WAR, 'wartop']];
   const game = () => { const g = GAMES.find(([f]) => f().active); return g && { g: g[0](), menu: WIN[g[1]], war: g[1] === 'wartop' }; };
   const stage = g => g.g.G.phase + (g.g.G.paused ? '|paused' : '');
   // bring up a game's own menu. One that was closed from outside, by voice say, comes back; a game with nothing to show is left
@@ -13466,6 +13491,7 @@ function act(a, el) {
     case 'esc': return ESC.act(v);
     case 'rd': return RD.act(v);
     case 'cc': return CC.act(v);
+    case 'tale': return TALE.act(v);
     case 'btd': return BTD.act(v);
     case 'su': return SU.act(v);
     case 'calpin': ALIGN.pin(); return;
@@ -13552,7 +13578,7 @@ function render() {
       const t = objCSS(compose(w.pos, w.q, w.s)); for (const el of w.els) { if (el.parentNode.style.zIndex != w.z) el.parentNode.style.zIndex = w.z; if (el.style.transform !== t) el.style.transform = t; }
       continue;
     }
-    const vis = w.open && !w.min && angleTo(w) < 100*D2R && (!locked() || w.id === 'lock' || (w.id === 'users' && USERS.overLock)) && (w.id === 'hbtn' || (!MC.active || w.id.startsWith('mc') || w.id === 'lock') && (!DD.active || w.id.startsWith('dd') || w.id === 'lock') && (!TH.imm || w.id === 'thimm' || w.id === 'thbar' || w.id === 'lock') && (!ESC.active || w.id.startsWith('esc') || w.id === 'lock') && (!RD.active || w.id.startsWith('rd') || w.id === 'lock') && (!CC.active || w.id.startsWith('cc') || w.id === 'lock') && (!BTD.active || w.id.startsWith('btd') || w.id === 'lock') && (!BP.active || w.id.startsWith('bp') || w.id === 'lock') && (!WAR.active || w.id.startsWith('war') || w.id === 'lock') && (!BUILD.active || w.id.startsWith('bm') || w.id === 'lock'));
+    const vis = w.open && !w.min && angleTo(w) < 100*D2R && (!locked() || w.id === 'lock' || (w.id === 'users' && USERS.overLock)) && (w.id === 'hbtn' || (!MC.active || w.id.startsWith('mc') || w.id === 'lock') && (!DD.active || w.id.startsWith('dd') || w.id === 'lock') && (!TH.imm || w.id === 'thimm' || w.id === 'thbar' || w.id === 'lock') && (!ESC.active || w.id.startsWith('esc') || w.id === 'lock') && (!RD.active || w.id.startsWith('rd') || w.id === 'lock') && (!CC.active || w.id.startsWith('cc') || w.id === 'lock') && (!BTD.active || w.id.startsWith('btd') || w.id === 'lock') && (!BP.active || w.id.startsWith('bp') || w.id === 'lock') && (!WAR.active || w.id.startsWith('war') || w.id === 'lock') && (!BUILD.active || w.id.startsWith('bm') || w.id === 'lock') && (!TALE.active || w.id.startsWith('tale') || w.id === 'lock'));
     const dim = WIN.home.open && w.id !== 'home' && !locked() && !DESK.OWN.has(w.id);
     for (const el of w.els) { el.classList.toggle('hidden', !vis); el.classList.toggle('dim', dim); }
     if (!w.open) continue;                                 // open but behind you: still worked out, so Parachute Failure can get to it
@@ -13731,6 +13757,7 @@ function pinchStart(src) {
   if (!el && RD.playing) { RD.pinch(src); return; }
   if (!el && CC.playing) { CC.pinch(src); return; }
   if (!el && BTD.playing) { BTD.pinch(src); return; }
+  if (!el && TALE.playing) { TALE.pinch(src); act0.mode = 'picked'; return; }
   if (!el && BP.active && BP.G.phase === 'play') { BP.pinch(src); return; }
   if (!el && WAR.active && WAR.down(src)) return;
   if (!el && BUILD.active && BUILD.down(src)) return;
@@ -13877,7 +13904,7 @@ function twoHands() {
   const p = handSrcs.filter(s => s.pinching && !s.keep), t = performance.now();
   if (p.length < 2) { resize = null; twoHands.t = 0; return; }
   if (!twoHands.t) twoHands.t = t; if (!resize && (t - twoHands.t < 170 || (act0.src && act0.moved > E0.h*.07))) return;      // both really pinching; and what you're already dragging stays in that hand
-  if (locked() || MC.active || DD.active || RD.active || CC.active || BTD.active || BP.active || WAR.active || BUILD.active || DRAW.active || CUBE.dragging || EGG.playing || UAPP.pressing) return;
+  if (locked() || MC.active || DD.active || RD.active || CC.active || BTD.active || BP.active || WAR.active || BUILD.active || TALE.active || DRAW.active || CUBE.dragging || EGG.playing || UAPP.pressing) return;
   const d = Math.hypot(p[0].rx - p[1].rx, p[0].ry - p[1].ry);      // where the hands really are, also while one of them holds the arrow
   if (!resize) {
     const w = winAt(...center()) || winAt(p[0].x, p[0].y) || winAt(p[1].x, p[1].y);
@@ -15834,7 +15861,7 @@ function loop() {
   const nowT = performance.now(), dt = Math.min(.05, (nowT - lastT)/1000); lastT = nowT;
   updateHead(); pollPad(); track(); trackLap(); bootTick(); TRK.frame(dt); SND.tick();
   if (act0.mode === 'game' && !act0.walking && nowT - act0.gameT > 260) { act0.walking = true; MC.setWalk(1); }
-  MC.frame(dt); DD.frame(dt); TH.frame(dt); SS.frame(dt); PET.frame(dt); ESC.frame(dt); RD.frame(dt); CC.frame(dt); BTD.frame(dt); DINO.frame(dt); EL.frame(dt); BP.frame(dt); WAR.frame(dt); FOCUS.frame(dt); DRAW.frame(dt); BUILD.frame(dt); CUBE.frame(dt); EGG.frame(dt); GS.frame(dt); TR.frame(dt); FM.frame(dt); FK.frame(dt); TRC.frame(dt); SN.frame(dt); UAPP.tick(dt); ORB.frame(dt); MAC.frame(dt); AIR.frame(dt);
+  MC.frame(dt); DD.frame(dt); TH.frame(dt); SS.frame(dt); PET.frame(dt); ESC.frame(dt); RD.frame(dt); CC.frame(dt); BTD.frame(dt); TALE.frame(dt); DINO.frame(dt); EL.frame(dt); BP.frame(dt); WAR.frame(dt); FOCUS.frame(dt); DRAW.frame(dt); BUILD.frame(dt); CUBE.frame(dt); EGG.frame(dt); GS.frame(dt); TR.frame(dt); FM.frame(dt); FK.frame(dt); TRC.frame(dt); SN.frame(dt); UAPP.tick(dt); ORB.frame(dt); MAC.frame(dt); AIR.frame(dt);
   letGoLost();
   if (!act0.src) { aim = computeAim(); noteBar(); }
   CALIB.tick(nowT); twoHands(); DESK.tick(dt); PILOT.tick(dt); HB.tick(dt);
@@ -15844,7 +15871,7 @@ function loop() {
   for (const e of eyes) if (e.on) {
     e.ret.classList.toggle('pinch', pinching && act0.by !== 'point'); e.ret.classList.toggle('hov', !!hovKey && !pinching && aim.by === 'head');
     e.ret.classList.toggle('dim', aim.by === 'point');
-    drawEnv(e, qi); DD.drawEye(e, qi); WAR.drawEye(e, qi); ESC.drawEye(e); RD.drawEye(e, qi); SS.drawEye(e, qi); FOCUS.drawEye(e, qi); SU.drawEye(e, qi); ALIGN.drawEye(e, qi); LENS.drawEye(e); DINO.drawEye(e, qi); BUILD.drawEye(e, qi); PET.drawEye(e, qi); EL.drawEye(e, qi); DRAW.drawEye(e, qi); CUBE.drawEye(e, qi); BP.drawEye(e, qi); CC.drawEye(e, qi); BTD.drawEye(e, qi); TH.overlay(e);
+    drawEnv(e, qi); DD.drawEye(e, qi); WAR.drawEye(e, qi); ESC.drawEye(e); RD.drawEye(e, qi); SS.drawEye(e, qi); FOCUS.drawEye(e, qi); SU.drawEye(e, qi); ALIGN.drawEye(e, qi); LENS.drawEye(e); DINO.drawEye(e, qi); BUILD.drawEye(e, qi); PET.drawEye(e, qi); EL.drawEye(e, qi); DRAW.drawEye(e, qi); CUBE.drawEye(e, qi); BP.drawEye(e, qi); CC.drawEye(e, qi); BTD.drawEye(e, qi); TALE.drawEye(e, qi); TH.overlay(e);
     TR.drawEye(e, qi);                                     // translations sit on the room, after the other games' drawing
     FM.drawEye(e, qi);                                     // friends' masks too
     FK.drawEye(e, qi);                                     // boxes around the thing you're looking for
@@ -16566,7 +16593,7 @@ USBCAM.boot(); MAC.boot(); layout(); syncSettings(); WEL.boot();
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { stopDictation(); if (CAM.rec) stopRecording(); } });
 
 /* test hooks */
-window.__ov = { CALIB, KEEPUP, SHARP, FACTS, PICT, LIGHT, AIR, HB, lost, center, twoHands, realPinch, airRight, airWheel, CYO, KIT, MAC, USBCAM, WEL, HELLO, DESK, PILOT, FILES, UP, S, MUS, aimNow: () => computeAim(), TRC, BRAINS, PHONE, STORE, SENSES, STO, SN, FK, TR, FM, openWin, closeWin, WEB, SIRI, LLM, SND, VOICE, GES, CUBE, EGG, GS, UAPP, CC, BTD, CUBECORE, PYRACORE, LENS, UP, MUS, HW, SU, FOCUS, DRAW, BUILD, get handSrcs() { return handSrcs; }, qRot, WAR, DINO, EL, BP, TRK, ESC, RD, PET, SS, GES, DD, ST, TH, get LAP() { return LAP; }, get lapSrc() { return lapSrc; }, get stream() { return stream; }, MC, zlist, head, WIN, S, eyes, act0, pz, LK, CAM, V, NT, GL, setOrient: (a, b, g) => onOrient({ alpha: a, beta: b, gamma: g }), hands: processHands, recenter, act, showHome, showLock, lockTry: p => { LK.path = p.slice(); return submitPattern(); }, USERS,
+window.__ov = { TALE, CALIB, KEEPUP, SHARP, FACTS, PICT, LIGHT, AIR, HB, lost, center, twoHands, realPinch, airRight, airWheel, CYO, KIT, MAC, USBCAM, WEL, HELLO, DESK, PILOT, FILES, UP, S, MUS, aimNow: () => computeAim(), TRC, BRAINS, PHONE, STORE, SENSES, STO, SN, FK, TR, FM, openWin, closeWin, WEB, SIRI, LLM, SND, VOICE, GES, CUBE, EGG, GS, UAPP, CC, BTD, CUBECORE, PYRACORE, LENS, UP, MUS, HW, SU, FOCUS, DRAW, BUILD, get handSrcs() { return handSrcs; }, qRot, WAR, DINO, EL, BP, TRK, ESC, RD, PET, SS, GES, DD, ST, TH, get LAP() { return LAP; }, get lapSrc() { return lapSrc; }, get stream() { return stream; }, MC, zlist, head, WIN, S, eyes, act0, pz, LK, CAM, V, NT, GL, setOrient: (a, b, g) => onOrient({ alpha: a, beta: b, gamma: g }), hands: processHands, recenter, act, showHome, showLock, lockTry: p => { LK.path = p.slice(); return submitPattern(); }, USERS,
   get media() { return media; }, get notes() { return notes; }, get noteSel() { return noteSel; },
   get hover() { return hovKey; }, get aim() { return { by: aim.by, key: aim.el && aim.el.dataset.k }; }, state: () => ({ count, playing, zoom: S.zoom, env: S.env, locked: locked(), lockMode: LK.mode }) };
 }
