@@ -558,6 +558,8 @@ body.ccplay .ret{opacity:0}
 .taleopts{display:flex;flex-direction:column;gap:6px;justify-content:flex-end;min-height:58px}.taleo,.taleb,.talebd{display:flex;gap:9px;align-items:stretch}.taleo .btnp,.taleb .btnp{flex:1;min-width:0;height:auto;min-height:56px;padding:4px 10px;font-size:20px;line-height:1.12;font-weight:600;white-space:normal;text-align:center;background:#3a3570;box-shadow:inset 0 0 0 1.500px rgba(255,255,255,.28)}
 .taleopts .btnp i{font:800 15px var(--mono);font-style:normal;background:#7b4fff;border-radius:9px;min-width:27px;height:27px;display:inline-flex;align-items:center;justify-content:center;flex:none}.taleopts .btnp.hov{background:#5a50b8;box-shadow:inset 0 0 0 2.500px #fff}.taleopts .btnp.gone{opacity:.32}.taleopts .btnp.glow{box-shadow:inset 0 0 0 3px #2ee9a5,0 0 22px #2ee9a5}.taleopts .btnp.on{background:#2ec4a0;color:#06251e}
 .taleskip{align-self:flex-end;height:44px;font-size:17px}.taleb .btnp{min-height:46px}.taleb.many{flex-wrap:wrap;gap:5px}.taleb.many .btnp{flex:0 0 calc(16.66% - 5px);min-height:33px;font-size:16px;padding:0 4px;border-radius:12px}.talebd{align-items:center;gap:12px}.talebd span{flex:1;font:700 20px var(--mono);color:#ffd54a}.talebd .btnp{height:44px;font-size:17px}
+/* in the headset the bar is smaller in your view, so its words are bigger on it */
+.talefar .talew{height:290px;padding:10px 16px 12px}.talefar .taletext{font-size:33px;line-height:1.16}.talefar .taletext.long{font-size:28px}.talefar .talewho{font-size:19px}.talefar .taleo .btnp,.talefar .taleb .btnp{font-size:25px;line-height:1.08;padding:4px 8px}.talefar .taleb.many .btnp{font-size:20px}.talefar .taleopts .btnp i{font-size:19px;min-width:31px;height:31px}.talefar .taletopr .btnp{font-size:19px}.talefar .taleear{font-size:18px}.talefar .talestar{font-size:25px}.talefar .taleskip,.talefar .talebd .btnp{font-size:21px}.talefar .talebd span{font-size:24px}
 /* Balloons TD */
 .btdmw{width:580px}.btdmw.btdwide{width:720px}
 .btdm .btdlogo{display:flex;align-items:center;justify-content:center;gap:14px}.btdlogo img{height:46px;margin:0 -6px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.4))}.btdlogo img:nth-child(2){height:54px;margin-top:-10px}
@@ -1262,7 +1264,7 @@ a.suagain{display:inline-flex;align-items:center;padding:0 6px;text-decoration:n
 </script>
 
 <!-- the version makes sure that a new page never runs with parts saved from an older one. Bump it with sw.js -->
-<script type="importmap">{ "imports": { "./mac.js": "./mac.js?v=4.3.0", "./air.js": "./air.js?v=4.3.0", "./create-kit.js": "./create-kit.js?v=4.3.0", "./create.js": "./create.js?v=4.3.0", "./brains.js": "./brains.js?v=4.3.0", "./senses.js": "./senses.js?v=4.3.0", "./storage.js": "./storage.js?v=4.3.0", "./picture.js": "./picture.js?v=4.3.0", "./calibrate.js": "./calibrate.js?v=4.3.0", "./cards.js": "./cards.js?v=4.3.0", "./story.js": "./story.js?v=4.3.0", "./story-stage.js": "./story-stage.js?v=4.3.0", "./story-cast.js": "./story-cast.js?v=4.3.0", "./story-quarter.js": "./story-quarter.js?v=4.3.0", "./story-kit.js": "./story-kit.js?v=4.3.0", "./story-west.js": "./story-west.js?v=4.3.0", "./story-name.js": "./story-name.js?v=4.3.0", "./story-number.js": "./story-number.js?v=4.3.0", "./story-robot.js": "./story-robot.js?v=4.3.0", "./story-dinner.js": "./story-dinner.js?v=4.3.0", "./story-fab.js": "./story-fab.js?v=4.3.0", "./story-road.js": "./story-road.js?v=4.3.0" } }</script>
+<script type="importmap">{ "imports": { "./mac.js": "./mac.js?v=4.3.1", "./air.js": "./air.js?v=4.3.1", "./create-kit.js": "./create-kit.js?v=4.3.1", "./create.js": "./create.js?v=4.3.1", "./brains.js": "./brains.js?v=4.3.1", "./senses.js": "./senses.js?v=4.3.1", "./storage.js": "./storage.js?v=4.3.1", "./picture.js": "./picture.js?v=4.3.1", "./calibrate.js": "./calibrate.js?v=4.3.1", "./cards.js": "./cards.js?v=4.3.1", "./story.js": "./story.js?v=4.3.1", "./story-stage.js": "./story-stage.js?v=4.3.1", "./story-cast.js": "./story-cast.js?v=4.3.1", "./story-quarter.js": "./story-quarter.js?v=4.3.1", "./story-kit.js": "./story-kit.js?v=4.3.1", "./story-west.js": "./story-west.js?v=4.3.1", "./story-name.js": "./story-name.js?v=4.3.1", "./story-number.js": "./story-number.js?v=4.3.1", "./story-robot.js": "./story-robot.js?v=4.3.1", "./story-dinner.js": "./story-dinner.js?v=4.3.1", "./story-fab.js": "./story-fab.js?v=4.3.1", "./story-road.js": "./story-road.js?v=4.3.1" } }</script>
 <script type="module">
 import { makeMac } from './mac.js';
 import { makeAir } from './air.js';
@@ -1306,7 +1308,7 @@ if (S.fovV < 2) { if (S.camFov === 118) { S.camFov = 100; S.fovAuto = true; S.fo
 
 // that measurement came out too wide while you were turning, which made every window drift along with you: measure once more,
 // also for anyone who picked a lens from the list in Hardware Setup (that switched the matching off)
-if (![3, 4, 5].includes(S.picV)) { S.camSet = {}; S.calib = null; } if (S.picV !== 4 && S.picV !== 5) { S.camSlow = null; S.picV = 4; save(); } if (S.picV === 4) { S.camSlow = null; S.picV = 5; save(); }      // 4.3.0 no longer steps down so easily: full HD gets another go      // 4.0.7 unpacks pictures much quicker: full HD gets another go            // 4.0 could keep a camera setting that left the view black (and right after an update its old calibration could run once more): everyone starts from automatic again
+if (![3, 4, 5].includes(S.picV)) { S.camSet = {}; S.calib = null; } if (S.picV !== 4 && S.picV !== 5) { S.camSlow = null; S.picV = 4; save(); } if (S.picV === 4) { S.camSlow = null; S.picV = 5; save(); }      // 4.3.1 no longer steps down so easily: full HD gets another go      // 4.0.7 unpacks pictures much quicker: full HD gets another go            // 4.0 could keep a camera setting that left the view black (and right after an update its old calibration could run once more): everyone starts from automatic again
 if (!S.fovM) { if ([100, 118, 78, 62].includes(S.camFov)) S.fovAuto = true; S.fovFor = ''; S.fovM = 1; save(); }
 
 /* ================= math (three.js conventions) ================= */
@@ -1592,7 +1594,7 @@ function layout() {
 // The gaze dot sits at the same depth as the windows (about 0.9 m), not "at infinity": each eye's dot is shifted like
 // a window that far away. Otherwise, with your eyes on a window, the two dots don't merge and you see two.
 // oStory's theatre can stand much closer than a window, so while you look at it the dot comes to where it stands.
-let RET_D = 900, retWant = 900; const retDX = e => -(e.off || 0)*(e.persp || 0)/RET_D, dotAt = mm => { retWant = mm ? clamp(mm, 180, 2500) : 900; };
+let RET_D = 900, retWant = 900; const retDX = e => -(e.off || 0)*(e.persp || 0)/RET_D, dotAt = mm => { retWant = mm ? clamp(mm, 180, 6000) : 900; };
 function retStep(dt) {
   if (Math.abs(RET_D - retWant) < 1) return; const a = 1/RET_D; RET_D = 1/(a + (1/retWant - a)*(1 - Math.exp(-dt*14))); if (Math.abs(RET_D - retWant) < 2) RET_D = retWant;
   for (const e of eyes) e.ret.style.left = `calc(50% + ${retDX(e).toFixed(1)}px)`;
@@ -12580,10 +12582,10 @@ const TALE = (() => {
     aim: () => aim, gaze: () => aim.by === 'head' && !act0.src ? aim : gazeAim(), dotAt, handsFailed: () => handsFailed, viewMap: () => TR._t.viewMap(), hasCam: () => !!stream, VOICE: { pause: w => VOICE.pause(w), resume: w => VOICE.resume(w) } };
   // the printed cards: read a little outside oStory too, so that a window can appear above one (cards.js)
   let C = null, asked = 0; const free = () => DESK.free() && !(T && T.active) && !GS.playing && !EGG.playing && !CUBE.realOn && !CUBE.realBusy && !UP.on;
-  const getCards = async () => C || (C = (await import('./cards.js')).makeCards({ S, D2R, clamp, qRot, eyes, esc, k, get head() { return head; }, get WIN() { return WIN; }, viewMap: () => TR._t.viewMap(), hasCam: () => !!stream, free, hovKey: () => hovKey, bindHTML: (b, h) => bindHTML(b, h), unfocus: w => unfocus(w), click: () => click(), play: id => launch(id) }));
+  const getCards = async () => C || (C = (await import('./cards.js')).makeCards({ S, D2R, clamp, qRot, eyes, esc, k, get head() { return head; }, get WIN() { return WIN; }, viewMap: () => TR._t.viewMap(), hasCam: () => !!stream, free, hovKey: () => hovKey, bindHTML: (b, h) => bindHTML(b, h), unfocus: w => unfocus(w), click: () => click(), dotAt, play: id => launch(id) }));
   function cardTick(dt) { if (C) return C.frame(dt, !!act0.src); if (!asked && stream && S.env === 'reality' && free()) { asked = performance.now(); setTimeout(() => getCards().catch(e => console.warn(e)), 3000); } }
   async function launch(card) {
-    if (busy) return; if (!T) { busy = true; try { await getCards(); T = (await import('./story.js')).makeStory(deps); } catch (e) { console.warn(e); toast('Could not open oStory. Connect to the internet once, then try again.', 3500); return; } finally { busy = false; } }
+    if (busy) return; if (!T) { busy = true; if (card != null) toast('Starting the story', 2500); try { await getCards(); T = (await import('./story.js')).makeStory(deps); } catch (e) { console.warn(e); toast('Could not open oStory. Connect to the internet once, then try again.', 3500); return; } finally { busy = false; } }
     if (!locked()) T.launch(card);
   }
   const barHTML = () => `<div class="win talew"><div class="taletopr"><span class="taletops" data-b="taletop"></span><span class="sp"></span><div class="btnp hit" ${k('tale:again', 'data-act="tale:again"')}>Again</div><div class="btnp hit" ${k('tale:hint', 'data-act="tale:help"')}>Hint</div><div class="btnp hit" ${k('tale:pause', 'data-act="tale:pause"')}>${ICON.pause}</div></div><div class="talecap" data-b="talecap"></div><div class="taleopts" data-b="taleopts"></div></div>`;
@@ -12680,7 +12682,7 @@ const WIN = {
     ${toggle('stats', 'Show stats')}${actRow('rerunsetup', 'Run setup again', 'Start')}${actRow('recenter2', 'Recenter', 'Now')}${actRow('reset', 'Reset display settings', 'Reset')}
     <div style="height:20px"></div></div></div></div>${WCTL('settings')}` },
   about: { html: () => `<div class="win about"><div class="top"><svg viewBox="0 0 1024 1024">${LOGO_STATIC}</svg>
-    <div><h2>oVision UnPro 4.3.0</h2><div class="sub">Spatial interface for phone headsets, by Oddly, Inc.</div></div></div>
+    <div><h2>oVision UnPro 4.3.1</h2><div class="sub">Spatial interface for phone headsets, by Oddly, Inc.</div></div></div>
     <div class="spec"><div><span>Camera</span><span data-b="ab:cam">–</span></div><div><span>Video</span><span data-b="ab:res">–</span></div><div><span>Lap camera</span><span data-b="ab:lap">–</span></div><div><span>Room tracking</span><span data-b="ab:trk">–</span></div>
     <div><span>Hand tracking</span><span data-b="ab:hands">–</span></div><div><span>Glass renderer</span><span data-b="ab:gl">–</span></div>
     <div><span>Library</span><span data-b="ab:lib">–</span></div><div><span>Storage used</span><span data-b="ab:store">–</span></div>
@@ -14339,7 +14341,7 @@ const USBCAM = (() => {
     const d = G.cams.find(c => c.deviceId === id); if (!d) return Promise.reject(new DOMException('The USB camera isn’t there', 'NotFoundError'));
     return new Promise((yes, no) => {
       const want = { w: pickNum(v.width, 1280), h: pickNum(v.height, 720), fps: pickNum(v.frameRate, 30) }, size = { w: want.w, h: want.h };
-      const w = new Worker('usbcam-worker.js?v=4.3.0'); let track, out = null, ink = null, ok = false, over = false;
+      const w = new Worker('usbcam-worker.js?v=4.3.1'); let track, out = null, ink = null, ok = false, over = false;
       if (window.MediaStreamTrackGenerator) { track = new MediaStreamTrackGenerator({ kind: 'video' }); out = track.writable; }
       else { const c = document.createElement('canvas'); c.width = want.w; c.height = want.h; ink = c.getContext('bitmaprenderer'); track = c.captureStream().getVideoTracks()[0]; }
       const stop = track.stop.bind(track), shut = () => { if (over) return; over = true; G.open.delete(track); w.postMessage({ type: 'close' }); setTimeout(() => w.terminate(), 1500); stop(); };
@@ -16401,7 +16403,7 @@ const USERS = (() => {
 })();
 USERS.boot();
 const CALIB = makeCalibration({ S, save, KEEPUP, LIGHT, GL, USBCAM, FACTS, video: () => E0.video, head, busy: () => UP.on || PICT.G.busy === 'flick' || document.visibilityState !== 'visible' || !started || !booted || S.env !== 'reality', toast: (m, t) => toast(m, t), sync: () => syncSettings() });
-const PICT = makePicture({ hand: () => { const l = LIGHT.forHands(); return `${!landmarker ? 'not started' : handDelegate}, ${trackMs.toFixed(0)} ms each, ${hLat.toFixed(0)} ms behind, ${l ? 'brightened x' + l[0].toFixed(1) : 'as it comes'}`; }, k, CALIB, S, KEEPUP, SHARP, FACTS, LIGHT, GL, ORI, USBCAM, video: () => E0.video, head, fps: () => fps, esc, bind: (b, t) => bind(b, t), bindHTML: (b, h) => bindHTML(b, h), toast: (m, t) => toast(m, t), version: '4.3.0' });
+const PICT = makePicture({ hand: () => { const l = LIGHT.forHands(); return `${!landmarker ? 'not started' : handDelegate}, ${trackMs.toFixed(0)} ms each, ${hLat.toFixed(0)} ms behind, ${l ? 'brightened x' + l[0].toFixed(1) : 'as it comes'}`; }, k, CALIB, S, KEEPUP, SHARP, FACTS, LIGHT, GL, ORI, USBCAM, video: () => E0.video, head, fps: () => fps, esc, bind: (b, t) => bind(b, t), bindHTML: (b, h) => bindHTML(b, h), toast: (m, t) => toast(m, t), version: '4.3.1' });
 PICT.startPage($('#picCopy'));
 // the way back that needs no hands: everything about the camera's picture, for this user, as it was on the first day
 $('#picReset').onclick = () => { CALIB.reset(); S.camSet = {}; Object.assign(S, { light: 0, lightAuto: true, grain: true, camSize: 'auto', camSlow: null }); save(); syncSettings(); $('#picReset').textContent = 'Picture reset ✓ Start whenever you like'; };
