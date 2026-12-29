@@ -106,6 +106,8 @@ export function stephen(who) {
   inner.kids.push(al, body, ar, hold, hd); hold.vis = !B; root.kids.push(shadow(.24, .11), inner);
   const A = actor(root, inner, { face: (m, b) => { hd.tex = H(m, b); }, tilt: v => { hd.r[2] = v*.5; hd.r[0] = v; },
     arms: (a, t) => { const cross = B && !a; body.tex = T(cross); al.vis = !cross; ar.vis = !cross && (B || !!a); hold.vis = !B && !a; if (a) { al.r[2] = a[0]; ar.r[2] = a[1]; } else if (!B) { al.r[2] = -.08 + Math.sin(t*1.1)*.03; hold.r[2] = Math.sin(t*.9)*.04; } } });
+  // hair oil: 0 none to 1 like Vincenzo
+  A.gloss = v => { if (!A.shine) { A.shine = card(paper('st-shine', 320, 360, c => { path(c, [[84, 74], [140, 30, 216, 42]], null, '#fff', 13); path(c, [[78, 104], [92, 82, 112, 68]], null, '#fff', 9); path(c, [[230, 58], [252, 72, 258, 104]], null, '#fff', 9); for (const [x, y, r] of [[118, 22, 17], [262, 34, 13]]) path(c, [[x, y - r], [x + r*.25, y - r*.25], [x + r, y], [x + r*.25, y + r*.25], [x, y + r], [x - r*.25, y + r*.25], [x - r, y], [x - r*.25, y - r*.25]], '#fff7c8'); }), 1, 0, 0, .01, { lit: 0 }); A.shine.s = [1, 1, 1]; hd.kids.push(A.shine); } A.shine.a = v; };
   A.hat = on => { if (on && !A.brim) { A.brim = card(hat(), 400*U, 0, 232*U, .01, { p: [0, 232*U, .01] }); hd.kids.push(A.brim); A.brim.s = [400/320, 200/360, 1]; A.brim.p = [0, .69, .01]; } if (A.brim) A.brim.vis = on; };
   A.who = who; for (const m of [0, 1, 2]) { H(m, false); H(m, true); } T(false); return A;
 }

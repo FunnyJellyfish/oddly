@@ -16,8 +16,9 @@
   "text": "Hello. I do not take money. I only take kind words. Oh. Nobody ever says that. Thank you."
  },
  "b": {
-  "ref": "voice-out/c12-en-mid.wav",
+  "ref": "voice-out/c12-fr-light.wav",
   "accent": true,
-  "text": "Steffen Stoo-born. Stoo, as in stoo. Born, as in born stoobborn. I run zees companie. I 'ave nevair been wrong. Zees eez my offeece. Zees eez my clock. Ze sword 'as opinions. Eegnore ze sword."
+  "lang": "French",
+  "text": "Steffen Stoo-born. Stoo, as in stew. Born, as in born stubborn. I run zis company. I 'ave never been wrong. Zis is my office. Zis is my clock. Ze sword 'as opinions. Ignore ze sword."
  }
 }
