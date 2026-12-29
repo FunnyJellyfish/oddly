@@ -19,12 +19,13 @@
 import { makeStage, node, matrix, label, ease, forget, paper, words, FONT, card, mat, plain, coin } from './story-stage.js';
 import quarter from './story-quarter.js';
 import robot from './story-robot.js';
+import west from './story-west.js';
 import { CARD, PHOTO } from './cards.js';
 
 import { elevator } from './story-cast.js';
 
 // every story, in the order of the list. A story's own file says what it needs; its card's number is `num`, and cards.js has to know that it's there (READY)
-const ADVENTURES = [quarter, robot], byCard = i => +i === CARD.STAGE ? quarter : ADVENTURES.find(a => a.num === +i);
+const ADVENTURES = [quarter, robot, west], byCard = i => +i === CARD.STAGE ? quarter : ADVENTURES.find(a => a.num === +i);
 // the numbers on the printed cards are in cards.js: 0 is the photo card of The Missing Quarter, 7 the big one that a theatre stands on
 const LETTERS = 'ABCD', isStory = i => !!byCard(i);
 const STOP = Symbol('story stopped');

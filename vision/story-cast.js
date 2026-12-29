@@ -92,10 +92,27 @@ function actor(root, inner, bits) {
   return A;
 }
 
+/* ---------- things to put on ----------
+   drawn on a picture as large as the head (320 x 360, eyes at 118 and 202, 184), or as the body for the ones on the chest (400 x 640) */
+const WEAR = {
+  disguise: c => { for (const s of [-1, 1]) { oval(c, 160 + s*46, 186, 40, 36, 'rgba(255,255,255,.28)', '#14162b', 10); path(c, [[160 + s*14, 140], [160 + s*50, 116, 160 + s*92, 142], [160 + s*90, 158], [160 + s*50, 138, 160 + s*14, 158]], '#14162b'); } path(c, [[126, 184], [160, 172, 194, 184]], null, '#14162b', 9); path(c, [[146, 178], [130, 226, 124, 236], [160, 262, 196, 236], [190, 226, 174, 178]], '#ffb08a', '#d9825c', 4); },
+  shades: c => { for (const s of [-1, 1]) path(c, [[160 + s*8, 160], [160 + s*88, 160], [160 + s*84, 214, 160 + s*46, 216], [160 + s*12, 214, 160 + s*8, 160]], '#14162b'); path(c, [[80, 166], [240, 166]], null, '#14162b', 10); for (const s of [0, 1]) path(c, [[92 + s*92, 176], [112 + s*92, 200]], null, 'rgba(255,255,255,.5)', 7); },
+  mask: c => { path(c, [[56, 158], [160, 140, 264, 158], [262, 214, 212, 214], [176, 214, 160, 196], [144, 214, 108, 214], [58, 214, 56, 158]], '#7b4fff', '#4d2bb8', 5); for (const s of [-1, 1]) path(c, [[160 + s*70, 184], [160 + s*48, 198, 160 + s*26, 184]], null, '#fff', 6); },
+  chef: c => { round(c, 78, 62, 164, 50, 8, '#fff', '#cfd4e2', 5); for (const [x, y, r] of [[100, 40, 36], [160, 26, 38], [220, 40, 36]]) oval(c, x, y, r, r - 6, '#fff', '#cfd4e2', 5); round(c, 84, 48, 152, 34, 8, '#fff'); },
+  helmet: c => { path(c, [[44, 150], [44, 20, 160, 14], [276, 20, 276, 150], [160, 124, 44, 150]], '#ffd54a', '#b8862a', 5); path(c, [[160, 16], [160, 126]], null, '#ff9d2e', 16); path(c, [[34, 146], [160, 112, 286, 146], [286, 162], [160, 130, 34, 162]], '#e0a92a'); },
+  crown: c => { path(c, [[70, 104], [60, 22], [108, 64], [160, 8], [212, 64], [260, 22], [250, 104], [160, 88, 70, 104]], '#ffd54a', '#b8862a', 5); for (const [x, k] of [[112, '#ff5e7e'], [160, '#7b4fff'], [208, '#2ee9a5']]) oval(c, x, 82, 9, 9, k); },
+  cap: c => { path(c, [[60, 116], [56, 34, 160, 28], [264, 34, 260, 116], [160, 92, 60, 116]], '#23264a'); path(c, [[52, 122], [160, 92, 268, 122], [250, 146, 160, 120], [70, 146, 52, 122]], '#14162b'); oval(c, 160, 72, 17, 17, '#ffd54a', '#b8862a', 3); },
+  star: [c => { const q = []; for (let i = 0; i < 10; i++) { const a = i*Math.PI/5 - Math.PI/2, r = i % 2 ? 17 : 38; q.push([266 + Math.cos(a)*r, 384 + Math.sin(a)*r]); } path(c, q, '#ffd54a', '#b8862a', 5); }],
+  medal: [c => { path(c, [[118, 330], [134, 384], [150, 330]], '#ff5e7e'); oval(c, 134, 404, 24, 24, '#ffd54a', '#b8862a', 5); }],
+  tag: [c => { round(c, 226, 350, 84, 50, 8, '#fff', '#7b4fff', 6); path(c, [[240, 368], [296, 368]], null, '#59607b', 6); path(c, [[240, 384], [280, 384]], null, '#59607b', 6); }],
+};
+// on: A.wear('shades'), off: A.wear('shades', false), everything off: A.wear()
+function dresser(A, hd, body) { const on = {}; A.wear = (k, v = true) => { if (!k) { for (const q in on) on[q].vis = false; return; } if (!on[k]) { if (!v) return; const B = Array.isArray(WEAR[k]), n = card(paper('wear-' + k, B ? 400 : 320, B ? 640 : 360, B ? WEAR[k][0] : WEAR[k], { edge: B ? 0 : 5 }), 1, 0, 0, B ? .006 : .009); n.s = [1, 1, 1]; on[k] = n; (B ? body : hd).kids.push(n); } on[k].vis = v; if (v) { on[k].pop = 0; on[k].popT = 0; } }; }
+
 export function vincenzo() {
   const o = { edge: 9 }, H = (m, b) => paper(`st-headi${m}${b ? 'b' : ''}`, 320, 360, c => headV(c, m, b), o), T = paper('st-torsoi', 400, 640, torsoV, o), Z = paper('st-armi', 100, 260, armV, o), root = node(), inner = node();
   const hd = card(H(0, false), 330*U, 0, 318*U, .012), al = node({ geo: 'arm', s: [100*U, 260*U, 1], p: [-92*U, 312*U, -.006], tex: Z }), ar = node({ geo: 'arm', s: [100*U, 260*U, 1], p: [92*U, 312*U, .008], tex: Z }); inner.kids.push(al, card(T, 400*U), ar, hd); root.kids.push(shadow(.24, .11), inner);
-  const A = actor(root, inner, { face: (m, b) => { hd.tex = H(m, b); }, tilt: v => { hd.r[2] = v*.5; hd.r[0] = v; }, arms: (a, t) => { al.r[2] = a ? a[0] : -.08 + Math.sin(t*1.1)*.03; ar.r[2] = a ? a[1] : .08 + Math.sin(t*.9)*.03; } }); A.who = 'i'; for (const m of [0, 1, 2]) { H(m, false); H(m, true); } return A;
+  const A = actor(root, inner, { face: (m, b) => { hd.tex = H(m, b); }, tilt: v => { hd.r[2] = v*.5; hd.r[0] = v; }, arms: (a, t) => { al.r[2] = a ? a[0] : -.08 + Math.sin(t*1.1)*.03; ar.r[2] = a ? a[1] : .08 + Math.sin(t*.9)*.03; } }); dresser(A, hd, inner.kids[1]); A.who = 'i'; for (const m of [0, 1, 2]) { H(m, false); H(m, true); } return A;
 }
 const U = .44/640;                                         // one of a Stephen's pixels on the stage: they stand .44 tall
 export function stephen(who) {
@@ -109,6 +126,7 @@ export function stephen(who) {
   // hair oil: 0 none to 1 like Vincenzo
   A.gloss = v => { if (!A.shine) { A.shine = card(paper('st-shine', 320, 360, c => { path(c, [[84, 74], [140, 30, 216, 42]], null, '#fff', 13); path(c, [[78, 104], [92, 82, 112, 68]], null, '#fff', 9); path(c, [[230, 58], [252, 72, 258, 104]], null, '#fff', 9); for (const [x, y, r] of [[118, 22, 17], [262, 34, 13]]) path(c, [[x, y - r], [x + r*.25, y - r*.25], [x + r, y], [x + r*.25, y + r*.25], [x, y + r], [x - r*.25, y + r*.25], [x - r, y], [x - r*.25, y - r*.25]], '#fff7c8'); }), 1, 0, 0, .01, { lit: 0 }); A.shine.s = [1, 1, 1]; hd.kids.push(A.shine); } A.shine.a = v; };
   A.hat = on => { if (on && !A.brim) { A.brim = card(hat(), 400*U, 0, 232*U, .01, { p: [0, 232*U, .01] }); hd.kids.push(A.brim); A.brim.s = [400/320, 200/360, 1]; A.brim.p = [0, .69, .01]; } if (A.brim) A.brim.vis = on; };
+  dresser(A, hd, body);
   A.who = who; for (const m of [0, 1, 2]) { H(m, false); H(m, true); } T(false); return A;
 }
 
