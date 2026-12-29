@@ -6,7 +6,7 @@
 export const CARD = { STORY: 0, A: 1, B: 2, C: 3, D: 4, HELP: 5, DONE: 6, STAGE: 7 };
 export const PHOTO = { 0: 'The Missing Quarter', 10: 'Wanted', 11: 'Stephen Stubborn', 12: 'Stephen Stupid', 13: 'Vincenzo', 14: 'The Business Dinner', 15: 'Oddly Terafab', 16: 'Oddly Roadster' };
 const READY = new Set([CARD.STORY, 10, 11, 12, 13, 14, 15, 16]);      // the photo cards whose story is there. The others say that theirs is on its way
-const isStory = i => i === CARD.STORY || i === CARD.STAGE;
+const isStory = i => i === CARD.STORY || i === CARD.STAGE;       // the theatre card works with every story: outside oStory it opens the list of stories
 
 export function makeCards(D) {
   const { S, D2R, clamp, qRot, eyes, esc, k } = D, E0 = eyes[0], now = () => performance.now(), head = () => D.head;
@@ -52,8 +52,8 @@ export function makeCards(D) {
     const v = c.p.map((x, i) => x - head().pos[i]), d = Math.hypot(...v); if (!(d > .08 && d < 2.5)) return; const top = [v[0], v[1] + sizeOf(id)*.9, v[2]], yaw = Math.atan2(-top[0], -top[2]), pitch = clamp(Math.atan2(top[1], Math.hypot(top[0], top[2])) + 4*D2R, -70*D2R, 60*D2R);
     O.seen = n; const w = win(); if (!w) return;
     if (O.id !== id) {
-      O.id = id; const ok = READY.has(id) || id === CARD.STAGE, name = PHOTO[isStory(id) ? CARD.STORY : id];
-      D.bindHTML('talecard', `<div class="macpill talepill${ok ? ' hit' : ''}" ${ok ? k('tcard:go', `data-act="tcard:${id}"`) : ''}><span class="macpn">${esc(name)}</span><b>${ok ? '▶ Play' : 'Coming soon'}</b></div><div class="macx hit" ${k('tcard:x', 'data-act="tcard:x"')}>✕</div>`);
+      O.id = id; const ok = READY.has(id) || id === CARD.STAGE, name = id === CARD.STAGE ? 'oStory' : PHOTO[id];
+      D.bindHTML('talecard', `<div class="macpill talepill${ok ? ' hit' : ''}" ${ok ? k('tcard:go', `data-act="tcard:${id}"`) : ''}><span class="macpn">${esc(name)}</span><b>${id === CARD.STAGE ? 'Choose a story' : ok ? '▶ Play' : 'Coming soon'}</b></div><div class="macx hit" ${k('tcard:x', 'data-act="tcard:x"')}>✕</div>`);
       w.yaw = yaw; w.pitch = pitch; w.dist = stereo() ? FAR : null; w.s = stereo() ? FAR/900 : 1; w.open = true; for (const el of w.els) { const p = el.querySelector('.macpopw'); if (p) { p.classList.remove('in'); void p.offsetWidth; p.classList.add('in'); } } D.click();
     }
     w.o = head().pos.slice(); const off = Math.hypot(Math.atan2(Math.sin(yaw - w.yaw), Math.cos(yaw - w.yaw)), pitch - w.pitch); if (off > (O.goal ? .6 : 3)*D2R) O.goal = { yaw, pitch }; else O.goal = null;      // it stays put while the card lies still
@@ -69,7 +69,7 @@ export function makeCards(D) {
     if (O.id == null) return; const w = win(), aimed = String(D.hovKey() || '').startsWith('tcard:'); dot(aimed && stereo()); if (aimed) O.up = n; if (n - Math.max(O.seen, O.up) > 4000) return hide();
     if (O.goal && !aimed) { const q = 1 - Math.exp(-dt*7); w.yaw += Math.atan2(Math.sin(O.goal.yaw - w.yaw), Math.cos(O.goal.yaw - w.yaw))*q; w.pitch += (O.goal.pitch - w.pitch)*q; }
   }
-  function act(v) { const c = tags.at[O.id]; if (c) c.began = true; const id = +v; hide(); if (v !== 'x') D.play(isStory(id) ? CARD.STORY : id); }
+  function act(v) { const c = tags.at[O.id]; if (c) c.began = true; const id = +v; hide(); if (v !== 'x') D.play(id); }
   // a story takes the reader over with its own function, and gives it back with none
   function use(f) { on = f || null; tags.seen = false; if (on) { hide(); start(); } for (const i in tags.at) if (!on) tags.at[i].began = true; }
   return { tags, start, stop, place, look, camOn, sizeOf, use, frame, act, spotted, O, get on() { return on; } };
