@@ -1,0 +1,36 @@
+{
+ "p": {
+  "ref": "voice-out/p2-1.wav",
+  "text": "We have a problem. We are missing a quarter. I wrote down: a quarter. I did not write down of what! Rent is paid. I am rich, and I am also poorer."
+ },
+ "e": {
+  "ref": "voice-out/e1-2.wav",
+  "text": "Welcome to Oddly Headquarters. I am the Elevator. I know who you are. You are our new Checker."
+ },
+ "k": {
+  "ref": "voice-out/k1-1.wav",
+  "text": "It is not. Told him. I was sitting on a piece of the picture. Swords cannot sit. I managed."
+ },
+ "v": {
+  "ref": "voice-out/v1-2.wav",
+  "text": "Hello. I do not take money. I only take kind words. Oh. Nobody ever says that. Thank you."
+ },
+ "b": {
+  "ref": "voice-out/c12-fr-light.wav",
+  "accent": true,
+  "lang": "French",
+  "text": "Steffen Stoo-born. Stoo, as in stew. Born, as in born stubborn. I run zis company. I 'ave never been wrong. Zis is my office. Zis is my clock. Ze sword 'as opinions. Ignore ze sword."
+ },
+ "i": {
+  "ref": "voice-out/i12-en-light.wav",
+  "accent": "it",
+  "lang": "English",
+  "text": "Ciao. I am Vincenzo. My 'air shines by itself. Eet was born dis way. I made pasta. 'E made robots. Dat takes eleven minutes. I do eet by waking up. De robot is not lost. Eet is 'aving dinner. My 'air is fine."
+ },
+ "I": {
+  "ref": "voice-out/i12-en-light.wav",
+  "accent": "it",
+  "lang": "Italian",
+  "text": "Ciao. I am Vincenzo. My 'air shines by itself. Eet was born dis way. I made pasta. 'E made robots. Dat takes eleven minutes. I do eet by waking up. De robot is not lost. Eet is 'aving dinner. My 'air is fine."
+ }
+}
