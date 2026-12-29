@@ -19,10 +19,10 @@ self.importScripts = (...urls) => {
 let V = null, files = null, cfg = null, delegate = 'GPU';
 const markers = {}, making = {};
 
-async function make1(n) {
+async function make1(n, slow) {
   const opts = d => ({ baseOptions: { modelAssetPath: cfg.model, delegate: d }, runningMode: 'VIDEO', numHands: n,
     minHandDetectionConfidence: .5, minHandPresenceConfidence: .5, minTrackingConfidence: .5 });
-  if (delegate === 'GPU') {
+  if (delegate === 'GPU' && !slow) {
     try { return await V.HandLandmarker.createFromOptions(files, opts('GPU')); }
     catch (e) { console.warn('hand worker: GPU delegate failed, using CPU', e); delegate = 'CPU'; }
   }
@@ -32,22 +32,30 @@ async function make1(n) {
    frame, looking for the second. So one hand is followed by a one-hand tracker (which skips that step), and every
    tenth frame a two-hand tracker looks for a second hand; once both are in view, it follows them. */
 async function make() {
-  const one = await make1(1); let two;
-  try { two = await make1(2); } catch (e) { console.warn('hand worker: second tracker failed', e); one.close && one.close(); return await make1(2); }
-  let cur = 'one', n = 0;
+  const T = { one: await make1(1), two: null }, N = { one: 1, two: 2 }, falls = { one: 0, two: 0 }; let cur = 'one', n = 0;
+  try { T.two = await make1(2); } catch (e) { console.warn('hand worker: second tracker failed', e); N.one = 2; const o = T.one; T.one = await make1(2); o.close && o.close(); }
+  // now and then the model's own code gives up inside the graphics chip, and that tracker never answers again. Hands used to be gone from
+  // then on, until oVision was opened again. So a tracker that fell over is made anew while the other one carries on
+  function fell(k, e) {
+    console.warn('hand worker: tracker fell over', k, e); crashes++; const o = T[k]; T[k] = null; try { o.close && o.close(); } catch {}
+    const cpu = ++falls[k] > 2; setTimeout(() => make1(N[k], cpu).then(x => { T[k] = x; }).catch(e => { console.warn('hand worker', e); if (falls[k] < 9) { falls[k]++; setTimeout(() => make1(N[k], true).then(x => { T[k] = x; }).catch(() => {}), 3000); } }), falls[k] > 1 ? 1500 : 0);      // the graphics chip gets two more tries, then the slow and sure way
+  }
   return {
     detectForVideo(img, t) {
-      const useTwo = cur === 'two' || ++n % 10 === 0, r = (useTwo ? two : one).detectForVideo(img, t);
-      if (useTwo) cur = (r.landmarks || []).length >= 2 ? 'two' : 'one';
+      const k = T.two && (cur === 'two' || !T.one || ++n % 10 === 0) ? 'two' : 'one', m = T[k]; if (!m) return { landmarks: [] };
+      let r; try { r = m.detectForVideo(img, t); } catch (e) { fell(k, e); if (k === 'two') cur = 'one'; return { landmarks: [], fell: true }; }
+      if (k === 'two') cur = (r.landmarks || []).length >= 2 ? 'two' : 'one';
       return r;
     },
-    close() { one.close && one.close(); two.close && two.close(); }
+    close() { for (const x of [T.one, T.two]) x && x.close && x.close(); }
   };
 }
+let crashes = 0;
 
 // The model misses hands in a dim picture, so it gets a brighter copy. Drawn on the graphics chip; if that can't be done, it looks at the picture as it is.
-let BR = null;
+let BR = null, brokeAt = -1e9, broke = 0;
 function brighten(bmp, L) {
+  if (BR === false && broke < 30 && performance.now() - brokeAt > 1000) BR = null;                 // the graphics chip can be taken back for a moment: that's no reason to look at dark pictures from then on
   if (BR === false) return bmp;
   try {
     if (!BR) {
@@ -57,15 +65,15 @@ function brighten(bmp, L) {
         out vec2 t; void main(){ vec2 a = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2)); t = vec2(a.x, 1.0 - a.y); gl_Position = vec4(a*2.0 - 1.0, 0.0, 1.0); }`);
       add(gl.FRAGMENT_SHADER, `#version 300 es
         precision highp float; in vec2 t; uniform sampler2D T; uniform vec3 L; out vec4 o;
-        void main(){ vec3 c = texture(T, t).rgb; c = max(c - L.z, 0.0)/(1.0 - L.z); float m = max(c.r, max(c.g, c.b)); o = vec4(c*sqrt(L.x/(1.0 + L.y*m*m)), 1.0); }`);
+        uniform vec2 D; void main(){ vec3 c = D.x > 0.0 ? 0.25*(texture(T, t + D).rgb + texture(T, t - D).rgb + texture(T, t + vec2(D.x, -D.y)).rgb + texture(T, t + vec2(-D.x, D.y)).rgb) : texture(T, t).rgb; c = max(c - L.z, 0.0)/(1.0 - L.z); float m = max(c.r, max(c.g, c.b)); o = vec4(c*sqrt(L.x/(1.0 + L.y*m*m)), 1.0); }`);
       gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) || 'no program');
       gl.useProgram(p); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE); for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.LINEAR);
-      BR = { c, gl, u: gl.getUniformLocation(p, 'L') };
+      BR = { c, gl, u: gl.getUniformLocation(p, 'L'), d: gl.getUniformLocation(p, 'D') };
     }
-    const { c, gl, u } = BR; if (gl.isContextLost()) throw new Error('graphics context lost');
-    if (c.width !== bmp.width || c.height !== bmp.height) { c.width = bmp.width; c.height = bmp.height; }
-    gl.viewport(0, 0, c.width, c.height); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bmp); gl.uniform3f(u, L[0], L[1], L[2]); gl.drawArrays(gl.TRIANGLES, 0, 3); return c;
-  } catch (e) { console.warn('hand worker: brightening failed', e); BR = false; return bmp; }
+    const { c, gl, u, d } = BR, big = bmp.width > 700, w = big ? bmp.width >> 1 : bmp.width, h = big ? bmp.height >> 1 : bmp.height; if (gl.isContextLost()) throw new Error('graphics context lost');
+    if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+    gl.viewport(0, 0, c.width, c.height); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bmp); gl.uniform3f(u, L[0], L[1], L[2]); gl.uniform2f(d, big ? .5/bmp.width : 0, big ? .5/bmp.height : 0); gl.drawArrays(gl.TRIANGLES, 0, 3); return c.transferToImageBitmap();
+  } catch (e) { console.warn('hand worker: brightening failed', e); BR = false; broke++; brokeAt = performance.now(); return bmp; }
 }
 
 onmessage = async ({ data: m }) => {
@@ -85,8 +93,8 @@ onmessage = async ({ data: m }) => {
     m.bmp.close(); postMessage({ type: 'hands', slot: m.slot, t: m.t, ms: 0, landmarks: null });
     return;
   }
-  const t0 = performance.now(); let landmarks = [];
-  try { landmarks = mk.detectForVideo(m.light ? brighten(m.bmp, m.light) : m.bmp, m.t).landmarks || []; } catch (e) { console.warn('hand worker', e); }
+  const t0 = performance.now(); let landmarks = [], skip = false;
+  try { const pic = m.light ? brighten(m.bmp, m.light) : m.bmp, r = mk.detectForVideo(pic, m.t); landmarks = r.landmarks || []; skip = !!r.fell; if (pic !== m.bmp) pic.close(); } catch (e) { console.warn('hand worker', e); }
   m.bmp.close();
-  postMessage({ type: 'hands', slot: m.slot, t: m.t, ms: performance.now() - t0, landmarks });
+  postMessage({ type: 'hands', slot: m.slot, t: m.t, ms: performance.now() - t0, landmarks, skip, crashes });
 };

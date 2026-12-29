@@ -25,6 +25,7 @@ export function makePicture(o) {
       if (T.torn || T.drops || T.blanks) out.push([T.torn < T.secs*.05 && !T.drops, `${T.torn} damaged, ${T.drops} dropouts`, T.drops ? 'The connection to the camera broke off. Check that its cable and the hub sit tight.' : 'Damaged pictures are left out, so you see the one before instead of a flash.']);
     }
     const f = fps(); out.push([f >= 45, `View drawn ${Math.round(f)} times a second`, `${GL.gl ? GL.gl.canvas.width + ' × ' + GL.gl.canvas.height : 'basic'} pixels${SHARP.dpr < 3 ? ', one step softer so the phone keeps up' : ', every one the screen has'}.`]);
+    { const l = hands(); if (l) out.push([l.rate >= 8, l.rate < 1 ? 'Hands aren’t being looked for' : `Looks for your hands ${Math.round(l.rate)} times a second`, l.rate < 1 ? 'Close and reopen oVision with internet on.' : l.found > .02 ? `A hand was there in ${pct(l.found)} of the looks since the start.` : 'No hand found yet. Hold one up, about an arm’s length away.']); }
     if (FACTS.chip) out.push([false, 'Ran out of graphics memory', 'Close and reopen oVision. Turning off an app that uses a brain helps.']);
     const x = LIGHT.G.slope; out.push([true, x > 1.05 ? `Brightened ×${x.toFixed(1)}` : 'Shown as the camera sends it', x > 1.05 ? 'The room is dim for this camera. More light helps the picture more than anything else.' : 'No brightening right now.']);
     const P = CALIB.G, way = P.path && (USBCAM.main() && USBCAM.main().on ? P.path.straight : P.path.video), q = P.stripes; if (P.running && P.running !== 'quiet') out.unshift([false, P.running, 'This takes up to a minute.']);
@@ -56,6 +57,8 @@ export function makePicture(o) {
     else { const step = Math.max(c.res, Math.round((c.max - c.min)/12)); CALIB.set(key, Math.max(c.min, Math.min(c.max, (key in me ? me[key] : c.cur) + d*step))); }
     setTimeout(render, 350);
   }
+  /** how often the hand model looks, and how often it finds something */
+  let h0 = null; function hands() { const now = performance.now(), n = FACTS.looks || 0; if (!h0 || now - h0.t > 4000) h0 = { t: now, n, rate: h0 ? (n - h0.n)/(now - h0.t)*1000 : null }; return h0.rate == null ? null : { rate: h0.rate, found: n ? (FACTS.found || 0)/n : 0 }; }
   function text() {
     const v = video(), m = F.last || {}, T = F.tot, n = (x, d = 0) => x == null ? '?' : (+x).toFixed(d), chip = (() => { try { const e = GL.gl.getExtension('WEBGL_debug_renderer_info'); return GL.gl.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : GL.gl.RENDERER); } catch { return '?'; } })();
     return [`oVision ${version} picture check`, `browser: ${(navigator.userAgent.match(/Chrome\/[\d.]+/) || ['?'])[0]}, ${(navigator.userAgent.match(/Android \d+/) || ['not Android'])[0]}, graphics ${chip}`,
@@ -65,6 +68,7 @@ export function makePicture(o) {
       `since start (${T.secs} s): damaged ${T.torn} of ${T.checked} looked at${T.why ? ' (' + T.why + ')' : ''}, unreadable ${T.bad}, late ${T.late}, dropouts ${T.drops}, blank ${T.blanks}, missed ${FACTS.missed}, held ${FACTS.held}, graphics lost ${FACTS.chip}, slow ${FACTS.slow}`,
       `view: ${n(fps(), 1)}/s, ${GL.ok ? GL.gl.canvas.width + 'x' + GL.gl.canvas.height : 'basic'}, screen ${innerWidth}x${innerHeight} x${n(devicePixelRatio, 2)}, ${S.mode}, zoom ${n(S.zoom, 1)}, lens ${n(S.lens, 2)}, field of view ${Math.round(S.camFov)} (${ORI.fovDone ? S.fovAuto ? 'measured' : 'set by hand' : 'not measured yet'})`,
       `brightness: ${S.lightAuto ? 'auto' : 'off'} x${n(LIGHT.G.slope, 2)}, own ${n(S.light, 1)}, changed ${LIGHT.G.moves} times`,
+      `hands: ${FACTS.looks || 0} looks, found in ${pct(FACTS.looks ? (FACTS.found || 0)/FACTS.looks : 0)}, ${h0 && h0.rate != null ? n(h0.rate, 1) + '/s' : '?'}, ${o.hand ? o.hand() : ''}, fell over ${FACTS.fell || 0} times`,
       CALIB.text(), `grain: ${S.grain === false ? 'left alone' : GL.calm ? 'calmed' : 'on, not needed'}`,
       flickText(),
       `color test: ${G.color ? G.color.err == null ? G.color.why : `off by ${n(G.color.err, 1)} ${JSON.stringify(G.color.got)}` : 'not run'}`,
@@ -113,7 +117,8 @@ export function makePicture(o) {
     try {
       toast('Look at a plain wall and hold still.', 3000); await new Promise(r => setTimeout(r, 1500));
       R.light = await CALIB.watch(4000);
-      if (GL.ok) { const raw = { px: 0, sq: 0, n: 0, k: 0 }, out = { px: 0, sq: 0, n: 0, k: 0 }; let a = null, b = null, p = GL.pics, k = 0; const end = performance.now() + 6000;
+      if (GL.ok) { const raw = { px: 0, sq: 0, n: 0, k: 0 }, out = { px: 0, sq: 0, n: 0, k: 0 }; GL.roomStrips(); await new Promise(r => setTimeout(r, 200));                          // the whole picture gets calmed while it's compared, not just the part you see
+        let a = null, b = null, p = GL.pics, k = 0; const end = performance.now() + 6000;
         while (k < 40 && performance.now() < end) { await raf(); if (GL.pics === p) continue; const next = GL.pics === p + 1; p = GL.pics; const x = lines(GL.rawStrips()), y = lines(GL.roomStrips()); if (next && a && a[0].length === x[0].length) { apart(a, x, raw); apart(b, y, out); k++; } a = x; b = y; }
         if (k) { R.raw = size(raw); R.out = size(out); } R.pics = k; }
       const T = []; for (let i = 0, end = performance.now() + 2500; performance.now() < end && i < 400; i++) T.push(await raf());
