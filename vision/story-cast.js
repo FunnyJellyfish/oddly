@@ -52,6 +52,26 @@ function head(c, who, mouth, blink) {
   else path(c, [[x - 40, 248], [x, 280, x + 40, 248]], null, INK, 6);
 }
 
+/* ---------- Vincenzo: a friend, not an employee. His hair does this by itself ---------- */
+const LINEN = '#e9dcc3', LINEN2 = '#cdbb9a', TAN = '#d9985f', TAN2 = '#b97842';
+function torsoV(c) {
+  round(c, 128, 470, 64, 150, 14, '#3a3f57'); round(c, 208, 470, 64, 150, 14, '#3a3f57'); oval(c, 150, 618, 46, 17, '#6b4326'); oval(c, 250, 618, 46, 17, '#6b4326');
+  path(c, [[104, 345], [112, 300, 170, 292], [230, 292], [288, 300, 296, 345], [290, 510], [200, 526, 110, 510]], LINEN); path(c, [[160, 292], [196, 430], [204, 430], [240, 292]], '#fff'); path(c, [[172, 290], [200, 372], [228, 290]], TAN);
+  path(c, [[158, 290], [142, 330], [182, 352], [178, 300]], '#fff', '#d9d3c6', 3); path(c, [[242, 290], [258, 330], [218, 352], [222, 300]], '#fff', '#d9d3c6', 3); path(c, [[150, 294], [130, 350], [156, 366], [146, 382], [196, 450], [158, 330]], LINEN2); path(c, [[250, 294], [270, 350], [244, 366], [254, 382], [204, 450], [242, 330]], LINEN2); oval(c, 200, 480, 6, 6, '#8b7a58');
+}
+function armV(c) { path(c, [[50, 34], [54, 110, 50, 176]], null, LINEN2, 54); path(c, [[50, 34], [54, 110, 50, 176]], null, LINEN, 44); path(c, [[30, 186], [70, 186]], null, '#fff', 14); oval(c, 50, 212, 25, 26, TAN); oval(c, 30, 204, 9, 15, TAN, null, 0, .5); }
+function headV(c, mouth, blink) {
+  const x = 160, ey = 184; path(c, [[58, 214], [22, 206, 34, 168], [10, 138, 34, 108], [28, 66, 74, 52], [104, 8, 164, 14], [226, 2, 254, 46], [300, 62, 290, 106], [312, 138, 288, 168], [298, 206, 262, 214]], HAIR); round(c, x - 32, 270, 64, 76, 20, TAN2);
+  oval(c, x - 98, 192, 19, 29, TAN, TAN2, 4); oval(c, x + 98, 192, 19, 29, TAN, TAN2, 4); path(c, [[64, 176], [62, 76, 160, 72], [258, 76, 256, 176], [260, 252, 210, 294], [160, 314, 110, 294], [60, 252, 64, 176]], TAN); oval(c, x - 62, 238, 24, 13, 'rgba(235,100,80,.2)'); oval(c, x + 62, 238, 24, 13, 'rgba(235,100,80,.2)');
+  path(c, [[60, 178], [44, 60, 160, 40], [276, 60, 262, 178], [254, 120, 214, 108], [160, 90, 108, 108], [66, 122, 60, 178]], HAIR);
+  for (const l of [[[62, 104], [88, 44, 150, 30]], [[94, 88], [126, 54, 176, 48]], [[190, 30], [250, 44, 268, 116]], [[40, 126], [34, 150, 46, 176]], [[282, 126], [288, 150, 274, 176]]]) path(c, l, null, HAIR2, 8); path(c, [[104, 58], [140, 32, 186, 34]], null, 'rgba(255,255,255,.85)', 8); path(c, [[214, 46], [236, 56, 246, 74]], null, 'rgba(255,255,255,.6)', 6);
+  for (const s of [-1, 1]) { const ex = x + s*42; if (blink) path(c, [[ex - 17, ey + 2], [ex, ey + 12, ex + 17, ey + 2]], null, INK, 6); else { oval(c, ex, ey, 17, 16, '#fff'); oval(c, ex, ey + 1, 10, 11, '#4a2f1c'); oval(c, ex, ey + 1, 5.5, 6.5, '#120c0a'); oval(c, ex + 4, ey - 4, 3.4, 3.4, '#fff'); path(c, [[ex - 18, ey - 9], [ex, ey - 19, ex + 18, ey - 9]], null, INK, 5); } path(c, [[ex - 24, ey - 28], [ex, ey - 42, ex + 24, ey - 28]], null, HAIR, 13); }
+  path(c, [[x - 3, 200], [x - 16, 232, x + 1, 236], [x + 12, 236, x + 14, 228]], null, TAN2, 6);
+  if (mouth) { const w = mouth === 1 ? 32 : 42; path(c, [[x - w, 254], [x, 264, x + w, 254], [x + 32, 254 + mouth*20, x, 258 + mouth*17], [x - 32, 254 + mouth*20, x - w, 254]], '#6b1f22', INK, 4); path(c, [[x - 26, 257], [x, 264, x + 26, 257], [x + 22, 266], [x - 22, 266]], '#fff'); } else { path(c, [[x - 42, 252], [x, 262, x + 42, 252], [x, 296, x - 42, 252]], '#fff', INK, 5); }
+}
+// a hat from the wanted poster
+const hat = () => paper('st-hat', 420, 210, c => { path(c, [[118, 150], [112, 30, 168, 22], [210, 44, 252, 22], [308, 30, 302, 150]], '#7a4a26'); path(c, [[114, 120], [210, 146, 306, 120], [304, 150], [210, 174, 116, 150]], '#3a2212'); path(c, [[12, 128], [70, 196, 210, 188], [350, 196, 408, 128], [352, 158, 300, 148], [210, 172, 120, 148], [68, 158, 12, 128]], '#8d5930'); path(c, [[150, 60], [166, 40, 184, 46]], null, '#a87443', 7); }, { edge: 9 });
+
 /* ---------- moves every actor shares ---------- */
 function actor(root, inner, bits) {
   const A = { root, talking: false, t: Math.random()*9, act0: null, k: 0, go: null, blinkT: 2, mouthT: 0, mouth: 0, blink: false };
@@ -72,6 +92,11 @@ function actor(root, inner, bits) {
   return A;
 }
 
+export function vincenzo() {
+  const o = { edge: 9 }, H = (m, b) => paper(`st-headi${m}${b ? 'b' : ''}`, 320, 360, c => headV(c, m, b), o), T = paper('st-torsoi', 400, 640, torsoV, o), Z = paper('st-armi', 100, 260, armV, o), root = node(), inner = node();
+  const hd = card(H(0, false), 330*U, 0, 318*U, .012), al = node({ geo: 'arm', s: [100*U, 260*U, 1], p: [-92*U, 312*U, -.006], tex: Z }), ar = node({ geo: 'arm', s: [100*U, 260*U, 1], p: [92*U, 312*U, .008], tex: Z }); inner.kids.push(al, card(T, 400*U), ar, hd); root.kids.push(shadow(.24, .11), inner);
+  const A = actor(root, inner, { face: (m, b) => { hd.tex = H(m, b); }, tilt: v => { hd.r[2] = v*.5; hd.r[0] = v; }, arms: (a, t) => { al.r[2] = a ? a[0] : -.08 + Math.sin(t*1.1)*.03; ar.r[2] = a ? a[1] : .08 + Math.sin(t*.9)*.03; } }); A.who = 'i'; for (const m of [0, 1, 2]) { H(m, false); H(m, true); } return A;
+}
 const U = .44/640;                                         // one of a Stephen's pixels on the stage: they stand .44 tall
 export function stephen(who) {
   const B = who === 'b', tie = B ? ['#7b3ff2', '#5a22c9'] : ['#ff9d2e', '#d97706'], o = { edge: 9 };
@@ -81,6 +106,7 @@ export function stephen(who) {
   inner.kids.push(al, body, ar, hold, hd); hold.vis = !B; root.kids.push(shadow(.24, .11), inner);
   const A = actor(root, inner, { face: (m, b) => { hd.tex = H(m, b); }, tilt: v => { hd.r[2] = v*.5; hd.r[0] = v; },
     arms: (a, t) => { const cross = B && !a; body.tex = T(cross); al.vis = !cross; ar.vis = !cross && (B || !!a); hold.vis = !B && !a; if (a) { al.r[2] = a[0]; ar.r[2] = a[1]; } else if (!B) { al.r[2] = -.08 + Math.sin(t*1.1)*.03; hold.r[2] = Math.sin(t*.9)*.04; } } });
+  A.hat = on => { if (on && !A.brim) { A.brim = card(hat(), 400*U, 0, 232*U, .01, { p: [0, 232*U, .01] }); hd.kids.push(A.brim); A.brim.s = [400/320, 200/360, 1]; A.brim.p = [0, .69, .01]; } if (A.brim) A.brim.vis = on; };
   A.who = who; for (const m of [0, 1, 2]) { H(m, false); H(m, true); } T(false); return A;
 }
 

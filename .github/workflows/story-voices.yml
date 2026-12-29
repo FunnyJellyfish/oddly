@@ -1,6 +1,6 @@
 # Temporary: makes voice samples for oStory on GitHub's computers. Removed before this branch is merged.
 name: Story voices
-on: { push: { branches: [claude/ovision-learning-adventure-awog86], paths: ['voice-work/**', '.github/workflows/story-voices.yml'] } }
+on: { push: { branches: [claude/ovision-learning-adventure-awog86], paths: ['voice-work/french.py', 'voice-work/accent.py'] } }
 permissions: { contents: write }
 jobs:
   make:
