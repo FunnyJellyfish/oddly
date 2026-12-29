@@ -1,6 +1,6 @@
 /* =====================================================================
    VINCENZO — Vincenzo's card. The Hair Lubricator's robots come home, and one is missing.
-   An adventure for story.js (the storyteller's functions are listed there). In one play you see three of six places, so every play is another way through.
+   An adventure for story.js (the storyteller's functions are listed there). In one play you see four of six places, so every play is another way through.
    What you did is remembered: what you chose opens or closes endings, and things worth finding go into the collection.
    ===================================================================== */
 import { node, card, label, box, plain, round, oval, path, words, fade, glowAt, FONT, SERIF, cut, wall, floor, boards, tiles, rnd, base, table, PLACES, hive, bot, swarm, pasta, pic, talk, put, tour } from './story-kit.js';
@@ -41,9 +41,9 @@ export default {
     // the trail: little drops of oil across the floor
     const trail = () => { for (let k = 0; k < 9; k++) { const d = node({ geo: 'mat', tex: cut('drop', 60, 60, c => { oval(c, 30, 30, 22, 18, 'rgba(230,180,40,.9)'); oval(c, 24, 25, 7, 5, '#fff'); }, 0), s: [.032, 1, .026], p: [-.4 + k*.1, .004, .22 + Math.sin(k*1.3)*.05], lit: 0, pop: k*.06 }); t.add(d); } };
     if (!t.did('oiled')) { await opening(); t.done('oiled'); }
-    await tour(t, { shop: { t: 'The oil shop', say: ['shop', 'oil', 'store'], go: shop }, comb: { t: 'Inside the Hive Comb', say: ['comb', 'hive', 'inside'], go: comb }, hall: { t: 'University, long ago', say: ['university', 'long ago', 'school'], go: hall }, station: { t: 'The Mustache Station', say: ['mustache', 'moustache', 'station'], go: station }, salon: { t: 'The cousin’s salon', say: ['cousin', 'salon'], go: salon }, tuesday: { t: 'Tuesday', say: ['tuesday'], go: tuesday, if: t => t.plays > 0 } }, 3, async (options, n) => {
-      await t.scene('lift'); e.floor('?'); e.at(-.34, .06); b.at(.12, .04); i.at(.36, .06); t.enter(e, b, i); if (n === 1) await say('i', 'My sauce needs one more hour. So do you, I think.', 'shrug'); if (n === 2) await say('b', 'I am not worried. I am standing here with confidence.');
-      return t.ask({ q: ['The trail goes everywhere. Where do we look first?', 'No robot yet. Where to now?', 'One more place before dinner. Which one?'][n], options }); });
+    await tour(t, { shop: { t: 'The oil shop', say: ['shop', 'oil', 'store'], go: shop }, comb: { t: 'Inside the Hive Comb', say: ['comb', 'hive', 'inside'], go: comb }, hall: { t: 'University, long ago', say: ['university', 'long ago', 'school'], go: hall }, station: { t: 'The Mustache Station', say: ['mustache', 'moustache', 'station'], go: station }, salon: { t: 'The cousin’s salon', say: ['cousin', 'salon'], go: salon }, tuesday: { t: 'Tuesday', say: ['tuesday'], go: tuesday, if: t => t.plays > 0 } }, 4, async (options, n) => {
+      await t.scene('lift'); e.floor('?'); e.at(-.34, .06); b.at(.12, .04); i.at(.36, .06); t.enter(e, b, i); if (n === 1) await say('i', 'My sauce needs one more hour. So do you, I think.', 'shrug'); if (n === 2) await say('b', 'I am not worried. I am standing here with confidence.'); if (n === 3) await say('i', 'The pasta water is hot now. I do not say it to make you nervous. I say it to the pasta.', 'shrug');
+      return t.ask({ q: ['The trail goes everywhere. Where do we look first?', 'No robot yet. Where to now?', 'No robot yet. Where to now?', 'One more place before dinner. Which one?'][n], options }); });
     return dinner();
 
     async function opening() {
@@ -57,7 +57,7 @@ export default {
       S.busy = false; S.go(() => [-.12, T.top + .05, .16], .9, .02); await t.wait(1400); S.hide(-1); t.sfx('pop'); await say('e', 'The robots are home again. I counted 1,199. One is missing.'); await say('b', 'Count again. But higher.', 'point'); await say('e', 'I know all of them by name. This one was very shy.');
       const n = await t.ask({ q: 'You met it this morning. What was its name?', options: [{ t: 'Gino', say: ['gino', 'geno', 'dino'] }, { t: 'Number 12', say: ['twelve', '12', 'number'] }, { t: 'Shiny', say: ['shiny'] }] }); t.keep('name', String(n.i));
       await say('e', ['Gino. Yes. It once oiled a door for three hours. The door was happy.', 'Number 12. It asked to be Number 11. Number 11 said no.', 'Shiny. It is the only robot that oils itself first.'][n.i]);
-      trail(); await say('e', 'Look. It left drops of oil. They go in every direction.', 'nod'); await say('i', 'Dinner is at 8. I do not wait. The pasta does not wait.'); await say('e', 'Then we have time for 3 places. I go anywhere. Come in, Captain.', 'hop');
+      trail(); await say('e', 'Look. It left drops of oil. They go in every direction.', 'nod'); await say('i', 'Dinner is at 8. I do not wait. The pasta does not wait.'); await say('e', 'Then we have time for 4 places. I go anywhere. Come in, Captain.', 'hop');
     }
 
     async function shop() {
@@ -120,9 +120,9 @@ export default {
 
     async function dinner() {
       const nm = +t.kept('name') || 0; await t.scene('kitchen'); e.floor('8'); e.at(-.44, .02); b.at(.14, -.02); i.at(.38, .1); const T = table(.4, .22, { x: -.12, z: .14, c: 'wood' }), D = card(pasta(), .22, -.12, T.top, .15, { pop: .3 }); t.add(T, card(hive(), .1, -.27, T.top, .1, { pop: .1 }), D); t.enter(e, b, i); await t.wait(600);
-      await say('i', 'It is 8. Sit down. Everyone has a plate, also the ones who found nothing.'); await say('b', 'We did not find nothing. We found out where it is not.', 'point'); await say('e', 'Three places. No robot. I am a little sad. I do not have a button for that.'); await say('i', 'Wait. Look at my pasta. Why does it shine?', 'point'); D.glow = .35; t.sfx('star'); await t.wait(800); D.glow = 0;
+      await say('i', 'It is 8. Sit down. Everyone has a plate, also the ones who found nothing.'); await say('b', 'We did not find nothing. We found out where it is not.', 'point'); await say('e', 'Four places. No robot. I am a little sad. I do not have a button for that.'); await say('i', 'Wait. Look at my pasta. Why does it shine?', 'point'); D.glow = .35; t.sfx('star'); await t.wait(800); D.glow = 0;
       const R = tiny(-.12, T.top + .1, .2, .075); t.add(R); t.cheer(); let k = 0; await t.each(dt => { k += dt; R.p[1] = T.top + .1 + Math.abs(Math.sin(k*7))*.04; return k > 1.2; });
-      await say('e', ['Gino! It was here the whole time. It is waving at us with a fork.', 'Number 12! It was here the whole time. It is waving at us with a fork.', 'Shiny! It was here the whole time. It is waving at us with a fork.'][nm], 'hop'); await say('i', 'It has oiled every noodle. One by one. This is the best pasta I have ever made. I am worried.', 'no'); await say('b', 'So we went to three places, and it was in the kitchen. As I said.'); await say('e', 'You did not say that.'); await say('b', 'I was about to.', 'cross');
+      await say('e', ['Gino! It was here the whole time. It is waving at us with a fork.', 'Number 12! It was here the whole time. It is waving at us with a fork.', 'Shiny! It was here the whole time. It is waving at us with a fork.'][nm], 'hop'); await say('i', 'It has oiled every noodle. One by one. This is the best pasta I have ever made. I am worried.', 'no'); await say('b', 'So we went to four places, and it was in the kitchen. As I said.'); await say('e', 'You did not say that.'); await say('b', 'I was about to.', 'cross');
       await say('e', 'It is holding up a sign. The sign says, what now?');
       const o = [{ t: 'Go home to the Hive Comb', say: ['home', 'hive', 'comb'] }, { t: 'Stay in the mustache', say: ['mustache', 'moustache'] }, { t: 'Stay with Vincenzo', say: ['vincenzo', 'stay with'] }]; if (t.kept('tuesday')) o.push({ t: 'Get a real job', say: ['job', 'real'] }); const r = await t.ask({ q: 'Captain, you found it, so you decide. What should it do now?', options: o });
       if (r.i === 0) { t.roll(R, [-.27, T.top + .06, .13], 1, true); await t.wait(1100); t.sfx('pop'); t.drop(R); await say('e', '1,200. I counted twice. I was happy both times.', 'hop'); await say('b', 'I knew that it would come back. Everything that I make comes back. Mostly by mail.', 'nod'); await say('i', 'Now it can sleep. And tomorrow it can make my salad.'); }

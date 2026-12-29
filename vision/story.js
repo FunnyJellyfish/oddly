@@ -18,10 +18,10 @@
    ===================================================================== */
 import { makeStage, node, matrix, label, ease, forget, paper, words, FONT, card, mat, plain, coin } from './story-stage.js';
 import quarter from './story-quarter.js';
-import robot from './story-robot.js';
 import west from './story-west.js';
 import name from './story-name.js';
 import number from './story-number.js';
+import robot from './story-robot.js';
 import dinner from './story-dinner.js';
 import fab from './story-fab.js';
 import road from './story-road.js';
@@ -30,7 +30,7 @@ import { CARD, PHOTO } from './cards.js';
 import { elevator } from './story-cast.js';
 
 // every story, in the order of the list. A story's own file says what it needs; its card's number is `num`, and cards.js has to know that it's there (READY)
-const ADVENTURES = [quarter, robot, west, name, number, dinner, fab, road], byCard = i => +i === CARD.STAGE ? quarter : ADVENTURES.find(a => a.num === +i);
+const ADVENTURES = [quarter, west, name, number, robot, dinner, fab, road], byCard = i => +i === CARD.STAGE ? quarter : ADVENTURES.find(a => a.num === +i);
 // the numbers on the printed cards are in cards.js: 0 is the photo card of The Missing Quarter, 7 the big one that a theatre stands on
 const LETTERS = 'ABCD', isStory = i => !!byCard(i);
 const STOP = Symbol('story stopped');
@@ -309,7 +309,7 @@ export function makeStory(D) {
   function pick(a) { G.adv = a; P.last = a.id; getVoices(); }
   function begin(cont, fn) {
     halt(); if (fn) { G.back = G.adv; G.adv = quarter; } getVoices(); if (P.opt.voice && pack.state === 'load') { G.phase = 'title'; G.after = [cont, fn]; if (fn) G.adv = G.back; return menu('voices'); }
-    closeMenu(); micState(); const id = bk(); if (!cont || !P.run[id]) P.run[id] = { did: {}, stars: {}, kept: {} }; if (fn) P.tutoring = 1; else delete P.tutoring; const save = fn ? { did: {}, stars: {}, kept: {} } : P.run[id]; G.phase = 'play'; G.stars = 0; if (!fn) store();
+    closeMenu(); micState(); const id = bk(); if (!fn && (!cont || !P.run[id])) P.run[id] = { did: {}, stars: {}, kept: {} }; if (fn) P.tutoring = 1; else delete P.tutoring; const save = fn ? { did: {}, stars: {}, kept: {} } : P.run[id]; G.phase = 'play'; G.stars = 0; if (!fn) store();
     if (A.by !== 'card' || now() - A.seen > 4000) placeStage(); const b = WIN.talebar; b.open = true; b.box = null; b.wsize = null; b.layers = []; placeBar(); D.focusWin(b); caption('e', ''); stage.start(); t = teller(G.adv, save); top(); const my = run, T = t;
     (fn || (x => G.adv.run(x)))(T).then(r => { if (my !== run) return; fn ? tutDone() : over(r || {}, T, id); }).catch(e => { if (e === STOP || my !== run) return; console.error('story', e); D.toast('The story tripped over something. Your place is kept.', 4000); toMenu(); });
   }
