@@ -113,6 +113,8 @@ function photo() {
   return n;
 }
 
+export { rnd, cut, wall, floor, boards, tiles, city, plant, table, lasagna, EQ4, SETS };
+
 /* ---------- the story ---------- */
 export default {
   id: 'quarter', title: 'The Missing Quarter', tag: 'A story about the Stephens (no relation)',
