@@ -117,7 +117,7 @@ export { rnd, cut, wall, floor, boards, tiles, city, plant, table, lasagna, EQ4,
 
 /* ---------- the story ---------- */
 export default {
-  id: 'quarter', title: 'The Missing Quarter', tag: 'A story about the Stephens (no relation)',
+  id: 'quarter', num: 0, title: 'The Missing Quarter', tag: 'A story about the Stephens (no relation)',
   about: 'Stephen Stupid wrote down that Oddly is missing a quarter. He forgot to write down a quarter of what. You are the new Checker: ride the Elevator, check every quarter in the building, and find the missing one.',
   teaches: 'What a quarter is, with food, money, clocks and the year', levels: { 1: 'Ages 6 to 7', 2: 'Ages 8 to 9' },
   endings: ['Improved', 'Invested', 'Payday'], scored: ['cut', 'pans', 'serve', 'coin', 'make', 'dollar', 'turn', 'mins', 'time', 'split', 'first', 'last', 'where', 'big'], pieces: 4,

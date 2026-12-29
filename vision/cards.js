@@ -42,7 +42,9 @@ export function makeCards(D) {
   }
 
   /* ---------- outside oStory: a small window above a card ---------- */
-  const O = { id: null, hid: {}, seen: 0, goal: null, up: 0 }, win = () => D.WIN.talecard;
+  // In the headset it hangs two metres away, where the dot goes too while you aim at it: right above the card would be too close for your two eyes
+  const FAR = 2000, stereo = () => S.mode === 'stereo';
+  const O = { id: null, hid: {}, seen: 0, goal: null, up: 0, dot: false }, win = () => D.WIN.talecard;
   const wanted = () => { try { return ((JSON.parse(localStorage.getItem('ostory')) || {}).opt || {}).cards !== false; } catch { return true; } };      // "Read printed cards" in oStory's options turns this off too
   function spotted(id, c) {
     if (!PHOTO[id] && !isStory(id) || c.looks < 2 || now() - c.first < 180 || !D.free()) return; const n = now(); if (c.began) return;      // you put its window away, or just came from its story: it asks again once the card has been gone for a moment
@@ -52,18 +54,19 @@ export function makeCards(D) {
     if (O.id !== id) {
       O.id = id; const ok = READY.has(id) || id === CARD.STAGE, name = PHOTO[isStory(id) ? CARD.STORY : id];
       D.bindHTML('talecard', `<div class="macpill talepill${ok ? ' hit' : ''}" ${ok ? k('tcard:go', `data-act="tcard:${id}"`) : ''}><span class="macpn">${esc(name)}</span><b>${ok ? '▶ Play' : 'Coming soon'}</b></div><div class="macx hit" ${k('tcard:x', 'data-act="tcard:x"')}>✕</div>`);
-      w.yaw = yaw; w.pitch = pitch; w.open = true; for (const el of w.els) { const p = el.querySelector('.macpopw'); if (p) { p.classList.remove('in'); void p.offsetWidth; p.classList.add('in'); } } D.click();
+      w.yaw = yaw; w.pitch = pitch; w.dist = stereo() ? FAR : null; w.s = stereo() ? FAR/900 : 1; w.open = true; for (const el of w.els) { const p = el.querySelector('.macpopw'); if (p) { p.classList.remove('in'); void p.offsetWidth; p.classList.add('in'); } } D.click();
     }
     w.o = head().pos.slice(); const off = Math.hypot(Math.atan2(Math.sin(yaw - w.yaw), Math.cos(yaw - w.yaw)), pitch - w.pitch); if (off > (O.goal ? .6 : 3)*D2R) O.goal = { yaw, pitch }; else O.goal = null;      // it stays put while the card lies still
   }
-  function hide() { O.id = null; O.goal = null; const w = win(); if (w && w.open) { w.open = false; D.unfocus(w); } }
+  const dot = v => { if (O.dot !== v) { O.dot = v; D.dotAt(v ? FAR : 0); } };
+  function hide() { dot(false); O.id = null; O.goal = null; const w = win(); if (w && w.open) { w.open = false; D.unfocus(w); } }
   let freeAt = 0, wantT = 0, want = true;
   function frame(dt, busy) {
     if (on) { if (O.id != null) hide(); return; }
     const n = now(), free = D.free() && camOn(); if (n > wantT) { wantT = n + 2000; want = wanted(); }
     if (!free || !want) { freeAt = 0; if (O.id != null) hide(); if (tags.w && (!want || !camOn())) stop(); return; }
     if (!freeAt) freeAt = n; if (!tags.w) { if (n - freeAt > 3000) start(); return; } if (!busy) look(true);                // the reader starts once oVision has been up for a few seconds, and waits while you press something
-    if (O.id == null) return; const w = win(), aimed = String(D.hovKey() || '').startsWith('tcard:'); if (aimed) O.up = n; if (n - Math.max(O.seen, O.up) > 4000) return hide();
+    if (O.id == null) return; const w = win(), aimed = String(D.hovKey() || '').startsWith('tcard:'); dot(aimed && stereo()); if (aimed) O.up = n; if (n - Math.max(O.seen, O.up) > 4000) return hide();
     if (O.goal && !aimed) { const q = 1 - Math.exp(-dt*7); w.yaw += Math.atan2(Math.sin(O.goal.yaw - w.yaw), Math.cos(O.goal.yaw - w.yaw))*q; w.pitch += (O.goal.pitch - w.pitch)*q; }
   }
   function act(v) { const c = tags.at[O.id]; if (c) c.began = true; const id = +v; hide(); if (v !== 'x') D.play(isStory(id) ? CARD.STORY : id); }
