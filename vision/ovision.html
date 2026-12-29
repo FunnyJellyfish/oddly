@@ -1171,7 +1171,7 @@ a.suagain{display:inline-flex;align-items:center;padding:0 6px;text-decoration:n
   const REG = 'ov-users';
   const SHARED = /^(ov-users|ollm|ovision-hw-done|ovision-cam-chosen|ovision-autovr|ovision-finder|ovision-brains|ovision-usbcam)$/;
   // the first user's keys have no prefix, and other pages on this website share the storage: only oVision's own get wiped
-  const MINE = /^(ovision|otheater|oweb-|osiri|ovapp:|opet|states-tut|escape-best|rd-|dino$|bp-|war-vr|focus$|airdraw|build-|ocube|egghop|gesture-says|couchcannon|balloonstd|coinquake-|moneycraft-|otranslate|ovwar:|friendmasks|stickynotes$|findkeys|talkrecap$|ostory$)/;
+  const MINE = /^(ovision|otheater|oweb-|osiri|ovapp:|opet|states-tut|escape-best|rd-|dino$|bp-|war-vr|focus$|airdraw|build-|ocube|egghop|gesture-says|couchcannon|balloonstd|coinquake-|moneycraft-|otranslate|ovwar:|friendmasks|stickynotes$|findkeys|talkrecap$|ostory)/;
   const DBS = ['ovision', 'otheater', 'omusic', 'ofiles'];
   const rget = k => { try { return raw.get.call(ls, k); } catch { return null; } };
   const rset = (k, v) => { try { raw.set.call(ls, k, v); } catch {} };

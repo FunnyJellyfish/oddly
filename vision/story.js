@@ -30,7 +30,8 @@ export function makeStory(D) {
   const { eyes, clamp, D2R, qRot, qConj, dirOf, S, k, esc, WIN } = D, E0 = eyes[0], $ = (s, r = document) => r.querySelector(s);
   const KEY = 'ostory', G = { active: false, phase: 'title', paused: false, page: 'title', adv: ADVENTURES[0], stars: 0, dwell: 0, dwellKey: '', used: '' };
   let P = {}; try { P = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch {}
-  P.opt = Object.assign({ level: 1, voice: true, music: true, look: true, hear: null, cards: true }, P.opt); P.best = P.best || {}; P.ends = P.ends || {}; P.run = P.run || {};
+  P.opt = Object.assign({ level: 1, voice: true, music: true, look: true, hear: null, cards: true }, P.opt); P.ends = P.ends || {}; P.run = P.run || {};
+  let BEST = {}; try { BEST = JSON.parse(localStorage.getItem(KEY + '-best') || '{}') || {}; } catch {}      // on its own, so an Oddly ID never lowers a best
   const store = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch {} };
   const stage = makeStage(), root = node(); let live = [], t = null, run = 0, talkers = {};
   const now = () => performance.now(), stereo = () => S.mode === 'stereo', bk = () => G.adv.id + P.opt.level, most = () => G.adv.scored.length*3;
@@ -270,7 +271,7 @@ export function makeStory(D) {
   /* ---------- menus ---------- */
   const LOGO = name => `<div class="talelogo">oStory</div><div class="taletitle">${esc(name || G.adv.title)}</div>`, row = b => `<div class="gs-btns">${b.join('')}</div>`, mb = (id, a, l, pri) => btn('m' + id, a, l, pri ? 'pri' : '');
   function menu(page = G.page) {
-    G.page = page; const a = G.adv, saved = P.run[bk()], best = P.best[bk()] | 0, ends = P.ends[a.id] || [], on = (v, s = 'on', n = 'off') => v ? s : n; let h;
+    G.page = page; const a = G.adv, saved = P.run[bk()], best = BEST[bk()] | 0, ends = P.ends[a.id] || [], on = (v, s = 'on', n = 'off') => v ? s : n; let h;
     if (page === 'title') h = D.startHTML({ logo: LOGO(), tag: esc(a.tag), about: esc(a.about), extra: `<p class="taleage">Learn ${esc(a.teaches[0].toLowerCase() + a.teaches.slice(1))}.${stereo() ? ' Under 13? Play it handheld, without the headset.' : ''}</p>${P.opt.cards && cardsOn() && !tags.fail ? '<p class="taleage">Printed the cards? Show me the story card to begin.</p>' : ''}`, best: `${best ? `Best: <b>★ ${best} of ${most()}</b>` : 'No stars yet'} · Endings found: <b>${ends.length} of ${a.endings.length}</b>`,
       buttons: [...(saved ? [{ key: 'tale:mcont', act: 'tale:continue', label: 'Continue', pri: true }] : []), { key: 'tale:mstart', act: 'tale:start', label: saved ? 'Start over' : 'Start', pri: !saved && !!P.tut }, { key: 'tale:mtut', act: 'tale:tut', label: 'Tutorial', pri: !saved && !P.tut }, { key: 'tale:mlev', act: 'tale:level', label: a.levels[P.opt.level] }, { key: 'tale:mcards', act: 'tale:shows', label: 'Card shows' }, { key: 'tale:mopt', act: 'tale:options', label: 'Options' }, { key: 'tale:mquit', act: 'tale:quit', label: 'Back to oVision UnPro' }] });
     if (page === 'options') h = `${LOGO()}<div class="gs-tag">Options</div>${row([mb('v', 'o-voice', `Voices: ${on(P.opt.voice)}`), mb('mu', 'o-music', `Music: ${on(P.opt.music)}`), mb('lk', 'o-look', `Look to pick: ${on(P.opt.look)}`), mb('hr', 'o-hear', `Answer out loud: ${on(P.opt.hear == null ? ear.ok : P.opt.hear)}`), mb('cd', 'o-cards', `Read printed cards: ${on(P.opt.cards)}`)])}<p class="gs-about">Look to pick: when your hands aren’t seen, look at an answer until the ring closes. Answer out loud: it listens only while a question waits, and your words go to the browser’s own speech service, like voice commands.</p>${row([mb('back', 'menu', 'Back', 1)])}`;
@@ -296,7 +297,7 @@ export function makeStory(D) {
   }
   const home = G.adv, show = i => begin(false, T => FUN.shows[i].run(T), +i);
   function showDone(i) { (P.seen = P.seen || {})[i] = 1; store(); halt(); G.shown = i; G.show = 0; G.adv = home; G.phase = 'title'; G.titleT = now(); WIN.talebar.open = false; menu('showdone'); }
-  function over(r, T, id) { const a = G.adv, e = P.ends[a.id] = P.ends[a.id] || [], n = G.stars, badge = T.kept('badge'); if (!e.includes(r.ending)) e.push(r.ending); const fresh = n > (P.best[id] | 0); if (fresh) P.best[id] = n; delete P.run[id]; store(); G.over = { ending: r.ending | 0, stars: n, fresh, badge }; halt(); G.phase = 'over'; WIN.talebar.open = false; sfx('star'); menu('over'); }
+  function over(r, T, id) { const a = G.adv, e = P.ends[a.id] = P.ends[a.id] || [], n = G.stars, badge = T.kept('badge'); if (!e.includes(r.ending)) e.push(r.ending); const fresh = n > (BEST[id] | 0); if (fresh) { BEST[id] = n; try { localStorage.setItem(KEY + '-best', JSON.stringify(BEST)); } catch {} } delete P.run[id]; store(); G.over = { ending: r.ending | 0, stars: n, fresh, badge }; halt(); G.phase = 'over'; WIN.talebar.open = false; sfx('star'); menu('over'); }
   function tutDone() { P.tut = 1; delete P.tutoring; store(); halt(); G.phase = 'tutdone'; WIN.talebar.open = false; menu('tutdone'); }
   function toMenu() { halt(); G.show = 0; G.adv = home; G.phase = 'title'; G.titleT = now(); WIN.talebar.open = false; menu('title'); }
   function pause() { if (G.phase !== 'play') return; G.phase = 'paused'; hush(); ear.stop(); menu('pause'); }
