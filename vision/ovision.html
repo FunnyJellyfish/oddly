@@ -1251,7 +1251,7 @@ a.suagain{display:inline-flex;align-items:center;padding:0 6px;text-decoration:n
 </script>
 
 <!-- the version makes sure that a new page never runs with parts saved from an older one. Bump it with sw.js -->
-<script type="importmap">{ "imports": { "./mac.js": "./mac.js?v=4.0.8", "./air.js": "./air.js?v=4.0.8", "./create-kit.js": "./create-kit.js?v=4.0.8", "./create.js": "./create.js?v=4.0.8", "./brains.js": "./brains.js?v=4.0.8", "./senses.js": "./senses.js?v=4.0.8", "./storage.js": "./storage.js?v=4.0.8", "./picture.js": "./picture.js?v=4.0.8", "./calibrate.js": "./calibrate.js?v=4.0.8" } }</script>
+<script type="importmap">{ "imports": { "./mac.js": "./mac.js?v=4.0.9", "./air.js": "./air.js?v=4.0.9", "./create-kit.js": "./create-kit.js?v=4.0.9", "./create.js": "./create.js?v=4.0.9", "./brains.js": "./brains.js?v=4.0.9", "./senses.js": "./senses.js?v=4.0.9", "./storage.js": "./storage.js?v=4.0.9", "./picture.js": "./picture.js?v=4.0.9", "./calibrate.js": "./calibrate.js?v=4.0.9" } }</script>
 <script type="module">
 import { makeMac } from './mac.js';
 import { makeAir } from './air.js';
@@ -1295,7 +1295,7 @@ if (S.fovV < 2) { if (S.camFov === 118) { S.camFov = 100; S.fovAuto = true; S.fo
 
 // that measurement came out too wide while you were turning, which made every window drift along with you: measure once more,
 // also for anyone who picked a lens from the list in Hardware Setup (that switched the matching off)
-if (S.picV !== 3 && S.picV !== 4) { S.camSet = {}; S.calib = null; } if (S.picV !== 4) { S.camSlow = null; S.picV = 4; save(); }      // 4.0.7 unpacks pictures much quicker: full HD gets another go            // 4.0 could keep a camera setting that left the view black (and right after an update its old calibration could run once more): everyone starts from automatic again
+if (![3, 4, 5].includes(S.picV)) { S.camSet = {}; S.calib = null; } if (S.picV !== 4 && S.picV !== 5) { S.camSlow = null; S.picV = 4; save(); } if (S.picV === 4) { S.camSlow = null; S.picV = 5; save(); }      // 4.0.9 no longer steps down so easily: full HD gets another go      // 4.0.7 unpacks pictures much quicker: full HD gets another go            // 4.0 could keep a camera setting that left the view black (and right after an update its old calibration could run once more): everyone starts from automatic again
 if (!S.fovM) { if ([100, 118, 78, 62].includes(S.camFov)) S.fovAuto = true; S.fovFor = ''; S.fovM = 1; save(); }
 
 /* ================= math (three.js conventions) ================= */
@@ -1606,6 +1606,7 @@ addEventListener('resize', () => setTimeout(layout, 80));
    the camera's own adjusting, look like the room was pulsing. */
 const LIGHT = (() => {
   const AIM = .2, MOST = 10, EYES = 7, W = 48, H = 27, STILL = .4, NEAR = .3;   // how bright the middle of the room should be (linear); the most it may multiply light by: more only shows noise (for your eyes less than for the hand model: a darker room is nicer to look at than grain); and, as logs, how much the light must change before it moves, and how small a lift isn't worth making
+  const HANDS = 30; let need1 = null, needs = [];                 // grain doesn't bother the hand model, darkness does
   const G = { slope: 1, shoulder: 0, pale: 0, rev: 0, moves: 0 }, want = { e: 0, g: 0 }, now = { e: 0, g: 0 }, looks = [];   // e, g: logs of the two parts of the slope
   const step = (a, b, x) => { x = clamp((x - a)/(b - a), 0, 1); return x*x*(3 - 2*x); };
   let seen = false, last = 0, at = -1e9, moving = false;
@@ -1618,6 +1619,7 @@ const LIGHT = (() => {
     for (let i = 0; i < n; i++) { const r = f(px[i*4]), g = f(px[i*4 + 1]), l = f(px[i*4 + 2]), y = Math.log(Math.max(2e-4, .21*r + .72*g + .07*l)), k = 1 - step(.5, .85, Math.max(r, g, l)); all += y; dim += y*k; wt += k; }
     const mid = Math.exp(all/n + (wt ? dim/wt - all/n : 0)*.7*wt/n), need = Math.max(1, AIM/mid); G.mid = mid; G.midAt = performance.now();
     const e = clamp(.85/(top*top), 1, need), x = e*mid, g = Math.max(1, AIM*(1 - x)/(x*(1 - AIM)));
+    { const x = Math.min(e, HANDS); needs.push([x, Math.min(g, HANDS/x)]); if (needs.length > 9) needs.shift(); need1 = needs.slice().sort((a, b) => a[0]*a[1] - b[0]*b[1])[needs.length >> 1]; }
     looks.push({ e: Math.log(Math.min(e, MOST)), g: Math.log(Math.min(g, MOST/Math.min(e, MOST))) }); if (looks.length > 5) looks.shift();
     const m = looks.slice().sort((a, b) => a.e + a.g - b.e - b.g)[looks.length >> 1], q = m.e + m.g < NEAR ? { e: 0, g: 0 } : m, d = Math.abs(q.e + q.g - want.e - want.g);     // the middle one of the last five looks: one odd picture changes nothing
     if (!seen) { seen = true; Object.assign(want, q); Object.assign(now, q); return; }
@@ -1633,7 +1635,7 @@ const LIGHT = (() => {
   }
   const due = (t, ms = 200) => S.lightAuto && t - at > ms && (at = t, true);
   /** the curve for the hand model, which misses hands in a dim picture. Your own Camera brightness setting is about your eyes, so it's left out. */
-  function forHands() { if (!S.lightAuto || !seen) return null; const e = Math.exp(now.e), g = Math.exp(now.g); return e*g < 1.5 ? null : [e*g, (g - 1)*e, 0]; }
+  function forHands() { if (!S.lightAuto || !seen) return null; let e = Math.exp(now.e), g = Math.exp(now.g); if (e*g < 1.5) return null; if (e*g > MOST*.8 && need1 && need1[0]*need1[1] > e*g) [e, g] = need1; return [e*g, (g - 1)*e, 0]; }
   /** what a pixel is multiplied by, for each brightness 0-255 */
   function table() { const o = new Float32Array(256); for (let v = 0; v < 256; v++) { const m = v/255; o[v] = Math.sqrt(G.slope/(1 + G.shoulder*m*m)); } return o; }
   /** the same for a photo, so it looks the way the room did */
@@ -1655,7 +1657,7 @@ const LIGHT = (() => {
     if (due(t) && v.readyState >= 2 && v.videoWidth) { small = small || Object.assign(document.createElement('canvas'), { width: W, height: H }).getContext('2d', { willReadFrequently: true }); try { small.drawImage(v, 0, 0, W, H); look(small.getImageData(0, 0, W, H).data); } catch {} }
     tick(t); const f = filter(); for (const e of eyes) if (e.video.style.filter !== f) e.video.style.filter = f;
   }
-  return { G, W, H, look, tick, due, forHands, paint, filter, plain, want, forget() { seen = false; at = -1e9; looks.length = 0; moving = false; } };
+  return { G, W, H, look, tick, due, forHands, paint, filter, plain, want, forget() { seen = false; at = -1e9; looks.length = needs.length = 0; moving = false; } };
 })();
 
 // how sharp the view is drawn, turned down a step only when the phone can't keep up (see KEEPUP), and a few counts for Picture check
@@ -1680,12 +1682,15 @@ const GL = (() => {
   const BG_VS = `#version 300 es
   in vec2 aPos; out vec2 vUv; void main(){ vUv = aPos*0.5+0.5; gl_Position = vec4(aPos,0.0,1.0); }`;
   const BG_FS = `#version 300 es
-  precision mediump float; in vec2 vUv; uniform sampler2D uTex; uniform vec2 uScale, uShift; uniform float uMirror, uHas, uRoll, uAspect, uFlip; uniform highp vec3 uLight; uniform vec2 uDot; out vec4 o;
+  precision mediump float; in vec2 vUv; uniform sampler2D uTex; uniform vec2 uScale, uShift; uniform float uMirror, uHas, uRoll, uAspect, uFlip; uniform highp vec3 uLight; uniform highp vec2 uDot, uEdge; out vec4 o;
   vec3 lit(vec3 c){ highp float m = max(c.r, max(c.g, c.b)); c *= sqrt(uLight.x/(1.0 + uLight.y*m*m)); return mix(c, vec3(dot(c, vec3(0.3, 0.59, 0.11))), uLight.z); }   // see LIGHT
   // a picture brightened a lot shows coloured grain: take colour from the pixels around it. Its light and dark, where the detail is, stay as they are
-  vec3 calm(vec2 t, vec3 c){ float k = 0.7*smoothstep(4.0, 9.0, uLight.x); if (k <= 0.0) return c;
-    vec3 n = 0.25*(texture(uTex, t + uDot).rgb + texture(uTex, t - uDot).rgb + texture(uTex, t + vec2(uDot.x, -uDot.y)).rgb + texture(uTex, t + vec2(-uDot.x, uDot.y)).rgb);
-    return mix(c, n + dot(c - n, vec3(0.3, 0.59, 0.11)), k); }
+  // And a small camera's lens and its squeezed pictures leave edges a bit soft: what stands out from the pixels around it gets to stand out a
+  // little more. Differences as small as grain (uEdge) are left alone, or the calmed grain would come back
+  vec3 calm(vec2 t, vec3 c){ highp float k = 0.7*smoothstep(4.0, 9.0, uLight.x);
+    highp vec3 n = 0.25*(texture(uTex, t + uDot).rgb + texture(uTex, t - uDot).rgb + texture(uTex, t + vec2(uDot.x, -uDot.y)).rgb + texture(uTex, t + vec2(-uDot.x, uDot.y)).rgb);
+    highp float d = dot(c - n, vec3(0.3, 0.59, 0.11)), e = d*uEdge.x*smoothstep(uEdge.y, uEdge.y*3.0, abs(d)); e = clamp(e, -0.08, 0.08);
+    return max(vec3(0.0), mix(c, n + d, k) + e); }
   void main(){ vec2 q = vUv - 0.5 - vec2(uShift.x, -uShift.y); q.x *= uAspect; float c = cos(uRoll), s = sin(uRoll); q = vec2(c*q.x - s*q.y, s*q.x + c*q.y); q.x /= uAspect;   // camera alignment: shift, then roll
     vec2 t = 0.5 + q*uScale; if (uMirror > 0.5) t.x = 1.0 - t.x; if (uFlip > 0.5) t.y = 1.0 - t.y;
     vec3 base = mix(vec3(0.05,0.055,0.08), vec3(0.11,0.12,0.17), vUv.y);
@@ -1694,7 +1699,7 @@ const GL = (() => {
   // change doesn't, so what decides is the average of the pixels around this one, now and before. Where those differ (a hand, a turn
   // of the head) the new picture shows at once, and what's kept may never leave the range of colors around the new pixel
   const STILL_FS = `#version 300 es
-  precision highp float; in vec2 vUv; uniform sampler2D uTex, uOld; uniform vec2 uPx; uniform float uFlip, uKeep, uGrain, uSoft, uMoved; uniform vec2 uMove[9]; out vec4 o;
+  precision highp float; in vec2 vUv; uniform sampler2D uTex, uOld; uniform vec2 uPx; uniform float uFlip, uKeep, uGrain, uSoft, uMoved; uniform vec2 uMove[9], uIn; out vec4 o;
   const vec3 Y = vec3(0.3, 0.59, 0.11);
   // where this spot was in the picture before (see motion.js): known for the middles of 3 x 3 parts, and in between by going from one to the next
   vec2 before(vec2 u){ vec2 g = vec2(u.x, 1.0 - u.y)*3.0 - 0.5; ivec2 i = clamp(ivec2(floor(g)), 0, 1); vec2 f = g - vec2(i); int k = i.y*3 + i.x;
@@ -1705,7 +1710,7 @@ const GL = (() => {
     vec2 p0 = (m - 1.0)*uPx, p3 = (m + 2.0)*uPx, p = (m + c/e)*uPx; float q = e.x*a.y, l = a.x*e.y, z = e.x*e.y, r = d.x*e.y, k = e.x*d.y;
     vec3 A = texture(uOld, vec2(p.x, p0.y)).rgb, B = texture(uOld, vec2(p0.x, p.y)).rgb, C = texture(uOld, p).rgb, D = texture(uOld, vec2(p3.x, p.y)).rgb, E = texture(uOld, vec2(p.x, p3.y)).rgb; round5 = (A + B + 3.0*C + D + E)/7.0;
     return (A*q + B*l + C*z + D*r + E*k)/(q + l + z + r + k); }
-  void main(){ vec2 t = vUv, f = vec2(1.0), h = vUv; float keep = uKeep; if (uFlip > 0.5) { t.y = 1.0 - t.y; f.y = -1.0; } if (uMoved > 0.5) { h = before(vUv); if (h != clamp(h, 0.0, 1.0)) keep = 0.0; } vec3 c = texture(uTex, t).rgb, old = uMoved > 0.5 ? crisp(h) : texture(uOld, vUv).rgb;
+  void main(){ vec2 t = vUv, f = vec2(1.0), h = vUv; float keep = uKeep; if (uFlip > 0.5) { t.y = 1.0 - t.y; f.y = -1.0; } if (uMoved > 0.5) { h = before(vUv); if (any(greaterThan(abs(h - 0.5), uIn))) keep = 0.0; } vec3 c = texture(uTex, t).rgb, old = uMoved > 0.5 ? crisp(h) : texture(uOld, vUv).rgb;
     vec2 p = uPx*vec2(1.5, 0.5), q = uPx*vec2(-0.5, 1.5);       // each of these reads four pixels at once
     vec3 a = texture(uTex, t + p*f).rgb, b = texture(uTex, t - p*f).rgb, d = texture(uTex, t + q*f).rgb, e = texture(uTex, t - q*f).rgb;
     vec3 m = (c + 2.0*(a + b + d + e))/9.0, w = uMoved > 0.5 ? round5 : (old + 2.0*(texture(uOld, h + p).rgb + texture(uOld, h - p).rgb + texture(uOld, h + q).rgb + texture(uOld, h - q).rgb))/9.0;
@@ -1780,7 +1785,7 @@ const GL = (() => {
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1i(BG.u.uTex, 0);
     gl.uniform2f(BG.u.uScale, scale[0], scale[1]); gl.uniform1f(BG.u.uMirror, mirror ? 1 : 0); gl.uniform1f(BG.u.uFlip, tex === vidTex && vidFlip ? 1 : 0); gl.uniform1f(BG.u.uHas, has ? 1 : 0);
     const A = align ? [S.camRoll*D2R, S.camDX, S.camDY] : [0, 0, 0]; gl.uniform1f(BG.u.uRoll, A[0]); gl.uniform2f(BG.u.uShift, A[1], A[2]); gl.uniform1f(BG.u.uAspect, aspect || 1);
-    gl.uniform3f(BG.u.uLight, light ? light.slope : 1, light ? light.shoulder : 0, light ? light.pale : 0); gl.uniform2f(BG.u.uDot, 1.5/(E0.video.videoWidth || 1280), 1.5/(E0.video.videoHeight || 720));
+    gl.uniform3f(BG.u.uLight, light ? light.slope : 1, light ? light.shoulder : 0, light ? light.pale : 0); { const [w, h] = align && size ? size.split('x') : [1280, 720], g = light ? light.slope : 1; gl.uniform2f(BG.u.uDot, 1.2/w, 1.2/h); gl.uniform2f(BG.u.uEdge, align && S.crisp !== false ? .7 : 0, .004 + .0025*Math.log2(Math.max(1, g))); }
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
   // a tiny copy of the camera picture for LIGHT, fetched a frame or two later so drawing never waits for it
@@ -1795,7 +1800,7 @@ const GL = (() => {
       tiny.tex = mkTex(); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, LIGHT.W, LIGHT.H, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); tiny.fbo = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, tiny.fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tiny.tex, 0);
       tiny.buf = gl.createBuffer(); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, tiny.buf); gl.bufferData(gl.PIXEL_PACK_BUFFER, tiny.px.length, gl.STREAM_READ);
     }
-    gl.disable(gl.SCISSOR_TEST); gl.disable(gl.BLEND); gl.bindFramebuffer(gl.FRAMEBUFFER, tiny.fbo); gl.viewport(0, 0, LIGHT.W, LIGHT.H); drawBg(room, true, [1, 1], false, false, 1);
+    gl.disable(gl.SCISSOR_TEST); gl.disable(gl.BLEND); gl.bindFramebuffer(gl.FRAMEBUFFER, tiny.fbo); gl.viewport(0, 0, LIGHT.W, LIGHT.H); drawBg(room, true, room === vidTex ? [1, 1] : was0, false, false, 1);
     gl.bindBuffer(gl.PIXEL_PACK_BUFFER, tiny.buf); gl.readPixels(0, 0, LIGHT.W, LIGHT.H, gl.RGBA, gl.UNSIGNED_BYTE, 0); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
     tiny.sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush();
   }
@@ -1814,20 +1819,21 @@ const GL = (() => {
     gl.useProgram(YUV.p); gl.uniform1i(YUV.u.uY, 0); gl.uniform1i(YUV.u.uU, 1); gl.uniform1i(YUV.u.uV, 2); gl.uniform1f(YUV.u.uEven, Math.sqrt(p.even || 1)); gl.bindBuffer(gl.ARRAY_BUFFER, quad); const l = gl.getAttribLocation(YUV.p, 'aPos'); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     for (const i of [2, 1]) { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, null); } gl.activeTexture(gl.TEXTURE0); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.bindTexture(gl.TEXTURE_2D, vidTex);
   }
-  const old = [0, 1].map(() => ({ tex: null, fbo: null })); let calmN = 0, cur = 0;
+  const old = [0, 1].map(() => ({ tex: null, fbo: null })); let calmN = 0, cur = 0, was0 = [1, 1];
   // 0 while your head is still, 1 once it turns the picture by a few pixels: a turning view hides grain by itself, and keeping much of the last picture would smear faint detail
   const shift = new Float32Array(18);
   let lastQ = null; function turned(w) { const q = head.q, p = lastQ; lastQ = q.slice(); if (!p) return 1; const a = 2*Math.acos(Math.min(1, Math.abs(q[0]*p[0] + q[1]*p[1] + q[2]*p[2] + q[3]*p[3]))), px = a*w/((S.camFov || 88)*D2R), x = clamp(px - .15, 0, 1); return x*x*(3 - 2*x); }
-  let hadMove = null;
+  let hadMove = null, vis = [1, 1], wholeTill = 0;                // vis: how much of the picture's width and height you can see, with some room around it
   function calm(w, h, y) {                                     // once for each new picture: gives back the calmer one, or the picture itself
     const g = LIGHT.G.slope, was = hadMove, now = hadMove = y && y.move ? { run: y.run, at: y.move } : null; if (!CALM || S.grain === false) { calmN = 0; return vidTex; }
     const moved = calmN && was && now && was.run === now.run; if (moved) for (let i = 0; i < 9; i++) { shift[i*2] = (was.at[i*2] - now.at[i*2])/w; shift[i*2 + 1] = (now.at[i*2 + 1] - was.at[i*2 + 1])/h; }
     if (size !== w + 'x' + h) { size = w + 'x' + h; calmN = 0; for (const x of old) { x.tex = x.tex || mkTex(); x.fbo = x.fbo || gl.createFramebuffer(); gl.bindTexture(gl.TEXTURE_2D, x.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB10_A2, w, h, 0, gl.RGBA, gl.UNSIGNED_INT_2_10_10_10_REV, null); gl.bindFramebuffer(gl.FRAMEBUFFER, x.fbo);         /* finer steps than a picture has: mixing in a tenth of a small change would round to nothing and leave marks */ gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, x.tex, 0); } }
-    const from = old[cur], to = old[cur ^= 1]; gl.bindFramebuffer(gl.FRAMEBUFFER, to.fbo); gl.viewport(0, 0, w, h); gl.disable(gl.SCISSOR_TEST); gl.disable(gl.BLEND); gl.useProgram(CALM.p);
+    const from = old[cur], to = old[cur ^= 1]; gl.bindFramebuffer(gl.FRAMEBUFFER, to.fbo); gl.viewport(0, 0, w, h); gl.disable(gl.BLEND); gl.useProgram(CALM.p);
+    const V = performance.now() < wholeTill ? [1, 1] : vis, bx = Math.ceil(w*V[0]/2), by = Math.ceil(h*V[1]/2); gl.enable(gl.SCISSOR_TEST); gl.scissor(Math.floor(w/2) - bx, Math.floor(h/2) - by, 2*bx, 2*by); gl.uniform2f(CALM.u.uIn, was0[0]/2, was0[1]/2); was0 = V;
     gl.bindBuffer(gl.ARRAY_BUFFER, quad); const l = gl.getAttribLocation(CALM.p, 'aPos'); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0);
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, calmN ? from.tex : vidTex); gl.uniform1i(CALM.u.uOld, 1); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, vidTex); gl.uniform1i(CALM.u.uTex, 0);
-    gl.uniform2f(CALM.u.uPx, 1/w, 1/h); gl.uniform1f(CALM.u.uFlip, vidFlip ? 1 : 0); gl.uniform1f(CALM.u.uSoft, clamp((g - 3.5)/3, 0, 1)*(w > 1300 ? .8 : .55)); { const still = 1 - .5*turned(w), k = Math.log2(Math.max(1, g)); gl.uniform1f(CALM.u.uKeep, !calmN ? 0 : moved ? Math.min(.9, .7 + .07*k) : Math.min(.82, .7 + .05*k)*still); } gl.uniform1f(CALM.u.uMoved, moved ? 1 : 0); if (moved) gl.uniform2fv(CALM.u['uMove[0]'], shift); gl.uniform1f(CALM.u.uGrain, Math.min(.018, .012 + .003*Math.log2(Math.max(1, g)))); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, null); gl.activeTexture(gl.TEXTURE0); calmN++; return to.tex;
+    gl.uniform2f(CALM.u.uPx, 1/w, 1/h); gl.uniform1f(CALM.u.uFlip, vidFlip ? 1 : 0); gl.uniform1f(CALM.u.uSoft, moved ? 0 : clamp((g - 3.5)/3, 0, 1)*(w > 1300 ? .8 : .55)); /* smoothing across pixels blurs, so only where the past can't help */ { const still = 1 - .5*turned(w), k = Math.log2(Math.max(1, g)); gl.uniform1f(CALM.u.uKeep, !calmN ? 0 : moved ? Math.min(.84, .7 + .085*k) : Math.min(.82, .7 + .05*k)*still); } gl.uniform1f(CALM.u.uMoved, moved ? 1 : 0); if (moved) gl.uniform2fv(CALM.u['uMove[0]'], shift); gl.uniform1f(CALM.u.uGrain, Math.min(.018, .012 + .003*Math.log2(Math.max(1, g)))); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    gl.disable(gl.SCISSOR_TEST); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, null); gl.activeTexture(gl.TEXTURE0); calmN++; return to.tex;
   }
   /** what's really on the graphics chip: the same few columns and rows that the worker cut from the camera's own picture. For checking only: it makes the chip wait */
   let look = null;
@@ -1858,6 +1864,8 @@ const GL = (() => {
       // the same picture again (the screen is quicker than the camera, or the camera is slow): it's on the graphics chip already
       if (v.currentTime === vidT && t - vidAt < 1000 && redraws < 6) { redraws++; got = true; }
       else { vidSize = ''; gl.bindTexture(gl.TEXTURE_2D, vidTex); try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, v); got = true; pics++; if (vidFlip) FACTS.swaps++; vidFlip = false; vidT = v.currentTime; vidAt = t; redraws = 0; room = calm(v.videoWidth, v.videoHeight); } catch { FACTS.missed++; } } }
+    { const n = [0, 0]; if (show && !MC.active) for (const e of eyes) if (e.on) { const ea = e.w/e.h, va = (v.videoWidth || 16)/(v.videoHeight || 9), s = Math.abs(Math.sin(S.camRoll*D2R)), z = ea > va ? [1, va/ea] : [ea/va, 1]; n[0] = Math.max(n[0], z[0]/S.zoom*(1 + 2*Math.abs(S.camDX) + s)); n[1] = Math.max(n[1], z[1]/S.zoom*(1 + 2*Math.abs(S.camDY) + s*2)); }
+      for (const i of [0, 1]) { const x = n[i] ? Math.min(1, n[i] + .1) : 1; if (x > vis[i] || x < vis[i] - .05) vis[i] = x; } vis = vis.slice(); }
     vidOK = show && (got || t - vidAt < HOLD); if (show && !got && vidAt > 0) FACTS.held++;
     measure(got && t >= froze && (peek || LIGHT.due(t))); LIGHT.tick(t);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.disable(gl.SCISSOR_TEST);
@@ -1902,7 +1910,7 @@ const GL = (() => {
       gl.disable(gl.BLEND);
     }
   }
-  return { ok: true, gl, prog, mkTex, resize, frame, give, cut, videoStrips, get pics() { return pics; }, freeze(ms) { froze = ms ? performance.now() + ms : 0; }, get frozen() { return performance.now() < froze; }, rawStrips: () => strips(vidTex, ...size.split('x').map(Number), vidFlip), roomStrips: () => strips(room, ...size.split('x').map(Number), room === vidTex && vidFlip), set onStraight(f) { onStraight = f; }, get straight() { return performance.now() - straightAt < 1500; }, get calm() { return calmN > 0; }, get dpr() { return dpr; }, get vidOK() { return vidOK; } };
+  return { ok: true, gl, prog, mkTex, resize, frame, give, cut, videoStrips, get pics() { return pics; }, freeze(ms) { froze = ms ? performance.now() + ms : 0; }, get frozen() { return performance.now() < froze; }, rawStrips: () => strips(vidTex, ...size.split('x').map(Number), vidFlip), roomStrips: () => (wholeTill = performance.now() + 3000, strips)(room, ...size.split('x').map(Number), room === vidTex && vidFlip), set onStraight(f) { onStraight = f; }, get straight() { return performance.now() - straightAt < 1500; }, get calm() { return calmN > 0; }, get dpr() { return dpr; }, get vidOK() { return vidOK; } };
 })();
 
 /* ================= storage: photos & videos (IndexedDB) ================= */
@@ -12637,7 +12645,7 @@ const WIN = {
     ${toggle('stats', 'Show stats')}${actRow('rerunsetup', 'Run setup again', 'Start')}${actRow('recenter2', 'Recenter', 'Now')}${actRow('reset', 'Reset display settings', 'Reset')}
     <div style="height:20px"></div></div></div></div>${WCTL('settings')}` },
   about: { html: () => `<div class="win about"><div class="top"><svg viewBox="0 0 1024 1024">${LOGO_STATIC}</svg>
-    <div><h2>oVision UnPro 4.0.8</h2><div class="sub">Spatial interface for phone headsets, by Oddly, Inc.</div></div></div>
+    <div><h2>oVision UnPro 4.0.9</h2><div class="sub">Spatial interface for phone headsets, by Oddly, Inc.</div></div></div>
     <div class="spec"><div><span>Camera</span><span data-b="ab:cam">–</span></div><div><span>Video</span><span data-b="ab:res">–</span></div><div><span>Lap camera</span><span data-b="ab:lap">–</span></div><div><span>Room tracking</span><span data-b="ab:trk">–</span></div>
     <div><span>Hand tracking</span><span data-b="ab:hands">–</span></div><div><span>Glass renderer</span><span data-b="ab:gl">–</span></div>
     <div><span>Library</span><span data-b="ab:lib">–</span></div><div><span>Storage used</span><span data-b="ab:store">–</span></div>
@@ -14190,18 +14198,20 @@ function startHandWorker() {
 function sendHands(slot, v, t) {
   handBusy[slot] = true;                                   // one frame in flight per camera; newer frames wait their turn
   // shrink the frame in the background (no copy on the page first); the older canvas route stays as the fallback
-  const w = 480, h = Math.round(w * (v.videoHeight || 720) / (v.videoWidth || 1280));
+  // a very dark one goes over twice as big and is made smaller after it's brightened: shrinking first rounds away the little that sets a hand apart
+  const light = slot === 'main' ? LIGHT.forHands() : null, w = light && light[0] > 6 && v.videoWidth >= 960 ? 960 : 480, h = Math.round(w * (v.videoHeight || 720) / (v.videoWidth || 1280));
   const grab = SENDDIRECT ? createImageBitmap(v, { resizeWidth: w, resizeHeight: h, resizeQuality: 'medium' }).catch(() => { SENDDIRECT = false; return createImageBitmap(handFrame(v, slot)); })
                           : createImageBitmap(handFrame(v, slot));
-  grab.then(bmp => handW.postMessage({ type: 'frame', slot, bmp, t, light: slot === 'main' ? LIGHT.forHands() : null }, [bmp])).catch(e => { console.warn(e); handBusy[slot] = false; });
+  grab.then(bmp => handW.postMessage({ type: 'frame', slot, bmp, t, light }, [bmp])).catch(e => { console.warn(e); handBusy[slot] = false; });
 }
 function onHands(m) {
   handBusy[m.slot] = false;
   if (m.slot === 'main') {
+    FACTS.looks = (FACTS.looks || 0) + 1; if (m.landmarks && m.landmarks.length) FACTS.found = (FACTS.found || 0) + 1; FACTS.fell = m.crashes || 0;
     trackMs = trackMs*.8 + m.ms*.2;
     const now = performance.now(); tCount++; if (now - tStamp > 1000) { trackFps = tCount*1000/(now - tStamp); tCount = 0; tStamp = now; }
     hLat = hLat*.8 + (now - m.t)*.2;                     // camera picture → result, the delay you feel
-    processHands(m.landmarks || [], m.t);
+    if (!m.skip) processHands(m.landmarks || [], m.t);            // skip: the tracker fell over on this picture, so it says nothing about your hands
     track();                                               // a newer camera picture may already be waiting: start on it now
   } else if (m.slot === 'lap' && m.landmarks) lapHands(m.landmarks);
 }
@@ -14273,7 +14283,7 @@ const USBCAM = (() => {
     const d = G.cams.find(c => c.deviceId === id); if (!d) return Promise.reject(new DOMException('The USB camera isn’t there', 'NotFoundError'));
     return new Promise((yes, no) => {
       const want = { w: pickNum(v.width, 1280), h: pickNum(v.height, 720), fps: pickNum(v.frameRate, 30) }, size = { w: want.w, h: want.h };
-      const w = new Worker('usbcam-worker.js?v=4.0.8'); let track, out = null, ink = null, ok = false, over = false;
+      const w = new Worker('usbcam-worker.js?v=4.0.9'); let track, out = null, ink = null, ok = false, over = false;
       if (window.MediaStreamTrackGenerator) { track = new MediaStreamTrackGenerator({ kind: 'video' }); out = track.writable; }
       else { const c = document.createElement('canvas'); c.width = want.w; c.height = want.h; ink = c.getContext('bitmaprenderer'); track = c.captureStream().getVideoTracks()[0]; }
       const stop = track.stop.bind(track), shut = () => { if (over) return; over = true; G.open.delete(track); w.postMessage({ type: 'close' }); setTimeout(() => w.terminate(), 1500); stop(); };
@@ -14338,7 +14348,7 @@ const USBCAM = (() => {
    pictures really arrive and how often the view is drawn. When it stays too slow it takes one step down, checks that the
    step helped, and goes back up if it didn't. Settings > Camera has the last word. */
 const KEEPUP = (() => {
-  const HD = [1920, 1080], SMALL = [1280, 720], OK = 48, F = { state: '', last: null, log: [], note: '', tot: { secs: 0, torn: 0, checked: 0, bad: 0, late: 0, drops: 0, blanks: 0, why: '' } };
+  const HD = [1920, 1080], SMALL = [1280, 720], OK = 36, F = { state: '', last: null, log: [], note: '', tot: { secs: 0, torn: 0, checked: 0, bad: 0, late: 0, drops: 0, blanks: 0, why: '' } };
   const day = () => new Date().toDateString(), tired = () => S.camSlow && S.camSlow.id === S.camId && S.camSlow.day === day();        // a phone that couldn't today gets another go tomorrow
   const size = () => S.camSize === 'hd' ? HD : S.camSize === 'small' || S.camSize === 'auto' && tired() ? SMALL : HD;
   let slow = 0, good = 0, trial = null, rest = 0, done = false, t0 = 0;
@@ -14363,8 +14373,8 @@ const KEEPUP = (() => {
       return;
     }
     if (rate >= OK) { slow = Math.max(0, slow - 1); return; }
-    if (++slow < 6 || done) return; FACTS.slow++;
-    if (draws < OK && !tried.dpr && Math.min(devicePixelRatio || 1, 3) > 2) { trial = { kind: 'dpr', was: rate, sum: 0, n: 0 }; SHARP.dpr = 2; rest = now + 1500; }
+    if (++slow < 10 || done) return; FACTS.slow++;
+    if (draws < 28 && !tried.dpr && Math.min(devicePixelRatio || 1, 3) > 2) { trial = { kind: 'dpr', was: rate, sum: 0, n: 0 }; SHARP.dpr = 2; rest = now + 1500; }
     else if (size() === HD && USBCAM.main() && USBCAM.main().want.w === HD[0]) { trial = { kind: 'size', was: rate, sum: 0, n: 0 }; go(SMALL); }
     else done = true;
   }
@@ -16333,7 +16343,7 @@ const USERS = (() => {
 })();
 USERS.boot();
 const CALIB = makeCalibration({ S, save, KEEPUP, LIGHT, GL, USBCAM, FACTS, video: () => E0.video, head, busy: () => UP.on || PICT.G.busy === 'flick' || document.visibilityState !== 'visible' || !started || !booted || S.env !== 'reality', toast: (m, t) => toast(m, t), sync: () => syncSettings() });
-const PICT = makePicture({ k, CALIB, S, KEEPUP, SHARP, FACTS, LIGHT, GL, ORI, USBCAM, video: () => E0.video, head, fps: () => fps, esc, bind: (b, t) => bind(b, t), bindHTML: (b, h) => bindHTML(b, h), toast: (m, t) => toast(m, t), version: '4.0.8' });
+const PICT = makePicture({ hand: () => { const l = LIGHT.forHands(); return `${!landmarker ? 'not started' : handDelegate}, ${trackMs.toFixed(0)} ms each, ${hLat.toFixed(0)} ms behind, ${l ? 'brightened x' + l[0].toFixed(1) : 'as it comes'}`; }, k, CALIB, S, KEEPUP, SHARP, FACTS, LIGHT, GL, ORI, USBCAM, video: () => E0.video, head, fps: () => fps, esc, bind: (b, t) => bind(b, t), bindHTML: (b, h) => bindHTML(b, h), toast: (m, t) => toast(m, t), version: '4.0.9' });
 PICT.startPage($('#picCopy'));
 // the way back that needs no hands: everything about the camera's picture, for this user, as it was on the first day
 $('#picReset').onclick = () => { CALIB.reset(); S.camSet = {}; Object.assign(S, { light: 0, lightAuto: true, grain: true, camSize: 'auto', camSlow: null }); save(); syncSettings(); $('#picReset').textContent = 'Picture reset ✓ Start whenever you like'; };
