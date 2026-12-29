@@ -85,7 +85,7 @@ export async function tour(t, places, many, ask) {
 }
 // a cabin of the Elevator, seen from inside: where you choose the next place
 PLACES.lift = R => {
-  R.add(floor('lift', tiles('#565d78', '#626a87', 8)), wall('lift', (c, w, h) => { c.fillStyle = fade(c, 0, 0, w, 0, '#aeb6cc', '#dfe3ef', '#a4acc4'); c.fillRect(0, 0, w, h); for (const x of [260, 520, 780]) path(c, [[x, 0], [x, h]], null, 'rgba(70,78,110,.35)', 6); round(c, 60, 420, w - 120, 20, 10, '#7d869f'); round(c, 640, 90, 210, 300, 24, '#14162b', '#59607b', 6); for (let i = 0; i < 12; i++) { const x = 690 + (i % 3)*55, y = 150 + (i/3 | 0)*62; oval(c, x, y, 20, 20, i === 7 ? '#ffd54a' : '#e9ecf6', '#59607b', 4); } round(c, 180, 110, 300, 130, 18, '#14162b', '#59607b', 6); words(c, 'GOING', 330, 152, FONT(40, 800), '#2ee9a5'); words(c, 'SOMEWHERE', 330, 200, FONT(36, 800), '#ffd54a'); base(c, w, h, 'rgba(30,34,60,.35)'); }));
+  R.add(floor('lift', tiles('#565d78', '#626a87', 8)), wall('lift', (c, w, h) => { c.fillStyle = fade(c, 0, 0, w, 0, '#aeb6cc', '#dfe3ef', '#a4acc4'); c.fillRect(0, 0, w, h); for (const x of [260, 520, 780]) path(c, [[x, 0], [x, h]], null, 'rgba(70,78,110,.35)', 6); round(c, 60, 420, w - 120, 20, 10, '#7d869f'); round(c, 640, 90, 210, 300, 24, '#14162b', '#59607b', 6); for (let i = 0; i < 12; i++) { const x = 690 + (i % 3)*55, y = 150 + (i/3 | 0)*62; oval(c, x, y, 20, 20, i === 7 ? '#ffd54a' : '#e9ecf6', '#59607b', 4); } round(c, 250, 236, 300, 130, 18, '#14162b', '#59607b', 6); words(c, 'GOING', 400, 278, FONT(40, 800), '#2ee9a5'); words(c, 'SOMEWHERE', 400, 326, FONT(36, 800), '#ffd54a'); base(c, w, h, 'rgba(30,34,60,.35)'); }));
 };
 
 // something that isn't a person but talks: it wobbles while it speaks. `open` is the picture with its mouth open

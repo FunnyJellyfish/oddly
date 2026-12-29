@@ -1,5 +1,5 @@
 /* =====================================================================
-   THE LAST ROBOT — Vincenzo's card. The Hair Lubricator's robots come home, and one is missing.
+   VINCENZO — Vincenzo's card. The Hair Lubricator's robots come home, and one is missing.
    An adventure for story.js (the storyteller's functions are listed there). In one play you see three of six places, so every play is another way through.
    What you did is remembered: what you chose opens or closes endings, and things worth finding go into the collection.
    ===================================================================== */
@@ -26,7 +26,7 @@ const SETS = {
 };
 
 export default {
-  id: 'robot', num: 13, title: 'The Last Robot', tag: 'Vincenzo, some oil and 1,200 robots',
+  id: 'robot', num: 13, title: 'Vincenzo', tag: 'The last robot',
   about: 'Vincenzo’s hair shines by itself. Stephen Stubborn needs 1,200 tiny robots for that, and tonight only 1,199 came home. Ride the Elevator, follow the trail of oil and find the last one before dinner.',
   endings: ['Home', 'Loyal', 'Retired', 'Promoted'], after: ['1,200 robots, 1,200 beds. The Elevator slept very well.', 'It lives in his mustache now. He calls it a feature.', 'It sits in the best hair in the world and does nothing. It has never been happier.', 'Oddly, Inc. has a Chief Shine Officer. It is four millimeters tall.'],
   finds: { note: ['A very small note', 'A small bottle in the shop holds more than oil.'], ninety: ['The bottle in the bottle', 'Somebody should open what must not be opened.'], tourists: ['Three tourists', 'The cousin’s hair needs a comb.'], space: ['Hair you can see from space', 'The cousin has a setting. It goes up.'], crumb: ['A crumb from Tuesday', 'Look very closely at the mustache.'], laugh: ['The secret laugh', 'The mustache is ticklish.'], hat: ['The hat that gave up', 'At university, a hat was not enough.'], secret: ['Vincenzo’s secret, in writing', 'At university, somebody should have asked Vincenzo.'], dream: ['A robot’s dream', 'Do not wake the sleeping robot. Listen.'], boss: ['Nobody in charge', 'In the Hive Comb, ask the one in charge.'], shades: ['A robot on holiday', 'The Elevator has a button it has never shown you. Play again.'] },

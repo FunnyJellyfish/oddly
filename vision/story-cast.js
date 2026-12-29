@@ -145,3 +145,9 @@ export function elevator() {
   const A = actor(root, inner, { face: (m, b) => { face.tex = F(m, b); }, tilt: v => { inner.r[0] = v*.5; }, arms: () => {} });
   A.who = 'e'; A.floor = n => { num = String(n); sign.tex = S(num); }; return A;
 }
+
+// a face on a picture: who is b, p, i or e; x, y is its middle
+export function portrait(c, who, x, y, k = 1, mouth = 0, blink = false, turn = 0) {
+  c.save(); c.translate(x, y); c.rotate(turn); c.scale(k, k); if (who === 'e') { round(c, -90, -120, 180, 260, 20, '#d9deec', '#8b93ad', 6); round(c, -76, -104, 152, 106, 22, '#14162b', '#3d4470', 5); for (const s of [-1, 1]) if (blink) path(c, [[s*32 - 12, -62], [s*32 + 12, -62]], null, '#2ee9a5', 7); else oval(c, s*32, -64, 11, 14, '#2ee9a5'); if (mouth) oval(c, 0, -28, 14, 9, '#2ee9a5'); else path(c, [[-20, -34], [0, -16, 20, -34]], null, '#2ee9a5', 6); path(c, [[0, 14], [0, 136]], null, '#59607b', 5); }
+  else { c.translate(-160, -180); if (who === 'i') headV(c, mouth, blink); else head(c, who, mouth, blink); } c.restore();
+}
