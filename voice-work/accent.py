@@ -19,5 +19,5 @@ for f in sorted(sum([glob.glob(a) for a in sys.argv[1:]], [])):
             last = i
         c = lambda *s: sum(o.count(k) for k in s)
         f0 = librosa.yin(a, fmin=60, fmax=400, sr=16000); e = librosa.feature.rms(y=a, hop_length=512)[0]; k = min(len(f0), len(e)); f0 = f0[:k][e[:k] > .02]
-        print('ACCENT', f.split('/')[-1], '| whisper fr %.2f en %.2f' % (P['<|fr|>'], P['<|en|>']), '| mms', Q, '| th', c('ð', 'θ'), 'z', c('z'), 'h', c('h'), 'R', c('ʁ', 'ʀ', 'r'), 'ɹ', c('ɹ', 'ɚ', 'ɑːɹ', 'ɔːɹ'), '| pitch', int(np.median(f0)), 'secs', round(len(a)/16000, 1)); print('WORDS', f.split('/')[-1], '|', words.strip()); print('SOUNDS', f.split('/')[-1], '|', ' '.join(o)[:420], flush=True)
+        print('ACCENT', f.split('/')[-1], '| whisper fr %.2f it %.2f en %.2f' % (P['<|fr|>'], P['<|it|>'], P['<|en|>']), '| mms', Q, '| th', c('ð', 'θ'), 'z', c('z'), 'h', c('h'), 'R', c('ʁ', 'ʀ', 'r'), 'ɹ', c('ɹ', 'ɚ', 'ɑːɹ', 'ɔːɹ'), '| pitch', int(np.median(f0)), 'secs', round(len(a)/16000, 1)); print('WORDS', f.split('/')[-1], '|', words.strip()); print('SOUNDS', f.split('/')[-1], '|', ' '.join(o)[:420], flush=True)
     except Exception: traceback.print_exc()

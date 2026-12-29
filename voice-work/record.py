@@ -11,6 +11,8 @@ def clock(m): h, q = int(m.group(1)), int(m.group(2)); return ONE[h] + ' ' + ('o
 def spoken(s):
     for a, b in [(r'Stephen Stubborn', 'Steffen Stoo-born'), (r'Stephen', 'Steffen'), (r'[Ss]tū-born', 'Stoo-born'), (r'“Stu,”', 'Stoo,'), (r'“Born,”', 'Born,'), (r'[“”]', ''), ('’', "'"), (r'\bTO 4', 'to four'), (r'\.\.\.', '.'), (r'(\d+)¢', r'\1 cents')]: s = re.sub(a, b, s)
     s = re.sub(r'(\d+):(\d\d)', clock, s); return re.sub(r'\d[\d,]*\d|\d', num, s)
+FRENCH = dict(this='zees', that='zat', the='ze', they='zey', these='zeez', there='zere', then='zen', than='zan', them='zem', their='zair', **{'is': 'eez', 'it': 'eet', 'if': 'eef'}, have="'ave", has="'as", had="'ad", he="'ee", his="'eez", heard="'eard", hungry="'ungry", half="'alf", never='nevair', ever='evair', three='zree', nothing='nuzzing', everything='everyzing', thing='zing', months='monz', month='monz', both='boze', ignore='eegnore', improved='eemproved', building='beelding', will='weel', office='offeece', simple='seemple', receive='riceive', different='deefferent', with_='wiz', gets='gets', feature='feetchure', others='ozers', other='ozer', everyone='evairyone', give='geeve', did='deed', minutes='meenutes', decided='deecided', decision='deeceezion', working='wairking', sandwich='sandweech', bite='bite', ceiling='seeling', kinds='kinds', opinions='opinions', hat="'at", people='peepol', needs='needs', **{'with': 'wiz'})
+def french(s): return re.sub(r"[A-Za-z']+", lambda m: (lambda w, r: r if w == w.lower() else r[0].upper() + r[1:] if r[0] != "'" else "'" + r[1].upper() + r[2:])(m.group(), FRENCH[m.group().lower()]) if m.group().lower() in FRENCH else m.group(), s)
 WORDS = {'stefan': 'steffen', 'stephen': 'steffen', 'steven': 'steffen', 'stew': 'stoo', 'stu': 'stoo', 'ok': 'okay', "o'clock": 'oclock', 'percent': 'percent', 'dont': 'do not', 'its': 'it is', 'im': 'i am', 'cant': 'cannot', 'didnt': 'did not', 'thats': 'that is', 'ive': 'i have', 'whats': 'what is'}
 def bare(s):
     s = re.sub(r'(\d+):(\d\d)', clock, s.replace('’', "'")); s = re.sub(r'\$(\d+)', r'\1 dollar', s); s = re.sub(r'(\d+)¢', r'\1 cents', s); s = re.sub(r'\.(\d\d)\b', r' \1 cents', s); s = re.sub(r'\d[\d,]*\d|\d', num, s).lower(); s = re.sub(r"[^a-z ]", '', s.replace('-', ' ')).split(); return ' '.join(WORDS.get(w, w) for w in s).replace('stooborn', 'stoo born')
@@ -21,7 +23,7 @@ def tidy(w, sr):                                                        # cut si
 torch.set_num_threads(4); m = Qwen3TTSModel.from_pretrained('Qwen/Qwen3-TTS-12Hz-1.7B-Base', device_map='cpu', dtype=torch.float32); hear = pipeline('automatic-speech-recognition', 'openai/whisper-small.en'); P = {}
 os.makedirs('out', exist_ok=True)
 for x in mine:
-    w, line = x[0], x[2:]; c = V[w]; say = c.get('say', {}).get(line) or spoken(line)
+    w, line = x[0], x[2:]; c = V[w]; say = c.get('say', {}).get(line) or (french(spoken(line)) if c.get('accent') else spoken(line))
     if w not in P: P[w] = m.create_voice_clone_prompt(ref_audio=c['ref'], ref_text=c['text'])
     best = None
     for n in range(4):
