@@ -550,6 +550,7 @@ body.gl .win{background:transparent;box-shadow:0 28px 60px rgba(0,0,0,.28)}
 body.ccplay .ret{opacity:0}
 /* oStory */
 .talemw{width:620px}.talelogo{font:900 26px var(--body);letter-spacing:.02em;color:#ffd54a}.taletitle{font:650 40px/1.05 Fraunces,Georgia,serif;margin-top:2px}.taleage{font-size:14px;line-height:1.4;color:var(--dim);margin:8px 0}.taleage b{color:#fff}.talebig{font:900 54px var(--mono);color:#ffd54a;line-height:1;margin:6px 0}.talebig small{font-size:20px;color:var(--dim)}
+.talelist{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.talecardb{height:auto!important;min-height:70px;padding:9px 16px!important;display:flex!important;flex-direction:column;align-items:flex-start!important;justify-content:center;text-align:left;border-radius:20px!important}.talecardb b{font-size:18px;line-height:1.15}.talecardb small{font-size:13px;opacity:.75;margin-top:3px}
 .talew{width:780px;height:250px;box-sizing:border-box;padding:12px 18px 14px;background:rgba(22,20,44,.93);border-radius:28px;font-family:var(--body);display:flex;flex-direction:column;box-shadow:inset 0 0 0 1.500px rgba(255,255,255,.16)}
 .taletopr{display:flex;align-items:center;gap:8px;height:40px}.taletopr .sp{flex:1}.taletopr .btnp{height:40px;padding:0 15px;font-size:15px}.taletops{display:flex;align-items:center;gap:14px}.talestar{font:800 22px var(--mono);color:#ffd54a}.taleear{font-size:14px;color:var(--mint)}
 .talepcs{display:grid;grid-template-columns:14px 14px;gap:2px}.talepcs i{width:14px;height:14px;border-radius:3px;background:rgba(255,255,255,.16)}.talepcs i.on{background:#ff5e7e}
@@ -1261,7 +1262,7 @@ a.suagain{display:inline-flex;align-items:center;padding:0 6px;text-decoration:n
 </script>
 
 <!-- the version makes sure that a new page never runs with parts saved from an older one. Bump it with sw.js -->
-<script type="importmap">{ "imports": { "./mac.js": "./mac.js?v=4.2.0", "./air.js": "./air.js?v=4.2.0", "./create-kit.js": "./create-kit.js?v=4.2.0", "./create.js": "./create.js?v=4.2.0", "./brains.js": "./brains.js?v=4.2.0", "./senses.js": "./senses.js?v=4.2.0", "./storage.js": "./storage.js?v=4.2.0", "./picture.js": "./picture.js?v=4.2.0", "./calibrate.js": "./calibrate.js?v=4.2.0", "./cards.js": "./cards.js?v=4.2.0", "./story.js": "./story.js?v=4.2.0", "./story-stage.js": "./story-stage.js?v=4.2.0", "./story-cast.js": "./story-cast.js?v=4.2.0", "./story-quarter.js": "./story-quarter.js?v=4.2.0" } }</script>
+<script type="importmap">{ "imports": { "./mac.js": "./mac.js?v=4.3.0", "./air.js": "./air.js?v=4.3.0", "./create-kit.js": "./create-kit.js?v=4.3.0", "./create.js": "./create.js?v=4.3.0", "./brains.js": "./brains.js?v=4.3.0", "./senses.js": "./senses.js?v=4.3.0", "./storage.js": "./storage.js?v=4.3.0", "./picture.js": "./picture.js?v=4.3.0", "./calibrate.js": "./calibrate.js?v=4.3.0", "./cards.js": "./cards.js?v=4.3.0", "./story.js": "./story.js?v=4.3.0", "./story-stage.js": "./story-stage.js?v=4.3.0", "./story-cast.js": "./story-cast.js?v=4.3.0", "./story-quarter.js": "./story-quarter.js?v=4.3.0", "./story-kit.js": "./story-kit.js?v=4.3.0", "./story-west.js": "./story-west.js?v=4.3.0", "./story-name.js": "./story-name.js?v=4.3.0", "./story-number.js": "./story-number.js?v=4.3.0", "./story-robot.js": "./story-robot.js?v=4.3.0", "./story-dinner.js": "./story-dinner.js?v=4.3.0", "./story-fab.js": "./story-fab.js?v=4.3.0", "./story-road.js": "./story-road.js?v=4.3.0" } }</script>
 <script type="module">
 import { makeMac } from './mac.js';
 import { makeAir } from './air.js';
@@ -1305,7 +1306,7 @@ if (S.fovV < 2) { if (S.camFov === 118) { S.camFov = 100; S.fovAuto = true; S.fo
 
 // that measurement came out too wide while you were turning, which made every window drift along with you: measure once more,
 // also for anyone who picked a lens from the list in Hardware Setup (that switched the matching off)
-if (![3, 4, 5].includes(S.picV)) { S.camSet = {}; S.calib = null; } if (S.picV !== 4 && S.picV !== 5) { S.camSlow = null; S.picV = 4; save(); } if (S.picV === 4) { S.camSlow = null; S.picV = 5; save(); }      // 4.2.0 no longer steps down so easily: full HD gets another go      // 4.0.7 unpacks pictures much quicker: full HD gets another go            // 4.0 could keep a camera setting that left the view black (and right after an update its old calibration could run once more): everyone starts from automatic again
+if (![3, 4, 5].includes(S.picV)) { S.camSet = {}; S.calib = null; } if (S.picV !== 4 && S.picV !== 5) { S.camSlow = null; S.picV = 4; save(); } if (S.picV === 4) { S.camSlow = null; S.picV = 5; save(); }      // 4.3.0 no longer steps down so easily: full HD gets another go      // 4.0.7 unpacks pictures much quicker: full HD gets another go            // 4.0 could keep a camera setting that left the view black (and right after an update its old calibration could run once more): everyone starts from automatic again
 if (!S.fovM) { if ([100, 118, 78, 62].includes(S.camFov)) S.fovAuto = true; S.fovFor = ''; S.fovM = 1; save(); }
 
 /* ================= math (three.js conventions) ================= */
@@ -12679,7 +12680,7 @@ const WIN = {
     ${toggle('stats', 'Show stats')}${actRow('rerunsetup', 'Run setup again', 'Start')}${actRow('recenter2', 'Recenter', 'Now')}${actRow('reset', 'Reset display settings', 'Reset')}
     <div style="height:20px"></div></div></div></div>${WCTL('settings')}` },
   about: { html: () => `<div class="win about"><div class="top"><svg viewBox="0 0 1024 1024">${LOGO_STATIC}</svg>
-    <div><h2>oVision UnPro 4.2.0</h2><div class="sub">Spatial interface for phone headsets, by Oddly, Inc.</div></div></div>
+    <div><h2>oVision UnPro 4.3.0</h2><div class="sub">Spatial interface for phone headsets, by Oddly, Inc.</div></div></div>
     <div class="spec"><div><span>Camera</span><span data-b="ab:cam">–</span></div><div><span>Video</span><span data-b="ab:res">–</span></div><div><span>Lap camera</span><span data-b="ab:lap">–</span></div><div><span>Room tracking</span><span data-b="ab:trk">–</span></div>
     <div><span>Hand tracking</span><span data-b="ab:hands">–</span></div><div><span>Glass renderer</span><span data-b="ab:gl">–</span></div>
     <div><span>Library</span><span data-b="ab:lib">–</span></div><div><span>Storage used</span><span data-b="ab:store">–</span></div>
@@ -14338,7 +14339,7 @@ const USBCAM = (() => {
     const d = G.cams.find(c => c.deviceId === id); if (!d) return Promise.reject(new DOMException('The USB camera isn’t there', 'NotFoundError'));
     return new Promise((yes, no) => {
       const want = { w: pickNum(v.width, 1280), h: pickNum(v.height, 720), fps: pickNum(v.frameRate, 30) }, size = { w: want.w, h: want.h };
-      const w = new Worker('usbcam-worker.js?v=4.2.0'); let track, out = null, ink = null, ok = false, over = false;
+      const w = new Worker('usbcam-worker.js?v=4.3.0'); let track, out = null, ink = null, ok = false, over = false;
       if (window.MediaStreamTrackGenerator) { track = new MediaStreamTrackGenerator({ kind: 'video' }); out = track.writable; }
       else { const c = document.createElement('canvas'); c.width = want.w; c.height = want.h; ink = c.getContext('bitmaprenderer'); track = c.captureStream().getVideoTracks()[0]; }
       const stop = track.stop.bind(track), shut = () => { if (over) return; over = true; G.open.delete(track); w.postMessage({ type: 'close' }); setTimeout(() => w.terminate(), 1500); stop(); };
@@ -16400,7 +16401,7 @@ const USERS = (() => {
 })();
 USERS.boot();
 const CALIB = makeCalibration({ S, save, KEEPUP, LIGHT, GL, USBCAM, FACTS, video: () => E0.video, head, busy: () => UP.on || PICT.G.busy === 'flick' || document.visibilityState !== 'visible' || !started || !booted || S.env !== 'reality', toast: (m, t) => toast(m, t), sync: () => syncSettings() });
-const PICT = makePicture({ hand: () => { const l = LIGHT.forHands(); return `${!landmarker ? 'not started' : handDelegate}, ${trackMs.toFixed(0)} ms each, ${hLat.toFixed(0)} ms behind, ${l ? 'brightened x' + l[0].toFixed(1) : 'as it comes'}`; }, k, CALIB, S, KEEPUP, SHARP, FACTS, LIGHT, GL, ORI, USBCAM, video: () => E0.video, head, fps: () => fps, esc, bind: (b, t) => bind(b, t), bindHTML: (b, h) => bindHTML(b, h), toast: (m, t) => toast(m, t), version: '4.2.0' });
+const PICT = makePicture({ hand: () => { const l = LIGHT.forHands(); return `${!landmarker ? 'not started' : handDelegate}, ${trackMs.toFixed(0)} ms each, ${hLat.toFixed(0)} ms behind, ${l ? 'brightened x' + l[0].toFixed(1) : 'as it comes'}`; }, k, CALIB, S, KEEPUP, SHARP, FACTS, LIGHT, GL, ORI, USBCAM, video: () => E0.video, head, fps: () => fps, esc, bind: (b, t) => bind(b, t), bindHTML: (b, h) => bindHTML(b, h), toast: (m, t) => toast(m, t), version: '4.3.0' });
 PICT.startPage($('#picCopy'));
 // the way back that needs no hands: everything about the camera's picture, for this user, as it was on the first day
 $('#picReset').onclick = () => { CALIB.reset(); S.camSet = {}; Object.assign(S, { light: 0, lightAuto: true, grain: true, camSize: 'auto', camSlow: null }); save(); syncSettings(); $('#picReset').textContent = 'Picture reset ✓ Start whenever you like'; };

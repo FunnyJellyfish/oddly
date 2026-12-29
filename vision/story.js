@@ -18,14 +18,21 @@
    ===================================================================== */
 import { makeStage, node, matrix, label, ease, forget, paper, words, FONT, card, mat, plain, coin } from './story-stage.js';
 import quarter from './story-quarter.js';
-import { CARD } from './cards.js';
+import west from './story-west.js';
+import name from './story-name.js';
+import number from './story-number.js';
+import robot from './story-robot.js';
+import dinner from './story-dinner.js';
+import fab from './story-fab.js';
+import road from './story-road.js';
+import { CARD, PHOTO } from './cards.js';
 
-const FUN = { shows: {} }, SOON = { 10: 'Wanted', 11: 'Stephen Stubborn', 12: 'Stephen Stupid', 13: 'Vincenzo', 14: 'The Business Dinner', 15: 'Oddly Terafab', 16: 'Oddly Roadster' };      // photo cards that get a short show of their own
 import { elevator } from './story-cast.js';
 
-const ADVENTURES = [quarter];
+// every story, in the order of the list. A story's own file says what it needs; its card's number is `num`, and cards.js has to know that it's there (READY)
+const ADVENTURES = [quarter, west, name, number, robot, dinner, fab, road], byCard = i => +i === CARD.STAGE ? quarter : ADVENTURES.find(a => a.num === +i);
 // the numbers on the printed cards are in cards.js: 0 is the photo card of The Missing Quarter, 7 the big one that a theatre stands on
-const LETTERS = 'ABCD', isStory = i => i === CARD.STORY || i === CARD.STAGE;
+const LETTERS = 'ABCD', isStory = i => !!byCard(i);
 const STOP = Symbol('story stopped');
 
 export function makeStory(D) {
@@ -36,7 +43,8 @@ export function makeStory(D) {
   let BEST = {}; try { BEST = JSON.parse(localStorage.getItem(KEY + '-best') || '{}') || {}; } catch {}      // on its own, so an Oddly ID never lowers a best
   const store = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch {} };
   const stage = makeStage(), root = node(); let live = [], t = null, run = 0, talkers = {};
-  const now = () => performance.now(), stereo = () => S.mode === 'stereo', bk = () => G.adv.id + P.opt.level, most = () => G.adv.scored.length*3;
+  const now = () => performance.now(), stereo = () => S.mode === 'stereo', lev = () => !G.adv.levels ? 1 : G.adv === quarter ? P.opt.level : (P.lev || {})[G.adv.id] || 1, scored = () => (G.adv.scored && (Array.isArray(G.adv.scored) ? G.adv.scored : G.adv.scored[lev()])) || [], bk = () => G.adv.id + lev(), most = () => scored().length*3,
+    found = a => ((P.finds || {})[a.id] || []).filter(x => a.finds && a.finds[x]), things = a => Object.keys(a.finds || {}).length;
 
   /* ---------- waiting: everything the script waits for is looked at once a frame, so a pause stops it all ---------- */
   let waits = [];
@@ -63,12 +71,12 @@ export function makeStory(D) {
      A line without a recording, or a phone without sound, still gets its words on the screen, one after the other. */
   const speech = { on: false, end: true, word: -1, src: null, id: 0, t: 0, est: 1, at: [] }, pack = { url: '', list: null, buf: null, base: 0, got: 0, state: '' }, loud = { a: null, v: null };
   async function getVoices() {
-    const url = G.adv.sound; if (!url || pack.url === url && pack.state !== 'fail') return; Object.assign(pack, { url, state: 'load', list: null, buf: null, got: 0 });
+    const url = G.adv.sound; if (!url || !P.opt.voice || pack.url === url && pack.state !== 'fail') return; Object.assign(pack, { url, state: 'load', list: null, buf: null, got: 0 });
     try {
       const r = await fetch(url); if (!r.ok) throw new Error('voices ' + r.status); const all = +r.headers.get('content-length') || 0, parts = []; let n = 0;
-      if (r.body && r.body.getReader) { const q = r.body.getReader(); for (;;) { const { done, value } = await q.read(); if (done) break; parts.push(value); n += value.length; pack.got = all ? Math.min(.99, n/all) : 0; } } else { const b = new Uint8Array(await r.arrayBuffer()); parts.push(b); n = b.length; }
-      const b = new Uint8Array(n); let o = 0; for (const p of parts) { b.set(p, o); o += p.length; } const len = new DataView(b.buffer).getUint32(0, true); pack.list = JSON.parse(new TextDecoder().decode(b.subarray(4, 4 + len))); pack.buf = b; pack.base = 4 + len; pack.state = 'ok'; pack.got = 1;
-    } catch (e) { console.warn('story voices', e); pack.state = 'fail'; }
+      if (pack.url !== url) return; if (r.body && r.body.getReader) { const q = r.body.getReader(); for (;;) { const { done, value } = await q.read(); if (done) break; parts.push(value); n += value.length; if (pack.url !== url) { q.cancel().catch(() => {}); return; } pack.got = all ? Math.min(.99, n/all) : 0; } } else { const b = new Uint8Array(await r.arrayBuffer()); parts.push(b); n = b.length; }
+      if (pack.url !== url) return; const b = new Uint8Array(n); let o = 0; for (const p of parts) { b.set(p, o); o += p.length; } const len = new DataView(b.buffer).getUint32(0, true); pack.list = JSON.parse(new TextDecoder().decode(b.subarray(4, 4 + len))); pack.buf = b; pack.base = 4 + len; pack.state = 'ok'; pack.got = 1;
+    } catch (e) { console.warn('story voices', e); if (pack.url === url) pack.state = 'fail'; }
   }
   const clip = (who, line) => pack.list && pack.list[who + '|' + line];
   // when each word begins, as a share of the line: long words take longer, and there's a breath after a full stop
@@ -92,23 +100,33 @@ export function makeStory(D) {
   function caption(who, line) { const v = G.adv.voices[who] || {}, h = `<b class="talewho" style="color:${v.col || '#fff'}">${esc(v.name || '')}</b><p class="taletext${line.length > 92 ? ' long' : ''}">${line.split(/\s+/).map((w, i) => `<span data-tw="${i}">${esc(w)}</span>`).join(' ')}</p>`; if (h !== capWas) { capWas = h; html('talecap', h); } }
   let litW = -1; function lightWord(n) { for (const s of all('[data-tw]')) { const i = +s.dataset.tw; const on = i === n, gone = i < n; if (s.classList.contains('on') !== on) s.classList.toggle('on', on); if (s.classList.contains('was') !== gone) s.classList.toggle('was', gone); } litW = n; }
   function options(h) { if (h !== optWas) { optWas = h; html('taleopts', h); } }
-  function top() { const n = t ? t.photo ? t.photo.count : 0 : 0, h = `<span class="talestar">${G.show ? esc(FUN.shows[G.show].name) + (G.stars ? ' ★ ' + G.stars : '') : P.tutoring ? 'Tutorial' : '★ ' + G.stars}</span>${t && t.photo ? `<span class="talepcs">${[0, 1, 2, 3].map(i => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>` : ''}${ear.on ? '<span class="taleear">🎙 Listening</span>' : ''}${tags.seen ? '<span class="taleear">🃏 Cards on</span>' : ''}`; if (h !== topWas) { topWas = h; html('taletop', h); } }
+  function top() {
+    const n = t ? t.photo ? t.photo.count : 0 : 0, h = `<span class="talestar">${P.tutoring ? 'Tutorial' : most() ? '★ ' + G.stars : esc(G.adv.title)}</span>${t && t.photo ? `<span class="talepcs">${[0, 1, 2, 3].map(i => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>` : ''}${things(G.adv) && !P.tutoring ? `<span class="taleear">Found ${found(G.adv).length} of ${things(G.adv)}</span>` : ''}${ear.on ? '<span class="taleear">🎙 Listening</span>' : ''}${tags.seen ? '<span class="taleear">🃏 Cards on</span>' : ''}`; if (h !== topWas) { topWas = h; html('taletop', h); }
+  }
   const btn = (id, act, txt, cls = '') => `<div class="btnp hit ${cls}" ${k('tale:' + id, `data-act="tale:${act}"`)}>${txt}</div>`;
   const talkBar = () => options(btn('skip', 'skip', 'Next ▸', 'taleskip'));
 
   /* ---------- the storyteller ---------- */
   function teller(adv, save) {
-    const T = { level: P.opt.level, cast: adv.cast(), photo: null, get hears() { return ear.want(); } };
+    const T = { level: lev(), plays: (P.plays || {})[adv.id] | 0, news: [], cast: adv.cast(), photo: null, get hears() { return ear.want(); } };
     T.did = x => !!save.did[x]; T.done = x => { save.did[x] = 1; save.stars = { ...stars }; store(); }; T.keep = (a, v) => { save.kept[a] = v; }; T.kept = a => save.kept[a] || ''; const stars = { ...save.stars }; G.stars = Object.values(stars).reduce((a, b) => a + b, 0);
     const star = (id, n) => { if (!id) return; stars[id] = n; G.stars = Object.values(stars).reduce((a, b) => a + b, 0); burst(8 + n*5); top(); };
     T.wait = wait; T.sfx = sfx; T.add = (...n) => { for (const x of n) { fresh(x); set.kids.push(x); } }; T.drop = (...n) => { for (const x of n) x.leave = 1; };
     const set = node(), actors = Object.values(T.cast); for (const a of actors) a.root.keep = true; root.kids = [set, ...actors.map(a => a.root)]; talkers = { ...T.cast };
+    // something worth finding: it goes into this story's collection, for good
+    T.found = x => found(adv).includes(x);
+    T.find = x => {
+      if (!adv.finds || !adv.finds[x]) return console.warn('no such thing to find', x); const f = P.finds = P.finds || {}, l = f[adv.id] = f[adv.id] || []; if (l.includes(x)) return; l.push(x); T.news.push(x); store(); top(); sfx('piece'); burst(20, [0, .55, .1]);
+      const n = label('Found: ' + adv.finds[x][0], .042, '#1c1636', { bg: '#ffd54a' }); n.p = [0, .7, .2]; n.pop = 0; n.order = 6; let k = 0; T.add(n); live.push({ tick: dt => { k += dt; if (k > 2.6 && !n.leave) n.leave = 1; return k > 2.6; } });
+    };
+    // places you have been to, in any play: a story can offer the new ones first
+    T.been = x => ((P.went || {})[adv.id] || []).includes(x); T.went = x => { const w = P.went = P.went || {}, l = w[adv.id] = w[adv.id] || []; if (!l.includes(x)) l.push(x); T.done(x); };
     T.guest = (key, g) => { talkers[key] = g; };
     T.enter = (...a) => { for (const x of a) { x.root.vis = true; x.root.pop = 0; x.root.popT = 0; x.act('hop'); sfx('pop'); } };
     T.scene = async name => {
       options(''); if (set.kids.length) { for (const x of [...set.kids, ...actors.map(a => a.root)]) x.leave = .8; sfx('whoosh'); await wait(330); }
-      set.kids = []; for (const a of actors) { a.root.vis = false; a.root.leave = 0; a.root.k = 1; } for (const q in talkers) if (!T.cast[q]) delete talkers[q]; MU.base = { lobby: 0, tower: 2, restaurant: -2, cfo: 3, ceo: -4, decide: 5, snack: 0 }[name] || 0;
-      if (T.photo && name !== 'tower') T.photo.away(); adv.sets[name]({ add: T.add }); stage.warm(root); sfx('whoosh'); await wait(520);
+      set.kids = []; forget(/^(wall|floor)/); for (const a of actors) { a.root.vis = false; a.root.leave = 0; a.root.k = 1; } for (const q in talkers) if (!T.cast[q]) delete talkers[q]; MU.base = { lobby: 0, tower: 2, restaurant: -2, cfo: 3, ceo: -4, decide: 5, snack: 0, ...adv.tune }[name] || 0;
+      if (T.photo && name !== 'tower') T.photo.away(); adv.sets[name]({ add: T.add, T }); stage.warm(root); sfx('whoosh'); await wait(520);
     };
     T.say = async (who, line, o = {}) => { const a = talkers[who]; caption(who, line); talkBar(); if (o.act && a && a.act) a.act(o.act); else if (a && a.act && Math.random() < .3 && a.who !== 'b') a.act('nod'); await wait(60); speak(who, line); if (a) a.talk(true); G.skip = false; T.last = [who, line];
       try { await until(() => !speech.on || G.skip); } finally { if (a) a.talk(false); } if (G.skip) hush(); G.skip = false; await wait(170); };
@@ -196,11 +214,11 @@ export function makeStory(D) {
   function saw(x, c, f) {
     if (!G.active) return; const n = now();
     if (!tags.seen && c.looks > 1) { tags.seen = true; top(); if (G.ask && G.phase === 'play') G.repaint = true; }
-    if (SOON[x.id]) { if (!c.began && c.looks > 1) { c.began = true; sfx('card'); D.toast(`${SOON[x.id]}: this card gets its story soon`, 2600); } return; }
-    // a card that begins something: the story, or one of the shows. It has to go away for a while before it can begin again
-    const starts = isStory(x.id) || FUN.shows[x.id]; if (starts) {
-      if (!c.began && c.looks > 1 && n - c.first > 180 && (G.phase !== 'play' && G.phase !== 'paused' || G.show && G.show !== x.id && !isStory(x.id)) && !(G.phase === 'title' && n - G.titleT < 1200) && WIN.talemenu.open !== (G.phase === 'play')) { c.began = true; sfx('card'); if (isStory(x.id)) { D.toast('Story card found'); begin(!!P.run[G.adv.id + P.opt.level]); } else show(x.id); }
-      if (isStory(x.id) ? !G.show : G.show === x.id) stand(c, f); return;
+    if (PHOTO[x.id] && !isStory(x.id)) { if (!c.began && c.looks > 1) { c.began = true; sfx('card'); D.toast(`${PHOTO[x.id]}: this card gets its story soon`, 2600); } return; }
+    // a story's own card begins it. It has to go away for a while before it can begin it again, and it never interrupts another story
+    const a = byCard(x.id); if (a) {
+      const idle = G.phase !== 'play' && G.phase !== 'paused'; if (!c.began && c.looks > 1 && n - c.first > 180 && !(G.phase === 'title' && n - G.titleT < 1200) && (!idle || WIN.talemenu.open)) { c.began = true; sfx('card'); if (idle) { D.toast(`Card found: ${a.title}`); pick(a); begin(!!P.run[bk()]); } else if (a !== G.adv) D.toast(`${a.title}: finish this story first, or stop it with the two bars`, 3000); }
+      if (a === G.adv || x.id === CARD.STAGE) stand(c, f); return;
     }
     if (c.looks < 2 || n - c.first < 180 || c.fired || G.phase !== 'play') return;
     const say = a => { c.fired = true; sfx('card'); reply(a, 'card'); }, q = G.ask;
@@ -265,42 +283,49 @@ export function makeStory(D) {
   const LOGO = name => `<div class="talelogo">oStory</div><div class="taletitle">${esc(name || G.adv.title)}</div>`, row = b => `<div class="gs-btns">${b.join('')}</div>`, mb = (id, a, l, pri) => btn('m' + id, a, l, pri ? 'pri' : '');
   function menu(page = G.page) {
     G.page = page; const a = G.adv, saved = P.run[bk()], best = BEST[bk()] | 0, ends = P.ends[a.id] || [], on = (v, s = 'on', n = 'off') => v ? s : n; let h;
-    if (page === 'title') h = D.startHTML({ logo: LOGO(), tag: esc(a.tag), about: esc(a.about), extra: `<p class="taleage">Learn ${esc(a.teaches[0].toLowerCase() + a.teaches.slice(1))}.${stereo() ? ' Under 13? Play it handheld, without the headset.' : ''}</p>${P.opt.cards && cardsOn() && !tags.fail ? '<p class="taleage">Printed the cards? Show me the story card to begin.</p>' : ''}`, best: `${best ? `Best: <b>★ ${best} of ${most()}</b>` : 'No stars yet'} · Endings found: <b>${ends.length} of ${a.endings.length}</b>`,
-      buttons: [...(saved ? [{ key: 'tale:mcont', act: 'tale:continue', label: 'Continue', pri: true }] : []), { key: 'tale:mstart', act: 'tale:start', label: saved ? 'Start over' : 'Start', pri: !saved && !!P.tut }, { key: 'tale:mtut', act: 'tale:tut', label: 'Tutorial', pri: !saved && !P.tut }, { key: 'tale:mlev', act: 'tale:level', label: a.levels[P.opt.level] }, { key: 'tale:mcards', act: 'tale:cards', label: 'Cards' }, { key: 'tale:mopt', act: 'tale:options', label: 'Options' }, { key: 'tale:mquit', act: 'tale:quit', label: 'Back to oVision UnPro' }] });
+    const got = found(a), all = things(a), endLine = `Endings found: <b>${ends.length} of ${a.endings.length}</b>`;
+    if (page === 'title') h = D.startHTML({ logo: LOGO(), tag: esc(a.tag), about: esc(a.about), extra: `${a.teaches ? `<p class="taleage">Learn ${esc(a.teaches[0].toLowerCase() + a.teaches.slice(1))}.${stereo() ? ' Under 13? Play it handheld, without the headset.' : ''}</p>` : stereo() ? '<p class="taleage">Under 13? Play it handheld, without the headset.</p>' : ''}${P.opt.cards && cardsOn() && !tags.fail ? '<p class="taleage">Printed the cards? Show me a story card to begin its story.</p>' : ''}`,
+      best: `${a.score && BEST[a.id + '#'] ? `${esc(a.score)}: <b>${BEST[a.id + '#'].toLocaleString('en-US')}</b> · ` : ''}${most() ? `${best ? `Best: <b>★ ${best} of ${most()}</b>` : 'No stars yet'} · ` : ''}${endLine}${all ? ` · Things found: <b>${got.length} of ${all}</b>` : ''}`,
+      buttons: [...(saved ? [{ key: 'tale:mcont', act: 'tale:continue', label: 'Continue', pri: true }] : []), { key: 'tale:mstart', act: 'tale:start', label: saved ? 'Start over' : 'Start', pri: !saved && !!P.tut }, { key: 'tale:mtut', act: 'tale:tut', label: 'Tutorial', pri: !saved && !P.tut }, ...(a.levels ? [{ key: 'tale:mlev', act: 'tale:level', label: a.levels[lev()] }] : []), ...(ADVENTURES.length > 1 ? [{ key: 'tale:mlist', act: 'tale:list', label: 'More stories' }] : []), { key: 'tale:mcards', act: 'tale:cards', label: 'Cards' }, { key: 'tale:mopt', act: 'tale:options', label: 'Options' }, { key: 'tale:mquit', act: 'tale:quit', label: 'Back to oVision UnPro' }] });
+    if (page === 'list') h = `${LOGO('Stories')}<p class="gs-about">Each one has its own printed card. No card needed, just pick one.</p><div class="talelist">${ADVENTURES.map(x => { const e = (P.ends[x.id] || []).length, f = found(x).length, n = things(x), done = e >= x.endings.length && f >= n; return `<div class="btnp hit talecardb${x === a ? ' pri' : ''}" ${k('tale:ml' + x.id, `data-act="tale:pick:${x.id}"`)}><b>${esc(x.title)}</b><small>${esc(x.tag)}<br>${done ? 'Everything found' : e || f ? `Endings ${e} of ${x.endings.length}${n ? ` · Found ${f} of ${n}` : ''}` : 'New'}</small></div>`; }).join('')}</div>${row([mb('back', 'menu', 'Back')])}`;
     if (page === 'options') h = `${LOGO()}<div class="gs-tag">Options</div>${row([mb('v', 'o-voice', `Voices: ${on(P.opt.voice)}`), mb('mu', 'o-music', `Music: ${on(P.opt.music)}`), mb('lk', 'o-look', `Look to pick: ${on(P.opt.look)}`), mb('hr', 'o-hear', `Answer out loud: ${on(P.opt.hear == null ? ear.ok : P.opt.hear)}`), mb('cd', 'o-cards', `Read printed cards: ${on(P.opt.cards)}`)])}<p class="gs-about">Look to pick: when your hands aren’t seen, look at an answer until the ring closes. Answer out loud: it listens only while a question waits, and your words go to the browser’s own speech service, like voice commands.</p>${row([mb('back', 'menu', 'Back', 1)])}`;
     if (page === 'cards') h = `${LOGO()}<div class="gs-tag">Printed cards</div><p class="gs-about">You don’t need them. With them, the theatre stands on your table, and you can answer by showing a card.</p><p class="gs-about"><b>Print them</b> on a phone or computer: <b>oddly-inc.com/vision/story-cards.pdf</b><br>Three pages, black and white. Print at full size, on plain paper, then cut them out. You can tape a card to a toy or a box.</p><p class="gs-about">Lay the theatre card on the table, about an arm’s length away, in good light. A small photo card reads best about 10 inches (25 cm) in front of you. ${tags.fail ? 'The card reader could not start on this phone.' : cardsOn() ? seeing() ? `<b>I can see ${esc(seeing())}.</b>` : 'I don’t see a card yet.' : 'The camera is off, so cards can’t be read now.'}</p>${row([...(!stereo() ? [mb('pdf', 'pdf', 'Open the cards')] : []), mb('back', 'menu', 'Back', 1)])}`;
     if (page === 'voices') h = `${LOGO()}<div class="gs-tag">Getting the voices</div><div class="talebig">${Math.round(pack.got*100)}<small>%</small></div><p class="gs-about">About 5 MB, only this once. After that they stay on this phone.</p>${row([mb('nov', 'novoice', 'Start without voices'), mb('back', 'menu', 'Back')])}`;
-    if (page === 'pause') h = `${LOGO()}<div class="gs-tag">Paused</div>${row([mb('res', 'resume', 'Resume', 1), mb('again', 'closer', 'Bring the stage here'), ...(P.tutoring || G.show ? [] : [mb('vo', 'o-voice', `Voices: ${on(P.opt.voice)}`), mb('mu', 'o-music', `Music: ${on(P.opt.music)}`)]), mb('menu', 'menu', 'Main menu')])}<p class="taleage">${G.show ? '' : 'Your place is kept each time you finish a floor.'}</p>`;
+    if (page === 'pause') h = `${LOGO()}<div class="gs-tag">Paused</div>${row([mb('res', 'resume', 'Resume', 1), mb('again', 'closer', 'Bring the stage here'), ...(P.tutoring ? [] : [mb('vo', 'o-voice', `Voices: ${on(P.opt.voice)}`), mb('mu', 'o-music', `Music: ${on(P.opt.music)}`)]), mb('menu', 'menu', 'Main menu')])}<p class="taleage">${P.tutoring ? '' : 'Your place is kept each time you finish a place.'}</p>`;
     if (page === 'tutdone') h = `${LOGO()}<div class="gs-tag">Tutorial complete</div><p class="gs-about">That is all of it. No answer ends the story. If one is wrong, you find out why and try again.</p>${row([mb('st', 'start', 'Start', 1), mb('menu', 'menu', 'Main menu')])}`;
-    if (page === 'over') { const o = G.over; h = `${LOGO()}<div class="gs-tag">The end: ${esc(a.endings[o.ending])}</div><div class="talebig">★ ${o.stars}<small> of ${most()}</small></div><div class="ccnew">${o.fresh ? '🏆 NEW BEST' : `Best: ★ ${best}`}</div><p class="gs-about">Official <b>${esc(o.badge || 'Checker')}</b> of Oddly, Inc. You checked a quarter of a lasagna (1 of 4 pieces), of a dollar (25¢), of an hour (15 minutes) and of a year (3 months).</p><p class="taleage">Endings found: ${a.endings.map((e, i) => ends.includes(i) ? `<b>${esc(e)}</b>` : '???').join(' · ')}${stereo() ? '<br>A good moment to take the headset off for a while.' : ''}</p>${row([mb('ag', 'start', 'Play again', 1), ...(P.opt.level === 1 ? [mb('l2', 'next', `Try ${esc(a.levels[2].toLowerCase())}`)] : []), mb('menu', 'menu', 'Main menu')])}`; }
+    if (page === 'over' && a !== quarter) {
+      const o = G.over, hid = Object.keys(a.finds || {}).filter(x => !got.includes(x)), tip = hid.length ? a.finds[hid[o.pick % hid.length]][1] : '';
+      h = `${LOGO()}<div class="gs-tag">The end: ${esc(a.endings[o.ending])}</div>${most() ? `<div class="talebig">★ ${o.stars}<small> of ${most()}</small></div>${o.fresh ? '<div class="ccnew">🏆 NEW BEST</div>' : ''}` : ''}${a.score ? `<div class="talebig">${o.score.toLocaleString('en-US')}</div>${o.top ? '<div class="ccnew">🏆 NEW BEST</div>' : `<p class="taleage">${esc(a.score)}: ${(BEST[a.id + '#'] | 0).toLocaleString('en-US')}</p>`}` : ''}${a.after ? `<p class="gs-about">${esc(a.after[o.ending])}</p>` : ''}${o.news.length ? `<p class="gs-about">New this time: ${o.news.map(x => `<b>${esc(a.finds[x][0])}</b>`).join(', ')}</p>` : ''}
+        <p class="taleage">Endings: ${a.endings.map((e, i) => ends.includes(i) ? `<b>${esc(e)}</b>` : '???').join(' · ')}${all ? `<br>Things found: <b>${got.length} of ${all}</b>` : ''}${tip ? `<br>Still hidden: ${esc(tip)}` : ends.length < a.endings.length ? '<br>There is another ending. Try other answers.' : '<br>You have found everything. Certification: pending.'}${stereo() ? '<br>A good moment to take the headset off for a while.' : ''}</p>${row([mb('ag', 'start', 'Play again', 1), mb('li', 'list', 'More stories'), mb('menu', 'menu', 'Main menu')])}`;
+    } else if (page === 'over') { const o = G.over; h = `${LOGO()}<div class="gs-tag">The end: ${esc(a.endings[o.ending])}</div><div class="talebig">★ ${o.stars}<small> of ${most()}</small></div><div class="ccnew">${o.fresh ? '🏆 NEW BEST' : `Best: ★ ${best}`}</div><p class="gs-about">Official <b>${esc(o.badge || 'Checker')}</b> of Oddly, Inc. You checked a quarter of a lasagna (1 of 4 pieces), of a dollar (25¢), of an hour (15 minutes) and of a year (3 months).</p><p class="taleage">Endings found: ${a.endings.map((e, i) => ends.includes(i) ? `<b>${esc(e)}</b>` : '???').join(' · ')}${stereo() ? '<br>A good moment to take the headset off for a while.' : ''}</p>${row([mb('ag', 'start', 'Play again', 1), ...(P.opt.level === 1 ? [mb('l2', 'next', `Try ${esc(a.levels[2].toLowerCase())}`)] : []), ...(ADVENTURES.length > 1 ? [mb('li', 'list', 'More stories')] : []), mb('menu', 'menu', 'Main menu')])}`; }
     html('talemenu', h); const w = WIN.talemenu; w.box = null; w.wsize = null; w.layers = []; if (!w.open || page === 'pause' || page === 'over') { D.placeInFront(w); } w.open = true; w.s = Math.min(1, fitTan()*2*.96/.62); D.focusWin(w);
   }
   // the card that's in view right now, by name
-  const NAMES = { 0: 'The Missing Quarter', 1: 'card A', 2: 'card B', 3: 'card C', 4: 'card D', 5: 'the Help card', 6: 'the Done card', 7: 'the theatre card' }, seeing = () => { let b = null; for (const i in tags.at) if (now() - tags.at[i].last < 1500 && (!b || tags.at[i].last > tags.at[b].last)) b = i; return b == null ? '' : NAMES[b] || (SOON[b] ? 'the ' + SOON[b] + ' card' : 'the Level ' + b + ' card'); };
+  const NAMES = { 0: 'The Missing Quarter', 1: 'card A', 2: 'card B', 3: 'card C', 4: 'card D', 5: 'the Help card', 6: 'the Done card', 7: 'the theatre card' }, seeing = () => { let b = null; for (const i in tags.at) if (now() - tags.at[i].last < 1500 && (!b || tags.at[i].last > tags.at[b].last)) b = i; return b == null ? '' : NAMES[b] || (PHOTO[b] ? 'the ' + PHOTO[b] + ' card' : 'the Level ' + b + ' card'); };
   const closeMenu = () => { WIN.talemenu.open = false; D.unfocus(WIN.talemenu); };
 
   /* ---------- beginning, stopping, ending ---------- */
-  function halt() { run++; hush(); ear.stop(); letGo(); G.ask = null; G.ans = null; t = null; root.kids = []; bits = []; live = []; hov = null; options(''); capWas = topWas = ''; }
-  function begin(cont, fn, id0 = 0) {
-    halt(); G.show = id0; G.adv = id0 ? FUN : home; if (P.opt.voice && pack.state === 'load') { G.phase = 'title'; G.after = [cont, fn, id0]; return menu('voices'); } closeMenu(); micState(); const id = bk(); if (!cont || !P.run[id]) P.run[id] = { did: {}, stars: {}, kept: {} }; if (fn && !id0) P.tutoring = 1; else delete P.tutoring; const save = fn ? { did: {}, stars: {}, kept: {} } : P.run[id]; G.phase = 'play'; G.stars = 0; if (!fn) store();
+  function halt() { run++; hush(); ear.stop(); letGo(); G.ask = null; G.ans = null; t = null; root.kids = []; bits = []; live = []; forget(/^(?!st-|el-|wear-|plain:|shadow)/); hov = null; options(''); capWas = topWas = ''; }
+  function pick(a) { G.adv = a; P.last = a.id; getVoices(); }
+  function begin(cont, fn) {
+    halt(); if (fn) { G.back = G.adv; G.adv = quarter; } getVoices(); if (P.opt.voice && pack.state === 'load') { G.phase = 'title'; G.after = [cont, fn]; if (fn) G.adv = G.back; return menu('voices'); }
+    closeMenu(); micState(); const id = bk(); if (!fn && (!cont || !P.run[id])) P.run[id] = { did: {}, stars: {}, kept: {} }; if (fn) P.tutoring = 1; else delete P.tutoring; const save = fn ? { did: {}, stars: {}, kept: {} } : P.run[id]; G.phase = 'play'; G.stars = 0; if (!fn) store();
     if (A.by !== 'card' || now() - A.seen > 4000) placeStage(); const b = WIN.talebar; b.open = true; b.box = null; b.wsize = null; b.layers = []; placeBar(); D.focusWin(b); caption('e', ''); stage.start(); t = teller(G.adv, save); top(); const my = run, T = t;
-    (fn || (x => G.adv.run(x)))(T).then(r => { if (my !== run) return; id0 ? showDone(id0, r) : fn ? tutDone() : over(r || {}, T, id); }).catch(e => { if (e === STOP || my !== run) return; console.error('story', e); D.toast('The story tripped over something. Your place is kept.', 4000); toMenu(); });
+    (fn || (x => G.adv.run(x)))(T).then(r => { if (my !== run) return; fn ? tutDone() : over(r || {}, T, id); }).catch(e => { if (e === STOP || my !== run) return; console.error('story', e); D.toast('The story tripped over something. Your place is kept.', 4000); toMenu(); });
   }
-  const home = G.adv, show = i => begin(false, T => FUN.shows[i].run(T), +i);
-  function showDone(i, r) { const n = G.stars, id = 'card' + i + '-' + (r && r.key); G.learned = r && r.most ? { n, most: r.most, fresh: n > (BEST[id] | 0) } : null; if (G.learned && G.learned.fresh) { BEST[id] = n; try { localStorage.setItem(KEY + '-best', JSON.stringify(BEST)); } catch {} } (P.seen = P.seen || {})[i] = 1; store(); halt(); G.shown = i; G.show = 0; G.adv = home; G.phase = 'title'; G.titleT = now(); WIN.talebar.open = false; menu('showdone'); }
-  function over(r, T, id) { const a = G.adv, e = P.ends[a.id] = P.ends[a.id] || [], n = G.stars, badge = T.kept('badge'); if (!e.includes(r.ending)) e.push(r.ending); const fresh = n > (BEST[id] | 0); if (fresh) { BEST[id] = n; try { localStorage.setItem(KEY + '-best', JSON.stringify(BEST)); } catch {} } delete P.run[id]; store(); G.over = { ending: r.ending | 0, stars: n, fresh, badge }; halt(); G.phase = 'over'; WIN.talebar.open = false; sfx('star'); menu('over'); }
-  function tutDone() { P.tut = 1; delete P.tutoring; store(); halt(); G.phase = 'tutdone'; WIN.talebar.open = false; menu('tutdone'); }
-  function toMenu() { halt(); G.show = 0; G.adv = home; G.phase = 'title'; G.titleT = now(); WIN.talebar.open = false; menu('title'); }
+  function over(r, T, id) { const a = G.adv, e = P.ends[a.id] = P.ends[a.id] || [], n = G.stars, badge = T.kept('badge'); if (!e.includes(r.ending)) e.push(r.ending); const fresh = n > (BEST[id] | 0); if (fresh) { BEST[id] = n; try { localStorage.setItem(KEY + '-best', JSON.stringify(BEST)); } catch {} } delete P.run[id]; P.plays = P.plays || {}; P.plays[a.id] = (P.plays[a.id] | 0) + 1; store(); const top1 = BEST[a.id + '#'] | 0; if (r.score > top1) { BEST[a.id + '#'] = r.score; try { localStorage.setItem(KEY + '-best', JSON.stringify(BEST)); } catch {} } G.over = { score: r.score, top: r.score > top1, ending: r.ending | 0, stars: n, fresh, badge, news: T.news, pick: Math.random()*1e4 | 0 }; halt(); G.phase = 'over'; WIN.talebar.open = false; sfx('star'); menu('over'); }
+  function tutDone() { P.tut = 1; G.adv = G.back || G.adv; getVoices(); delete P.tutoring; store(); halt(); G.phase = 'tutdone'; WIN.talebar.open = false; menu('tutdone'); }
+  function toMenu() { halt(); if (P.tutoring) { delete P.tutoring; G.adv = G.back || G.adv; } getVoices(); G.phase = 'title'; G.titleT = now(); WIN.talebar.open = false; menu('title'); }
   function pause() { if (G.phase !== 'play') return; G.phase = 'paused'; hush(); ear.stop(); menu('pause'); }
   function resume() { if (G.phase !== 'paused') return; closeMenu(); G.phase = 'play'; if (t && t.last) { if (!G.ask || G.ask.kind === 'wait') speak(...t.last); else ear.start(); } }
-  function launch(card) { if (G.active) return; G.active = true; document.body.classList.add('tale'); for (const w of Object.values(WIN)) if (!w.id.startsWith('tale')) { w.open = false; D.unfocus(w); } A.by = ''; D.audio(); stage.start(); micState(); CARDS.use(saw); if (!P.opt.cards) tagStop(); getVoices(); toMenu(); if (card === CARD.STORY) { tags.at[card] = { ...tags.at[card], began: true }; begin(!!P.run[bk()]); } }
+  function launch(card) { if (G.active) return; G.active = true; if (pack.state === 'off' || pack.state === 'later') pack.url = ''; document.body.classList.add('tale'); for (const w of Object.values(WIN)) if (!w.id.startsWith('tale')) { w.open = false; D.unfocus(w); } A.by = ''; D.audio(); stage.start(); micState(); CARDS.use(saw); if (!P.opt.cards) tagStop(); G.adv = ADVENTURES.find(a => a.id === P.last) || quarter; toMenu(); if (card != null && byCard(card)) { tags.at[card] = { ...tags.at[card], began: true }; pick(byCard(card)); begin(!!P.run[bk()]); } }
   function clear() { for (const e of eyes) { const c = e.actx; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, e.ar.width, e.ar.height); } }
   function quit() { halt(); G.active = false; G.phase = 'title'; CARDS.use(null); closeMenu(); WIN.talebar.open = false; D.unfocus(WIN.talebar); document.body.classList.remove('tale'); clear(); stage.stop(); D.showHome(); }
   function act(v) {
     if (v.startsWith('o:')) return reply({ i: +v.slice(2) }, 'press'); if (v === 'done') return reply({ done: true }, 'press'); if (v === 'undo') return reply({ undo: true }, 'press'); if (v === 'help') return G.ask && G.ask.items ? reply({ help: true }, 'press') : undefined; if (v === 'skip') { G.skip = true; return; } if (v === 'again') return again();
-    if (v === 'novoice') { const a = G.after || []; pack.state = 'later'; return begin(...a); } if (v === 'start') return begin(false); if (v === 'continue') return begin(true); if (v === 'tut') return begin(false, tutorial); if (v === 'next') { P.opt.level = 2; store(); return begin(false); } if (v === 'menu') return G.phase === 'title' ? menu('title') : toMenu(); if (v === 'quit') return quit(); if (v === 'pause') return pause(); if (v === 'resume') return resume();
-    if (v.startsWith('show:')) return show(v.slice(5)); if (v === 'level') { P.opt.level = 3 - P.opt.level; store(); return menu('title'); } if (v === 'cards' || v === 'options' || v === 'shows') { tagStart(); return menu(v); } if (v === 'closer') { if (t) placeStage(); return resume(); } if (v === 'pdf') { try { window.open('story-cards.pdf', '_blank'); } catch {} return; }
-    if (v.startsWith('o-')) { const o = v.slice(2); if (o === 'hear') { P.opt.hear = !(P.opt.hear == null ? ear.ok : P.opt.hear); ear.bad = 0; if (P.opt.hear && ear.ok !== true && navigator.mediaDevices) navigator.mediaDevices.getUserMedia({ audio: true }).then(s => { s.getTracks().forEach(x => x.stop()); ear.ok = true; }).catch(() => { P.opt.hear = false; store(); D.toast('The microphone isn’t allowed. Everything else still works.', 3000); if (G.page === 'options') menu(); }); } else P.opt[o] = !P.opt[o]; if (o === 'cards') P.opt.cards ? tagStart() : tagStop(); if (o === 'voice' && !P.opt.voice) hush(); store(); return menu(); }
+    if (v === 'novoice') { const a = G.after || []; pack.state = 'later'; return begin(...a); } if (v === 'start') return begin(false); if (v === 'continue') return begin(true); if (v === 'tut') return begin(false, tutorial); if (v === 'next') { P.opt.level = 2; store(); return begin(false); } if (v.startsWith('pick:')) { const a = ADVENTURES.find(x => x.id === v.slice(5)); if (a) { pick(a); store(); toMenu(); } return; } if (v === 'menu') return G.phase === 'title' ? menu('title') : toMenu(); if (v === 'quit') return quit(); if (v === 'pause') return pause(); if (v === 'resume') return resume();
+    if (v === 'level') { const L = Object.keys(G.adv.levels || {}).map(Number), n = L[(L.indexOf(lev()) + 1) % L.length] || 1; if (G.adv === quarter) P.opt.level = n; else (P.lev = P.lev || {})[G.adv.id] = n; store(); return menu('title'); } if (v === 'cards' || v === 'options' || v === 'list') { tagStart(); return menu(v); } if (v === 'closer') { if (t) placeStage(); return resume(); } if (v === 'pdf') { try { window.open('story-cards.pdf', '_blank'); } catch {} return; }
+    if (v.startsWith('o-')) { const o = v.slice(2); if (o === 'hear') { P.opt.hear = !(P.opt.hear == null ? ear.ok : P.opt.hear); ear.bad = 0; if (P.opt.hear && ear.ok !== true && navigator.mediaDevices) navigator.mediaDevices.getUserMedia({ audio: true }).then(s => { s.getTracks().forEach(x => x.stop()); ear.ok = true; }).catch(() => { P.opt.hear = false; store(); D.toast('The microphone isn’t allowed. Everything else still works.', 3000); if (G.page === 'options') menu(); }); } else P.opt[o] = !P.opt[o]; if (o === 'cards') P.opt.cards ? tagStart() : tagStop(); if (o === 'voice') P.opt.voice ? getVoices() : hush(); store(); return menu(); }
   }
 
   /* ---------- the tutorial: the Elevator shows how to answer ---------- */
@@ -320,7 +345,7 @@ export function makeStory(D) {
   let slow = 0, res = 0;
   function frame(dt) {
     if (!G.active) return; if (P.opt.cards) CARDS.look(); settle(dt); if (G.page === 'cards' && G.phase === 'title' && WIN.talemenu.open) { const s = seeing(); if (s !== G.cardSeen) { G.cardSeen = s; menu('cards'); } } music();
-    if (G.page === 'voices' && G.phase === 'title') { if (pack.state !== 'load') { if (pack.state === 'fail') D.toast('The voices didn’t arrive, so the words are on the screen. Next time with internet they come back.', 4500); begin(...(G.after || [])); } else { const p = Math.round(pack.got*100); if (p !== G.gotWas) { G.gotWas = p; menu('voices'); } } } if (G.phase !== 'play') return;
+    if (G.page === 'voices' && G.phase === 'title') { if (pack.state !== 'load') { if (pack.state === 'fail') { pack.state = 'off'; D.toast('The voices didn’t arrive, so the words are on the screen. Next time with internet they come back.', 4500); } begin(...(G.after || [])); } else { const p = Math.round(pack.got*100); if (p !== G.gotWas) { G.gotWas = p; menu('voices'); } } } if (G.phase !== 'play') return;
     dt = Math.min(dt, .05); if (G.ask) G.ask.t = (G.ask.t || 0) + dt; if (G.repaint) { G.repaint = false; optWas = ''; }
     speechTick(dt); alive(root, dt); if (t) for (const a of t.actors) if (a.root.vis) a.tick(dt); for (const q in talkers) if (t && !t.cast[q] && talkers[q].tick) talkers[q].tick(dt); if (t) for (const n of root.kids[0].kids) if (n.tick) n.tick(dt); live = live.filter(x => !x.tick(dt)); for (const b of bits) { b.t += dt; b.v[1] -= 1.5*dt; b.p = b.p.map((v, i) => v + b.v[i]*dt); b.r += b.w*dt; } bits = bits.filter(b => b.t < b.T);
     const aim = D.aim(); if (hov) hov.hov = false; hov = null; if (G.ask && G.ask.items && !aim.el) { hov = pickAt(aim.pt); if (hov) hov.hov = true; }
@@ -349,5 +374,5 @@ export function makeStory(D) {
     const M = model(); for (const b of bits) { const p = px(e, V3(M, b.p)); if (!p) continue; const q = 1 - b.t/b.T, s = (b.s ? .02 : .011)*A.w*p[2]; c.save(); c.globalAlpha = Math.min(1, q*2); c.translate(p[0], p[1]); c.rotate(b.r); c.fillStyle = b.c; if (b.s) { c.beginPath(); for (let i = 0; i < 10; i++) { const a = i*Math.PI/5, d = i % 2 ? s*.42 : s; c.lineTo(Math.cos(a)*d, Math.sin(a)*d); } c.fill(); } else c.fillRect(-s, -s*.5, s*2, s); c.restore(); }
     if (G.dwell > 0 && G.phase === 'play') { const x = e.w/2 + D.retDX(e), y = e.h/2, f = G.dwell/need; c.lineCap = 'round'; c.lineWidth = 7; c.strokeStyle = 'rgba(0,0,0,.45)'; c.beginPath(); c.arc(x, y, 21, 0, 6.2832); c.stroke(); c.lineWidth = 5; c.strokeStyle = '#2ee9a5'; c.beginPath(); c.arc(x, y, 21, -Math.PI/2, -Math.PI/2 + f*6.2832); c.stroke(); }
   }
-  return { launch, act, frame, drawEye, pinch, quit, G, A, P, tags, ear, stage, saw, match, begin, root, CARD, FUN, show, seeing, speech, pack, reply, tutorial, get t() { return t; }, get active() { return G.active; }, get playing() { return G.active && G.phase === 'play'; } };
+  return { launch, act, frame, drawEye, pinch, quit, G, A, P, tags, ear, stage, saw, match, begin, root, CARD, ADVENTURES, pick, menu, seeing, speech, pack, reply, tutorial, get t() { return t; }, get active() { return G.active; }, get playing() { return G.active && G.phase === 'play'; } };
 }

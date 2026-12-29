@@ -5,7 +5,7 @@
    A new card needs its number in PHOTO (the photo cards, an inch and a half wide) and a story behind it. */
 export const CARD = { STORY: 0, A: 1, B: 2, C: 3, D: 4, HELP: 5, DONE: 6, STAGE: 7 };
 export const PHOTO = { 0: 'The Missing Quarter', 10: 'Wanted', 11: 'Stephen Stubborn', 12: 'Stephen Stupid', 13: 'Vincenzo', 14: 'The Business Dinner', 15: 'Oddly Terafab', 16: 'Oddly Roadster' };
-const READY = new Set([CARD.STORY]);      // the photo cards whose story is there. The others say that theirs is on its way
+const READY = new Set([CARD.STORY, 10, 11, 12, 13, 14, 15, 16]);      // the photo cards whose story is there. The others say that theirs is on its way
 const isStory = i => i === CARD.STORY || i === CARD.STAGE;
 
 export function makeCards(D) {
