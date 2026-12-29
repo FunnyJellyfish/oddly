@@ -2,11 +2,11 @@
 import sys, json, re, time, hashlib, difflib, torch, numpy as np, soundfile as sf, os
 from qwen_tts import Qwen3TTSModel
 from transformers import pipeline
-who, part, parts = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]); V = json.load(open('voice-work/cast.json')); L = json.load(open('voice-work/lines.json'))
+(who, _, book), part, parts = sys.argv[1].partition('@'), int(sys.argv[2]), int(sys.argv[3]); V = json.load(open('voice-work/cast.json')); L = json.load(open(f'voice-work/{book or "lines"}.json'))
 mine = [x for w in who for x in L if x[0] == w and w in V]; mine.sort(key=lambda x: (x[0], -len(x))); mine = mine[part::parts]
 ONE = 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(); TEN = '_ _ twenty thirty forty fifty sixty seventy eighty ninety'.split()
 def num(m):
-    n = int(m.group().replace(',', '')); return 'twelve hundred' if n == 1200 else 'a hundred' if n == 100 else ONE[n] if n < 20 else TEN[n//10] + ('-' + ONE[n % 10] if n % 10 else '') if n < 100 else m.group()
+    n = int(m.group().replace(',', '')); return 'twelve hundred' if n == 1200 else 'eleven hundred ninety-nine' if n == 1199 else 'a hundred' if n == 100 else ONE[n] if n < 20 else TEN[n//10] + ('-' + ONE[n % 10] if n % 10 else '') if n < 100 else m.group()
 def clock(m): h, q = int(m.group(1)), int(m.group(2)); return ONE[h] + ' ' + ('oh ' + ONE[q] if q < 10 else num(re.match(r'\d+', str(q))))
 def spoken(s):
     for a, b in [(r'Stephen Stubborn', 'Steffen Stoo-born'), (r'Stephen', 'Steffen'), (r'[Ss]tū-born', 'Stoo-born'), (r'“Stu,”', 'Stoo,'), (r'“Born,”', 'Born,'), (r'[“”]', ''), ('’', "'"), (r'\bTO 4', 'to four'), (r'\.\.\.', '.'), (r'(\d+)¢', r'\1 cents')]: s = re.sub(a, b, s)
