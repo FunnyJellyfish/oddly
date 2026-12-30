@@ -1,6 +1,30 @@
 {
- "r1": ["Female, about fifty, bright, a little nervous and very kind, like a cashier in a small town shop who has worked alone for too long. Quick, chatty, slightly breathless, clear diction, warm smile. Clear studio recording.", "Hello. I am the register. I am very glad to see you. Ten, twenty, thirty. Please help me with the numbers. I may cry a little. It is a good kind of crying."],
- "f1": ["Female, about eighty, a small sweet grandmother voice, thin and slightly shaky, dry humor, slow and polite, never in a hurry. Clear studio recording.", "Oh! Visitors! Come in, come in, dear. We called the elevator in nineteen ninety-eight. Tea? It has been ready for a while. It is strong now."],
- "t1": ["A tiny high cartoon voice, very earnest and hopeful, a small lost gadget that tries hard to be helpful. Slightly childlike but clear, quick, with little pauses for thinking. Clear studio recording.", "Hello? I am lost. I can see something brown. It is very close. It is maybe a wall. Or a sandwich. Please come and find me. I will wait here."],
- "c1": ["Male, about sixty, gruff old sea captain, deep gravelly voice, dramatic and proud, loves danger, but friendly underneath. Slow, rolling delivery. Clear studio recording.", "Captain on deck! I have seen things in that pool. Leaves. Big leaves. One of them had a face. Load the torpedoes! And bring me a towel."]
+ "r1": [
+  "Female, about fifty, bright, a little nervous and very kind, like a cashier in a small town shop who has worked alone for too long. Quick, chatty, slightly breathless, clear diction, warm smile. Clear studio recording.",
+  "Hello. I am the register. I am very glad to see you. Ten, twenty, thirty. Please help me with the numbers. I may cry a little. It is a good kind of crying."
+ ],
+ "f1": [
+  "Female, about eighty, a small sweet grandmother voice, thin and slightly shaky, dry humor, slow and polite, never in a hurry. Clear studio recording.",
+  "Oh! Visitors! Come in, come in, dear. We called the elevator in nineteen ninety-eight. Tea? It has been ready for a while. It is strong now."
+ ],
+ "t1": [
+  "A tiny high cartoon voice, very earnest and hopeful, a small lost gadget that tries hard to be helpful. Slightly childlike but clear, quick, with little pauses for thinking. Clear studio recording.",
+  "Hello? I am lost. I can see something brown. It is very close. It is maybe a wall. Or a sandwich. Please come and find me. I will wait here."
+ ],
+ "c1": [
+  "Male, about sixty, gruff old sea captain, deep gravelly voice, dramatic and proud, loves danger, but friendly underneath. Slow, rolling delivery. Clear studio recording.",
+  "Captain on deck! I have seen things in that pool. Leaves. Big leaves. One of them had a face. Load the torpedoes! And bring me a towel."
+ ],
+ "d1": [
+  "Male, about forty, completely deadpan, calm, flat and dry, as if nothing has ever surprised him. Medium low voice, even pace, no emotion, quiet confidence. Clear studio recording.",
+  "I have tested everything here. I have been upside down for a whole Tuesday. I am fine. I was always like this. Please keep your arms where you can count them."
+ ],
+ "s1": [
+  "Male, very old, soft, slow and a little wheezy, a gentle official who is extremely exact and never in a hurry. Long pauses. Clear studio recording.",
+  "Good morning. I am the inspector. I left my office two years ago. It is across the street. I have brought my own pen."
+ ],
+ "n1": [
+  "Male, about thirty, over excited sports announcer, very fast, bubbly and loud, thrilled about every small thing, laughing between sentences. Clear studio recording.",
+  "Yes! Yes! You pressed the button! One lemonade, coming up at a speed that nobody asked for! Hold your glass! Hold your hat! Here it comes!"
+ ]
 }

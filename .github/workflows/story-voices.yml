@@ -6,7 +6,7 @@ jobs:
   make:
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    strategy: { fail-fast: false, matrix: { key: [r1, f1, t1, c1] } }
+    strategy: { fail-fast: false, matrix: { key: [d1, s1, n1] } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
