@@ -1,10 +1,13 @@
 /* oVision UnPro hand tracking worker.
    Runs MediaPipe Hand Landmarker (Apache-2.0) off the main thread, so drawing the headset view
    never has to wait for the hand model. One landmarker per camera: 'main' (front) and 'lap'.
-   In:  { type: 'init', mpUrl, wasm, model }   { type: 'frame', slot, bmp, t, light }
-   Out: { type: 'ready', delegate }   { type: 'fail', error }   { type: 'hands', slot, t, ms, landmarks }
+   In:  { type: 'init', mpUrl, wasm, model }   { type: 'frame', slot, bmp, t, light, turn }
+   Out: { type: 'ready', delegate }   { type: 'fail', error }   { type: 'hands', slot, t, ms, landmarks, turn }
    landmarks is null while that camera's landmarker is still starting.
-   light (only for a dim picture): how much to brighten it first, the same curve as LIGHT in ovision.html. */
+   light (only for a dim picture): how much to brighten it first, the same curve as LIGHT in ovision.html.
+   turn (only for the lap camera): quarter turns to the right that the picture gets first; the landmarks belong to the turned picture. */
+
+import { makeLapLook } from './lap-look.js';
 
 // MediaPipe loads its wasm glue with importScripts, which module workers don't have,
 // so load it with a plain synchronous request instead (allowed in workers).
@@ -50,7 +53,7 @@ async function make() {
     close() { for (const x of [T.one, T.two]) x && x.close && x.close(); }
   };
 }
-let crashes = 0;
+let crashes = 0, lap = null;
 
 // The model misses hands in a dim picture, so it gets a brighter copy. Drawn on the graphics chip; if that can't be done, it looks at the picture as it is.
 let BR = null, brokeAt = -1e9, broke = 0;
@@ -87,6 +90,10 @@ onmessage = async ({ data: m }) => {
     return;
   }
   if (m.type !== 'frame') return;
+  if (m.slot === 'lap') {                                    // small hands in a wide picture: looked at in pieces (lap-look.js)
+    const t0 = performance.now(); let r = { landmarks: [], ready: false }; try { if (V) { lap = lap || makeLapLook(slow => make1(1, slow)); r = lap.look(m.bmp, m.bmp.width, m.bmp.height, m.turn, m.t); } } catch (e) { console.warn('hand worker', e); }
+    m.bmp.close(); postMessage({ type: 'hands', slot: 'lap', t: m.t, ms: performance.now() - t0, landmarks: r.ready ? r.landmarks : null, turn: m.turn }); return;
+  }
   const mk = markers[m.slot];
   if (!mk) {
     if (V && !making[m.slot]) making[m.slot] = make().then(x => { markers[m.slot] = x; }).catch(e => console.warn('hand worker', e));
