@@ -71,7 +71,7 @@ export function makeLapLook(make) {
       const p = P[!o ? i % P.length : i & 1 ? 1 + (i >> 1) % (P.length - 1) : 0], lm = run(idle, p, src, W, H, turn, w, h, t, lv, o);      // the hand that's already followed is covered up, or it would be the one that's found
       if (lm && !tiny(lm, w, h) && !(other && same(other.lm, lm, w, h))) { idle.lm = lm; idle.piece = p; idle.i = 0; idle.soft = lv && soft < 2 ? 1 : lv; idle.softT = t; idle.wait = 4000; soft = idle.soft; const B = box(lm, w, h); last = [B.x, B.y]; }
     }
-    return { landmarks: F.filter(f => f.lm).map(f => f.lm), ready: !!F[0].m };
+    return { landmarks: F.filter(f => f.lm).map(f => f.lm), ready: !!F[0].m, grain: Math.max(0, ...F.map(f => f.lm ? f.soft : 0)) };
   }
   return { look, close() { closed = true; for (const f of F) if (f.m) { try { f.m.close(); } catch {} f.m = null; } }, get G() { return { gain, F, last }; } };
 }

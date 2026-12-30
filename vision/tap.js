@@ -26,6 +26,7 @@ export function makeTap(mem = {}) {
   /* t: when the picture was taken, r: tip gap, tip: how far the fingertip is from its own knuckle, x, y, size: the palm's place and length in the picture,
      o.k: your own setting for how closed is closed (1 = normal), o.late: how old the answer is, o.fold: this user's pinches look folded,
      o.calm: only count a tap when the fingers part again. A hand that goes to rest or picks something up closes too, but it stays closed.
+     o.grain: the picture is grainy, and then a finger can seem to jump for one picture: only a dip that lasts counts.
      Answers on: pressing; quick: that was a tap, already over; hold: the fingers met and stay together, for whatever can be held; at: when they closed */
   function see(t, r, tip, x, y, size, o = {}) {
     const k = o.k || 1, dt = t0 ? t - t0 : 0; if (!t0 || dt > 420 || dt < 0) { reset(); lv = r; hi = r; hiT = t; at = t; px = x; py = y; }
@@ -39,7 +40,7 @@ export function makeTap(mem = {}) {
     if ((st === 'wait' && t - at > 330 || st === 'shut') && r < pl*.62 && pl - r > .09) { lv = pl; at = t; mn = r; mt = tip; firm = t; pl = r; low = 1; sl = sp; st = 'wait'; return out(false); }
     if (st === 'wait' || st === 'shut') pl += (r - pl)*Math.min(1, dt/200);
     if (st === 'wait') { if (r < mn + (lv - mn)*.45) { low++; sl = Math.min(sl, sp); mt = Math.max(mt, tip); } mn = Math.min(mn, r); const go = mn + (lv - mn)*.45;
-      if (r > go) { const quick = t - at < 560 && (low > 1 || dt > 50) && sl < 2.6, real = lv - mn > Math.max(low > 1 ? .12 : .16, Math.min(low > 1 ? .17 : .2, jit*(low > 1 ? 3 : 4))) && (mt > .43 || o.fold); st = 'open'; hi = r; hiT = t; if (!quick || !real) return out(false);
+      if (r > go) { const quick = t - at < 560 && (!o.grain || low > 1 && lv - mn > .2) && (low > 1 || dt > 50) && sl < 2.6, real = lv - mn > Math.max(low > 1 ? .12 : .16, Math.min(low > 1 ? .17 : .2, jit*(low > 1 ? 3 : 4))) && (mt > .43 || o.fold); st = 'open'; hi = r; hiT = t; if (!quick || !real) return out(false);
         if (mn < sure*1.08 || mn < .36*k && lv - mn > (low > 1 ? .3 : .45) && mn < lv*.5) { learn(k); return out(true, false, true); }
         while (almost.length && Math.abs(t - almost[0][0]) > 6000) almost.shift(); almost.push([t, mn/k]); if (mn < .36*k && almost.length >= 2) { for (const q of almost) deep.push(q[1]); almost.length = 0; return out(true, false, true); } return out(false); }      // your closed fingers may just never look all the way closed: the second try teaches it that
       const clear = r < sure && (tip > .62 || o.fold) && lv - r > Math.max(.12, jit*3); if (!clear) firm = t;

@@ -2,7 +2,7 @@
    Runs MediaPipe Hand Landmarker (Apache-2.0) off the main thread, so drawing the headset view
    never has to wait for the hand model. One landmarker per camera: 'main' (front) and 'lap'.
    In:  { type: 'init', mpUrl, wasm, model }   { type: 'frame', slot, bmp, t, light, turn, far }
-   Out: { type: 'ready', delegate }   { type: 'fail', error }   { type: 'hands', slot, t, ms, landmarks, turn }
+   Out: { type: 'ready', delegate }   { type: 'fail', error }   { type: 'hands', slot, t, ms, landmarks, turn, grain }
    landmarks is null while that camera's landmarker is still starting.
    light (only for a dim picture): how much to brighten it first, the same curve as LIGHT in ovision.html.
    far (only for the front camera): how small your own hand can look, in picture heights.
@@ -97,7 +97,7 @@ onmessage = async ({ data: m }) => {
   if (m.type !== 'frame') return;
   if (m.slot === 'lap') {                                    // small hands in a wide picture: looked at in pieces (lap-look.js)
     const t0 = performance.now(); let r = { landmarks: [], ready: false }; try { if (V) { lap = lap || makeLapLook(slow => make1(1, slow)); r = lap.look(m.bmp, m.bmp.width, m.bmp.height, m.turn, m.t); } } catch (e) { console.warn('hand worker', e); }
-    m.bmp.close(); postMessage({ type: 'hands', slot: 'lap', t: m.t, ms: performance.now() - t0, landmarks: r.ready ? r.landmarks : null, turn: m.turn }); return;
+    m.bmp.close(); postMessage({ type: 'hands', slot: 'lap', t: m.t, ms: performance.now() - t0, landmarks: r.ready ? r.landmarks : null, turn: m.turn, grain: r.grain }); return;
   }
   const mk = markers[m.slot];
   if (!mk) {

@@ -14336,7 +14336,7 @@ function onHands(m) {
     hLat = hLat*.8 + (now - m.t)*.2;                     // camera picture → result, the delay you feel
     if (!m.skip) processHands(m.landmarks || [], m.t);            // skip: the tracker fell over on this picture, so it says nothing about your hands
     track();                                               // a newer camera picture may already be waiting: start on it now
-  } else if (m.slot === 'lap' && m.landmarks) lapHands(m.landmarks, m.turn || 0, m.t);
+  } else if (m.slot === 'lap' && m.landmarks) lapHands(m.landmarks, m.turn || 0, m.t, m.grain);
 }
 let handDelegate = '';
 async function loadHands() {
@@ -14654,7 +14654,7 @@ function trackLap() {
   if (handW) { if (handBusy.lap) return; LAP.lastVT = LAP.video.currentTime; LAP.lastT = now; sendHands('lap', LAP.video, now); return; }
   LAP.lastVT = LAP.video.currentTime; LAP.lastT = now;
   let r; try { r = LAP.marker.look(LAP.video, LAP.video.videoWidth, LAP.video.videoHeight, S.lapTurn, now); } catch (e) { console.warn(e); return; }
-  lapHands(r.landmarks || [], S.lapTurn, now);
+  lapHands(r.landmarks || [], S.lapTurn, now, r.grain);
 }
 /* The lap camera sits whichever way fits the headset, and its picture is turned here instead: S.lapTurn quarter turns to the right, until up in the
    picture is away from you. The hand model gets the turned picture too, so everything it says about your hand already goes the right way. */
@@ -14667,7 +14667,7 @@ function drawTurned(g, v, w, h, turn, fill) {
    no tap ever got through. */
 const lapSeen = [];
 function lapBrief() { if (lapSrc.brief && performance.now() > LAP.until) { lapSrc.brief = false; lapSrc.pinching = false; pinchEnd(lapSrc); } }
-function lapHands(landmarks, turn = S.lapTurn, tc = performance.now()) {
+function lapHands(landmarks, turn = S.lapTurn, tc = performance.now(), grain = 0) {
   if (!LAP.stream || !LAP.video || turn !== S.lapTurn) return;       // the lap camera was unplugged or turned while the worker was busy
   const now = performance.now();
   lapBrief(); LAP.n++; if (now - LAP.stamp > 1000) { LAP.fps = LAP.n*1000/(now - LAP.stamp); LAP.n = 0; LAP.stamp = now; }
@@ -14682,7 +14682,7 @@ function lapHands(landmarks, turn = S.lapTurn, tc = performance.now()) {
   for (const h of lapSeen) {
     if (!h.lm) { if (h.gone || now - h.seen > (h.hold ? 280 : 420)) { h.gone = true; if (h.hold) ending = true; } continue; }                 // lost sight of the hand for a moment: a drag carries on
     const lm = h.lm, F = handFacts(lm, ax), px = (lm[0].x + lm[9].x)/2, py = (lm[0].y + lm[9].y)/2, x = (lm[4].x + lm[8].x)/2, y = (lm[4].y + lm[8].y)/2; h.w = lm[0]; h.size = F.size; h.seen = now; h.ratio = F.ratio;
-    const r = h.tap.see(tc, F.ratio, F.tip, px*ax, py, F.size, { ...pinchHow(now - tc), calm: !h.hold }), closed = r.at !== h.at; if (closed) { h.at = r.at; h.sx = px; h.sy = py; }
+    const r = h.tap.see(tc, F.ratio, F.tip, px*ax, py, F.size, { ...pinchHow(now - tc), calm: !h.hold, grain }), closed = r.at !== h.at; if (closed) { h.at = r.at; h.sx = px; h.sy = py; }
     if (!near || F.ratio < near.ratio) near = h;
     if (h.hold) {
       if (r.on) h.open = 0; else if (F.ratio < S.pinchOn*.8 && r.lv - F.ratio > .1) { h.tap.set(true); h.open = 0; } else if (!h.open) h.open = tc;      // it can look open for one picture: then you're still holding
