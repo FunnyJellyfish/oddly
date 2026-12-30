@@ -1,7 +1,7 @@
 # Temporary: records oStory's lines on GitHub's computers. Removed before this branch is merged.
 name: Story recording
 on: { push: { branches: [claude/ovision-learning-adventure-awog86], paths: ['voice-work/record-now.json'] } }
-permissions: { contents: write }
+permissions: { contents: read }
 jobs:
   plan:
     runs-on: ubuntu-latest
@@ -26,13 +26,4 @@ jobs:
         run: mkdir all; sox $(ls out/*.wav | sort) all/all.wav; cp voice-out/i12-en-light.wav all/picked.wav; python voice-work/accent.py 'all/*.wav' || true
       - uses: actions/upload-artifact@v4
         with: { name: 'r-${{ strategy.job-index }}', path: mp3 }
-  keep:
-    needs: make
-    if: always()
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with: { ref: claude/ovision-learning-adventure-awog86 }
-      - uses: actions/download-artifact@v4
-        with: { path: voice-out/lines, pattern: 'r-*', merge-multiple: true }
-      - run: ls voice-out/lines | wc -l; git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"; git add -f voice-out/lines; git commit -m "Recorded lines [skip ci]"; for i in 1 2 3; do git pull --rebase origin claude/ovision-learning-adventure-awog86 && git push && break; sleep 5; done
+      - run: for f in mp3/*.mp3; do base64 -w 3000 $f | awk -v h=$(basename $f .mp3) '{ print "MP3 " h " " NR " " $0 }'; done
