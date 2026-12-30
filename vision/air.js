@@ -17,7 +17,7 @@
        everything as it was: your head aims, a pinch clicks.
      - closing your fingers drags the fingertip along, so from the moment they start to close the arrow rides on your
        palm instead, and stays where you aimed.
-     - a hand folding into a fist looks like a pinch to the camera. oVision tells them apart for every hand (realPinch).
+     - a hand folding into a fist looks like a pinch to the camera. oVision tells them apart for every hand (tap.js).
    ===================================================================== */
 
 /* What a hand is doing, from its 21 joints (x, y, z as the model gives them; ax = picture width / height).
