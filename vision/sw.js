@@ -3,7 +3,7 @@
    Hand tracking, fonts and everything else: kept after the first download and served from storage after that. */
 const VERSION = 'ovision-4.3.2';
 const KEEP = 'ovmodels';                // the new-user download's small AI models (hands, faces, objects): never cleared by an update
-const SHELL = ['./ovision.html', './war.html', './APP_MAKER_GUIDE.txt', './app/', './cannon-es.js', './balloons-assets.js', './cube-worker.js', './hand-worker.js', './track-worker.js', './usbcam-worker.js?v=4.3.2', './jpeg-check.js', './motion.js', './picture.js?v=4.3.2', './calibrate.js?v=4.3.2', './create.js?v=4.3.2', './create-kit.js?v=4.3.2', './mac.js?v=4.3.2', './air.js?v=4.3.2', './brains.js?v=4.3.2', './senses.js?v=4.3.2', './storage.js?v=4.3.2', './cards.js?v=4.3.2', './story.js?v=4.3.2', './story-stage.js?v=4.3.2', './story-cast.js?v=4.3.2', './story-quarter.js?v=4.3.2', './story-kit.js?v=4.3.2', './story-west.js?v=4.3.2', './story-name.js?v=4.3.2', './story-number.js?v=4.3.2', './story-robot.js?v=4.3.2', './story-dinner.js?v=4.3.2', './story-fab.js?v=4.3.2', './story-road.js?v=4.3.2', './tag-worker.js', './tags.wasm', './mac-worker.js', './face-worker.js', './find-worker.js', './llm-worker.js', './recap-worker.js', './recap-worklet.js', './masks/stephen-stubborn.webp', './masks/stephen-stupid.webp', './masks/vincenzo.webp', './masks/practice.jpg', './alva_ar.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
+const SHELL = ['./ovision.html', './war.html', './APP_MAKER_GUIDE.txt', './app/', './cannon-es.js', './balloons-assets.js', './cube-worker.js', './hand-worker.js', './track-worker.js', './usbcam-worker.js?v=4.3.2', './jpeg-check.js', './motion.js', './picture.js?v=4.3.2', './calibrate.js?v=4.3.2', './create.js?v=4.3.2', './create-kit.js?v=4.3.2', './mac.js?v=4.3.2', './air.js?v=4.3.2', './brains.js?v=4.3.2', './senses.js?v=4.3.2', './storage.js?v=4.3.2', './cards.js?v=4.3.2', './story.js?v=4.3.2', './story-stage.js?v=4.3.2', './story-cast.js?v=4.3.2', './story-quarter.js?v=4.3.2', './story-kit.js?v=4.3.2', './story-west.js?v=4.3.2', './story-name.js?v=4.3.2', './story-number.js?v=4.3.2', './story-robot.js?v=4.3.2', './story-dinner.js?v=4.3.2', './story-fab.js?v=4.3.2', './story-road.js?v=4.3.2', './story-fab-film.jpg', './tag-worker.js', './tags.wasm', './mac-worker.js', './face-worker.js', './find-worker.js', './llm-worker.js', './recap-worker.js', './recap-worklet.js', './masks/stephen-stubborn.webp', './masks/stephen-stupid.webp', './masks/vincenzo.webp', './masks/practice.jpg', './alva_ar.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 const MP = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
 const HEAVY = [
   `${MP}/vision_bundle.mjs`,
@@ -45,6 +45,8 @@ self.addEventListener('fetch', e => {
   if (url.protocol !== 'https:' && url.protocol !== 'http:') return;
   // the USB Cam app is a download, not part of the page
   if (url.pathname.endsWith('.apk')) return;
+  // films are streamed, never kept
+  if (url.pathname.endsWith('.mp4')) return;
   // the smart brain's model files are large and already saved by the model loader itself
   if (/(^|\.)huggingface\.co$|(^|\.)hf\.co$|raw\.githubusercontent\.com$/.test(url.hostname)) return;
   // Oddly ID talks to the Oddly Cloud live; never answer it from storage

@@ -16,7 +16,7 @@
      await t.build({ q, items, ok, status, wrong, id })      pick things until ok(picked) is true, then Done
      await t.wait(ms)   t.sfx(name)   t.cheer()   t.level    t.did(place), t.done(place)  where you were when you stop
    ===================================================================== */
-import { makeStage, node, matrix, label, ease, forget, paper, words, FONT, card, mat, plain, coin } from './story-stage.js';
+import { makeStage, moving, node, matrix, label, ease, forget, paper, words, FONT, card, mat, plain, coin } from './story-stage.js';
 import quarter from './story-quarter.js';
 import west from './story-west.js';
 import name from './story-name.js';
@@ -32,7 +32,7 @@ import { elevator } from './story-cast.js';
 // every story, in the order of the list. A story's own file says what it needs; its card's number is `num`, and cards.js has to know that it's there (READY)
 const ADVENTURES = [quarter, west, name, number, robot, dinner, fab, road], byCard = i => ADVENTURES.find(a => a.num === +i);
 // the numbers on the printed cards are in cards.js: 0 is the photo card of The Missing Quarter, 7 the big one that a theatre stands on
-const LETTERS = 'ABCD', isStory = i => !!byCard(i);
+const LETTERS = 'ABCD';
 const STOP = Symbol('story stopped');
 
 export function makeStory(D) {
@@ -61,7 +61,7 @@ export function makeStory(D) {
   // a quiet tune underneath, a few notes ahead of the clock. It steps back while someone speaks
   const MU = { at: 0, n: 0, base: 0 }, SCALE = [0, 2, 4, 7, 9, 12, 14, 16];
   function music() {
-    if (!P.opt.music || G.phase !== 'play') { MU.at = 0; return; } const a = D.audio(); if (!a || a.state !== 'running') return; if (!MU.at || MU.at < a.currentTime - 1) { MU.at = a.currentTime + .1; MU.n = 0; }
+    if (!P.opt.music || G.film || G.phase !== 'play') { MU.at = 0; return; } const a = D.audio(); if (!a || a.state !== 'running') return; if (!MU.at || MU.at < a.currentTime - 1) { MU.at = a.currentTime + .1; MU.n = 0; }
     while (MU.at < a.currentTime + .25) { const i = MU.n++, bar = (i >> 3) % 4, root = 196*2**((MU.base + [0, -3, 5, -5][bar])/12), g = speech.on ? .0045 : .012, off = MU.at - a.currentTime; if (i % 8 === 0) tone(root/2, root/2, off, .7, g*1.7); if (i % 4 === 2) tone(root, root, off, .16, g*.8, 'triangle'); const m = (i*5 + bar*3 + (i % 3)) % 11; if (m < 6) { const f = root*2*2**(SCALE[(m + bar) % 8]/12); tone(f, f, off, .28, g, 'triangle'); } MU.at += .235; }
   }
 
@@ -99,7 +99,7 @@ export function makeStory(D) {
   const html = (b, h) => D.bindHTML(b, h), all = s => [...document.querySelectorAll(s)]; let capWas = '', optWas = '', topWas = '';
   function caption(who, line) { const v = G.adv.voices[who] || {}, h = `<b class="talewho" style="color:${v.col || '#fff'}">${esc(v.name || '')}</b><p class="taletext${line.length > 92 ? ' long' : ''}">${line.split(/\s+/).map((w, i) => `<span data-tw="${i}">${esc(w)}</span>`).join(' ')}</p>`; if (h !== capWas) { capWas = h; html('talecap', h); } }
   let litW = -1; function lightWord(n) { for (const s of all('[data-tw]')) { const i = +s.dataset.tw; const on = i === n, gone = i < n; if (s.classList.contains('on') !== on) s.classList.toggle('on', on); if (s.classList.contains('was') !== gone) s.classList.toggle('was', gone); } litW = n; }
-  function options(h) { if (h !== optWas) { optWas = h; html('taleopts', h); } }
+  function options(h) { G.picks = null; if (h !== optWas) { optWas = h; html('taleopts', h); } }
   function top() {
     const n = t ? t.photo ? t.photo.count : 0 : 0, h = `<span class="talestar">${P.tutoring ? 'Tutorial' : most() ? '★ ' + G.stars : esc(G.adv.title)}</span>${t && t.photo ? `<span class="talepcs">${[0, 1, 2, 3].map(i => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>` : ''}${things(G.adv) && !P.tutoring ? `<span class="taleear">Found ${found(G.adv).length} of ${things(G.adv)}</span>` : ''}${ear.on ? '<span class="taleear">🎙 Listening</span>' : ''}${tags.seen ? '<span class="taleear">🃏 Cards on</span>' : ''}`; if (h !== topWas) { topWas = h; html('taletop', h); }
   }
@@ -121,6 +121,20 @@ export function makeStory(D) {
     };
     // places you have been to, in any play: a story can offer the new ones first
     T.been = x => ((P.went || {})[adv.id] || []).includes(x); T.went = x => { const w = P.went = P.went || {}, l = w[adv.id] = w[adv.id] || []; if (!l.includes(x)) l.push(x); T.done(x); };
+    /* a film on a screen in the theatre. It only loads when it's about to play. Gives back 'end', 'skip', or 'none' if it can't be had (no internet):
+       then its poster hangs there, and the story says something about that. o: { src, poster, by, name, w, p } */
+    T.film = async o => {
+      const w = o.w || .98, h = w*9/16, S = node({ geo: 'face', s: [w, h, 1], p: o.p || [0, .03 + h/2, -.05], lit: 0, tex: plain('#0c0b1c'), pop: 0 }), v = document.createElement('video'), im = new Image(); let tex = null, how = 'none', sound = P.opt.voice || P.opt.music; T.add(S);
+      const seen = () => { if (document.hidden) v.pause(); else if (G.phase === 'play' && G.film === v) v.play().catch(() => {}); }; im.src = o.poster; const shown = im.decode().then(() => { if (!tex) S.tex = paper('poster', 960, 540, c => c.drawImage(im, 0, 0, 960, 540)); }, () => {});
+      try {
+        caption(o.by, o.name); options(btn('skip', 'skip', 'Skip the film ▸', 'taleskip')); T.last = null; G.skip = false; Object.assign(v, { playsInline: true, preload: 'auto', volume: .4, muted: !sound, src: o.src }); G.film = v; document.addEventListener('visibilitychange', seen);
+        let bad = false, idle = 0, was = -1; v.onerror = () => { bad = true; }; const go = () => v.play().catch(e => { if (e && e.name === 'NotAllowedError' && !v.muted) { v.muted = true; go(); } else if (e && e.name === 'NotSupportedError') bad = true; }); go();
+        // 15 seconds without a new picture means that the internet is gone or too slow
+        await until(dt => { if (v.currentTime !== was) { was = v.currentTime; idle = 0; } else idle += dt; if (!tex && v.videoWidth && v.currentTime > 0) S.tex = tex = moving(v, v.videoWidth, v.videoHeight); return bad || idle > 15 || v.ended || G.skip; });
+        how = v.ended ? 'end' : G.skip ? 'skip' : 'none'; if (how === 'none') { await shown; if (tex) tex.over = true; tex = null; if (im.naturalWidth) S.tex = paper('poster', 960, 540, c => c.drawImage(im, 0, 0, 960, 540)); await wait(300); }
+      } finally { document.removeEventListener('visibilitychange', seen); G.film = null; G.skip = false; options(''); v.pause(); if (tex) tex.over = true; v.onerror = null; if (how === 'none') { v.removeAttribute('src'); v.load(); } else setTimeout(() => { if (tex && tex.gl && tex.drop) tex.drop(); v.removeAttribute('src'); v.load(); }, 1500); }
+      return how;
+    };
     T.guest = (key, g) => { talkers[key] = g; };
     T.enter = (...a) => { for (const x of a) { x.root.vis = true; x.root.pop = 0; x.root.popT = 0; x.act('hop'); sfx('pop'); } };
     T.scene = async name => {
@@ -143,7 +157,7 @@ export function makeStory(D) {
     const dark = n => { n.glow = 0; n.kids.forEach(dark); }, glowing = l => l.forEach(n => { if (n) n.can = true; }), calm = l => l.forEach(n => { if (n) { n.can = n.hov = n.pickAs = undefined; dark(n); } });
     T.ask = async o => {
       const who = o.by || 'e', right = o.right == null ? null : [].concat(o.right), tried = new Set(), nodes = o.options.map(x => x.node); let tries = 0;
-      const paint = () => options(`<div class="taleo n${o.options.length}">${o.options.map((x, i) => btn('o' + i, 'o:' + i, `${i < 4 ? `<i>${LETTERS[i]}</i>` : ''}${esc(x.t)}`, (tried.has(i) ? 'gone ' : '') + (tries > 1 && right && right.includes(i) ? 'glow' : ''))).join('')}</div>`);
+      const paint = () => { options(`<div class="taleo n${o.options.length}">${o.options.map((x, i) => btn('o' + i, 'o:' + i, `${i < 4 ? `<i>${LETTERS[i]}</i>` : ''}${esc(x.t)}`, (tried.has(i) ? 'gone ' : '') + (tries > 1 && right && right.includes(i) ? 'glow' : ''))).join('')}</div>`); G.picks = { items: o.options, tried }; };
       const letters = nodes.map((n, i) => { if (!n || n.cast || i > 3) return null; const l = label(LETTERS[i], .045, '#fff', { bg: '#7b4fff' }); l.p = o.options[i].at || [n.p[0], n.p[1] + .13, n.p[2] + .02]; l.pop = i*.08; l.order = 4; if (actors.some(a => a.root === n)) l.p[1] = .5; T.add(l); return l; });
       try { for (;;) {
         await line(who, o.q, paint, () => !!G.ans, tried);
@@ -158,7 +172,7 @@ export function makeStory(D) {
     /* picking several things. toggle: each is in or out. Otherwise each pick adds one more of it */
     T.build = async o => {
       const sel = [], nodes = o.items.map(x => x.node); let tries = 0, many = o.items.length > 6, few = o.items.length <= 4;
-      const paint = () => options(`<div class="taleb ${many ? 'many' : ''}">${o.items.map((x, i) => btn('o' + i, 'o:' + i, `${few ? `<i>${LETTERS[i]}</i>` : ''}${esc(x.t)}`, o.toggle && sel.includes(i) ? 'on' : '')).join('')}</div><div class="talebd"><span>${esc(o.status ? o.status(sel) : '')}</span>${o.toggle ? '' : btn('undo', 'undo', 'Take one back')}${btn('done', 'done', 'Done', 'pri')}</div>`);
+      const paint = () => { options(`<div class="taleb ${many ? 'many' : ''}">${o.items.map((x, i) => btn('o' + i, 'o:' + i, `${few ? `<i>${LETTERS[i]}</i>` : ''}${esc(x.t)}`, o.toggle && sel.includes(i) ? 'on' : '')).join('')}</div><div class="talebd"><span>${esc(o.status ? o.status(sel) : '')}</span>${o.toggle ? '' : btn('undo', 'undo', 'Take one back')}${btn('done', 'done', 'Done', 'pri')}</div>`); G.picks = { items: o.items, build: true }; };
       const flip = i => { if (o.toggle) { const k = sel.indexOf(i); if (k < 0) sel.push(i); else sel.splice(k, 1); sfx('pop'); o.change && o.change(i, k < 0, sel); } else if (sel.length < (o.max || 20)) { sel.push(i); o.change && o.change(i, true, sel); } };
       try { for (;;) {
         await line(o.by || 'e', o.q, paint, () => !!G.ans); ear.start();
@@ -169,7 +183,7 @@ export function makeStory(D) {
     };
     // the question itself: the answers are there while it's still being read, and answering early is fine
     async function line(who, q, paint, early, tried) { const a = talkers[who]; caption(who, q); paint(); G.ans = null; G.ask = { kind: 'wait', tried }; T.last = [who, q]; await wait(60); speak(who, q); if (a) { a.talk(true); if (a.act) a.act('nod'); } G.skip = false; try { await until(() => !speech.on || G.skip || early()); } finally { if (a) a.talk(false); } if (early() || G.skip) hush(); lightWord(1e3); G.skip = false; }
-    const answer = async A => { for (;;) { await until(() => G.ans || G.aside); if (!G.ans && G.aside) { const [w, l] = G.aside, q = T.last; G.aside = null; ear.stop(); G.ask = { kind: 'wait' }; const o = optWas; await T.say(w, l); caption(...q); options(o); T.last = q; G.ask = A; ear.start(); continue; } const a = G.ans; G.ans = null; G.aside = null; return a; } };
+    const answer = async A => { for (;;) { await until(() => G.ans || G.aside); if (!G.ans && G.aside) { const [w, l] = G.aside, q = T.last; G.aside = null; ear.stop(); G.ask = { kind: 'wait' }; const o = optWas, p = G.picks; await T.say(w, l); caption(...q); options(o); G.picks = p; T.last = q; G.ask = A; ear.start(); continue; } const a = G.ans; G.ans = null; G.aside = null; return a; } };
     async function help(T, A) { ear.stop(); options(''); await T.say('e', A.hint || 'Take your time. Every answer is a good way to find out.'); }
     T.actors = actors; return T;
   }
@@ -206,9 +220,12 @@ export function makeStory(D) {
   }
   const farWide = d => Math.min(WIDE, (.8 + Math.max(0, 2.4 - d)*.18)*2*fitTan()*d/(1.06 + .66*fitTan()));      // all of it fits in your view with room around it, a bit less room the closer you like it
   const head = () => D.head;
+  function barAt() {
+    const H = head(), v = A.o.map((x, i) => x - H.pos[i]), d = Math.hypot(v[0], v[2]) || .5, yaw = Math.atan2(-v[0], -v[2]), low = Math.atan2(v[1] - .02 - .33*A.w*Math.sin(A.rake), d - .33*A.w*Math.cos(A.rake)), high = Math.atan2(v[1] + .72*A.w, d + .2*A.w), s = stereo() ? fitTan()*2*.7/.78 : Math.min(A.by === 'room' ? A.big || 1 : 1, fitTan()*2*.97/.78), half = Math.atan((stereo() ? .145 : .125)*s);
+    const below = !A.high && low - half*2 > -46*D2R, pitch = below ? low - half - 1.2*D2R : high + half + 1.5*D2R, dist = stereo() ? Math.hypot(...v)*1000 : 1000; return { yaw, pitch, dist, s: s*dist/1000 };
+  }
   function placeBar(glide) {
-    const b = WIN.talebar, H = head(), v = A.o.map((x, i) => x - H.pos[i]), d = Math.hypot(v[0], v[2]) || .5, yaw = Math.atan2(-v[0], -v[2]), low = Math.atan2(v[1] - .02 - .33*A.w*Math.sin(A.rake), d - .33*A.w*Math.cos(A.rake)), high = Math.atan2(v[1] + .72*A.w, d + .2*A.w), s = stereo() ? fitTan()*2*.7/.78 : Math.min(A.by === 'room' ? A.big || 1 : 1, fitTan()*2*.97/.78), half = Math.atan((stereo() ? .145 : .125)*s);
-    const below = low - half*2 > -46*D2R, pitch = below ? low - half - 1.2*D2R : high + half + 1.5*D2R; b.o = H.pos.slice(); b.dist = stereo() ? Math.hypot(...v)*1000 : 1000; b.s = s*b.dist/1000;
+    const b = WIN.talebar, { yaw, pitch, dist, s } = barAt(); b.o = head().pos.slice(); b.dist = dist; b.s = s;
     if (glide) { b.yaw += Math.atan2(Math.sin(yaw - b.yaw), Math.cos(yaw - b.yaw))*glide; b.pitch += (pitch - b.pitch)*glide; } else { b.yaw = yaw; b.pitch = pitch; }
   }
   const model = () => A.M || (A.M = matrix(A.o, [A.rake, A.yaw, 0], A.w));
@@ -219,25 +236,37 @@ export function makeStory(D) {
   function saw(x, c, f) {
     if (!G.active) return; const n = now();
     if (!tags.seen && c.looks > 1) { tags.seen = true; top(); if (G.ask && G.phase === 'play') G.repaint = true; }
-    if (PHOTO[x.id] && !isStory(x.id)) { if (!c.began && c.looks > 1) { c.began = true; sfx('card'); D.toast(`${PHOTO[x.id]}: this card gets its story soon`, 2600); } return; }
-    if (x.id === CARD.STAGE) return stand(c, f);             // the theatre card belongs to every story: the theatre stands on it, whichever one you play
-    // a story's own card begins it. It has to go away for a while before it can begin it again, and it never interrupts another story
-    const a = byCard(x.id); if (a) {
-      const idle = G.phase !== 'play' && G.phase !== 'paused'; if (!c.began && c.looks > 1 && n - c.first > 180 && !(G.phase === 'title' && n - G.titleT < 1200) && (!idle || WIN.talemenu.open)) { c.began = true; sfx('card'); if (idle) { D.toast(`Card found: ${a.title}`); quick(a); } else if (a !== G.adv) D.toast(`${a.title}: finish this story first, or stop it with the two bars`, 3000); }
-      const s = tags.at[CARD.STAGE]; if (a === G.adv && !(s && n - s.last < 1500)) stand(c, f); return;      // with both on the table, it stays on the theatre card
-    }
-    if (c.looks < 2 || n - c.first < 180 || c.fired || G.phase !== 'play') return;
-    const say = a => { c.fired = true; sfx('card'); reply(a, 'card'); }, q = G.ask;
-    if (x.id === CARD.HELP) { if (q && q.kind !== 'wait') say({ help: true }); } else if (x.id === CARD.DONE) { if (q && q.build) say({ done: true }); else if (!q) { c.fired = true; G.skip = true; } }
-    else if (q && q.items && x.id >= CARD.A && x.id <= CARD.D) { const i = x.id - CARD.A; if (i < q.items.length && (!q.build || q.items.length <= 4)) say({ i }); }      // A to D: any question with up to four answers
+    // the theatre stands on its own card or on the theatre card, and stays on the one it began on for as long as that's there
+    const a = byCard(x.id); if ((x.id === CARD.STAGE || a === G.adv) && !(A.by === 'card' && A.card !== x.id && n - A.seen < 4000)) stand(c, f, x.id);
+  }
+  // what the small window above each card says, now. Nothing is picked because a card is there: you choose it, like a button
+  function cardSays(id, c) {
+    const a = byCard(id), i = id - CARD.A, L = i >= 0 && i < 4 ? LETTERS[i] : '', play = G.phase === 'play', idle = !play && G.phase !== 'paused' && G.page !== 'quick' && G.page !== 'voices', q = play ? G.picks : null, quiet = x => behind(c) ? null : x;
+    if (id === CARD.STAGE) return idle ? { name: 'oStory', go: 'Choose a story', act: 'tale:list', key: 'tale:c7' } : null;
+    if (a) return idle ? { name: a.title, go: '▶ Play', act: 'tale:card:' + id, key: 'tale:c' + id } : A.by === 'card' && A.card === id ? null : quiet({ name: a.title });
+    if (L) { const x = q && q.items.length <= 4 && q.items[i]; return !x ? quiet({ letter: L }) : q.tried && q.tried.has(i) ? { letter: L, name: x.t, off: true } : { letter: L, name: x.t, act: 'tale:o:' + i, key: 'tale:o' + i }; }
+    if (id === CARD.HELP) return q ? { name: 'Help', go: 'Give me a hint', act: 'tale:help', key: 'tale:hint' } : quiet({ name: 'Help' });
+    if (id === CARD.DONE) return q && q.build ? { name: 'Done', act: 'tale:done', key: 'tale:done' } : play && !q && (speech.on || G.film) ? { name: 'Done', go: 'Next ▸', act: 'tale:skip', key: 'tale:skip' } : quiet({ name: 'Done' }); return PHOTO[id] ? quiet({ name: PHOTO[id] }) : null;
+  }
+  // is a card, as you see it, behind the theatre or behind the window with the words? facing: a flat map of what you see, straight ahead being that way
+  const facing = (yaw, pitch) => { const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch), dot = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2]; return p => { const v = p.map((x, i) => x - head().pos[i]), z = dot(v, [-sy*cp, sp, -cy*cp]); return z > .02 ? [dot(v, [cy, 0, -sy])/z, dot(v, [sy*sp, cp, cy*sp])/z] : null; }; };
+  const inBar = (b, p, more) => { const q = facing(b.yaw, b.pitch)(p), k = b.s*1000/b.dist/1000; return !!q && Math.abs(q[0]) < 390*k + more && Math.abs(q[1]) < 145*k + more; };
+  function behind(c) {
+    if (G.phase !== 'play') return false; if (inBar(WIN.talebar, c.p, .04)) return true; const v = A.o.map((x, i) => x - head().pos[i]), f = facing(Math.atan2(-v[0], -v[2]), Math.atan2(v[1], Math.hypot(v[0], v[2]))), q = f(c.p); if (!q) return false;
+    let r = [1e9, 1e9, -1e9, -1e9]; for (const x of [-.6, .6]) for (const y of [0, .62]) for (const z of [-.33, .38]) { if (y && z > 0) continue; const p = f(V3(model(), [x, y, z])); if (p) r = [Math.min(r[0], p[0]), Math.min(r[1], p[1]), Math.max(r[2], p[0]), Math.max(r[3], p[1])]; } return q[0] > r[0] && q[0] < r[2] && q[1] > r[1] && q[1] < r[3];
+  }
+  // answer cards that lie where the window with the words is: the window goes above the theatre, so that you can see them
+  let lowT = 0; function makeRoom(dt) {
+    if (G.phase !== 'play') return; const b = WIN.talebar, was = A.high; A.high = false; const at = barAt(); A.high = was; let hid = false; for (const id of [CARD.A, CARD.B, CARD.C, CARD.D]) { const c = tags.at[id]; if (!c || now() - c.last > 1500 || c.looks < 2 || c.out[1] < .45) continue; if (inBar({ ...b, ...at }, c.p, .02)) hid = true; }
+    lowT = hid === !!A.high ? 0 : lowT + dt; if (lowT > (hid ? .5 : 6)) { lowT = 0; A.high = hid; placeBar(); }
   }
   // the stage stands on the story card, always upright and turned towards you. Turn the card and the stage turns a little too
-  function stand(c, f) {
+  function stand(c, f, id) {
     if (c.looks < 2) return; const H = head(), v = c.p.map((x, i) => x - f.pos[i]), d = Math.hypot(...v); if (d < .12 || d > 3) return; const flat = c.out[1] > .55, face = Math.atan2(-v[0], -v[2]);
     let twist = 0; if (flat) { const a = Math.atan2(-c.up[0], -c.up[2]) - face; twist = clamp(Math.atan2(Math.sin(a), Math.cos(a)), -.7, .7); if (Math.abs(twist) < .12) twist = 0; }
     const want = { o: c.p.slice(), yaw: face + twist, w: A.by === 'card' && Math.abs(d - A.d) < d*.45 ? A.w : clamp(d*.86, .24, 1) }; if (!flat) want.o[1] -= .07; let k = 1;
     // in the headset it stands where the card is, but as far away as you like it. Lean back and it goes back too
-    if (stereo()) { if (A.by !== 'card' || Math.abs(d - A.d) > d*.45) A.d0 = d; k = far()*clamp(d/A.d0, .85, 1.5)/d; want.o = want.o.map((x, i) => f.pos[i] + (x - f.pos[i])*k); want.w = farWide(far()); } A.k = k;
+    if (stereo()) { if (A.by !== 'card' || Math.abs(d - A.d) > d*.45) A.d0 = d; k = far()*clamp(d/A.d0, .85, 1.5)/d; want.o = want.o.map((x, i) => f.pos[i] + (x - f.pos[i])*k); want.w = farWide(far()); } A.k = k; A.card = id;
     if (A.by !== 'card' || Math.hypot(...want.o.map((x, i) => x - A.o[i])) > .5*k) { const first = A.by !== 'card'; Object.assign(A, want, { by: 'card', d, M: null, to: null, rake: 0 }); placeBar(); if (first && G.phase === 'play') D.toast('The stage stands on your card'); } else { A.to = want; A.d = d; } A.seen = now();
   }
   function settle(dt) {                                      // follow the card smoothly: calm when it lies still, quick when it's moved
@@ -271,15 +300,17 @@ export function makeStory(D) {
   /* ---------- looking at something until the ring closes ---------- */
   // It always works in the headset view, whatever your hands do: with hands in use it only takes a little longer, so reading an answer doesn't pick it.
   const LOOK = 1.6, SLOW = 2.5; let need = LOOK;
-  const looking = () => P.opt.look && stereo() && G.phase === 'play' && G.ask && G.ask.items;
+  const looking = card => P.opt.look && (stereo() || card) && G.phase === 'play' && (G.film || G.ask && G.ask.items), onCard = el => !!(el && el.closest && el.closest('[data-card]'));
   function lookTick(dt, el, node) {
-    let key = ''; if (looking()) { if (el && /^tale:(o\d|done|undo)/.test(el.dataset.k || '')) key = el.dataset.k; else if (node && !el) key = 'n:' + node.pickAs; }
+    let key = ''; if (looking(onCard(el))) { if (el && (/^tale:(o\d|done|undo)/.test(el.dataset.k || '') || onCard(el) && el.dataset.k === 'tale:hint' || G.film && el.dataset.k === 'tale:skip')) key = el.dataset.k; else if (node && !el) key = 'n:' + node.pickAs; }
     if (G.ask !== G.dwellFor) { const same = G.dwellFor && G.ask && G.dwellFor.o === G.ask.o; G.dwellFor = G.ask; if (!same) { G.dwellKey = key; G.dwell = -1; G.rest = 0; return; } }
     if (key !== G.dwellKey) { if (!key && G.dwell > 0 && (G.offT = (G.offT || 0) + dt) < .2) return; G.dwellKey = key; G.dwell = 0; G.offT = 0; G.rest = -1; need = G.used === 'pinch' ? SLOW : LOOK; return; } G.offT = 0; if (!key) return;
     // you were already looking there when the question came: it counts once the question has been asked, and slowly, so you can still look away
     if (G.dwell < 0) { if (G.rest >= 0 && !speech.on && (G.rest += dt) > .7) { G.dwell = 0; G.rest = -1; need = SLOW; } return; }
-    G.dwell += dt; if (G.dwell >= need) { G.dwell = -1; G.rest = -1; const m = key.match(/^tale:o(\d+)$/) || key.match(/^n:(\d+)$/); D.click(); reply(m ? { i: +m[1] } : key === 'tale:done' ? { done: true } : { undo: true }, 'look'); }
+    G.dwell += dt; if (G.dwell >= need) { G.dwell = -1; G.rest = -1; const m = key.match(/^tale:o(\d+)$/) || key.match(/^n:(\d+)$/); D.click(); if (key === 'tale:skip') { G.skip = true; return; } reply(m ? { i: +m[1] } : key === 'tale:done' ? { done: true } : key === 'tale:hint' ? { help: true } : { undo: true }, 'look'); }
   }
+  // in the menus: a story card, or the theatre card. Slowly, because you may only be reading its name
+  function lookMenu(dt) { const el = P.opt.look ? D.gaze().el : null, key = onCard(el) ? el.dataset.k : ''; if (key !== G.menuKey) { G.menuKey = key; G.dwell = 0; need = SLOW; return; } if (!key || G.dwell < 0) return; G.dwell += dt; if (G.dwell >= SLOW) { G.dwell = -1; D.click(); act(el.dataset.act.slice(5)); } }
 
   let hov = null; const V3 = (m, p) => [m[0]*p[0] + m[4]*p[1] + m[8]*p[2] + m[12], m[1]*p[0] + m[5]*p[1] + m[9]*p[2] + m[13], m[2]*p[0] + m[6]*p[1] + m[10]*p[2] + m[14]];
   function px(e, p) { const H = head(), v = qRot(qConj(H.q), p.map((x, i) => x - H.pos[i])); return v[2] < -.05 ? [e.w/2 + e.persp*(v[0] - e.off/1000)/-v[2], e.h/2 - e.persp*v[1]/-v[2], e.persp/-v[2]] : null; }
@@ -294,12 +325,12 @@ export function makeStory(D) {
   function menu(page = G.page) {
     G.page = page; const a = G.adv, saved = P.run[bk()], best = BEST[bk()] | 0, ends = P.ends[a.id] || [], on = (v, s = 'on', n = 'off') => v ? s : n; let h;
     const got = found(a), all = things(a), endLine = `Endings found: <b>${ends.length} of ${a.endings.length}</b>`;
-    if (page === 'title') h = D.startHTML({ logo: LOGO(), tag: esc(a.tag), about: esc(a.about), extra: `${a.teaches ? `<p class="taleage">Learn ${esc(a.teaches[0].toLowerCase() + a.teaches.slice(1))}.${stereo() ? ' Under 13? Play it handheld, without the headset.' : ''}</p>` : stereo() ? '<p class="taleage">Under 13? Play it handheld, without the headset.</p>' : ''}${P.opt.cards && cardsOn() && !tags.fail ? '<p class="taleage">Printed the cards? Show me a story card to begin its story.</p>' : ''}`,
+    if (page === 'title') h = D.startHTML({ logo: LOGO(), tag: esc(a.tag), about: esc(a.about), extra: `${a.teaches ? `<p class="taleage">Learn ${esc(a.teaches[0].toLowerCase() + a.teaches.slice(1))}.${stereo() ? ' Under 13? Play it handheld, without the headset.' : ''}</p>` : stereo() ? '<p class="taleage">Under 13? Play it handheld, without the headset.</p>' : ''}${P.opt.cards && cardsOn() && !tags.fail ? '<p class="taleage">Printed the cards? Look at a story card until the ring closes to begin its story.</p>' : ''}`,
       best: `${a.score && BEST[a.id + '#'] ? `${esc(a.score)}: <b>${BEST[a.id + '#'].toLocaleString('en-US')}</b> · ` : ''}${most() ? `${best ? `Best: <b>★ ${best} of ${most()}</b>` : 'No stars yet'} · ` : ''}${endLine}${all ? ` · Things found: <b>${got.length} of ${all}</b>` : ''}`,
       buttons: [...(saved ? [{ key: 'tale:mcont', act: 'tale:continue', label: 'Continue', pri: true }] : []), { key: 'tale:mstart', act: 'tale:start', label: saved ? 'Start over' : 'Start', pri: !saved && !!P.tut }, { key: 'tale:mtut', act: 'tale:tut', label: 'Tutorial', pri: !saved && !P.tut }, ...(a.levels ? [{ key: 'tale:mlev', act: 'tale:level', label: a.levels[lev()] }] : []), ...(ADVENTURES.length > 1 ? [{ key: 'tale:mlist', act: 'tale:list', label: 'More stories' }] : []), { key: 'tale:mcards', act: 'tale:cards', label: 'Cards' }, { key: 'tale:mopt', act: 'tale:options', label: 'Options' }, { key: 'tale:mquit', act: 'tale:quit', label: 'Back to oVision UnPro' }] });
     if (page === 'list') h = `${LOGO('Stories')}<p class="gs-about">Each one has its own printed card. No card needed, just pick one.</p><div class="talelist">${ADVENTURES.map(x => { const e = (P.ends[x.id] || []).length, f = found(x).length, n = things(x), done = e >= x.endings.length && f >= n; return `<div class="btnp hit talecardb${x === a ? ' pri' : ''}" ${k('tale:ml' + x.id, `data-act="tale:pick:${x.id}"`)}><b>${esc(x.title)}</b><small>${esc(x.tag)}<br>${done ? 'Everything found' : e || f ? `Endings ${e} of ${x.endings.length}${n ? ` · Found ${f} of ${n}` : ''}` : 'New'}</small></div>`; }).join('')}</div>${row([mb('back', 'menu', 'Back')])}`;
-    if (page === 'options') h = `${LOGO()}<div class="gs-tag">Options</div>${row([mb('v', 'o-voice', `Voices: ${on(P.opt.voice)}`), mb('mu', 'o-music', `Music: ${on(P.opt.music)}`), mb('lk', 'o-look', `Look to pick: ${on(P.opt.look)}`), mb('hr', 'o-hear', `Answer out loud: ${on(P.opt.hear == null ? ear.ok : P.opt.hear)}`), mb('cd', 'o-cards', `Read printed cards: ${on(P.opt.cards)}`), ...(stereo() ? distBtns() : [])])}<p class="gs-about">Look to pick: when your hands aren’t seen, look at an answer until the ring closes. Answer out loud: it listens only while a question waits, and your words go to the browser’s own speech service, like voice commands.</p>${row([mb('back', 'menu', 'Back', 1)])}`;
-    if (page === 'cards') h = `${LOGO()}<div class="gs-tag">Printed cards</div><p class="gs-about">You don’t need them. With them, the theatre stands on your table, and you can answer by showing a card. The theatre card and the answer cards work with every story.</p><p class="gs-about"><b>Print them</b> on a phone or computer: <b>oddly-inc.com/vision/story-cards.pdf</b><br>Two pages, black and white. Print at full size, on plain paper, then cut them out. You can tape a card to a toy or a box.</p><p class="gs-about">Lay the theatre card on the table, about an arm’s length away, in good light. A small photo card reads best about 10 inches (25 cm) in front of you. ${tags.fail ? 'The card reader could not start on this phone.' : cardsOn() ? seeing() ? `<b>I can see ${esc(seeing())}.</b>` : 'I don’t see a card yet.' : 'The camera is off, so cards can’t be read now.'}</p>${row([...(!stereo() ? [mb('pdf', 'pdf', 'Open the cards')] : []), mb('back', 'menu', 'Back', 1)])}`;
+    if (page === 'options') h = `${LOGO()}<div class="gs-tag">Options</div>${row([mb('v', 'o-voice', `Voices: ${on(P.opt.voice)}`), mb('mu', 'o-music', `Music: ${on(P.opt.music)}`), mb('lk', 'o-look', `Look to pick: ${on(P.opt.look)}`), mb('hr', 'o-hear', `Answer out loud: ${on(P.opt.hear == null ? ear.ok : P.opt.hear)}`), mb('cd', 'o-cards', `Read printed cards: ${on(P.opt.cards)}`), ...(stereo() ? distBtns() : [])])}<p class="gs-about">Look to pick: look at an answer, or at its card, until the ring closes. Answer out loud: it listens only while a question waits, and your words go to the browser’s own speech service, like voice commands.</p>${row([mb('back', 'menu', 'Back', 1)])}`;
+    if (page === 'cards') h = `${LOGO()}<div class="gs-tag">Printed cards</div><p class="gs-about">You don’t need them. With them, the theatre stands on your table, and you can answer with a card. Every card you can see gets a box and a small window. Look at the one you mean until the ring closes, or ${stereo() ? 'pinch' : 'tap it'}. The theatre card and the answer cards work with every story.</p><p class="gs-about"><b>Print them</b> on a phone or computer: <b>oddly-inc.com/vision/story-cards.pdf</b><br>Two pages, black and white. Print at full size, on plain paper, then cut them out. You can tape a card to a toy or a box.</p><p class="gs-about">Lay the theatre card on the table, about an arm’s length away, in good light. A small photo card reads best about 10 inches (25 cm) in front of you. ${tags.fail ? 'The card reader could not start on this phone.' : cardsOn() ? seeing() ? `<b>I can see ${esc(seeing())}.</b>` : 'I don’t see a card yet.' : 'The camera is off, so cards can’t be read now.'}</p>${row([...(!stereo() ? [mb('pdf', 'pdf', 'Open the cards')] : []), mb('back', 'menu', 'Back', 1)])}`;
     if (page === 'voices') h = `${LOGO()}<div class="gs-tag">Getting the voices</div><div class="talebig">${Math.round(pack.got*100)}<small>%</small></div><p class="gs-about">About 5 MB, only this once. After that they stay on this phone.</p>${row([mb('nov', 'novoice', 'Start without voices'), mb('back', 'menu', 'Back')])}`;
     if (page === 'pause') h = `${LOGO()}<div class="gs-tag">Paused</div>${row([mb('res', 'resume', 'Resume', 1), ...(stereo() ? distBtns() : []), mb('again', 'closer', 'Bring the stage here'), ...(P.tutoring ? [] : [mb('vo', 'o-voice', `Voices: ${on(P.opt.voice)}`), mb('mu', 'o-music', `Music: ${on(P.opt.music)}`)]), mb('menu', 'menu', 'Main menu')])}<p class="taleage">${P.tutoring ? '' : 'Your place is kept each time you finish a place.'}</p>`;
     if (page === 'tutdone') h = `${LOGO()}<div class="gs-tag">Tutorial complete</div><p class="gs-about">That is all of it. No answer ends the story. If one is wrong, you find out why and try again.</p>${row([mb('st', 'start', 'Start', 1), mb('menu', 'menu', 'Main menu')])}`;
@@ -319,7 +350,7 @@ export function makeStory(D) {
   function pick(a) { G.adv = a; P.last = a.id; getVoices(); }
   // begun by its card: no menu in between. The bar says how far the voices are, and after a few seconds the story starts anyway: they join in as soon as they're there
   const PATIENCE = 9000; let quickT = 0;
-  function quick(a) { halt(); pick(a); closeMenu(); store(); if (!P.opt.voice || pack.state !== 'load') return begin(!!P.run[bk()], null, true); G.phase = 'title'; G.page = 'quick'; G.gotWas = -1; quickT = now(); stage.start(); openBar(); D.dotAt(stereo() ? WIN.talebar.dist : 0); }
+  function quick(a) { halt(); if (A.by === 'card' && A.card !== CARD.STAGE && A.card !== a.num) A.by = ''; pick(a); closeMenu(); store(); if (!P.opt.voice || pack.state !== 'load') return begin(!!P.run[bk()], null, true); G.phase = 'title'; G.page = 'quick'; G.gotWas = -1; quickT = now(); stage.start(); openBar(); D.dotAt(stereo() ? WIN.talebar.dist : 0); }
   function openBar() { if (A.by !== 'card' || now() - A.seen > 4000) placeStage(); const b = WIN.talebar; b.open = true; b.box = null; b.wsize = null; b.layers = []; placeBar(); D.focusWin(b); caption('e', ''); }
   function begin(cont, fn, now1) {
     halt(); if (fn) { G.back = G.adv; G.adv = quarter; } getVoices(); if (!now1 && P.opt.voice && pack.state === 'load') { G.phase = 'title'; G.after = [cont, fn]; if (fn) G.adv = G.back; return menu('voices'); }
@@ -330,9 +361,9 @@ export function makeStory(D) {
   function over(r, T, id) { const a = G.adv, e = P.ends[a.id] = P.ends[a.id] || [], n = G.stars, badge = T.kept('badge'); if (!e.includes(r.ending)) e.push(r.ending); const fresh = n > (BEST[id] | 0); if (fresh) { BEST[id] = n; try { localStorage.setItem(KEY + '-best', JSON.stringify(BEST)); } catch {} } delete P.run[id]; P.plays = P.plays || {}; P.plays[a.id] = (P.plays[a.id] | 0) + 1; store(); const top1 = BEST[a.id + '#'] | 0; if (r.score > top1) { BEST[a.id + '#'] = r.score; try { localStorage.setItem(KEY + '-best', JSON.stringify(BEST)); } catch {} } G.over = { score: r.score, top: r.score > top1, ending: r.ending | 0, stars: n, fresh, badge, news: T.news, pick: Math.random()*1e4 | 0 }; halt(); G.phase = 'over'; WIN.talebar.open = false; sfx('star'); menu('over'); }
   function tutDone() { P.tut = 1; G.adv = G.back || G.adv; getVoices(); delete P.tutoring; store(); halt(); G.phase = 'tutdone'; WIN.talebar.open = false; menu('tutdone'); }
   function toMenu() { halt(); if (P.tutoring) { delete P.tutoring; G.adv = G.back || G.adv; } getVoices(); G.phase = 'title'; G.titleT = now(); WIN.talebar.open = false; menu('title'); }
-  function pause() { if (G.page === 'quick' && G.phase === 'title') return toMenu(); if (G.phase !== 'play') return; G.phase = 'paused'; hush(); ear.stop(); menu('pause'); }
-  function resume() { if (G.phase !== 'paused') return; closeMenu(); G.phase = 'play'; if (t && t.last) { if (!G.ask || G.ask.kind === 'wait') speak(...t.last); else ear.start(); } }
-  function launch(card) { if (G.active) return; G.active = true; if (pack.state === 'off' || pack.state === 'later') pack.url = ''; document.body.classList.add('tale'); document.body.classList.toggle('talefar', stereo()); for (const w of Object.values(WIN)) if (!w.id.startsWith('tale')) { w.open = false; D.unfocus(w); } A.by = ''; D.audio(); stage.start(); micState(); CARDS.use(saw); if (!P.opt.cards) tagStop(); const a = card != null && byCard(card); if (a) { tags.at[card] = { ...tags.at[card], began: true }; return quick(a); } G.adv = ADVENTURES.find(a => a.id === P.last) || quarter; toMenu(); if (+card === CARD.STAGE && card != null) { tags.at[card] = { ...tags.at[card], began: true }; menu('list'); } }
+  function pause() { if (G.page === 'quick' && G.phase === 'title') return toMenu(); if (G.phase !== 'play') return; G.phase = 'paused'; if (G.film) G.film.pause(); hush(); ear.stop(); menu('pause'); }
+  function resume() { if (G.phase !== 'paused') return; closeMenu(); G.phase = 'play'; if (G.film) G.film.play().catch(() => {}); if (t && t.last) { if (!G.ask || G.ask.kind === 'wait') speak(...t.last); else ear.start(); } }
+  function launch(card) { if (G.active) return; G.active = true; if (pack.state === 'off' || pack.state === 'later') pack.url = ''; document.body.classList.add('tale'); document.body.classList.toggle('talefar', stereo()); for (const w of Object.values(WIN)) if (!w.id.startsWith('tale')) { w.open = false; D.unfocus(w); } A.by = ''; D.audio(); stage.start(); micState(); CARDS.use(saw, cardSays, () => far()*1000); if (!P.opt.cards) tagStop(); const a = card != null && byCard(card); if (a) return quick(a); G.adv = ADVENTURES.find(a => a.id === P.last) || quarter; toMenu(); if (+card === CARD.STAGE && card != null) menu('list'); }
   function clear() { for (const e of eyes) { const c = e.actx; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, e.ar.width, e.ar.height); } }
   function quit() { halt(); G.active = false; G.phase = 'title'; CARDS.use(null); closeMenu(); WIN.talebar.open = false; D.unfocus(WIN.talebar); document.body.classList.remove('tale', 'talefar'); D.dotAt(0); clear(); stage.stop(); D.showHome(); }
   // Closer and Farther: the theatre moves where it stands, and the bar, the menu and the dot go with it
@@ -342,11 +373,12 @@ export function makeStory(D) {
     menu();
   }
   function act(v) {
+    if (v.startsWith('card:')) { const a = byCard(+v.slice(5)); if (!a || G.phase === 'play' || G.phase === 'paused') return; sfx('card'); return quick(a); }
     if (v.startsWith('far:')) return setFar(+v.slice(4));
     if (v.startsWith('o:')) return reply({ i: +v.slice(2) }, 'press'); if (v === 'done') return reply({ done: true }, 'press'); if (v === 'undo') return reply({ undo: true }, 'press'); if (v === 'help') return G.ask && G.ask.items ? reply({ help: true }, 'press') : undefined; if (v === 'skip') { G.skip = true; return; } if (v === 'again') return again();
     if (v === 'novoice') { const a = G.after || []; pack.state = 'later'; return begin(...a); } if (v === 'start') return begin(false); if (v === 'continue') return begin(true); if (v === 'tut') return begin(false, tutorial); if (v === 'next') { P.opt.level = 2; store(); return begin(false); } if (v.startsWith('pick:')) { const a = ADVENTURES.find(x => x.id === v.slice(5)); if (a) { pick(a); store(); toMenu(); } return; } if (v === 'menu') return G.phase === 'title' ? menu('title') : toMenu(); if (v === 'quit') return quit(); if (v === 'pause') return pause(); if (v === 'resume') return resume();
     if (v === 'level') { const L = Object.keys(G.adv.levels || {}).map(Number), n = L[(L.indexOf(lev()) + 1) % L.length] || 1; if (G.adv === quarter) P.opt.level = n; else (P.lev = P.lev || {})[G.adv.id] = n; store(); return menu('title'); } if (v === 'cards' || v === 'options' || v === 'list') { tagStart(); return menu(v); } if (v === 'closer') { if (t) placeStage(); return resume(); } if (v === 'pdf') { try { window.open('story-cards.pdf', '_blank'); } catch {} return; }
-    if (v.startsWith('o-')) { const o = v.slice(2); if (o === 'hear') { P.opt.hear = !(P.opt.hear == null ? ear.ok : P.opt.hear); ear.bad = 0; if (P.opt.hear && ear.ok !== true && navigator.mediaDevices) navigator.mediaDevices.getUserMedia({ audio: true }).then(s => { s.getTracks().forEach(x => x.stop()); ear.ok = true; }).catch(() => { P.opt.hear = false; store(); D.toast('The microphone isn’t allowed. Everything else still works.', 3000); if (G.page === 'options') menu(); }); } else P.opt[o] = !P.opt[o]; if (o === 'cards') P.opt.cards ? tagStart() : tagStop(); if (o === 'voice') P.opt.voice ? getVoices() : hush(); store(); return menu(); }
+    if (v.startsWith('o-')) { const o = v.slice(2); if (o === 'hear') { P.opt.hear = !(P.opt.hear == null ? ear.ok : P.opt.hear); ear.bad = 0; if (P.opt.hear && ear.ok !== true && navigator.mediaDevices) navigator.mediaDevices.getUserMedia({ audio: true }).then(s => { s.getTracks().forEach(x => x.stop()); ear.ok = true; }).catch(() => { P.opt.hear = false; store(); D.toast('The microphone isn’t allowed. Everything else still works.', 3000); if (G.page === 'options') menu(); }); } else P.opt[o] = !P.opt[o]; if (o === 'cards') P.opt.cards ? tagStart() : (tagStop(), CARDS.hide()); if (o === 'voice') P.opt.voice ? getVoices() : hush(); store(); return menu(); }
   }
 
   /* ---------- the tutorial: the Elevator shows how to answer ---------- */
@@ -358,14 +390,14 @@ export function makeStory(D) {
     await T.ask({ by: 'e', q: `You can also pick things on the stage. ${stereo() ? 'Look at' : 'Tap'} the biggest coin${stereo() ? ' and pinch' : ''}.`, options: [{ t: 'Small', node: c[0] }, { t: 'Middle', node: c[1] }, { t: 'Biggest', node: c[2] }], right: 2, wrong: i => T.say('e', 'There is a bigger one.') }); T.cheer(); T.drop(...c);
     if (stereo()) await T.say('e', 'If I can’t see your hands, just look at an answer. A ring closes, and it is picked.');
     await T.say('e', 'Again says it once more. Hint helps you. Look up, or press the two bars, to stop for a while.');
-    if (P.opt.cards && cardsOn() && !tags.fail) { const r = await T.ask({ by: 'e', q: 'Did you print the cards? Show me card A now. No cards? Pick B.', options: [{ t: 'I showed card A' }, { t: 'No cards, that is fine' }] }); if (r.i === 0) { T.cheer(); await T.say('e', 'Put the story card on the table, and the theatre stands on it.'); } }
+    if (P.opt.cards && cardsOn() && !tags.fail) { const r = await T.ask({ by: 'e', q: 'Did you print the cards? Put card A in view and pick it, like a button. No cards? Pick B.', options: [{ t: 'I picked card A' }, { t: 'No cards, that is fine' }] }); if (r.i === 0) { T.cheer(); await T.say('e', 'Put the story card on the table, and the theatre stands on it.'); } }
     await T.say('e', 'That is all. You are ready, Checker.', { act: 'hop' });
   }
 
   /* ---------- every frame ---------- */
   let slow = 0, res = 0;
   function frame(dt) {
-    if (!G.active) return; if (P.opt.cards) CARDS.look(); settle(dt); if (G.page === 'cards' && G.phase === 'title' && WIN.talemenu.open) { const s = seeing(); if (s !== G.cardSeen) { G.cardSeen = s; menu('cards'); } } music();
+    if (!G.active) return; if (P.opt.cards) { CARDS.look(); CARDS.show(dt); makeRoom(dt); } settle(dt); if (G.phase !== 'play') lookMenu(dt); else G.menuKey = null; if (G.page === 'cards' && G.phase === 'title' && WIN.talemenu.open) { const s = seeing(); if (s !== G.cardSeen) { G.cardSeen = s; menu('cards'); } } music();
     if (G.page === 'quick' && G.phase === 'title') { const p = Math.round(pack.got*100); if (pack.state !== 'load' || now() - quickT > PATIENCE) { if (pack.state === 'fail') { pack.state = 'off'; D.toast('The voices didn’t arrive, so the words are on the screen. Next time with internet they come back.', 4500); } begin(!!P.run[bk()], null, true); } else if (p !== G.gotWas) { G.gotWas = p; caption('e', `${G.adv.title}. Getting the voices: ${p}%`); } }
     if (G.page === 'voices' && G.phase === 'title') { if (pack.state !== 'load') { if (pack.state === 'fail') { pack.state = 'off'; D.toast('The voices didn’t arrive, so the words are on the screen. Next time with internet they come back.', 4500); } begin(...(G.after || [])); } else { const p = Math.round(pack.got*100); if (p !== G.gotWas) { G.gotWas = p; menu('voices'); } } } if (G.phase !== 'play') return;
     dt = Math.min(dt, .05); if (G.ask) G.ask.t = (G.ask.t || 0) + dt; if (G.repaint) { G.repaint = false; optWas = ''; }
@@ -386,7 +418,13 @@ export function makeStory(D) {
     if (best > 1e8) { const q = dot(sub(c, O), f); best = Math.hypot(...sub(sub(c, O), f.map(x => x*q))) < A.w*.85 && q > .1 ? q : near/1000; }      // just beside the theatre: as far as its middle
     D.dotAt(best*1000);
   }
-  function drawEye(e, qi) {
+  // the ring that closes while you look at something, around the dot and on top of every window
+  const RING = 2*Math.PI*21; function ring(e) {
+    const on = G.active && G.dwell > 0 && (G.phase === 'play' || !!G.menuKey); let r = e.taleRing; if (!r) { if (!on) return; r = e.taleRing = document.createElement('div'); r.className = 'talering'; r.innerHTML = `<svg viewBox="-27 -27 54 54"><circle r="21"/><circle r="21" class="f" stroke-dasharray="${RING}" transform="rotate(-90)"/></svg>`; e.ret.after(r); }
+    if (on !== r.on) { r.on = on; r.style.display = on ? '' : 'none'; } if (!on) return; const x = D.retDX(e).toFixed(1); if (x !== r.x) { r.x = x; r.style.left = `calc(50% + ${x}px)`; } r.querySelector('.f').style.strokeDashoffset = (RING*(1 - Math.min(1, G.dwell/need))).toFixed(1);
+  }
+  function drawEye(e, qi) { theatre(e, qi); ring(e); }
+  function theatre(e, qi) {
     if (!G.active || (G.phase !== 'play' && G.phase !== 'paused') || !root.kids.length) return; const c = e.actx, H = head(), dpr = e.ar.width/e.w || 1; c.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (stage.ok) {
       const X = qRot(qi, [1, 0, 0]), Y = qRot(qi, [0, 1, 0]), Z = qRot(qi, [0, 0, 1]), T = qRot(qi, H.pos); VM.set([X[0], X[1], X[2], 0, Y[0], Y[1], Y[2], 0, Z[0], Z[1], Z[2], 0, -T[0] - e.off/1000, -T[1], -T[2], 1]);
@@ -394,7 +432,6 @@ export function makeStory(D) {
       const o = stage.draw(VM, e.w, e.h, e.persp, Math.min(dpr, (stereo() ? [2.6, 1.8, 1.2] : [2, 1.5, 1])[res]), r); if (o) { if (G.phase === 'paused') c.globalAlpha = .45; c.drawImage(o.cv, o.sx, o.sy, o.sw, o.sh, o.x, o.y, o.w, o.h); c.globalAlpha = 1; }
     }
     const M = model(); for (const b of bits) { const p = px(e, V3(M, b.p)); if (!p) continue; const q = 1 - b.t/b.T, s = (b.s ? .02 : .011)*A.w*p[2]; c.save(); c.globalAlpha = Math.min(1, q*2); c.translate(p[0], p[1]); c.rotate(b.r); c.fillStyle = b.c; if (b.s) { c.beginPath(); for (let i = 0; i < 10; i++) { const a = i*Math.PI/5, d = i % 2 ? s*.42 : s; c.lineTo(Math.cos(a)*d, Math.sin(a)*d); } c.fill(); } else c.fillRect(-s, -s*.5, s*2, s); c.restore(); }
-    if (G.dwell > 0 && G.phase === 'play') { const x = e.w/2 + D.retDX(e), y = e.h/2, f = G.dwell/need; c.lineCap = 'round'; c.lineWidth = 7; c.strokeStyle = 'rgba(0,0,0,.45)'; c.beginPath(); c.arc(x, y, 21, 0, 6.2832); c.stroke(); c.lineWidth = 5; c.strokeStyle = '#2ee9a5'; c.beginPath(); c.arc(x, y, 21, -Math.PI/2, -Math.PI/2 + f*6.2832); c.stroke(); }
   }
-  return { launch, act, frame, drawEye, pinch, quit, G, A, P, tags, ear, stage, saw, match, begin, root, CARD, ADVENTURES, pick, menu, seeing, speech, pack, reply, tutorial, get t() { return t; }, get active() { return G.active; }, get playing() { return G.active && G.phase === 'play'; } };
+  return { launch, act, frame, drawEye, pinch, quit, G, A, P, tags, ear, stage, saw, cardSays, match, begin, root, CARD, ADVENTURES, pick, menu, seeing, speech, pack, reply, tutorial, get t() { return t; }, get active() { return G.active; }, get playing() { return G.active && G.phase === 'play'; } };
 }

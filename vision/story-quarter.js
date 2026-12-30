@@ -124,7 +124,7 @@ export default {
   // whoever says his name gets it said back, also a player who says it out loud while a question waits
   overhear: [[/stubborn|st(u|ew|oo) ?-?born/i, 'b', 'Stū-born. As in stew. That was a reminder.']],
   voices: { e: { name: 'Elevator', pitch: 1.05, rate: 1, col: '#2ee9a5' }, b: { name: 'Stephen Stubborn', pitch: .62, rate: .92, col: '#b79bff' }, p: { name: 'Stephen Stupid', pitch: 1.18, rate: 1.06, col: '#ffb45e' }, k: { name: 'K-1, a sword', pitch: 1.5, rate: 1.12, col: '#7dffcf' }, v: { name: 'Vending machine', pitch: .4, rate: .86, col: '#ff8aa3' } },
-  sound: 'story-quarter.voices?r=2e6ee175',
+  sound: 'story-quarter.voices?r=f6400e2c',
   cast: () => ({ b: stephen('b'), p: stephen('p'), e: elevator() }), sets: SETS,
 
   async run(t) {

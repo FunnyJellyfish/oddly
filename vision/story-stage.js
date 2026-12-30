@@ -47,6 +47,8 @@ export function paper(key, w, h, draw, { edge = 0, shade = .22 } = {}) {
     x.shadowColor = `rgba(40,20,60,${shade*1.6})`; x.shadowBlur = edge*.9; x.shadowOffsetY = edge*.25; x.drawImage(cv, 0, 0); x.shadowColor = 'transparent'; cv = o; }
   t = { key, cv, w, h, gl: null }; made.set(key, t); return t;
 }
+// a picture that moves: a video, drawn onto something in the theatre. fresh says that there's a new one to show
+export function moving(video, w, h) { const t = { key: 'film', moves: true, cv: video, w, h, gl: null, fresh: false }, next = () => { t.fresh = true; if (!t.over) video.requestVideoFrameCallback ? video.requestVideoFrameCallback(next) : setTimeout(next, 33); }; next(); return t; }
 export const forget = re => { for (const [k, t] of made) if (re.test(k)) { if (t.gl && t.drop) t.drop(); made.delete(k); } };
 export const FONT = (px, w = 800) => `${w} ${px}px "Space Grotesk", "Trebuchet MS", sans-serif`;
 export const SERIF = (px, w = 650) => `${w} ${px}px "Fraunces", Georgia, serif`;
@@ -109,7 +111,7 @@ void main() { vec4 c = texture(T, Q.xy + vt*Q.zw); float a = c.a*C.a; if (a < .0
   }
   function upload(t) {
     const x = t.gl = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, x); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, t.cv);
-    gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    if (!t.moves) gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, t.moves ? gl.LINEAR : gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     const an = gl.getExtension('EXT_texture_filter_anisotropic'); if (an) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, 4);
     t.drop = () => { gl.deleteTexture(x); t.gl = null; };
   }
@@ -131,7 +133,8 @@ void main() { vec4 c = texture(T, Q.xy + vt*Q.zw); float a = c.a*C.a; if (a < .0
     for (const o of list) { const m = o.w; o.z = -(view[2]*m[12] + view[6]*m[13] + view[10]*m[14] + view[14]); }
     list.sort((a, b) => a.n.order - b.n.order || b.z - a.z);
     let vao = null, tex = null;
-    for (const { n, w: m, a } of list) { const g = buf[n.geo]; if (!g) continue; if (!n.tex.gl) { upload(n.tex); tex = n.tex.gl; }
+    for (const { n, w: m, a } of list) { const g = buf[n.geo]; if (!g) continue; if (!n.tex.gl) { upload(n.tex); tex = n.tex.gl; n.tex.fresh = false; }
+      if (n.tex.fresh) { n.tex.fresh = false; gl.bindTexture(gl.TEXTURE_2D, tex = n.tex.gl); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, n.tex.cv); }
       if (vao !== g.vao) gl.bindVertexArray(vao = g.vao); if (tex !== n.tex.gl) gl.bindTexture(gl.TEXTURE_2D, tex = n.tex.gl);
       gl.uniformMatrix4fv(U.M, false, m); const c = n.col || WHITE; gl.uniform4f(U.C, c[0], c[1], c[2], a); gl.uniform1f(U.lit, n.lit); gl.uniform1f(U.glow, n.glow); gl.uniform4fv(U.Q, n.uv || FULL); gl.depthMask(a > .9 && n.order >= 0); gl.drawArrays(gl.TRIANGLES, 0, g.n); }
     gl.depthMask(true); return { cv, sx: x0*dpr, sy: y0*dpr, sw: (x1 - x0)*dpr, sh: (y1 - y0)*dpr, x: x0, y: y0, w: x1 - x0, h: y1 - y0 };

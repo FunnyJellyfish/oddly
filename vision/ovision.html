@@ -38,6 +38,7 @@ body.gl .eye canvas.env2d{display:none}
 .ret.hov{transform:scale(.6);background:#fff}
 .ret.pinch{transform:scale(1.5);background:var(--mint);border-color:var(--mint)}
 .ret.dim{opacity:.25}
+.talering{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;pointer-events:none}.talering svg{display:block;width:100%;height:100%}.talering circle{fill:none;stroke:rgba(0,0,0,.5);stroke-width:8}.talering .f{stroke:var(--mint);stroke-width:6;stroke-linecap:round}
 .vmic{position:absolute;right:10px;top:10px;width:26px;height:26px;border-radius:50%;background:rgba(20,21,34,.55);display:grid;place-items:center;opacity:0;transition:opacity .3s;pointer-events:none;z-index:4}
 .vmic.on{opacity:.85}.vmic svg{width:14px;height:14px}
 .estats{position:absolute;left:8px;top:8px;font:500 10px/1.45 var(--mono);background:rgba(0,0,0,.55);padding:5px 7px;border-radius:8px;white-space:pre;pointer-events:none;display:none;z-index:3}
@@ -1072,7 +1073,9 @@ a.suagain{display:inline-flex;align-items:center;padding:0 6px;text-decoration:n
 .mackb{display:none;margin-top:12px}.mackb.on{display:block}.maccuts{display:flex;gap:8px;justify-content:center;margin-bottom:8px}.maccuts .btnp{height:44px;padding:0 15px}.mackb .ytk{max-width:78px;height:50px;font-size:21px}.mackb .ytk.wide{max-width:104px;font-size:17px}.mackb .ytk.space{max-width:380px;font-size:17px}.mackb .macgo{background:var(--violet)}.mackb .armed{background:rgba(46,233,165,.45);box-shadow:inset 0 0 0 2px var(--mint)}
 .macpopw{display:flex;align-items:center;gap:10px;font-family:var(--body)}.macpopw.in{animation:macin .42s cubic-bezier(.2,1.4,.4,1)}@keyframes macin{from{transform:scale(.4);opacity:0}}
 .macpill{display:flex;align-items:center;gap:13px;height:72px;padding:0 12px 0 24px;border-radius:36px;background:rgba(38,40,62,.92);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.26),0 12px 34px rgba(0,0,0,.4);font-size:21px}.macpill svg{width:31px;height:31px}.macpn{max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.macpill b{background:#fff;color:#1b1c2e;border-radius:25px;height:50px;padding:0 22px;display:grid;place-items:center;font-size:19px;text-shadow:none}.macpill.hov b{background:var(--mint)}
-.talepill{height:92px;border-radius:46px;padding:0 16px 0 30px;font-size:26px;white-space:nowrap;background:rgba(22,20,44,.97)}.talepill .macpn{max-width:none;font-weight:650}.talepill b{background:#ffd54a;color:#1c1636}.talepill:not(.hit){padding-right:30px}.talepill:not(.hit) b{background:none;color:rgba(255,255,255,.7);font-weight:500;padding:0}.talepill + .macx{width:60px;height:60px;font-size:22px;background:rgba(22,20,44,.97)}
+.tcm{position:relative;width:0;height:0;font-family:var(--body);pointer-events:none}.tcm.in .tcmk{animation:tcin .3s ease-out}@keyframes tcin{from{opacity:0}}
+.tcmk{position:absolute;left:0;top:0;width:0;height:0}.tcmk.hit,.tcmk.hit.hov,.tcmk.hit.press{background:none;box-shadow:none;transform:none}.tcq{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible}.tcq polygon{fill:rgba(123,79,255,.12);stroke:#fff;stroke-width:5;stroke-linejoin:round;paint-order:stroke;filter:none}.hit>.tcq polygon,.hit>.tcp{pointer-events:auto}.tcmk.hov .tcq polygon{stroke:var(--mint);stroke-width:8;fill:rgba(46,233,165,.12)}.tcmk.press .tcq polygon{fill:rgba(46,233,165,.42)}.quiet .tcq polygon{stroke:rgba(255,255,255,.5);stroke-width:3;fill:none}
+.tcp{position:absolute;left:0;top:0;width:max-content;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:5px 10px;box-sizing:border-box;padding:8px 12px;border-radius:22px;background:rgba(22,20,44,.97);box-shadow:inset 0 0 0 2px rgba(255,255,255,.28);font-size:24px;line-height:1.1;font-weight:650;text-align:center}.tcp b{background:#ffd54a;color:#1c1636;border-radius:17px;padding:5px 14px;font-size:22px;white-space:nowrap;text-shadow:none}.tcp i{font-style:normal;font-weight:800;background:#7b4fff;border-radius:9px;min-width:36px;height:36px;display:grid;place-items:center;font-size:23px}.tcp.plain{padding:7px 12px}.tcmk.hov .tcp{box-shadow:inset 0 0 0 4px var(--mint)}.quiet .tcp{opacity:.8;font-size:21px}.off .tcp{opacity:.45;text-decoration:line-through}.tcx{position:absolute;left:0;top:0;width:46px;height:46px;background:rgba(22,20,44,.97);visibility:hidden}.near .tcx{visibility:visible;pointer-events:auto}
 .macx{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:rgba(38,40,62,.92);font-size:18px}
 .suagain{margin-top:10px;min-height:44px;border:0;background:none;color:#bda8ff;font:500 15px var(--body)}
 .vuw{width:780px;padding:14px 16px 16px;font-family:var(--body)}
@@ -12376,7 +12379,7 @@ ICON.pilot = PILOT.LOGO;
    that to get to it). Named after a desk that used to stand in the room, up to oVision 4.0; the desk itself is gone.
    ===================================================================== */
 const DESK = (() => {
-  const OWN = new Set(['dpilot', 'dspot', 'macpop', 'talecard', 'amenu', 'hbtn']);
+  const OWN = new Set(['dpilot', 'dspot', 'macpop', ...Array.from({ length: 10 }, (_, i) => 'talec' + i), 'amenu', 'hbtn']);
   // these have the whole view, or put things in the room themselves: they open the way they always did
   const FULL = new Set(['coinquake', 'defender', 'escape', 'destroyer', 'beat', 'war', 'build', 'cannon', 'btd', 'tale']);
   const ROOM = new Set(['solar', 'dino', 'elements', 'elinfo', 'draw', 'cube', 'transl', 'fmask', 'fkeys', 'sticky', 'pet', 'focus', 'cal', 'recap', 'egg', 'gsays']);
@@ -12582,17 +12585,17 @@ const TALE = (() => {
     aim: () => aim, gaze: () => aim.by === 'head' && !act0.src ? aim : gazeAim(), dotAt, handsFailed: () => handsFailed, viewMap: () => TR._t.viewMap(), hasCam: () => !!stream, VOICE: { pause: w => VOICE.pause(w), resume: w => VOICE.resume(w) } };
   // the printed cards: read a little outside oStory too, so that a window can appear above one (cards.js)
   let C = null, asked = 0; const free = () => DESK.free() && !(T && T.active) && !GS.playing && !EGG.playing && !CUBE.realOn && !CUBE.realBusy && !UP.on;
-  const getCards = async () => C || (C = (await import('./cards.js')).makeCards({ S, D2R, clamp, qRot, eyes, esc, k, get head() { return head; }, get WIN() { return WIN; }, viewMap: () => TR._t.viewMap(), hasCam: () => !!stream, free, hovKey: () => hovKey, bindHTML: (b, h) => bindHTML(b, h), unfocus: w => unfocus(w), click: () => click(), dotAt, play: id => launch(id) }));
+  const getCards = async () => C || (C = (await import('./cards.js')).makeCards({ S, D2R, clamp, qRot, eyes, esc, k, get head() { return head; }, get WIN() { return WIN; }, viewMap: () => TR._t.viewMap(), hasCam: () => !!stream, free, own: id => DESK.OWN.has(id), aimed: () => aim.by === 'head' || act0.src ? gazeAim().el : aim.el, bindHTML: (b, h) => bindHTML(b, h), unfocus: w => unfocus(w), click: () => click(), toast: (m, t) => toast(m, t), dotAt, play: id => launch(id) }));
   function cardTick(dt) { if (C) return C.frame(dt, !!act0.src); if (!asked && stream && S.env === 'reality' && free()) { asked = performance.now(); setTimeout(() => getCards().catch(e => console.warn(e)), 3000); } }
   async function launch(card) {
     if (busy) return; if (!T) { busy = true; if (card != null) toast('Starting the story', 2500); try { await getCards(); T = (await import('./story.js')).makeStory(deps); } catch (e) { console.warn(e); toast('Could not open oStory. Connect to the internet once, then try again.', 3500); return; } finally { busy = false; } }
     if (!locked()) T.launch(card);
   }
   const barHTML = () => `<div class="win talew"><div class="taletopr"><span class="taletops" data-b="taletop"></span><span class="sp"></span><div class="btnp hit" ${k('tale:again', 'data-act="tale:again"')}>Again</div><div class="btnp hit" ${k('tale:hint', 'data-act="tale:help"')}>Hint</div><div class="btnp hit" ${k('tale:pause', 'data-act="tale:pause"')}>${ICON.pause}</div></div><div class="talecap" data-b="talecap"></div><div class="taleopts" data-b="taleopts"></div></div>`;
-  return { launch, barHTML, act: v => T && T.act(v), frame: dt => { cardTick(dt); if (T) T.frame(dt); }, card: v => C && C.act(v), cardHTML: () => '<div class="macpopw" data-b="talecard"></div>', get CARDS() { return C; }, drawEye: (e, q) => T && T.drawEye(e, q), pinch: s => T.pinch(s), quit: () => T && T.quit(), get G() { return T ? T.G : idle; }, get active() { return !!T && T.active; }, get playing() { return !!T && T.playing; }, get T() { return T; } };
+  return { launch, barHTML, act: v => T && T.act(v), frame: dt => { cardTick(dt); if (T) T.frame(dt); }, card: v => C && C.act(v), cardHTML: i => `<div class="tcm" data-b="talec${i}"></div>`, get CARDS() { return C; }, drawEye: (e, q) => T && T.drawEye(e, q), pinch: s => T.pinch(s), quit: () => T && T.quit(), get G() { return T ? T.G : idle; }, get active() { return !!T && T.active; }, get playing() { return !!T && T.playing; }, get T() { return T; } };
 })();
 const WIN = {
-  talemenu: { html: () => `<div class="win gsw talemw"><div data-b="talemenu"></div></div>` }, talebar: { noGlass: true, html: () => TALE.barHTML() }, talecard: { noGlass: true, zz: 82, html: () => TALE.cardHTML() },
+  talemenu: { html: () => `<div class="win gsw talemw"><div data-b="talemenu"></div></div>` }, talebar: { noGlass: true, html: () => TALE.barHTML() }, ...Object.fromEntries(Array.from({ length: 10 }, (_, i) => ['talec' + i, { noGlass: true, zz: 82, html: () => TALE.cardHTML(i) }])),
   upload: { html: FILES.html },
   create: { html: () => CYO.html() }, mac: { html: () => MAC.html() }, macpop: { noGlass: true, zz: 70, html: () => MAC.popHTML() },
   air: { html: () => AIR.html() }, amenu: { noGlass: true, zz: 84, dist: 800, html: () => AIR.menuHTML() },
@@ -13606,7 +13609,7 @@ function render() {
     const dim = WIN.home.open && w.id !== 'home' && !locked() && !DESK.OWN.has(w.id);
     for (const el of w.els) { el.classList.toggle('hidden', !vis); el.classList.toggle('dim', dim); }
     if (!w.open) continue;                                 // open but behind you: still worked out, so Parachute Failure can get to it
-    w.q = qMul(qAxis(0, 1, 0, w.yaw), qAxis(1, 0, 0, w.pitch));
+    w.q = qMul(qAxis(0, 1, 0, w.yaw), qAxis(1, 0, 0, w.pitch)); if (w.roll) w.q = qMul(w.q, qAxis(0, 0, 1, w.roll));
     const zi = zlist.indexOf(w), rank = zi < 0 ? 4 : Math.min(zlist.length - 1 - zi, 4);   // 0 = most recently used
     const d = dirOf(w.yaw, w.pitch), r = w.dist || (w.id === 'home' ? R*0.86 : R*(0.92 + 0.035*rank)); w.r = r;
     const o = w.o || [0, 0, 0]; w.pos = [o[0]*1000 + d[0]*r, o[1]*1000 + d[1]*r, o[2]*1000 + d[2]*r];
