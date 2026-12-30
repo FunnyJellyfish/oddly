@@ -1139,6 +1139,7 @@ a.suagain{display:inline-flex;align-items:center;padding:0 6px;text-decoration:n
   <button class="install" id="usbBtn" hidden></button>
   <button class="install" id="macBtn" hidden></button>
   <a class="suagain" id="macGet" href="mac-app/">See and control your Mac in the headset</a>
+  <a class="suagain" id="tagGet" href="floor-tag.pdf" download="Oddly-floor-tag.pdf">Print the floor tag: 3D games stand on it</a>
   <button class="install" id="folderBtn" hidden><b>📁 See your files in the headset</b><span>Choose a folder once. After that, Upload works without taking the phone out.</span></button>
   <button class="install" id="installBtn" hidden><b>Install oVision UnPro</b><span>Adds it to your home screen. It opens fullscreen and works offline.</span></button>
   <ul>
@@ -1264,7 +1265,7 @@ a.suagain{display:inline-flex;align-items:center;padding:0 6px;text-decoration:n
 </script>
 
 <!-- the version makes sure that a new page never runs with parts saved from an older one. Bump it with sw.js -->
-<script type="importmap">{ "imports": { "./mac.js": "./mac.js?v=4.3.1", "./air.js": "./air.js?v=4.3.1", "./create-kit.js": "./create-kit.js?v=4.3.1", "./create.js": "./create.js?v=4.3.1", "./brains.js": "./brains.js?v=4.3.1", "./senses.js": "./senses.js?v=4.3.1", "./storage.js": "./storage.js?v=4.3.1", "./picture.js": "./picture.js?v=4.3.1", "./calibrate.js": "./calibrate.js?v=4.3.1", "./cards.js": "./cards.js?v=4.3.1", "./story.js": "./story.js?v=4.3.1", "./story-stage.js": "./story-stage.js?v=4.3.1", "./story-cast.js": "./story-cast.js?v=4.3.1", "./story-quarter.js": "./story-quarter.js?v=4.3.1", "./story-kit.js": "./story-kit.js?v=4.3.1", "./story-west.js": "./story-west.js?v=4.3.1", "./story-name.js": "./story-name.js?v=4.3.1", "./story-number.js": "./story-number.js?v=4.3.1", "./story-robot.js": "./story-robot.js?v=4.3.1", "./story-dinner.js": "./story-dinner.js?v=4.3.1", "./story-fab.js": "./story-fab.js?v=4.3.1", "./story-road.js": "./story-road.js?v=4.3.1" } }</script>
+<script type="importmap">{ "imports": { "./mac.js": "./mac.js?v=4.4.0", "./air.js": "./air.js?v=4.4.0", "./create-kit.js": "./create-kit.js?v=4.4.0", "./create.js": "./create.js?v=4.4.0", "./brains.js": "./brains.js?v=4.4.0", "./senses.js": "./senses.js?v=4.4.0", "./storage.js": "./storage.js?v=4.4.0", "./picture.js": "./picture.js?v=4.4.0", "./calibrate.js": "./calibrate.js?v=4.4.0", "./cards.js": "./cards.js?v=4.4.0", "./floor.js": "./floor.js?v=4.4.0", "./story.js": "./story.js?v=4.4.0", "./story-stage.js": "./story-stage.js?v=4.4.0", "./story-cast.js": "./story-cast.js?v=4.4.0", "./story-quarter.js": "./story-quarter.js?v=4.4.0", "./story-kit.js": "./story-kit.js?v=4.4.0", "./story-west.js": "./story-west.js?v=4.4.0", "./story-name.js": "./story-name.js?v=4.4.0", "./story-number.js": "./story-number.js?v=4.4.0", "./story-robot.js": "./story-robot.js?v=4.4.0", "./story-dinner.js": "./story-dinner.js?v=4.4.0", "./story-fab.js": "./story-fab.js?v=4.4.0", "./story-road.js": "./story-road.js?v=4.4.0" } }</script>
 <script type="module">
 import { makeMac } from './mac.js';
 import { makeAir } from './air.js';
@@ -1345,6 +1346,8 @@ $$('[data-logo]').forEach(s => s.innerHTML = LOGO_STATIC);
 /* ================= head pose ================= */
 const head = { q: [0,0,0,1], fwd: [0,0,-1], yaw: 0, pitch: 0, gyro: false, yawOffset: 0, corr: 0, pos: [0, 0, 0], lookYaw: 0, lookPitch: 0, dev: null };
 const q1 = [-Math.SQRT1_2, 0, 0, Math.SQRT1_2];
+let FLOOR = null;                                          // the floor tag (floor.js), once a game that can stand on it opens
+const onTag = () => FLOOR && FLOOR.spot;                   // where that tag lies and which way the game on it faces: { p, yaw }, or null
 const screenAngle = () => (screen.orientation && screen.orientation.angle) || window.orientation || 0;
 const deviceQuat = (a, b, g, o) => qMul(qMul(qEulerYXZ(b*D2R, a*D2R, -g*D2R), q1), qAxis(0, 0, 1, -o*D2R));
 /* ---------- head orientation ----------
@@ -1549,11 +1552,13 @@ function updateHead() {
   head.pitch = Math.asin(clamp(f[1], -1, 1)); head.yaw = Math.atan2(-f[0], -f[2]);
 }
 function recenter(show = true) {
+  const was = head.yaw;
   const qb = head.gyro ? baseQ(ORI.lag() ? ORI.drawTime() : Infinity) : null;
   if (qb) { const f = qRot(qb, [0, 0, -1]); head.yawOffset = Math.atan2(-f[0], -f[2]); }
   else { head.lookYaw = 0; head.lookPitch = 0; }
   if (typeof TRK !== 'undefined') TRK.recentered();
   updateHead();                                            // so anything placed right after uses the new heading, not last frame's
+  if (FLOOR) FLOOR.turned(head.yaw - was);
   if (show) toast('Recentered');
 }
 
@@ -3761,7 +3766,9 @@ const SS = (() => {
     return planeToWorld(Math.cos(t)*r + Math.cos(mt)*mr, -Math.sin(t)*r - Math.sin(mt)*mr); }
   function place() {
     const f = qRot(head.q, [0, 0, -1]); G.yaw = Math.atan2(-f[0], -f[2]);
+    const T = !isAround() && onTag();
     if (isAround()) G.center = [0, -.7, 0];
+    else if (T) { G.yaw = T.yaw; G.center = [T.p[0], clamp(head.pos[1] - .75, T.p[1] + .4, T.p[1] + .9), T.p[2]]; return; }      // over the floor tag, a little above it
     else { const d = 2.1; G.center = [-Math.sin(G.yaw)*d, -.3, -Math.cos(G.yaw)*d]; }
     const w = WIN.solar; w.yaw = head.yaw + (isAround() ? 38 : 52)*D2R; w.pitch = isAround() ? -24*D2R : 2*D2R;
   }
@@ -3882,7 +3889,7 @@ const SS = (() => {
     if (a === 'orbits') { G.orbits = !G.orbits; labels(); return; }
     if (a === 'today') { G.days = (Date.now() - J2000)/86400000; return; }
     if (a === 'sel') { select(b); return; }
-    if (a === 'recenter') { place(); return; }
+    if (a === 'recenter') { if (FLOOR) FLOOR.leave(); place(); return; }
   }
   function opened() { init(); G.active = true; place(); labels(); if (!G.sel) bindHTML('ssinfo', '<p class="sshint">Pinch a planet, or the Sun, to learn about it. Pick one below if it\'s hard to reach.</p>'); }
   function closed() { G.active = false; }
@@ -3898,7 +3905,7 @@ const SS = (() => {
       return `<div class="sschip hit" ${k('sss:' + id, `data-act="ss:sel:${id}"`)}><i style="background:${b.col}"></i>${b.name.replace('The ', '')}</div>`; }).join('')}</div>
     <p class="ssnote">Not to scale. If the Sun were the size of a ball, Neptune would be about a kilometre away.</p>
   </div>${WCTL('solar')}`;
-  return { html, drawEye, frame, act, pick, opened, closed, G, get active() { return G.active; }, handsBusy: false, select, BODIES };
+  return { onFloor: place, floorAt: () => ({ p: G.center.slice(), yaw: G.yaw }), html, drawEye, frame, act, pick, opened, closed, G, get active() { return G.active; }, handsBusy: false, select, BODIES };
 })();
 
 /* =====================================================================
@@ -5317,7 +5324,7 @@ const TRK = (() => {
         .then(bmp => { if (!T.worker) { bmp.close(); return; } T.worker.postMessage({ type: 'frame', bmp, t, plane: want && T.frames % 3 === 0, points: pts }, [bmp]); })
         .catch(() => { T.busy = false; });
     }
-    if (T.scale) { const k = 1 - Math.exp(-dt*12); head.pos = head.pos.map((x, i) => x + (T.target[i] - x)*k); }
+    if (T.scale && !onTag()) { const k = 1 - Math.exp(-dt*12); head.pos = head.pos.map((x, i) => x + (T.target[i] - x)*k); }
   }
   // where a ray from your head meets the surface in front of you: { dist, n } or null
   function surface(d) {
@@ -5522,7 +5529,7 @@ const DINO = (() => {
   const saveP = () => { try { localStorage.setItem('dino', JSON.stringify({ you: G.you, sitting: G.sitting })); } catch {} };
   const D = () => SPECIES[G.sp];
   // floor height below your starting eye level: eyes sit about 10 cm under the top of your head
-  const floorY = () => G.mini ? -.75 : -(G.sitting ? 1.2 : G.you - .1);
+  const floorY = () => onTag() ? onTag().p[1] : G.mini ? -.75 : -(G.sitting ? 1.2 : G.you - .1);
 
   /* ---------- build the body from sphere chains ---------- */
   function buildParts(sp, t) {
@@ -5569,7 +5576,10 @@ const DINO = (() => {
 
   /* ---------- placement and motion ---------- */
   function place() {
-    const sp = D(), s = G.mini ? .1 : 1, d = G.mini ? 1.2 + sp.len*.06 : clamp(sp.len*.85 + 2, 2.8, 24), f = dirOf(head.yaw, 0);
+    const sp = D(), s = G.mini ? .1 : 1, d = G.mini ? 1.2 + sp.len*.06 : clamp(sp.len*.85 + 2, 2.8, 24), f = dirOf(head.yaw, 0), T = onTag();
+    if (T) {      // on the floor tag: a toy stands on it, a life-size one on that floor behind it, as far away as it needs
+      const r = [T.p[0] - head.pos[0], T.p[2] - head.pos[2]], n = Math.max(0, d - Math.hypot(...r)), g = dirOf(T.yaw, 0), q = G.mini ? 0 : n; G.scale = s; G.pos = [T.p[0] + g[0]*q, T.p[1], T.p[2] + g[2]*q]; G.yaw = T.yaw - Math.PI/2; G.center = G.pos.slice(); return;
+    }
     G.scale = s; G.pos = [head.pos[0] + f[0]*d, floorY(), head.pos[2] + f[2]*d];
     G.yaw = head.yaw - Math.PI/2;                // side on, so you see the whole animal
     G.center = [G.pos[0], G.pos[1], G.pos[2]];
@@ -5685,15 +5695,15 @@ const DINO = (() => {
     const [a, b] = v.split(':');
     if (a === 'sp') { G.sp = SPECIES.findIndex(s => s.id === b); G.factI = 0; G.walk = false; place(); info(); sync(); return; }
     if (a === 'walk') { G.walk = !G.walk; if (G.walk) G.center = G.pos.slice(); sync(); return; }
-    if (a === 'size') { G.mini = !G.mini; place(); sync(); return; }
-    if (a === 'here') { place(); return; }
+    if (a === 'size') { shrunk = false; G.mini = !G.mini; place(); sync(); return; }
+    if (a === 'here') { if (FLOOR) FLOOR.leave(); place(); return; }
     if (a === 'cmp') { G.compare = !G.compare; sync(); return; }
     if (a === 'roar') { roar(); G.lookT = 4; return; }
     if (a === 'you') { G.you = clamp(+(G.you + +b).toFixed(2), 1, 2.2); saveP(); if (!G.mini) G.pos[1] = floorY(); info(); sync(); return; }
     if (a === 'sit') { G.sitting = !G.sitting; saveP(); G.pos[1] = floorY(); sync(); return; }
   }
-  function opened() { G.active = true; G.show = true; const w = WIN.dino; w.yaw = head.yaw - 50*D2R; w.pitch = -6*D2R; w.o = head.pos.slice(); place(); info(); sync(); }
-  function closed() { G.active = false; }
+  function opened() { landed = false; G.active = true; G.show = true; const w = WIN.dino; w.yaw = head.yaw - 50*D2R; w.pitch = -6*D2R; w.o = head.pos.slice(); place(); info(); sync(); }
+  function closed() { G.active = false; if (shrunk) { shrunk = false; G.mini = false; } }
   const html = () => `<div class="win dinow"><div class="dhead"><h2>Dinosaurs</h2><span class="sub">Life-size, right in your room</span></div>
     <div class="dsps">${SPECIES.map(s => `<div class="btnp hit" ${k('dsp:' + s.id, `data-act="dino:sp:${s.id}"`)}>${s.short}</div>`).join('')}</div>
     <div class="dinfo" data-b="dinoinfo"></div>
@@ -5702,7 +5712,9 @@ const DINO = (() => {
     <div class="drow"><div class="btnp hit" ${k('d:size', 'data-act="dino:size"')} data-b="dsize">📏 Life-size</div><div class="btnp hit" ${k('d:here', 'data-act="dino:here"')}>📍 Bring it here</div></div>
     <div class="drow dyou"><span data-b="dyou"></span><div class="btnp hit" ${k('d:you-', 'data-act="dino:you:-0.05"')}>−</div><div class="btnp hit" ${k('d:you+', 'data-act="dino:you:0.05"')}>+</div><div class="btnp hit" ${k('d:sit', 'data-act="dino:sit"')}>🪑</div></div>
     <p class="dnote">Pinch the dinosaur for a fact. Big ones stand farther away so they fit; walk up to them!</p></div>${WCTL('dino')}`;
-  return { html, act, frame, drawEye, pick, opened, closed, G, SPECIES, get active() { return G.active; } };
+  // the first time it lands on the tag it's a toy, so that it fits there. Life-size is one press away
+  let landed = false, shrunk = false; function onFloor() { if (!landed) { landed = true; if (!G.mini) { G.mini = shrunk = true; sync(); } } place(); }
+  return { onFloor, floorAt: () => null, html, act, frame, drawEye, pick, opened, closed, G, SPECIES, get active() { return G.active; } };
 })();
 
 /* =====================================================================
@@ -6072,7 +6084,7 @@ const WAR = (() => {
     if (!G.css) { scopeCSS(); G.css = true; }
     G.ready = true; G.loading = false; placeMap(); placeGlobe(); loadMsg();
   }
-  function loadMsg() { bindHTML('war:load', G.err ? `<h2>Iron Meridian</h2><p>${esc(G.err)}</p>` : `<h2>Iron Meridian</h2><p>Loading the war room…</p>`);
+  function loadMsg() { bindHTML('war:load', G.err ? `<h2>Iron Meridian</h2><p>${esc(G.err)}</p>` : `<h2>Iron Meridian</h2><p>Loading the war room…</p><p>Have the printed floor tag? Look at it, and the map lies down on it.</p>`);
     const w = WIN.warload; if (!G.ready) { if (!w.open) { placeInFront(w); w.open = true; } } }
 
   /* ---------- this runs INSIDE the game's frame, with direct access to its globals ---------- */
@@ -6086,7 +6098,7 @@ const WAR = (() => {
     const fit = () => { const want = Math.round(PW*2*PR); if (R.domElement.width !== want || R.getPixelRatio() !== PR) { R.setPixelRatio(PR); R.setSize(PW*2, PH, false); } };
     VR.size = (w, h, pr) => { PW = w; PH = h; PR = pr; fit(); };       // the game's own resize can't win: we re-check every frame
     VR.canvas = canvas;
-    const setCam = (C, v) => { C.position.set(v.pos[0], v.pos[1], v.pos[2]); C.quaternion.set(v.q[0], v.q[1], v.q[2], v.q[3]); C.fov = v.fov; C.aspect = v.aspect; C.near = v.near; C.far = v.far; C.updateProjectionMatrix(); C.updateMatrixWorld(true); };
+    const setCam = (C, v) => { C.position.set(v.pos[0], v.pos[1], v.pos[2]); C.quaternion.set(v.q[0], v.q[1], v.q[2], v.q[3]); C.fov = v.fov; C.aspect = v.aspect; C.near = v.near; C.far = v.far; if (v.whole && C.view && C.view.enabled) C.clearViewOffset(); C.updateProjectionMatrix(); C.updateMatrixWorld(true); };
     VR.state = () => ({ mode: TW.MODE, hasG: !!TW.G, over: !!(TW.G && TW.G.over), menu: !!$q('#menu').offsetParent, water: TW.WATER, size: TW.SIZE, gr: TW.GR,
       appCls: $q('#app').className });
     VR.render = (views, look) => {
@@ -6133,10 +6145,14 @@ const WAR = (() => {
   }
 
   /* ---------- where the map and globe sit ---------- */
-  const floorY = () => G.map.table ? -.78 : (typeof DINO !== 'undefined' && DINO.G.sitting ? -1.2 : -((typeof DINO !== 'undefined' ? DINO.G.you : 1.7) - .1));
-  function placeMap() { const f = dirOf(head.yaw, 0), d = G.map.size*.5 + (G.map.table ? .25 : .35);
+  const floorY = () => onTag() ? onTag().p[1] : G.map.table ? -.78 : (typeof DINO !== 'undefined' && DINO.G.sitting ? -1.2 : -((typeof DINO !== 'undefined' ? DINO.G.you : 1.7) - .1));
+  function placeMap() { const T = onTag(); if (T) { G.map.o = T.p.slice(); G.map.yaw = T.yaw; return; } const f = dirOf(head.yaw, 0), d = G.map.size*.5 + (G.map.table ? .25 : .35);
     G.map.o = [head.pos[0] + f[0]*d, floorY(), head.pos[2] + f[2]*d]; G.map.yaw = head.yaw; }
-  function placeGlobe() { const f = dirOf(head.yaw, 0), d = .95; G.globe.o = [head.pos[0] + f[0]*d, head.pos[1] - .25, head.pos[2] + f[2]*d]; G.globe.yaw = head.yaw; }
+  function placeGlobe() { const T = onTag(); if (T) { G.globe.o = [T.p[0], clamp(head.pos[1] - .45, T.p[1] + .42, T.p[1] + .95), T.p[2]]; G.globe.yaw = T.yaw; return; } const f = dirOf(head.yaw, 0), d = .95; G.globe.o = [head.pos[0] + f[0]*d, head.pos[1] - .25, head.pos[2] + f[2]*d]; G.globe.yaw = head.yaw; }
+  // the floor tag moved it (or Recenter turned the room by `turn`): the way you turned the map yourself stays
+  function onFloor(turn) { const my = turn != null ? G.map.yaw + turn : null, gy = turn != null ? G.globe.yaw + turn : null; placeMap(); placeGlobe(); if (my != null) { G.map.yaw = my; G.globe.yaw = gy; } }
+  const floorAt = () => G.map.o && { p: G.map.o.slice(), yaw: G.map.yaw };
+  const label = () => { bind('warmapsz', `${G.map.size.toFixed(1)} m · ${onTag() ? 'on your floor tag' : G.map.table ? 'table' : 'floor'}`); bind('wartag', onTag() ? 'Off the tag' : 'Floor tag'); };
   const ry = (v, a) => { const c = Math.cos(a), s = Math.sin(a); return [v[0]*c + v[2]*s, v[1], -v[0]*s + v[2]*c]; };
   const scale = () => G.map.size / (G.st ? G.st.size : 1800);
   // game point → room (metres)
@@ -6150,7 +6166,7 @@ const WAR = (() => {
       // the side of the planet the game is looking at faces you
       const rel = ry([pw[0] - G.globe.o[0], pw[1] - G.globe.o[1], pw[2] - G.globe.o[2]], -G.globe.yaw).map(x => x/sg);
       const pos = qRot(qc, rel), q = qMul(qc, qMul(qAxis(0, 1, 0, -G.globe.yaw), head.q));
-      return { pos, q, fov, aspect, near: .02/sg, far: 40/sg };
+      return { pos, q, fov, aspect, near: .02/sg, far: 40/sg, whole: !!onTag() };      // whole: the page's menu pushes the globe aside. On the tag it stands on the tag
     }
     const s = scale(), rel = ry([pw[0] - G.map.o[0], pw[1] - G.map.o[1], pw[2] - G.map.o[2]], -G.map.yaw);
     return { pos: [rel[0]/s, rel[1]/s + G.st.water, rel[2]/s], q: qMul(qAxis(0, 1, 0, -G.map.yaw), head.q), fov, aspect, near: .02/s, far: 40/s };
@@ -6221,7 +6237,7 @@ const WAR = (() => {
     // the tutorial's first step wants the camera to move: walking round the map counts
     const tut = W().document.querySelector('#tut');
     if (visible(tut) && /Look around/.test(tut.textContent)) { if (!G.lookT) G.lookT = performance.now(); else if (performance.now() - G.lookT > 3500) { W().__VR.lookedAround(); G.lookT = 0; } } else G.lookT = 0;
-    bind('warmapsz', `${G.map.size.toFixed(1)} m · ${G.map.table ? 'table' : 'floor'}`);
+    label();
   }
 
   /* ---------- flow ---------- */
@@ -6241,10 +6257,11 @@ const WAR = (() => {
   function act(v) {
     const [a, b, c] = v.split(':');
     if (a === 'c') return clickMirror(b, c);
-    if (a === 'here') { placeMap(); placeGlobe(); return; }
+    if (a === 'here') { if (FLOOR) FLOOR.leave(); placeMap(); placeGlobe(); return; }
+    if (a === 'tag') { if (onTag()) { FLOOR.leave(); placeMap(); placeGlobe(); label(); } else { if (FLOOR) FLOOR.back(); toast('Look at your floor tag, and the map stands on it', 2600); } return; }
     if (a === 'turn') { G.map.yaw += (+b)*D2R; G.globe.yaw += (+b)*D2R; return; }
     if (a === 'size') { G.map.size = clamp(+(G.map.size*(+b > 0 ? 1.25 : .8)).toFixed(2), .6, 6); saveP(); return; }
-    if (a === 'table') { G.map.table = !G.map.table; saveP(); placeMap(); return; }
+    if (a === 'table') { if (FLOOR) FLOOR.leave(); G.map.table = !G.map.table; saveP(); placeMap(); placeGlobe(); return; }
     if (a === 'quit') return quit();
   }
 
@@ -6311,10 +6328,10 @@ const WAR = (() => {
   const mapRow = () => `<div class="warmap"><span>🗺 Map</span><div class="btnp hit" ${k('war:here', 'data-act="war:here"')}>📍 Put it here</div>
     <div class="btnp hit" ${k('war:tl', 'data-act="war:turn:45"')}>⟲</div><div class="btnp hit" ${k('war:tr', 'data-act="war:turn:-45"')}>⟳</div>
     <div class="btnp hit" ${k('war:s-', 'data-act="war:size:-1"')}>−</div><div class="btnp hit" ${k('war:s+', 'data-act="war:size:1"')}>+</div>
-    <div class="btnp hit" ${k('war:tb', 'data-act="war:table"')}>Floor / Table</div><span data-b="warmapsz"></span><span class="sp"></span>
+    <div class="btnp hit" ${k('war:tb', 'data-act="war:table"')}>Floor / Table</div><div class="btnp hit" ${k('war:tag', 'data-act="war:tag"')} data-b="wartag">Floor tag</div><span data-b="warmapsz"></span><span class="sp"></span>
     <div class="btnp hit" ${k('war:quit', 'data-act="war:quit"')}>Exit to oVision UnPro</div></div>`;
   const winHTML = key => () => `<div class="win warw warui" style="width:${(PANELS.find(p => p[0] === key) || [0, 0, 600])[2]}px"><div data-b="war:${key}"></div>${key === 'top' ? mapRow() : ''}</div>`;
-  return { PANELS, winHTML, launch, quit, act, down, up, frame, drawEye, G, g2w, eyeView, get active() { return G.active; }, get ready() { return G.ready; }, get dragging() { return !!G.drag; } };
+  return { PANELS, winHTML, launch, quit, act, down, up, frame, drawEye, G, onFloor, floorAt, label, g2w, eyeView, get active() { return G.active; }, get ready() { return G.ready; }, get dragging() { return !!G.drag; } };
 })();
 
 /* =====================================================================
@@ -6616,7 +6633,7 @@ const BUILD = (() => {
   const G = { active: false, phase: 'title', mode: 'free', CANNON: null, world: null, floor: null, bodies: [], held: null, block: 0, tool: 'build', left: 0, settle: 0,
     best: 0, tut: 0, tutDone: false, drops: 0, grabs: 0, fired: 0, area: null, desk: false, peak: 0, loading: false };
   try { G.best = +localStorage.getItem('build-best') || 0; G.tutDone = localStorage.getItem('build-tut') === '1'; G.desk = localStorage.getItem('build-desk') === '1'; } catch {}
-  const floorY = () => G.desk ? -.75 : (typeof DINO !== 'undefined' && DINO.G.sitting ? -1.2 : -((typeof DINO !== 'undefined' ? DINO.G.you : 1.7) - .1));
+  const floorY = () => onTag() ? onTag().p[1] : G.desk ? -.75 : (typeof DINO !== 'undefined' && DINO.G.sitting ? -1.2 : -((typeof DINO !== 'undefined' ? DINO.G.you : 1.7) - .1));
   const cm = m => Math.round(m*100);
 
   /* ---------- physics ---------- */
@@ -6630,7 +6647,13 @@ const BUILD = (() => {
     G.world.defaultContactMaterial.friction = .55; G.world.defaultContactMaterial.restitution = .04;
     G.floor = new C.Body({ mass: 0, shape: new C.Plane() }); G.floor.quaternion.setFromEuler(-Math.PI/2, 0, 0); G.floor.position.set(0, floorY(), 0); G.world.addBody(G.floor);
     G.bodies = []; G.held = null;
-    const f = dirOf(head.yaw, 0); G.area = [head.pos[0] + f[0]*.85, floorY(), head.pos[2] + f[2]*.85]; G.yaw = head.yaw;
+    const T = onTag(), f = dirOf(head.yaw, 0); G.area = T ? T.p.slice() : [head.pos[0] + f[0]*.85, floorY(), head.pos[2] + f[2]*.85]; G.yaw = T ? T.yaw : head.yaw;
+  }
+  // the floor tag moved the floor: it goes there with everything that stands on it
+  function onFloor() {
+    const T = onTag(); if (!T || !G.world || !G.area) return; const C = G.CANNON, a = T.yaw - G.yaw, c = Math.cos(a), s = Math.sin(a), o = G.area, q = new C.Quaternion(); q.setFromEuler(0, a, 0);
+    for (const b of G.bodies) { const p = b.position, x = p.x - o[0], z = p.z - o[2], v = b.velocity; p.set(T.p[0] + x*c + z*s, p.y + T.p[1] - o[1], T.p[2] - x*s + z*c); b.quaternion.copy(q.mult(b.quaternion)); v.set(v.x*c + v.z*s, v.y, -v.x*s + v.z*c); b.previousPosition.copy(p); b.interpolatedPosition.copy(p); }
+    G.floor.position.set(0, T.p[1], 0); G.area = T.p.slice(); G.yaw = T.yaw;
   }
   function add(bi, pos, q) {
     const C = G.CANNON, B = BLOCKS[bi]; let shape, mass;
@@ -6658,7 +6681,7 @@ const BUILD = (() => {
     if (G.tool === 'delete') { if (hit) { remove(hit.b); sfx(220, .12); } return true; }
     if (hit) { grab(hit.b, hit.dist, src); G.grabs++; tutEvent('grab'); return true; }
     // empty space: a new block appears in your hand
-    const dist = clamp(Math.hypot(head.pos[0] - G.area[0], head.pos[2] - G.area[2]) || .8, .5, 1.6), p = head.pos.map((x, i) => x + d[i]*dist);
+    const dist = onTag() ? clamp(Math.hypot(...head.pos.map((x, i) => x - G.area[i])) - .3, .5, 2.2) : clamp(Math.hypot(head.pos[0] - G.area[0], head.pos[2] - G.area[2]) || .8, .5, 1.6), p = head.pos.map((x, i) => x + d[i]*dist);
     if (G.mode === 'tower' && G.phase === 'play' && G.left <= 0) return true;
     const b = add(G.block, p); grab(b, dist, src); G.newBlock = true; sfx(660, .05);
     return true;
@@ -6818,7 +6841,7 @@ const BUILD = (() => {
     // aim marker for the cannon
     if (G.tool === 'cannon' && (G.phase === 'play' || G.phase === 'tut')) { c.strokeStyle = 'rgba(255,90,60,.8)'; c.lineWidth = 2; c.beginPath(); c.arc(e.w/2, e.h/2, 10, 0, 7); c.moveTo(e.w/2 - 16, e.h/2); c.lineTo(e.w/2 + 16, e.h/2); c.moveTo(e.w/2, e.h/2 - 16); c.lineTo(e.w/2, e.h/2 + 16); c.stroke(); }
   }
-  return { _add: add, launch, act, down, up, frame, drawEye, quit, barHTML, tower, G, BLOCKS, get active() { return G.active; }, get holding() { return !!G.held; } };
+  return { onFloor, floorAt: () => G.world && G.area && { p: G.area.slice(), yaw: G.yaw }, _add: add, launch, act, down, up, frame, drawEye, quit, barHTML, tower, G, BLOCKS, get active() { return G.active; }, get holding() { return !!G.held; } };
 })();
 
 /* =====================================================================
@@ -11007,6 +11030,10 @@ const BTD = (() => {
   const BD = { C: [0, -.5, -1.3], ex: [1, 0, 0], ey: [0, 0, -1], nz: [0, 1, 0], u: .0032 };
   function placeBoard(yaw) {
     const [, w, dist, drop, tilt] = SIZES[G.size], f = dirOf(yaw, 0), r = dirOf(yaw - Math.PI/2, 0), up = [0, 1, 0], ct = Math.cos(tilt*D2R), st = Math.sin(tilt*D2R);
+    const F = onTag();
+    if (F) {      // on the floor tag: flat, a finger above the paper. Its windows hang low, just past the board, so you don't look up and down all the time
+      G.yaw = F.yaw; G.o = head.pos.slice(); BD.u = w/(X1 - X0); BD.ex = dirOf(F.yaw - Math.PI/2, 0); BD.ey = dirOf(F.yaw, 0); BD.nz = up; BD.C = [F.p[0], F.p[1] + .02, F.p[2]]; if (!FLOOR.easing) placeWins(); return;
+    }
     G.yaw = yaw; G.o = head.pos.slice();
     BD.u = w/(X1 - X0); BD.ex = r; BD.ey = f.map((x, i) => x*ct + up[i]*st); BD.nz = f.map((x, i) => -x*st + up[i]*ct);
     BD.C = G.o.map((x, i) => x + f[i]*dist - up[i]*drop);
@@ -11033,6 +11060,7 @@ const BTD = (() => {
     const bar = WIN.btdbar, side = WIN.btdside;
     Object.assign(bar, { yaw: G.yaw, pitch: (G.size === 2 ? 15 : 12)*D2R, o: G.o.slice(), dist: 1350 + G.size*120, s: 1 });
     Object.assign(side, { yaw: G.yaw - (G.size === 2 ? 46 : 41)*D2R, pitch: -8*D2R, o: G.o.slice(), dist: 1080, s: 1 });
+    if (onTag()) { const w = SIZES[G.size][1], v = BD.C.map((x, i) => x - head.pos[i]), away = Math.hypot(v[0], v[2]), far = Math.atan2(v[1], away + w*(Y1 - Y0)/(X1 - X0)/2), mid = Math.atan2(v[1], away), half = Math.atan2(w/2, Math.hypot(v[1], away)*Math.cos(mid)); bar.pitch = clamp(far + 15*D2R, -45*D2R, 12*D2R); side.pitch = clamp(mid + 16*D2R, -45*D2R, -8*D2R); side.yaw = G.yaw - (half + 24*D2R); }
     for (const w of [bar, side]) { w.box = null; w.wsize = null; w.layers = []; }
   }
   const btn = (key, act, label, cl = '') => `<div class="btnp hit ${cl}" ${k('btd:' + key, `data-act="btd:${act}"`)}>${label}</div>`;
@@ -11167,7 +11195,7 @@ const BTD = (() => {
     if (a === 'quit') return quit();
     if (a === 'size') { G.size = (G.size + 1) % 3; store(); click(); return menu('title'); }
     if (a === 'size2') { G.size = (G.size + 1) % 3; store(); placeBoard(G.yaw); click(); return menu('pause'); }
-    if (a === 'recenter') { placeBoard(head.yaw); click(); return menu('pause'); }
+    if (a === 'recenter') { if (FLOOR) FLOOR.leave(); placeBoard(head.yaw); click(); return menu('pause'); }
     if (a === 'again') { click(); return begin(V.mapno); }
     if (a === 'keep') { G.mode = 'play'; G.tut = -1; G.paused = false; G.msg = 'Keep going. This game counts toward your best round.'; closeMenu(); WIN.btdbar.open = true; WIN.btdside.open = true; G.phase = 'play'; V.lives = [150, 100, 80, 60][V.diff]; snapshot(); store(); sideSig = ''; return; }
     if (G.phase !== 'play') return;
@@ -11429,7 +11457,7 @@ const BTD = (() => {
       <div class="btnp hit" ${k('btd:ff', 'data-act="btd:ff"')} data-b="btdspd">▶ ×1</div><div class="btnp hit btdgo" ${k('btd:go', 'data-act="btd:go"')} data-b="btdgo">▶ GO</div></div>
       <div class="btdboss" data-b="btdboss"></div><div class="btdmsg" data-b="btdmsg"></div></div>`;
   const sideHTML = () => `<div class="win btdsidew"><div data-b="btdside"></div></div>`;
-  return { launch, act, frame, drawEye, pinch, quit, G, V, T, B, P, D, WORDS, barHTML, sideHTML, begin, startRound, addTower, checkPlace, boardAt, world, update, init, startMap, img, menu, doUpgrade, snapshot, placeBoard,
+  return { onFloor: () => placeBoard(G.yaw), floorAt: () => ({ p: BD.C.slice(), yaw: G.yaw }), launch, act, frame, drawEye, pinch, quit, G, V, T, B, P, D, WORDS, barHTML, sideHTML, begin, startRound, addTower, checkPlace, boardAt, world, update, init, startMap, img, menu, doUpgrade, snapshot, placeBoard,
     get active() { return G.active; }, get playing() { return G.active && G.phase === 'play' && !V.modal && !G.paused; }, get art() { return !!ART; } };
 })();
 
@@ -12682,7 +12710,7 @@ const WIN = {
     ${toggle('stats', 'Show stats')}${actRow('rerunsetup', 'Run setup again', 'Start')}${actRow('recenter2', 'Recenter', 'Now')}${actRow('reset', 'Reset display settings', 'Reset')}
     <div style="height:20px"></div></div></div></div>${WCTL('settings')}` },
   about: { html: () => `<div class="win about"><div class="top"><svg viewBox="0 0 1024 1024">${LOGO_STATIC}</svg>
-    <div><h2>oVision UnPro 4.3.1</h2><div class="sub">Spatial interface for phone headsets, by Oddly, Inc.</div></div></div>
+    <div><h2>oVision UnPro 4.4.0</h2><div class="sub">Spatial interface for phone headsets, by Oddly, Inc.</div></div></div>
     <div class="spec"><div><span>Camera</span><span data-b="ab:cam">–</span></div><div><span>Video</span><span data-b="ab:res">–</span></div><div><span>Lap camera</span><span data-b="ab:lap">–</span></div><div><span>Room tracking</span><span data-b="ab:trk">–</span></div>
     <div><span>Hand tracking</span><span data-b="ab:hands">–</span></div><div><span>Glass renderer</span><span data-b="ab:gl">–</span></div>
     <div><span>Library</span><span data-b="ab:lib">–</span></div><div><span>Storage used</span><span data-b="ab:store">–</span></div>
@@ -13782,11 +13810,11 @@ function pinchStart(src) {
   if (!el && DD.playing) { DD.pinch(src); return; }
   if (!el && RD.playing) { RD.pinch(src); return; }
   if (!el && CC.playing) { CC.pinch(src); return; }
-  if (!el && BTD.playing) { BTD.pinch(src); return; }
+  if (!el && BTD.playing) { near(BTD.pinch, src); return; }
   if (!el && TALE.playing) { TALE.pinch(src); act0.mode = 'picked'; return; }
   if (!el && BP.active && BP.G.phase === 'play') { BP.pinch(src); return; }
-  if (!el && WAR.active && WAR.down(src)) return;
-  if (!el && BUILD.active && BUILD.down(src)) return;
+  if (!el && WAR.active && near(WAR.down, src)) return;
+  if (!el && BUILD.active && near(BUILD.down, src)) return;
   if (!el && DRAW.active && DRAW.down(src)) return;
   if (!el && FM.live && FM.pinch(src)) { act0.mode = 'picked'; return; }
   if (!el && FK.live && FK.pinch(src)) { act0.mode = 'picked'; return; }   // pinch the box around the thing you were looking for: found it
@@ -13794,8 +13822,8 @@ function pinchStart(src) {
   if (EGG.playing && (!el || el.dataset.egg != null)) { act0.mode = 'egg'; EGG.down(); return; }
   if (UAPP.down(el)) { act0.mode = 'uapp'; return; }        // an added app's drawing surface (or anywhere, if it asked for presses)   // hold anywhere (or on the game) to jump and spin
   if (!el && CUBE.active && CUBE.down(src)) return;
-  if (!el && DINO.active && DINO.pick(src.id === 'touch' || src.id.startsWith('hand') ? [src.x, src.y] : center())) { act0.mode = 'picked'; return; }
-  if (!el && SS.active && SS.pick(src.id === 'touch' || src.id.startsWith('hand') ? [src.x, src.y] : center())) { act0.mode = 'picked'; return; }
+  if (!el && DINO.active && near(DINO.pick, src.id === 'touch' || src.id.startsWith('hand') ? [src.x, src.y] : center())) { act0.mode = 'picked'; return; }
+  if (!el && SS.active && near(SS.pick, src.id === 'touch' || src.id.startsWith('hand') ? [src.x, src.y] : center())) { act0.mode = 'picked'; return; }
   if (!el && PET.out && !MC.active && !DD.active && !TH.imm) { const pt = src.id === 'touch' || src.id.startsWith('hand') ? [src.x, src.y] : center(); const m = PET.pinch(src, pt); if (m) { act0.mode = m; act0.petPt = pt; return; } }
   if (!el && MC.splash) { MC.act('menu'); act0.mode = 'none'; act0.src = null; return; }
   if (!el && MC.playing) { act0.mode = 'game'; act0.gameT = performance.now(); act0.gamePt = a.by === 'point' ? [src.x, src.y] : center(); return; }
@@ -13856,7 +13884,7 @@ function pinchEnd(src) {
   if (mode === 'mac') MAC.up();
   if (mode === 'airpull') AIR.pullUp();
   if (mode === 'bp') BP.release();
-  if (mode === 'war') WAR.up();
+  if (mode === 'war') near(WAR.up);
   if (mode === 'build') BUILD.up();
   if (mode === 'draw') DRAW.up();
   if (mode === 'cube') CUBE.up();
@@ -14341,7 +14369,7 @@ const USBCAM = (() => {
     const d = G.cams.find(c => c.deviceId === id); if (!d) return Promise.reject(new DOMException('The USB camera isn’t there', 'NotFoundError'));
     return new Promise((yes, no) => {
       const want = { w: pickNum(v.width, 1280), h: pickNum(v.height, 720), fps: pickNum(v.frameRate, 30) }, size = { w: want.w, h: want.h };
-      const w = new Worker('usbcam-worker.js?v=4.3.1'); let track, out = null, ink = null, ok = false, over = false;
+      const w = new Worker('usbcam-worker.js?v=4.4.0'); let track, out = null, ink = null, ok = false, over = false;
       if (window.MediaStreamTrackGenerator) { track = new MediaStreamTrackGenerator({ kind: 'video' }); out = track.writable; }
       else { const c = document.createElement('canvas'); c.width = want.w; c.height = want.h; ink = c.getContext('bitmaprenderer'); track = c.captureStream().getVideoTracks()[0]; }
       const stop = track.stop.bind(track), shut = () => { if (over) return; over = true; G.open.delete(track); w.postMessage({ type: 'close' }); setTimeout(() => w.terminate(), 1500); stop(); };
@@ -15872,6 +15900,18 @@ const DD = (() => {
     get active() { return G.active; }, get playing() { return G.active && G.phase === 'play'; }, spawn, fire, hitTest };
 })();
 
+/* ================= the floor tag (floor.js) =================
+   Lay the printed tag on the floor, open one of these, and it stands there. Each says when it's open, where it stands now (to
+   glide over from there), and puts itself in place: on the tag when there is one, and in front of you as always when there isn't. */
+const FLOORS_ON = [[() => WAR, () => WAR.active && WAR.ready], [() => BTD, () => BTD.active], [() => BUILD, () => BUILD.active], [() => DINO, () => DINO.active], [() => SS, () => SS.active && SS.G.mode === 'model']];
+let floorBusy = false;
+function floorTick(dt) {
+  if (FLOOR) return FLOOR.frame(dt); if (floorBusy || !stream || S.env !== 'reality' || !FLOORS_ON.some(g => g[1]())) return; floorBusy = true;
+  import('./floor.js').then(m => { FLOOR = m.makeFloor({ S, D2R, clamp, qRot, qMul, qConj, eyes, WIN, get head() { return head; }, viewMap: () => TR._t.viewMap(), hasCam: () => !!stream, toRoom: t => ORI.ready ? qMul(qAxis(0, 1, 0, -(head.yawOffset + head.corr)), ORI.at(t)) : null, toast: (t, ms) => toast(t, ms), dotAt, onWindow: () => !!(act0.src ? act0.el : aim && aim.el),
+    dotScale: k => { const d = RET_D; RET_D = d*k; return () => { RET_D = d; }; }, changed: () => { if (WAR.active) WAR.label(); }, games: FLOORS_ON.map(([m, on]) => ({ on, at: () => m().floorAt(), place: turn => m().onFloor(turn) })) }); }).catch(e => { console.warn('floor tag', e); setTimeout(() => { floorBusy = false; }, 15000); });
+}
+const near = (f, ...a) => FLOOR ? FLOOR.near(f, ...a) : f(...a), nearEye = (f, e, qi) => FLOOR ? FLOOR.eye(f, e, qi) : f(e, qi);
+
 /* ================= main loop ================= */
 let fps = 0, fN = 0, fT = performance.now(), started = false;
 let lastT = performance.now();
@@ -15902,7 +15942,7 @@ function loop() {
   const nowT = performance.now(), dt = Math.min(.05, (nowT - lastT)/1000); lastT = nowT;
   updateHead(); pollPad(); track(); trackLap(); bootTick(); TRK.frame(dt); SND.tick();
   if (act0.mode === 'game' && !act0.walking && nowT - act0.gameT > 260) { act0.walking = true; MC.setWalk(1); }
-  MC.frame(dt); DD.frame(dt); TH.frame(dt); SS.frame(dt); PET.frame(dt); ESC.frame(dt); RD.frame(dt); CC.frame(dt); BTD.frame(dt); TALE.frame(dt); DINO.frame(dt); EL.frame(dt); BP.frame(dt); WAR.frame(dt); FOCUS.frame(dt); DRAW.frame(dt); BUILD.frame(dt); CUBE.frame(dt); EGG.frame(dt); GS.frame(dt); TR.frame(dt); FM.frame(dt); FK.frame(dt); TRC.frame(dt); SN.frame(dt); UAPP.tick(dt); ORB.frame(dt); MAC.frame(dt); AIR.frame(dt);
+  floorTick(dt); MC.frame(dt); DD.frame(dt); TH.frame(dt); near(SS.frame, dt); PET.frame(dt); ESC.frame(dt); RD.frame(dt); CC.frame(dt); near(BTD.frame, dt); TALE.frame(dt); near(DINO.frame, dt); EL.frame(dt); BP.frame(dt); near(WAR.frame, dt); FOCUS.frame(dt); DRAW.frame(dt); near(BUILD.frame, dt); CUBE.frame(dt); EGG.frame(dt); GS.frame(dt); TR.frame(dt); FM.frame(dt); FK.frame(dt); TRC.frame(dt); SN.frame(dt); UAPP.tick(dt); ORB.frame(dt); MAC.frame(dt); AIR.frame(dt);
   letGoLost(); staleHands();
   if (!act0.src) { aim = computeAim(); noteBar(); }
   CALIB.tick(nowT); twoHands(); DESK.tick(dt); PILOT.tick(dt); HB.tick(dt);
@@ -15914,7 +15954,7 @@ function loop() {
   for (const e of eyes) if (e.on) {
     e.ret.classList.toggle('pinch', pinching && !idleHold && act0.by !== 'point'); e.ret.classList.toggle('hov', !!hovKey && (!pinching || idleHold) && aim.by === 'head');
     e.ret.classList.toggle('dim', aim.by === 'point');
-    drawEnv(e, qi); DD.drawEye(e, qi); WAR.drawEye(e, qi); ESC.drawEye(e); RD.drawEye(e, qi); SS.drawEye(e, qi); FOCUS.drawEye(e, qi); SU.drawEye(e, qi); ALIGN.drawEye(e, qi); LENS.drawEye(e); DINO.drawEye(e, qi); BUILD.drawEye(e, qi); PET.drawEye(e, qi); EL.drawEye(e, qi); DRAW.drawEye(e, qi); CUBE.drawEye(e, qi); BP.drawEye(e, qi); CC.drawEye(e, qi); BTD.drawEye(e, qi); TALE.drawEye(e, qi); TH.overlay(e);
+    drawEnv(e, qi); DD.drawEye(e, qi); nearEye(WAR.drawEye, e, qi); ESC.drawEye(e); RD.drawEye(e, qi); nearEye(SS.drawEye, e, qi); FOCUS.drawEye(e, qi); SU.drawEye(e, qi); ALIGN.drawEye(e, qi); LENS.drawEye(e); nearEye(DINO.drawEye, e, qi); nearEye(BUILD.drawEye, e, qi); PET.drawEye(e, qi); EL.drawEye(e, qi); DRAW.drawEye(e, qi); CUBE.drawEye(e, qi); BP.drawEye(e, qi); CC.drawEye(e, qi); nearEye(BTD.drawEye, e, qi); TALE.drawEye(e, qi); TH.overlay(e);
     TR.drawEye(e, qi);                                     // translations sit on the room, after the other games' drawing
     FM.drawEye(e, qi);                                     // friends' masks too
     FK.drawEye(e, qi);                                     // boxes around the thing you're looking for
@@ -16403,7 +16443,7 @@ const USERS = (() => {
 })();
 USERS.boot();
 const CALIB = makeCalibration({ S, save, KEEPUP, LIGHT, GL, USBCAM, FACTS, video: () => E0.video, head, busy: () => UP.on || PICT.G.busy === 'flick' || document.visibilityState !== 'visible' || !started || !booted || S.env !== 'reality', toast: (m, t) => toast(m, t), sync: () => syncSettings() });
-const PICT = makePicture({ hand: () => { const l = LIGHT.forHands(); return `${!landmarker ? 'not started' : handDelegate}, ${trackMs.toFixed(0)} ms each, ${hLat.toFixed(0)} ms behind, ${l ? 'brightened x' + l[0].toFixed(1) : 'as it comes'}`; }, k, CALIB, S, KEEPUP, SHARP, FACTS, LIGHT, GL, ORI, USBCAM, video: () => E0.video, head, fps: () => fps, esc, bind: (b, t) => bind(b, t), bindHTML: (b, h) => bindHTML(b, h), toast: (m, t) => toast(m, t), version: '4.3.1' });
+const PICT = makePicture({ hand: () => { const l = LIGHT.forHands(); return `${!landmarker ? 'not started' : handDelegate}, ${trackMs.toFixed(0)} ms each, ${hLat.toFixed(0)} ms behind, ${l ? 'brightened x' + l[0].toFixed(1) : 'as it comes'}`; }, k, CALIB, S, KEEPUP, SHARP, FACTS, LIGHT, GL, ORI, USBCAM, video: () => E0.video, head, fps: () => fps, esc, bind: (b, t) => bind(b, t), bindHTML: (b, h) => bindHTML(b, h), toast: (m, t) => toast(m, t), version: '4.4.0' });
 PICT.startPage($('#picCopy'));
 // the way back that needs no hands: everything about the camera's picture, for this user, as it was on the first day
 $('#picReset').onclick = () => { CALIB.reset(); S.camSet = {}; Object.assign(S, { light: 0, lightAuto: true, grain: true, camSize: 'auto', camSlow: null }); save(); syncSettings(); $('#picReset').textContent = 'Picture reset ✓ Start whenever you like'; };
@@ -16636,7 +16676,7 @@ USBCAM.boot(); MAC.boot(); layout(); syncSettings(); WEL.boot();
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { stopDictation(); if (CAM.rec) stopRecording(); } });
 
 /* test hooks */
-window.__ov = { TALE, CALIB, KEEPUP, SHARP, FACTS, PICT, LIGHT, AIR, HB, lost, center, twoHands, realPinch, airRight, airWheel, CYO, KIT, MAC, USBCAM, WEL, HELLO, DESK, PILOT, FILES, UP, S, MUS, aimNow: () => computeAim(), TRC, BRAINS, PHONE, STORE, SENSES, STO, SN, FK, TR, FM, openWin, closeWin, WEB, SIRI, LLM, SND, VOICE, GES, CUBE, EGG, GS, UAPP, CC, BTD, CUBECORE, PYRACORE, LENS, UP, MUS, HW, SU, FOCUS, DRAW, BUILD, get handSrcs() { return handSrcs; }, qRot, WAR, DINO, EL, BP, TRK, ESC, RD, PET, SS, GES, DD, ST, TH, get LAP() { return LAP; }, get lapSrc() { return lapSrc; }, get stream() { return stream; }, MC, zlist, head, WIN, S, eyes, act0, pz, LK, CAM, V, NT, GL, setOrient: (a, b, g) => onOrient({ alpha: a, beta: b, gamma: g }), hands: processHands, recenter, act, showHome, showLock, lockTry: p => { LK.path = p.slice(); return submitPattern(); }, USERS,
+window.__ov = { get FLOOR() { return FLOOR; }, TALE, CALIB, KEEPUP, SHARP, FACTS, PICT, LIGHT, AIR, HB, lost, center, twoHands, realPinch, airRight, airWheel, CYO, KIT, MAC, USBCAM, WEL, HELLO, DESK, PILOT, FILES, UP, S, MUS, aimNow: () => computeAim(), TRC, BRAINS, PHONE, STORE, SENSES, STO, SN, FK, TR, FM, openWin, closeWin, WEB, SIRI, LLM, SND, VOICE, GES, CUBE, EGG, GS, UAPP, CC, BTD, CUBECORE, PYRACORE, LENS, UP, MUS, HW, SU, FOCUS, DRAW, BUILD, get handSrcs() { return handSrcs; }, qRot, WAR, DINO, EL, BP, TRK, ESC, RD, PET, SS, GES, DD, ST, TH, get LAP() { return LAP; }, get lapSrc() { return lapSrc; }, get stream() { return stream; }, MC, zlist, head, WIN, S, eyes, act0, pz, LK, CAM, V, NT, GL, setOrient: (a, b, g) => onOrient({ alpha: a, beta: b, gamma: g }), hands: processHands, recenter, act, showHome, showLock, lockTry: p => { LK.path = p.slice(); return submitPattern(); }, USERS,
   get media() { return media; }, get notes() { return notes; }, get noteSel() { return noteSel; },
   get hover() { return hovKey; }, get aim() { return { by: aim.by, key: aim.el && aim.el.dataset.k }; }, state: () => ({ count, playing, zoom: S.zoom, env: S.env, locked: locked(), lockMode: LK.mode }) };
 }
