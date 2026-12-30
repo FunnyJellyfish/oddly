@@ -23,7 +23,11 @@ onmessage = e => {
   else if (m.type === 'set') { o.set = m.set; tell(m.now); }
   else if (m.type === 'close') { closed = true; clearTimeout(timer); clearInterval(dark); if (ws) ws.close(); if (writer) writer.close().catch(() => {}); setTimeout(() => close(), 50); }
 };
-function ask() { if (paused) { held++; return; } if (ws && ws.readyState === 1) ws.send('n'); }
+let askedAt = 0;
+function ask() {
+  if (paused) { held++; return; }
+  const early = o.slow ? askedAt + o.slow - performance.now() : 0; if (early > 4) { setTimeout(ask, early); return; }        // the lap camera: 15 pictures a second are plenty, and the front camera needs the time
+  askedAt = performance.now(); if (ws && ws.readyState === 1) ws.send('n'); }
 function tell(set) { if (ws && ws.readyState === 1) for (const s of set || []) ws.send('set ' + s); }          // the camera's own settings; USB Cam before 1.2 ignores these
 function redo() { if (closed) return; const w = ws; ws = null; if (w) w.close(); T.fresh = true; retry = 0; clearTimeout(timer); if (live) gone(1800); connect(); }
 function gone(more) { live = false; lostAt = performance.now() + more; told = false; clearInterval(dark); dark = setInterval(blank, 300); }
