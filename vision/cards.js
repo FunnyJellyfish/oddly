@@ -6,12 +6,14 @@
 export const CARD = { STORY: 0, A: 1, B: 2, C: 3, D: 4, HELP: 5, DONE: 6, STAGE: 7, FLOOR: 20 };
 export const PHOTO = { 0: 'The Missing Quarter', 10: 'Wanted', 11: 'Stephen Stubborn', 12: 'Stephen Stupid', 13: 'Vincenzo', 14: 'The Business Dinner', 15: 'Oddly Terafab', 16: 'Oddly Roadster' };
 const READY = new Set([CARD.STORY, 10, 11, 12, 13, 14, 15, 16]);      // the photo cards whose story is there. The others say that theirs is on its way
-// the theatre card works with every story: outside oStory it opens the list of stories. Number 20 is the full-page floor tag (floor.js): its window lists the games that can stand on it
+// Number 20 is the landing pad, one full page for everything that stands in the room: the 3D games (floor.js) and oStory's theatre. With nothing open its window lists them all.
+// Number 7 was a theatre card of its own, once printed. It isn't any more, but one that lies about still works
+export const isStage = id => id === CARD.FLOOR || id === CARD.STAGE;
 
 export function makeCards(D) {
   const { S, D2R, clamp, qRot, eyes, esc, k } = D, E0 = eyes[0], now = () => performance.now(), head = () => D.head;
   const tags = { w: null, ready: false, busy: false, next: 0, seen: false, at: {}, fail: false, ms: 0, looks: 0, every: 200, lastT: 0 };
-  // how wide a card's black square is, metres: the floor tag 19 cm, the big card 12 cm, the photo cards an inch and a half, the others 6 cm
+  // how wide a card's black square is, metres: the landing pad 19 cm, the old theatre card 12 cm, the photo cards an inch and a half, the others 6 cm
   const sizeOf = i => i === CARD.FLOOR ? .1905 : i === CARD.STAGE ? .12 : PHOTO[i] ? .0381 : .06;
   const camOn = () => S.env === 'reality' && D.hasCam();
   let on = null;                                              // who wants to know right now: the story, or nobody
@@ -46,13 +48,13 @@ export function makeCards(D) {
   // In the headset the boxes hang as far away as the theatre, in the card's own direction: at the card itself they'd be too close for your two eyes to join.
   const FAR = 2000, MANY = 10, PX = 900, stereo = () => S.mode === 'stereo', marks = new Map(), slots = Array(MANY).fill(null);
   const wanted = () => { try { return ((JSON.parse(localStorage.getItem('ostory')) || {}).opt || {}).cards !== false; } catch { return true; } };      // "Read printed cards" in oStory's options turns this off too
-  const LETTER = { [CARD.A]: 'A', [CARD.B]: 'B', [CARD.C]: 'C', [CARD.D]: 'D' }, NAME = { [CARD.HELP]: 'Help', [CARD.DONE]: 'Done', [CARD.STAGE]: 'oStory', [CARD.FLOOR]: 'Floor tag' };
+  const LETTER = { [CARD.A]: 'A', [CARD.B]: 'B', [CARD.C]: 'C', [CARD.D]: 'D' }, NAME = { [CARD.HELP]: 'Help', [CARD.DONE]: 'Done', [CARD.STAGE]: 'oStory', [CARD.FLOOR]: 'Landing pad' };
   // what a card's window says: { name, act, go, letter, cross }. Without act it's only a name. null: no box at all
-  const outside = id => PHOTO[id] ? READY.has(id) ? { name: PHOTO[id], go: '▶ Play', act: `tcard:${id}`, cross: true } : { name: PHOTO[id], cross: true } : id === CARD.STAGE ? { name: 'oStory', go: 'Choose a story', act: `tcard:${id}`, cross: true } : id === CARD.FLOOR ? { name: 'Floor tag', go: 'Choose a game', act: `tcard:${id}`, cross: true } : { letter: LETTER[id], name: LETTER[id] ? '' : NAME[id], cross: true };
+  const outside = id => PHOTO[id] ? READY.has(id) ? { name: PHOTO[id], go: '▶ Play', act: `tcard:${id}`, cross: true } : { name: PHOTO[id], cross: true } : id === CARD.STAGE ? { name: 'oStory', go: 'Choose a story', act: `tcard:${id}`, cross: true } : id === CARD.FLOOR ? { name: 'Landing pad', go: 'Choose what lands', act: `tcard:${id}`, cross: true } : { letter: LETTER[id], name: LETTER[id] ? '' : NAME[id], cross: true };
   let what = outside, depth = () => FAR;
   const known = id => PHOTO[id] || LETTER[id] || NAME[id];
   function spotted(id, c) {
-    if (id === CARD.FLOOR && (on || D.floorTaken())) return;      // a game stands on it, or a story is on: no box
+    if (id === CARD.FLOOR && D.floorTaken()) return;      // a game stands on it: no box
     if (!known(id) || c.looks < 2 || now() - c.first < 180 || c.away || covered(c)) return; const d = Math.hypot(...c.p.map((x, i) => x - head().pos[i])); if (!(d > .08 && d < (id === CARD.FLOOR ? 3.4 : 2.5))) return;
     let m = marks.get(id); if (!m) { const n = slots.indexOf(null); if (n < 0) return; slots[n] = id; marks.set(id, m = { id, n, w: D.WIN['talec' + n], c, up: 0, html: '', fresh: true }); } m.c = c;
   }

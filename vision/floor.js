@@ -1,4 +1,4 @@
-/* oVision UnPro: the floor tag. Lay the printed tag (AprilTag 20, a full page: floor-tag.pdf) on the floor or a table, open a
+/* oVision UnPro: the floor tag, which people know as the landing pad. Lay the printed page (AprilTag 20: floor-tag.pdf) on the floor or a table, open a
    game that stands in the room, and it stands on the tag, at the floor's real height.
 
    Your head's turning comes from the phone, as always. The tag adds what the phone can't feel: where your head is. While the
@@ -93,7 +93,7 @@ export function makeFloor(D) {
   /* ---------- the game on the tag ---------- */
   function land(p, yaw) {
     const from = F.game.at && F.game.at(); F.spot = { p, yaw }; ease = from ? { t: 0, p: from.p, yaw: from.yaw, to: { p, yaw } } : null; if (ease) F.spot = { p: from.p.slice(), yaw: from.yaw }; F.game.place(); F.lost = false; D.changed();
-    if (!F.told) { F.told = true; D.toast('It stands on your floor tag now', 2200); }
+    if (!F.told) { F.told = true; D.toast('It stands on your landing pad now', 2200); }
   }
   function carry(p) { const H = head(), d = add(p, H.pos, -1); H.pos = p; if (d[0] || d[1] || d[2]) for (const x of Object.values(D.WIN)) x.o = add(x.o || [0, 0, 0], d); }      // the windows come along
   function release() { if (F.spot) { carry([0, 0, 0]); F.spot = null; F.tag = null; D.dotAt(0); D.changed(); } first = []; ease = null; F.near = 1; V = [0, 0, 0]; soft = 0; odd = 0; F.seenT = 0; }
