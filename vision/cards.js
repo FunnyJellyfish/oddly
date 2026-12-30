@@ -1,12 +1,12 @@
 /* oVision UnPro: the printed story cards (AprilTags), read from the camera picture by tag-worker.js.
-   oStory uses this while a story runs. Outside oStory it looks now and then, and a small window appears above a card it knows:
-   press it and that card's story starts. It never touches the camera or its picture, and the reading runs beside the page.
+   Every card in view gets a box around it and a small window above it, and you choose one by looking at it. oStory says what the
+   windows do while it's open. Outside oStory it only looks now and then, and a story card's window starts that story. It never touches the camera or its picture, and the reading runs beside the page.
 
    A new card needs its number in PHOTO (the photo cards, an inch and a half wide) and a story behind it. */
 export const CARD = { STORY: 0, A: 1, B: 2, C: 3, D: 4, HELP: 5, DONE: 6, STAGE: 7 };
 export const PHOTO = { 0: 'The Missing Quarter', 10: 'Wanted', 11: 'Stephen Stubborn', 12: 'Stephen Stupid', 13: 'Vincenzo', 14: 'The Business Dinner', 15: 'Oddly Terafab', 16: 'Oddly Roadster' };
 const READY = new Set([CARD.STORY, 10, 11, 12, 13, 14, 15, 16]);      // the photo cards whose story is there. The others say that theirs is on its way
-const isStory = i => i === CARD.STORY || i === CARD.STAGE;       // the theatre card works with every story: outside oStory it opens the list of stories
+// the theatre card works with every story: outside oStory it opens the list of stories. Number 20 is kept free for a card on the floor
 
 export function makeCards(D) {
   const { S, D2R, clamp, qRot, eyes, esc, k } = D, E0 = eyes[0], now = () => performance.now(), head = () => D.head;
@@ -22,55 +22,99 @@ export function makeCards(D) {
       w.onmessage = ({ data: m }) => {
         if (tags.w !== w) return; if (m.type === 'ready') { tags.ready = true; return; } if (m.type === 'fail') { console.warn('cards', m.error); tags.fail = true; return; } if (m.type !== 'tags') return;
         const q = now(); tags.busy = false; tags.ms = tags.looks ? tags.ms*.7 + m.ms*.3 : m.ms; tags.looks++; tags.every += (clamp(q - (tags.lastT || q), 50, 1500) - tags.every)*.3; tags.lastT = q;
-        const near = m.list.some(x => PHOTO[x.id] || isStory(x.id)); if (near) tags.nearT = q;
+        if (m.list.length) tags.nearT = q;
         // in a story: as often as it likes. Outside: a glance now and then, at most a tenth of one core, and closer looks while a card is there
         tags.next = q + (on ? Math.max(45, m.ms*.8) : q - (tags.nearT || -1e9) < 2500 ? Math.max(160, m.ms*2) : Math.max(700, m.ms*9));
-        const f = tags.frame; if (f) for (const x of m.list) { const c = place(x, f); if (on) on(x, c, f); else spotted(x.id, c); }
+        const f = tags.frame; if (f) for (const x of m.list) { const c = place(x, f); if (on) on(x, c, f); if (on || D.free()) spotted(x.id, c); }
       };
     } catch (e) { console.warn('cards', e); tags.fail = true; }
   }
   function stop() { if (tags.w) tags.w.terminate(); Object.assign(tags, { w: null, ready: false, busy: false, seen: false, at: {}, looks: 0, lastT: 0 }); }
   async function look(small) {
     if (!tags.ready || tags.busy || tags.fail || now() < tags.next || !camOn()) return; const m = D.viewMap(); if (!m) return; tags.busy = true; const w = tags.w;
-    try { const vw = Math.min(m.vw, m.e.w/m.sc), vh = Math.min(m.vh, m.e.h/m.sc), s = Math.min(1, (!small && tags.looks % 4 === 3 && !tags.seen ? 960 : 640)/Math.max(vw, vh)), W = Math.round(vw*s), H = Math.round(vh*s), q = head().q.slice(), pos = head().pos.slice();
+    try { const vw = Math.min(m.vw, m.e.w/m.sc), vh = Math.min(m.vh, m.e.h/m.sc), s = Math.min(1, (tags.looks % 4 === 3 && (!small || now() - (tags.nearT || -1e9) < 2500) ? 960 : 640)/Math.max(vw, vh)), W = Math.round(vw*s), H = Math.round(vh*s), q = head().q.slice(), pos = head().pos.slice();
       const bmp = await createImageBitmap(E0.video, (m.vw - vw)/2, (m.vh - vh)/2, vw, vh, { resizeWidth: W, resizeHeight: H, resizeQuality: 'low' }); if (tags.w !== w) { bmp.close(); return; } tags.frame = { q, pos, mir: m.mir, t: now() }; w.postMessage({ type: 'look', bmp, f: m.persp/m.sc*s }, [bmp]); } catch (e) { tags.busy = false; tags.next = now() + 500; }
   }
   // one card in one look: x = { id, sure, t: [x, y, z] in card widths from the camera, up: the card's own up, out: which way it faces }
   function place(x, f) {
-    const n = now(), c = tags.at[x.id] || (tags.at[x.id] = { first: n, last: 0, looks: 0, fired: false }); if (n - c.last > Math.max(650, tags.every*3.4)) { c.first = n; c.looks = 0; c.fired = false; if (n - c.last > 2500) c.began = false; } c.last = n; c.looks++; const mm = f.mir ? -1 : 1, z = sizeOf(x.id);
+    const n = now(), c = tags.at[x.id] || (tags.at[x.id] = { first: n, last: 0, looks: 0 }); if (n - c.last > Math.max(650, tags.every*3.4)) { c.first = n; c.looks = 0; if (n - c.last > 2500) c.away = false; } c.last = n; c.looks++; const mm = f.mir ? -1 : 1, z = sizeOf(x.id);
     c.p = qRot(f.q, [x.t[0]*z*mm, -x.t[1]*z, -x.t[2]*z]).map((v, i) => v + f.pos[i]); c.up = qRot(f.q, [x.up[0]*mm, -x.up[1], -x.up[2]]); c.out = qRot(f.q, [x.out[0]*mm, -x.out[1], -x.out[2]]); return c;
   }
 
-  /* ---------- outside oStory: a small window above a card ---------- */
-  // In the headset it hangs two metres away, where the dot goes too while you aim at it: right above the card would be too close for your two eyes
-  const FAR = 2000, stereo = () => S.mode === 'stereo';
-  const O = { id: null, hid: {}, seen: 0, goal: null, up: 0, dot: false }, win = () => D.WIN.talecard;
+  /* ---------- a box around every card in view, and a small window above each ---------- */
+  // Nothing happens because a card is there: you look at the one you mean and pinch, tap it, or in oStory look until the ring closes.
+  // In the headset the boxes hang as far away as the theatre, in the card's own direction: at the card itself they'd be too close for your two eyes to join.
+  const FAR = 2000, MANY = 10, PX = 900, stereo = () => S.mode === 'stereo', marks = new Map(), slots = Array(MANY).fill(null);
   const wanted = () => { try { return ((JSON.parse(localStorage.getItem('ostory')) || {}).opt || {}).cards !== false; } catch { return true; } };      // "Read printed cards" in oStory's options turns this off too
+  const LETTER = { [CARD.A]: 'A', [CARD.B]: 'B', [CARD.C]: 'C', [CARD.D]: 'D' }, NAME = { [CARD.HELP]: 'Help', [CARD.DONE]: 'Done', [CARD.STAGE]: 'oStory' };
+  // what a card's window says: { name, act, go, letter, cross }. Without act it's only a name. null: no box at all
+  const outside = id => PHOTO[id] ? READY.has(id) ? { name: PHOTO[id], go: '▶ Play', act: `tcard:${id}`, cross: true } : { name: PHOTO[id], cross: true } : id === CARD.STAGE ? { name: 'oStory', go: 'Choose a story', act: `tcard:${id}`, cross: true } : { letter: LETTER[id], name: LETTER[id] ? '' : NAME[id], cross: true };
+  let what = outside, depth = () => FAR;
+  const known = id => PHOTO[id] || LETTER[id] || NAME[id];
   function spotted(id, c) {
-    if (!PHOTO[id] && !isStory(id) || c.looks < 2 || now() - c.first < 180 || !D.free()) return; const n = now(); if (c.began) return;      // you put its window away, or just came from its story: it asks again once the card has been gone for a moment
-    if (O.id != null && O.id !== id && n - O.seen < 1200) return;                                     // one at a time: the first one you see
-    const v = c.p.map((x, i) => x - head().pos[i]), d = Math.hypot(...v); if (!(d > .08 && d < 2.5)) return; const top = [v[0], v[1] + sizeOf(id)*.9, v[2]], yaw = Math.atan2(-top[0], -top[2]), pitch = clamp(Math.atan2(top[1], Math.hypot(top[0], top[2])) + 4*D2R, -70*D2R, 60*D2R);
-    O.seen = n; const w = win(); if (!w) return;
-    if (O.id !== id) {
-      O.id = id; const ok = READY.has(id) || id === CARD.STAGE, name = id === CARD.STAGE ? 'oStory' : PHOTO[id];
-      D.bindHTML('talecard', `<div class="macpill talepill${ok ? ' hit' : ''}" ${ok ? k('tcard:go', `data-act="tcard:${id}"`) : ''}><span class="macpn">${esc(name)}</span><b>${id === CARD.STAGE ? 'Choose a story' : ok ? '▶ Play' : 'Coming soon'}</b></div><div class="macx hit" ${k('tcard:x', 'data-act="tcard:x"')}>✕</div>`);
-      w.yaw = yaw; w.pitch = pitch; w.dist = stereo() ? FAR : null; w.s = stereo() ? FAR/900 : 1; w.open = true; for (const el of w.els) { const p = el.querySelector('.macpopw'); if (p) { p.classList.remove('in'); void p.offsetWidth; p.classList.add('in'); } } D.click();
-    }
-    w.o = head().pos.slice(); const off = Math.hypot(Math.atan2(Math.sin(yaw - w.yaw), Math.cos(yaw - w.yaw)), pitch - w.pitch); if (off > (O.goal ? .6 : 3)*D2R) O.goal = { yaw, pitch }; else O.goal = null;      // it stays put while the card lies still
+    if (!known(id) || c.looks < 2 || now() - c.first < 180 || c.away || covered(c)) return; const d = Math.hypot(...c.p.map((x, i) => x - head().pos[i])); if (!(d > .08 && d < 2.5)) return;
+    let m = marks.get(id); if (!m) { const n = slots.indexOf(null); if (n < 0) return; slots[n] = id; marks.set(id, m = { id, n, w: D.WIN['talec' + n], c, up: 0, html: '', fresh: true }); } m.c = c;
   }
-  const dot = v => { if (O.dot !== v) { O.dot = v; D.dotAt(v ? FAR : 0); } };
-  function hide() { dot(false); O.id = null; O.goal = null; const w = win(); if (w && w.open) { w.open = false; D.unfocus(w); } }
+  const wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), each = (m, q, f) => { for (const el of m.w.els) for (const x of el.querySelectorAll(q)) f(x); };
+  // Cards low on a table lie all around you, so windows that are each upright by themselves would lean apart. They all use the up of the middle one
+  let level = null; const axes = (yaw, pitch) => { const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch); return [[cy, 0, -sy], [sy*sp, cp, cy*sp], [-sy*cp, sp, -cy*cp]]; }, dot3 = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
+  function setLevel(dt) {
+    let v = [0, 0, 0]; const h = head().pos; for (const m of marks.values()) { const d = m.c.p.map((x, i) => x - h[i]), l = Math.hypot(...d) || 1; v = v.map((x, i) => x + d[i]/l); } const yaw = Math.atan2(-v[0], -v[2]), pitch = Math.atan2(v[1], Math.hypot(v[0], v[2]));
+    if (!level) { level = { yaw, pitch, go: false }; return; } const e = Math.hypot(wrap(yaw - level.yaw), pitch - level.pitch); if (e > 5*D2R) level.go = true; else if (e < .4*D2R) level.go = false; if (level.go) { const q = 1 - Math.exp(-dt*5); level.yaw += wrap(yaw - level.yaw)*q; level.pitch += (pitch - level.pitch)*q; }
+  }
+  // where a card is from here: the way to its middle, and its corners around that, in the window's own pixels
+  function aimOf(m) {
+    const h = head().pos, c = m.c, v = c.p.map((x, i) => x - h[i]), yaw = Math.atan2(-v[0], -v[2]), pitch = Math.atan2(v[1], Math.hypot(v[0], v[2])), dot = dot3, [R0, U0, F] = axes(yaw, pitch), up = axes(level.yaw, level.pitch)[1], roll = Math.atan2(-dot(up, R0), dot(up, U0)), cr = Math.cos(roll), sr = Math.sin(roll);
+    const R = R0.map((x, i) => x*cr + U0[i]*sr), U = U0.map((x, i) => x*cr - R0[i]*sr), u = c.up, o = c.out, side = [u[1]*o[2] - u[2]*o[1], u[2]*o[0] - u[0]*o[2], u[0]*o[1] - u[1]*o[0]], half = sizeOf(m.id)*.62, q = [];
+    for (const [a, b] of [[-1, 1], [1, 1], [1, -1], [-1, -1]]) { const p = v.map((x, i) => x + side[i]*half*a + u[i]*half*b), z = Math.max(.02, dot(p, F)); q.push(dot(p, R)/z*PX, -dot(p, U)/z*PX); }
+    return { yaw, pitch, roll, q };
+  }
+  // a card that lies on the table behind an open window keeps its box to itself: the window stays readable. Hold the card up and it counts again
+  const sizes = {}, covered = c => c.out[1] > .45 && behindWindow(c.p); function behindWindow(at) {
+    const h = head().pos; for (const w of Object.values(D.WIN)) {
+      if (!w.open || w.min || w.zz || w.id === 'talebar' || !w.pos || !w.els[0] || w.els[0].classList.contains('hidden') || D.own(w.id)) continue; const n = now(), z = sizes[w.id] && n - sizes[w.id].t < 1500 ? sizes[w.id] : (sizes[w.id] = { t: n, w: w.els[0].offsetWidth, h: w.els[0].offsetHeight });
+      const v = w.pos.map((x, i) => x/1000 - h[i]), [R, U, F] = axes(w.yaw, w.pitch), far = dot3(v, F), p = at.map((x, i) => x - h[i]), d = dot3(p, F); if (far < .05 || d < .02) continue; if (Math.abs(dot3(p, R)*far/d - dot3(v, R)) < z.w/2*w.s/1000 + .03 && Math.abs(dot3(p, U)*far/d - dot3(v, U)) < z.h/2*w.s/1000 + .03) return true;
+    } return false;
+  }
+  function draw(m, i) {
+    const act = i.act ? `data-act="${i.act}" data-card="${m.id}"` : '', inner = `<svg class="tcq"><polygon/></svg><div class="tcp${i.go ? '' : ' plain'}">${i.letter ? `<i>${i.letter}</i>` : ''}${i.name ? `<span>${esc(i.name)}</span>` : ''}${i.go ? `<b>${esc(i.go)}</b>` : ''}</div>`;
+    const h = `<div class="tcmk${i.act ? ' hit' : ' quiet'}${i.off ? ' off' : ''}" ${i.act ? k(i.key || i.act, act) : ''}>${inner}</div>${i.cross ? `<div class="macx tcx hit" ${k('tcard:x' + m.id, 'data-act="tcard:x"')}>✕</div>` : ''}`; if (h === m.html) return; m.html = h; D.bindHTML('talec' + m.n, h); m.shown = null; m.size = null;
+  }
+  function drop(m) { marks.delete(m.id); each(m, '.tcm', x => x.classList.remove('near')); slots[m.n] = null; m.w.open = false; D.unfocus(m.w); }
+  function hide() { for (const m of [...marks.values()]) drop(m); dot(false); }
+  let lastOn = null, dotted = false; const dot = v => { if (dotted !== v) { dotted = v; D.dotAt(v ? FAR : 0); } };
+  const cardOf = () => { const el = D.aimed(); return el && el.closest && el.closest('[data-card]') ? +el.closest('[data-card]').dataset.card : null; };
+  // every frame. A card that lies still keeps its box perfectly still, one that moves takes it along
+  function show(dt) {
+    if (!marks.size) { level = null; dot(false); return; } const n = now(), on = cardOf(), D0 = stereo() ? depth() : PX; setLevel(dt);
+    for (const m of [...marks.values()]) {
+      const old = n - m.c.last; if (m.id === on) { m.up = n; lastOn = m.id; } const i = m.c.away || old > (n - m.up < 400 ? 3000 : Math.max(900, tags.every*4)) || covered(m.c) ? null : what(m.id, m.c); if (!i) { drop(m); continue; }
+      const w = m.w, a = aimOf(m); if (a.pitch > 80*D2R || a.pitch < -80*D2R) { w.open = false; continue; } draw(m, i);
+      if (m.fresh) { m.fresh = false; w.yaw = a.yaw; w.pitch = a.pitch; w.roll = a.roll; m.q = a.q; m.go = false; w.open = true; each(m, '.tcm', x => { x.classList.remove('in'); void x.offsetWidth; x.classList.add('in'); }); if (!on && what === outside) D.click(); }
+      const e = Math.max(Math.hypot(wrap(a.yaw - w.yaw)*Math.cos(a.pitch), a.pitch - w.pitch), Math.max(...a.q.map((x, j) => Math.abs(x - m.q[j])))/PX*.6); if (e > .3*D2R) m.go = true; else if (e < .05*D2R) m.go = false;
+      if (m.go) { const q = 1 - Math.exp(-dt*(4 + Math.min(20, e*900))); w.yaw += wrap(a.yaw - w.yaw)*q; w.pitch += (a.pitch - w.pitch)*q; w.roll += wrap(a.roll - w.roll)*q; m.q = m.q.map((x, j) => x + (a.q[j] - x)*q); }
+      const near = !stereo() || m.id === lastOn && n - m.up < 2500; if (m.near !== near) { m.near = near; w.zz = near ? 83 : 82; each(m, '.tcm', x => x.classList.toggle('near', near)); } w.o = head().pos.slice(); w.dist = D0; w.s = D0/PX; w.open = true;
+    }
+    // the windows make room for each other: narrower where cards lie side by side, and on the card itself where another card lies right above it
+    const G = axes(level.yaw, level.pitch), L = [...marks.values()].filter(m => m.w.open).map(m => { const xs = m.q.filter((_, j) => j % 2 === 0), ys = m.q.filter((_, j) => j % 2), F = axes(m.w.yaw, m.w.pitch)[2], z = Math.max(.1, dot3(F, G[2])), x = dot3(F, G[0])/z*PX, y = -dot3(F, G[1])/z*PX; return { m, x, y, x0: x + Math.min(...xs), x1: x + Math.max(...xs), y0: y + Math.min(...ys), y1: y + Math.max(...ys) }; });
+    for (const a of L) {
+      const m = a.m; let gap = 300; for (const b of L) if (b !== a && Math.abs(b.y - a.y) < Math.max(60, a.y1 - a.y0)) gap = Math.min(gap, Math.abs(b.x - a.x) - 10); const wide = clamp(Math.round(gap/30)*30, 130, 300); if (m.wide !== wide && !(m.wide && Math.abs(m.wide - gap) < 24)) { m.wide = wide; m.shown = null; m.size = null; }
+      if (!m.size) { each(m, '.tcp', x => { x.style.maxWidth = m.wide + 'px'; }); const el = m.w.els[0].querySelector('.tcp'); m.size = el ? [el.offsetWidth, el.offsetHeight] : [100, 50]; }
+      const [sw, sh] = m.size, slack = m.inside ? 14 : 0, hit = L.some(b => b !== a && b.x1 > a.x - sw/2 - slack && b.x0 < a.x + sw/2 + slack && b.y0 < a.y0 - 6 + slack && b.y1 > a.y0 - sh - 10 - slack) || m.c.out[1] > .45 && [-.4, 0, .4].some(k => { const x = (a.x + sw*k)/PX, y = (a.y0 - sh*(m.inside ? .9 : .6))/PX; return behindWindow(head().pos.map((v, i) => v + G[2][i] + G[0][i]*x - G[1][i]*y)); }); m.inside = hit;
+      const top = hit ? (a.y0 + a.y1)/2 - a.y - sh/2 : a.y0 - a.y - sh - 9, pts = m.q.map(v => v.toFixed(1)).join(' '), sig = pts + '|' + top.toFixed(1); if (sig === m.shown) continue; m.shown = sig;
+      each(m, 'polygon', x => x.setAttribute('points', pts)); each(m, '.tcp', x => { x.style.transform = `translate(-50%,${top.toFixed(1)}px)`; }); each(m, '.tcx', x => { x.style.transform = `translate(${(sw/2 - 40).toFixed(1)}px,${(top - 50).toFixed(1)}px)`; });
+    }
+    if (what === outside) dot(on != null && stereo());
+  }
   let freeAt = 0, wantT = 0, want = true;
   function frame(dt, busy) {
-    if (on) { if (O.id != null) hide(); return; }
-    const n = now(), free = D.free() && camOn(); if (n > wantT) { wantT = n + 2000; want = wanted(); }
-    if (!free || !want) { freeAt = 0; if (O.id != null) hide(); if (tags.w && (!want || !camOn())) stop(); return; }
-    if (!freeAt) freeAt = n; if (!tags.w) { if (n - freeAt > 3000) start(); return; } if (!busy) look(true);                // the reader starts once oVision has been up for a few seconds, and waits while you press something
-    if (O.id == null) return; const w = win(), aimed = String(D.hovKey() || '').startsWith('tcard:'); dot(aimed && stereo()); if (aimed) O.up = n; if (n - Math.max(O.seen, O.up) > 4000) return hide();
-    if (O.goal && !aimed) { const q = 1 - Math.exp(-dt*7); w.yaw += Math.atan2(Math.sin(O.goal.yaw - w.yaw), Math.cos(O.goal.yaw - w.yaw))*q; w.pitch += (O.goal.pitch - w.pitch)*q; }
+    if (on) return; const n = now(), free = D.free() && camOn(); if (n > wantT) { wantT = n + 2000; want = wanted(); }
+    if (!free || !want) { freeAt = 0; if (marks.size) hide(); if (tags.w && (!want || !camOn())) stop(); return; }
+    if (!freeAt) freeAt = n; if (!tags.w) { if (n - freeAt > 3000) start(); return; } if (!busy) look(true); show(dt);                // the reader starts once oVision has been up for a few seconds, and waits while you press something
   }
-  function act(v) { const c = tags.at[O.id]; if (c) c.began = true; const id = +v; hide(); if (v !== 'x') D.play(id); }
-  // a story takes the reader over with its own function, and gives it back with none
-  function use(f) { on = f || null; tags.seen = false; if (on) { hide(); start(); } for (const i in tags.at) if (!on) tags.at[i].began = true; }
-  return { tags, start, stop, place, look, camOn, sizeOf, use, frame, act, spotted, O, get on() { return on; } };
+  // the cross puts the windows of all the cards away. One comes back once its card has been gone for a moment
+  function act(v) { if (v === 'x') { for (const m of marks.values()) m.c.away = true; hide(); D.toast('Card windows put away. Take a card away and show it again to bring its window back.', 3200); return; } hide(); D.play(+v); }
+  // a story takes the reader over with its own function, and gives it back with none. say: what each card's window says there, deep: how far away, mm
+  function use(f, say, deep) { on = f || null; what = say || outside; depth = deep || (() => FAR); tags.seen = false; hide(); if (on) start(); }
+  return { tags, start, stop, place, look, camOn, sizeOf, use, frame, act, spotted, show, hide, marks, get on() { return on; } };
 }
