@@ -121,12 +121,10 @@ export default {
   about: 'Stephen Stupid wrote down that Oddly is missing a quarter. He forgot to write down a quarter of what. You are the new Checker: ride the Elevator, check every quarter in the building, and find the missing one.',
   teaches: 'What a quarter is, with food, money, clocks and the year', levels: { 1: 'Ages 6 to 7', 2: 'Ages 8 to 9' },
   endings: ['Improved', 'Invested', 'Payday'], scored: ['cut', 'pans', 'serve', 'coin', 'make', 'dollar', 'turn', 'mins', 'time', 'split', 'first', 'last', 'where', 'big'], pieces: 4,
-  // cards that mean a floor here. story.js knows the others: the story card, A, B, C, Help and Done
-  cards: { 70: 'f70', 71: 'f71', 72: 'f72', 75: 'f75' },
   // whoever says his name gets it said back, also a player who says it out loud while a question waits
   overhear: [[/stubborn|st(u|ew|oo) ?-?born/i, 'b', 'Stū-born. As in stew. That was a reminder.']],
   voices: { e: { name: 'Elevator', pitch: 1.05, rate: 1, col: '#2ee9a5' }, b: { name: 'Stephen Stubborn', pitch: .62, rate: .92, col: '#b79bff' }, p: { name: 'Stephen Stupid', pitch: 1.18, rate: 1.06, col: '#ffb45e' }, k: { name: 'K-1, a sword', pitch: 1.5, rate: 1.12, col: '#7dffcf' }, v: { name: 'Vending machine', pitch: .4, rate: .86, col: '#ff8aa3' } },
-  sound: 'story-quarter.voices?r=2e6ee175',
+  sound: 'story-quarter.voices?r=f6400e2c',
   cast: () => ({ b: stephen('b'), p: stephen('p'), e: elevator() }), sets: SETS,
 
   async run(t) {
@@ -164,7 +162,7 @@ export default {
     async function ride(t, left) {
       await t.scene('tower'); const done = [75, 72, 71, 70].filter(f => !left.includes(f)), T = tower(done); t.add(T); e.at(-.38, .08); t.enter(e); b.root.vis = p.root.vis = false; t.photo.show();
       const n = done.length, r = await t.ask({ by: 'e', q: n === 0 ? 'I go anywhere you like. Which quarter do we check first?' : n === 3 ? 'One floor left. Shall we go?' : ['', 'One piece found. Where to now?', 'Two pieces found. That is half. Where to now?'][n],
-        options: left.map(f => ({ t: `${f} · ${FLOORS[f].of[0].toUpperCase() + FLOORS[f].of.slice(1)}`, say: FLOORS[f].say, node: T.rows[f], card: 'f' + f })), letters: false });
+        options: left.map(f => ({ t: `${f} · ${FLOORS[f].of[0].toUpperCase() + FLOORS[f].of.slice(1)}`, say: FLOORS[f].say, node: T.rows[f], at: [T.p[0] + .3, T.rows[f].p[1], T.p[2] + .03] })) });
       const f = left[r.i]; for (const k in T.rows) if (+k !== f) T.rows[k].a = .45; T.rows[f].glow = .25; e.floor(f); t.sfx('ding'); await t.say('e', `Level ${f}. ${FLOORS[f].name}. Going up.`, { act: 'hop' }); return f;
     }
     // a piece of the photo turns up
@@ -202,7 +200,7 @@ export default {
       await t.say('p', 'My office is half of this floor. I rent the other half to myself.', { act: 'point' }); await t.say('p', 'The rent is one quarter. I am very strict. I am also late.');
       const V = [1, 5, 10, 25], row = V.map((v, i) => coin(v, { p: [-.24 + i*.107, T.top + .052, .16], s: 1.12, pr: .055, pop: .1 + i*.07 })); t.add(...row);
       await t.say('b', 'A quarter is the shiniest coin. Simple.'); 
-      await t.ask({ id: 'coin', by: 'e', q: 'One of these coins is called a quarter. Which one?', options: V.map((v, i) => ({ t: v + '¢', say: [COINS[v].name], node: row[i] })), right: 3, letters: false, hint: 'It is the biggest of these four. It is worth 25 cents.',
+      await t.ask({ id: 'coin', by: 'e', q: 'One of these coins is called a quarter. Which one?', options: V.map((v, i) => ({ t: v + '¢', say: [COINS[v].name], node: row[i], at: [row[i].p[0], row[i].p[1] + .085, row[i].p[2] + .02] })), right: 3, hint: 'It is the biggest of these four. It is worth 25 cents.',
         wrong: async i => { t.show(row[i]); await t.say('e', `That is a ${COINS[V[i]].name}. It is worth ${V[i]} cent${V[i] === 1 ? '' : 's'}. A quarter is worth 25.`); } });
       t.cheer(); t.lift([row[3]]); await t.say('e', 'Yes. A quarter is worth 25 cents.'); await t.say('p', 'Not that one. That one is my favorite. It is glued down.');
       await t.say('p', L2 ? 'Pay my rent with other coins. I like exactly 4 coins. It feels like a quarter.' : 'Pay my rent with other coins. They must add up to 25 cents.', { act: 'nod' });
@@ -225,7 +223,7 @@ export default {
       await t.say('b', 'Stū-born. I heard you say my name in the elevator.'); await t.say('b', 'This is my office. This is my clock.', { act: 'point' }); await t.say('b', 'Second lunch is at a quarter past 3. That is 3:25. A quarter is 25.');
       await t.say('k', 'It is not.'); await t.say('b', 'The sword has opinions. Ignore the sword.');
       await t.turn(C, 3, 0); await t.say('e', 'It is 3 o’clock now. The long red hand points straight up.');
-      await t.ask({ id: 'turn', by: 'e', q: 'Turn the long hand a quarter of the way around. Which number will it point to?', options: [{ t: '3', say: ['three'], node: C.marks[1] }, { t: '6', say: ['six'], node: C.marks[2] }, { t: '9', say: ['nine'], node: C.marks[3] }], right: 0, letters: false, hint: 'Cut the clock into 4 equal parts, like the lasagna. Go to the end of the first part.',
+      await t.ask({ id: 'turn', by: 'e', q: 'Turn the long hand a quarter of the way around. Which number will it point to?', options: [['3', 'three'], ['6', 'six'], ['9', 'nine']].map(([v, w], i) => { const m = C.marks[i + 1]; return { t: v, say: [w], node: m, at: [C.p[0] + m.p[0]*1.62, C.p[1] + m.p[1]*1.62, C.p[2] + m.p[2] + .03] }; }), right: 0, hint: 'Cut the clock into 4 equal parts, like the lasagna. Go to the end of the first part.',
         wrong: async i => { await t.turn(C, 3, [0, 30, 45][i]); C.wedges.forEach((w, k) => w.a = k <= i ? .4 : 0); await t.say('e', i === 1 ? 'That is half of the way around. Two quarters.' : 'That is three quarters of the way around.'); C.wedges.forEach(w => w.a = 0); await t.turn(C, 3, 0); } });
       t.cheer(); C.wedges[0].a = .5; await t.turn(C, 3, 15); await t.say('e', 'Yes. One quarter of the clock.');
       await t.ask({ id: 'mins', by: 'e', q: 'A whole hour is 60 minutes. How many minutes is a quarter of an hour?', options: [{ t: '25', say: ['twenty five'] }, { t: '15', say: ['fifteen'] }, { t: '4', say: ['four'] }], right: 1, hint: 'Each number on the clock is 5 minutes. Count by 5: to the 1, to the 2, to the 3.',
