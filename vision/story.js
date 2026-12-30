@@ -26,19 +26,12 @@ import dinner from './story-dinner.js';
 import fab from './story-fab.js';
 import road from './story-road.js';
 import katana from './story-katana.js';
-import dayoff from './story-lift.js';
-import tvpro from './story-tv.js';
-import shopkeeper from './story-store.js';
-import park from './story-park.js';
-import losttag from './story-tag.js';
-import patrol from './story-pool.js';
-import ofountain from './story-fountain.js';
 import { CARD, PHOTO, isStage } from './cards.js';
 
 import { elevator } from './story-cast.js';
 
 // every story, in the order of the list. A story's own file says what it needs; its card's number is `num`, and cards.js has to know that it's there (READY)
-const ADVENTURES = [quarter, west, name, number, robot, dinner, fab, road, katana, dayoff, tvpro, shopkeeper, park, losttag, patrol, ofountain], byCard = i => ADVENTURES.find(a => a.num === +i);
+const ADVENTURES = [quarter, west, name, number, robot, dinner, fab, road, katana], byCard = i => ADVENTURES.find(a => a.num === +i);
 // the numbers on the printed cards are in cards.js: 0 is the photo card of The Missing Quarter, 20 the landing pad that any story's theatre stands on (7 was its own card before)
 const LETTERS = 'ABCD';
 const STOP = Symbol('story stopped');

@@ -4,8 +4,8 @@
 
    A new card needs its number in PHOTO (the photo cards, an inch and a half wide) and a story behind it. */
 export const CARD = { STORY: 0, A: 1, B: 2, C: 3, D: 4, HELP: 5, DONE: 6, STAGE: 7, FLOOR: 20 };
-export const PHOTO = { 0: 'The Missing Quarter', 10: 'Wanted', 11: 'Stephen Stubborn', 12: 'Stephen Stupid', 13: 'Vincenzo', 14: 'The Business Dinner', 15: 'Oddly Terafab', 16: 'Oddly Roadster', 17: 'Katana AI', 18: 'The Elevator’s Day Off', 19: 'Oddly TV Pro', 21: 'Stephen Stupid’s Store', 22: 'oAction Park', 23: 'Lost oTag', 24: 'Pool Patrol', 25: 'oFountain' };
-const READY = new Set([CARD.STORY, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 21, 22, 23, 24, 25]);      // the photo cards whose story is there. The others say that theirs is on its way
+export const PHOTO = { 0: 'The Missing Quarter', 10: 'Wanted', 11: 'Stephen Stubborn', 12: 'Stephen Stupid', 13: 'Vincenzo', 14: 'The Business Dinner', 15: 'Oddly Terafab', 16: 'Oddly Roadster', 17: 'Katana AI' };
+const READY = new Set([CARD.STORY, 10, 11, 12, 13, 14, 15, 16, 17]);      // the photo cards whose story is there. The others say that theirs is on its way
 // Number 20 is the landing pad, one full page for everything that stands in the room: the 3D games (floor.js) and oStory's theatre. With nothing open its window lists them all.
 // Number 7 was a theatre card of its own, once printed. It isn't any more, but one that lies about still works
 export const isStage = id => id === CARD.FLOOR || id === CARD.STAGE;

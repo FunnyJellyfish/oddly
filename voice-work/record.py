@@ -13,6 +13,7 @@ def num(m):
 def clock(m): h, q = int(m.group(1)), int(m.group(2)); return ONE[h] + ' ' + ('oh ' + ONE[q] if q < 10 else num(re.match(r'\d+', str(q))))
 def spoken(s):
     for a, b in [(r'Stephen Stubborn', 'Steffen Stoo-born'), (r'Stephen', 'Steffen'), (r'[Ss]tū-born', 'Stoo-born'), (r'“Stu,”', 'Stoo,'), (r'“Born,”', 'Born,'), (r'[“”]', ''), ('’', "'"), (r'\bTO 4', 'to four'), (r'\.\.\.', '.'), (r'(\d+)¢', r'\1 cents')]: s = re.sub(a, b, s)
+    s = re.sub(r'(\d+)\.(\d\d)\b', lambda m: num(re.match(r'\d+', m[1])) + ' ' + num(re.match(r'\d+', m[2])), s)
     s = re.sub(r'(\d+)\.(\d)\b', lambda m: num(re.match(r'\d+', m[1])) + ' point ' + num(re.match(r'\d+', m[2])), s).replace('ODL-1', 'O D L one').replace('NOW Kettle', 'Now Kettle')
     s = re.sub(r'(\d+):(\d\d)', clock, s); return re.sub(r'\d[\d,]*\d|\d', num, s)
 FRENCH = {'this': 'zis', 'that': 'zat', 'the': 'ze', 'they': 'zey', 'these': 'zese', 'there': 'zere', 'then': 'zen', 'than': 'zan', 'them': 'zem', 'their': 'zeir', 'have': "'ave", 'has': "'as", 'had': "'ad", 'he': "'e", 'his': "'is", 'heard': "'eard", 'hungry': "'ungry", 'half': "'alf", 'hat': "'at", 'hair': "'air", 'three': 'zree', 'nothing': 'nuzzing', 'everything': 'everyzing', 'thing': 'zing', 'months': 'monz', 'both': 'boze', 'others': 'ozers', 'other': 'ozer', 'with': 'wiz'}
