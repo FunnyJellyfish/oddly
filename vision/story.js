@@ -265,12 +265,14 @@ export function makeStory(D) {
     if (c.looks < 2) return; const H = head(), v = c.p.map((x, i) => x - f.pos[i]), d = Math.hypot(...v); if (d < .12 || d > 3) return; const flat = c.out[1] > .55, face = Math.atan2(-v[0], -v[2]);
     let twist = 0; if (flat) { const a = Math.atan2(-c.up[0], -c.up[2]) - face; twist = clamp(Math.atan2(Math.sin(a), Math.cos(a)), -.7, .7); if (Math.abs(twist) < .12) twist = 0; }
     const want = { o: c.p.slice(), yaw: face + twist, w: A.by === 'card' && Math.abs(d - A.d) < d*.45 ? A.w : clamp(d*.86, .24, 1) }; if (!flat) want.o[1] -= .07; let k = 1;
+    // the pad may lie at your feet. Seen from that high up the paper people would be all hats, so the stage leans back towards you, as if you looked from halfway up
+    want.rake = id === CARD.FLOOR && flat ? -clamp(Math.asin(clamp(-v[1]/d, -1, 1)) - 42*D2R, 0, 28*D2R) : 0;
     // in the headset it stands where the card is, but as far away as you like it. Lean back and it goes back too
     if (stereo()) { if (A.by !== 'card' || Math.abs(d - A.d) > d*.45) A.d0 = d; k = far()*clamp(d/A.d0, .85, 1.5)/d; want.o = want.o.map((x, i) => f.pos[i] + (x - f.pos[i])*k); want.w = farWide(far()); } A.k = k; A.card = id;
-    if (A.by !== 'card' || Math.hypot(...want.o.map((x, i) => x - A.o[i])) > .5*k) { const first = A.by !== 'card'; Object.assign(A, want, { by: 'card', d, M: null, to: null, rake: 0 }); placeBar(); if (first && G.phase === 'play') D.toast(`The stage stands on your ${id === CARD.FLOOR ? 'pad' : 'card'}`); } else { A.to = want; A.d = d; } A.seen = now();
+    if (A.by !== 'card' || Math.hypot(...want.o.map((x, i) => x - A.o[i])) > .5*k) { const first = A.by !== 'card'; Object.assign(A, want, { by: 'card', d, M: null, to: null }); placeBar(); if (first && G.phase === 'play') D.toast(`The stage stands on your ${id === CARD.FLOOR ? 'pad' : 'card'}`); } else { A.to = want; A.d = d; } A.seen = now();
   }
   function settle(dt) {                                      // follow the card smoothly: calm when it lies still, quick when it's moved
-    if (!A.to) return; const e = Math.hypot(...A.to.o.map((x, i) => x - A.o[i]))/(A.k || 1), dy = Math.atan2(Math.sin(A.to.yaw - A.yaw), Math.cos(A.to.yaw - A.yaw)), q = 1 - Math.exp(-dt*(1.5 + Math.min(14, e*260))); A.o = A.o.map((x, i) => x + (A.to.o[i] - x)*q); A.yaw += dy*(1 - Math.exp(-dt*(1 + Math.min(8, Math.abs(dy)*14)))); A.M = null; if (e > .015) placeBar(1 - Math.exp(-dt*3)); if (now() - A.seen > 900) A.to = null;
+    if (!A.to) return; const e = Math.hypot(...A.to.o.map((x, i) => x - A.o[i]))/(A.k || 1), dy = Math.atan2(Math.sin(A.to.yaw - A.yaw), Math.cos(A.to.yaw - A.yaw)), q = 1 - Math.exp(-dt*(1.5 + Math.min(14, e*260))); A.o = A.o.map((x, i) => x + (A.to.o[i] - x)*q); A.yaw += dy*(1 - Math.exp(-dt*(1 + Math.min(8, Math.abs(dy)*14)))); A.rake += (A.to.rake - A.rake)*(1 - Math.exp(-dt*2)); A.M = null; if (e > .015) placeBar(1 - Math.exp(-dt*3)); if (now() - A.seen > 900) A.to = null;
   }
 
   /* ---------- answers out loud: it listens only while a question waits ---------- */
