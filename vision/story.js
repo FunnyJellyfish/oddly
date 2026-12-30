@@ -33,13 +33,13 @@ import park from './story-park.js';
 import losttag from './story-tag.js';
 import patrol from './story-pool.js';
 import ofountain from './story-fountain.js';
-import { CARD, PHOTO, isStage } from './cards.js';
+import { CARD, PHOTO, isStage, isPad } from './cards.js';
 
 import { elevator } from './story-cast.js';
 
 // every story, in the order of the list. A story's own file says what it needs; its card's number is `num`, and cards.js has to know that it's there (READY)
 const ADVENTURES = [quarter, west, name, number, robot, dinner, fab, road, katana, dayoff, tvpro, shopkeeper, park, losttag, patrol, ofountain], byCard = i => ADVENTURES.find(a => a.num === +i);
-// the numbers on the printed cards are in cards.js: 0 is the photo card of The Missing Quarter, 20 the landing pad that any story's theatre stands on (7 was its own card before)
+// the numbers on the printed cards are in cards.js: 0 is the photo card of The Missing Quarter, 20 and 26 the big and the small landing pad that any story's theatre stands on (7 was its own card before)
 const LETTERS = 'ABCD';
 const STOP = Symbol('story stopped');
 
@@ -215,7 +215,7 @@ export function makeStory(D) {
 
   /* ---------- where the stage stands in the room ---------- */
   // o: the middle of its floor, metres; yaw: which way it faces; w: how wide, metres
-  const A = { o: [0, 0, -1], yaw: 0, rake: 0, w: .9, by: '', M: null, card: 0, seen: 0, to: null };
+  const A = { o: [0, 0, -1], yaw: 0, rake: 0, w: .9, by: '', M: null, card: 0, seen: 0, want: 0, to: null };      // want: the pad you chose oStory on, when there are two
   const fitTan = () => E0.w/2/(E0.persp || 600);
   // In the headset the theatre, its bar, its menus and the dot share one depth, well beyond the windows: your eyes rest on
   // the room, which looks far away, and two pictures of something close by don't join then. FAR: the steps of Closer and Farther.
@@ -245,7 +245,7 @@ export function makeStory(D) {
     if (!G.active) return; const n = now();
     if (!tags.seen && c.looks > 1) { tags.seen = true; top(); if (G.ask && G.phase === 'play') G.repaint = true; }
     // the theatre stands on its own card or on the landing pad, and stays on the one it began on for as long as that's there
-    const a = byCard(x.id); if ((isStage(x.id) || a === G.adv) && !(A.by === 'card' && A.card !== x.id && n - A.seen < 4000)) stand(c, f, x.id);
+    const a = byCard(x.id), W = A.want !== x.id && tags.at[A.want]; if ((isStage(x.id) || a === G.adv) && !(A.by === 'card' && A.card !== x.id && n - A.seen < 4000) && !(W && isPad(x.id) && n - W.last < 4000)) stand(c, f, x.id);
   }
   // what the small window above each card says, now. Nothing is picked because a card is there: you choose it, like a button
   function cardSays(id, c) {
@@ -274,10 +274,10 @@ export function makeStory(D) {
     let twist = 0; if (flat) { const a = Math.atan2(-c.up[0], -c.up[2]) - face; twist = clamp(Math.atan2(Math.sin(a), Math.cos(a)), -.7, .7); if (Math.abs(twist) < .12) twist = 0; }
     const want = { o: c.p.slice(), yaw: face + twist, w: A.by === 'card' && Math.abs(d - A.d) < d*.45 ? A.w : clamp(d*.86, .24, 1) }; if (!flat) want.o[1] -= .07; let k = 1;
     // the pad may lie at your feet. Seen from that high up the paper people would be all hats, so the stage leans back towards you, as if you looked from halfway up
-    want.rake = id === CARD.FLOOR && flat ? -clamp(Math.asin(clamp(-v[1]/d, -1, 1)) - 42*D2R, 0, 28*D2R) : 0;
+    want.rake = isPad(id) && flat ? -clamp(Math.asin(clamp(-v[1]/d, -1, 1)) - 42*D2R, 0, 28*D2R) : 0;
     // in the headset it stands where the card is, but as far away as you like it. Lean back and it goes back too
     if (stereo()) { if (A.by !== 'card' || Math.abs(d - A.d) > d*.45) A.d0 = d; k = far()*clamp(d/A.d0, .85, 1.5)/d; want.o = want.o.map((x, i) => f.pos[i] + (x - f.pos[i])*k); want.w = farWide(far()); } A.k = k; A.card = id;
-    if (A.by !== 'card' || Math.hypot(...want.o.map((x, i) => x - A.o[i])) > .5*k) { const first = A.by !== 'card'; Object.assign(A, want, { by: 'card', d, M: null, to: null }); placeBar(); if (first && G.phase === 'play') D.toast(`The stage stands on your ${id === CARD.FLOOR ? 'pad' : 'card'}`); } else { A.to = want; A.d = d; } A.seen = now();
+    if (A.by !== 'card' || Math.hypot(...want.o.map((x, i) => x - A.o[i])) > .5*k) { const first = A.by !== 'card'; Object.assign(A, want, { by: 'card', d, M: null, to: null }); placeBar(); if (first && G.phase === 'play') D.toast(`The stage stands on your ${isPad(id) ? 'pad' : 'card'}`); } else { A.to = want; A.d = d; } A.seen = now();
   }
   function settle(dt) {                                      // follow the card smoothly: calm when it lies still, quick when it's moved
     if (!A.to) return; const e = Math.hypot(...A.to.o.map((x, i) => x - A.o[i]))/(A.k || 1), dy = Math.atan2(Math.sin(A.to.yaw - A.yaw), Math.cos(A.to.yaw - A.yaw)), q = 1 - Math.exp(-dt*(1.5 + Math.min(14, e*260))); A.o = A.o.map((x, i) => x + (A.to.o[i] - x)*q); A.yaw += dy*(1 - Math.exp(-dt*(1 + Math.min(8, Math.abs(dy)*14)))); A.rake += (A.to.rake - A.rake)*(1 - Math.exp(-dt*2)); A.M = null; if (e > .015) placeBar(1 - Math.exp(-dt*3)); if (now() - A.seen > 900) A.to = null;
@@ -353,7 +353,7 @@ export function makeStory(D) {
     html('talemenu', h); const w = WIN.talemenu; w.box = null; w.wsize = null; w.layers = []; if (!w.open || page === 'pause' || page === 'over') { D.placeInFront(w); } w.open = true; w.s = Math.min(1, fitTan()*2*.96/.62); w.dist = null; if (stereo()) { w.dist = far()*1000; w.s *= far()/.92; D.dotAt(w.dist); } D.focusWin(w);
   }
   // the card that's in view right now, by name
-  const NAMES = { 0: 'The Missing Quarter', 1: 'card A', 2: 'card B', 3: 'card C', 4: 'card D', 5: 'the Help card', 6: 'the Done card', 7: 'the theatre card', 20: 'the landing pad' }, seeing = () => { let b = null; for (const i in tags.at) if (now() - tags.at[i].last < 1500 && (!b || tags.at[i].last > tags.at[b].last)) b = i; return b == null ? '' : NAMES[b] || (PHOTO[b] ? 'the ' + PHOTO[b] + ' card' : ''); };
+  const NAMES = { 0: 'The Missing Quarter', 1: 'card A', 2: 'card B', 3: 'card C', 4: 'card D', 5: 'the Help card', 6: 'the Done card', 7: 'the theatre card', 20: 'the landing pad', 26: 'the small landing pad' }, seeing = () => { let b = null; for (const i in tags.at) if (now() - tags.at[i].last < 1500 && (!b || tags.at[i].last > tags.at[b].last)) b = i; return b == null ? '' : NAMES[b] || (PHOTO[b] ? 'the ' + PHOTO[b] + ' card' : ''); };
   const closeMenu = () => { WIN.talemenu.open = false; D.unfocus(WIN.talemenu); };
 
   /* ---------- beginning, stopping, ending ---------- */
@@ -374,7 +374,7 @@ export function makeStory(D) {
   function toMenu() { halt(); if (P.tutoring) { delete P.tutoring; G.adv = G.back || G.adv; } getVoices(); G.phase = 'title'; G.titleT = now(); WIN.talebar.open = false; menu('title'); }
   function pause() { if (G.page === 'quick' && G.phase === 'title') return toMenu(); if (G.phase !== 'play') return; G.phase = 'paused'; if (G.film) G.film.pause(); hush(); ear.stop(); menu('pause'); }
   function resume() { if (G.phase !== 'paused') return; closeMenu(); G.phase = 'play'; if (G.film) G.film.play().catch(() => {}); if (t && t.last) { if (!G.ask || G.ask.kind === 'wait') speak(...t.last); else ear.start(); } }
-  function launch(card) { if (G.active) return; G.active = true; if (pack.state === 'off' || pack.state === 'later') pack.url = ''; document.body.classList.add('tale'); document.body.classList.toggle('talefar', stereo()); for (const w of Object.values(WIN)) if (!w.id.startsWith('tale')) { w.open = false; D.unfocus(w); } A.by = ''; D.audio(); stage.start(); micState(); CARDS.use(saw, cardSays, () => far()*1000); if (!P.opt.cards) tagStop(); const a = card != null && byCard(card); if (a) return quick(a); G.adv = ADVENTURES.find(a => a.id === P.last) || quarter; toMenu(); if (card != null && isStage(+card)) menu('list'); }
+  function launch(card) { if (G.active) return; G.active = true; if (pack.state === 'off' || pack.state === 'later') pack.url = ''; document.body.classList.add('tale'); document.body.classList.toggle('talefar', stereo()); for (const w of Object.values(WIN)) if (!w.id.startsWith('tale')) { w.open = false; D.unfocus(w); } A.by = ''; A.want = isPad(card) ? +card : 0; D.audio(); stage.start(); micState(); CARDS.use(saw, cardSays, () => far()*1000); if (!P.opt.cards) tagStop(); const a = card != null && byCard(card); if (a) return quick(a); G.adv = ADVENTURES.find(a => a.id === P.last) || quarter; toMenu(); if (card != null && isStage(+card)) menu('list'); }
   function clear() { for (const e of eyes) { const c = e.actx; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, e.ar.width, e.ar.height); } }
   function quit() { halt(); G.active = false; G.phase = 'title'; CARDS.use(null); closeMenu(); WIN.talebar.open = false; D.unfocus(WIN.talebar); document.body.classList.remove('tale', 'talefar'); D.dotAt(0); clear(); stage.stop(); D.showHome(); }
   // Closer and Farther: the theatre moves where it stands, and the bar, the menu and the dot go with it
