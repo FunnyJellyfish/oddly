@@ -60,5 +60,9 @@
  "s": {
   "ref": "voice-out/s1-3.wav",
   "text": "Good morning. I am the inspector. I left my office two years ago. It is across the street. I have brought my own pen."
+ },
+ "n": {
+  "ref": "voice-out/n1-3.wav",
+  "text": "Yes! Yes! You pressed the button! One lemonade, coming up at a speed that nobody asked for! Hold your glass! Hold your hat! Here it comes!"
  }
 }
