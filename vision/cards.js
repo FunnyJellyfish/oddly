@@ -3,18 +3,27 @@
    windows do while it's open. Outside oStory it only looks now and then, and a story card's window starts that story. It never touches the camera or its picture, and the reading runs beside the page.
 
    A new card needs its number in PHOTO (the photo cards, an inch and a half wide) and a story behind it. */
-export const CARD = { STORY: 0, A: 1, B: 2, C: 3, D: 4, HELP: 5, DONE: 6, STAGE: 7, FLOOR: 20 };
+export const CARD = { STORY: 0, A: 1, B: 2, C: 3, D: 4, HELP: 5, DONE: 6, STAGE: 7, FLOOR: 20, PAD: 26 };
 export const PHOTO = { 0: 'The Missing Quarter', 10: 'Wanted', 11: 'Stephen Stubborn', 12: 'Stephen Stupid', 13: 'Vincenzo', 14: 'The Business Dinner', 15: 'Oddly Terafab', 16: 'Oddly Roadster', 17: 'Katana AI', 18: 'The Elevator’s Day Off', 19: 'Oddly TV Pro', 21: 'Stephen Stupid’s Store', 22: 'oAction Park', 23: 'Lost oTag', 24: 'Pool Patrol', 25: 'oFountain' };
 const READY = new Set([CARD.STORY, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 21, 22, 23, 24, 25]);      // the photo cards whose story is there. The others say that theirs is on its way
-// Number 20 is the landing pad, one full page for everything that stands in the room: the 3D games (floor.js) and oStory's theatre. With nothing open its window lists them all.
+// The landing pad is for everything that stands in the room: the 3D games (floor.js) and oStory's theatre. With nothing open its window lists them all.
+// There are two, and both do the same. 20 is a full page, for the floor. 26 is a card like the photo cards, for a table: it has to be about five times as near.
+// A picture doesn't tell how big a printed tag is, so each size needs its own number. PADS: how wide the black square is, metres
+export const PADS = { [CARD.FLOOR]: .1905, [CARD.PAD]: .0381 }, isPad = id => id in PADS;
 // Number 7 was a theatre card of its own, once printed. It isn't any more, but one that lies about still works
-export const isStage = id => id === CARD.FLOOR || id === CARD.STAGE;
+export const isStage = id => isPad(id) || id === CARD.STAGE;
+// A tag that's only a few dozen dots wide fits the picture nearly as well tipped the other way in depth, and now and then the reader takes that one.
+// A pad lies flat, so when its tag seems to stand up and the other way would lie flat, it's the other way. y: straight up, v: from the camera to the tag
+export function lieFlat(o, y, v) {
+  const dot = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2]; if (dot(o.out, y) > .8) return o; const l = dot(v, v) || 1, a = 2*dot(o.out, v)/l, out = o.out.map((x, i) => a*v[i] - x); if (dot(out, y) < .94) return o;
+  const b = 2*dot(o.up, v)/l; return { out, up: o.up.map((x, i) => x - b*v[i]), other: true };
+}
 
 export function makeCards(D) {
   const { S, D2R, clamp, qRot, eyes, esc, k } = D, E0 = eyes[0], now = () => performance.now(), head = () => D.head;
   const tags = { w: null, ready: false, busy: false, next: 0, seen: false, at: {}, fail: false, ms: 0, looks: 0, every: 200, lastT: 0 };
-  // how wide a card's black square is, metres: the landing pad 19 cm, the old theatre card 12 cm, the photo cards an inch and a half, the others 6 cm
-  const sizeOf = i => i === CARD.FLOOR ? .1905 : i === CARD.STAGE ? .12 : PHOTO[i] ? .0381 : .06;
+  // how wide a card's black square is, metres: the landing pads as in PADS, the old theatre card 12 cm, the photo cards an inch and a half, the others 6 cm
+  const sizeOf = i => PADS[i] ? PADS[i] : i === CARD.STAGE ? .12 : PHOTO[i] ? .0381 : .06;
   const camOn = () => S.env === 'reality' && D.hasCam();      // only ever the front camera's picture, E0.video. hasCam says no while the lap camera stands in for it: the lap camera never reads tags
   let on = null;                                              // who wants to know right now: the story, or nobody
   function start() {
@@ -39,8 +48,12 @@ export function makeCards(D) {
   }
   // one card in one look: x = { id, sure, t: [x, y, z] in card widths from the camera, up: the card's own up, out: which way it faces }
   function place(x, f) {
-    const n = now(), c = tags.at[x.id] || (tags.at[x.id] = { first: n, last: 0, looks: 0 }); if (n - c.last > Math.max(650, tags.every*3.4)) { c.first = n; c.looks = 0; if (n - c.last > 2500) c.away = false; } c.last = n; c.looks++; const mm = f.mir ? -1 : 1, z = sizeOf(x.id);
-    c.p = qRot(f.q, [x.t[0]*z*mm, -x.t[1]*z, -x.t[2]*z]).map((v, i) => v + f.pos[i]); c.up = qRot(f.q, [x.up[0]*mm, -x.up[1], -x.up[2]]); c.out = qRot(f.q, [x.out[0]*mm, -x.out[1], -x.out[2]]); return c;
+    const n = now(), c = tags.at[x.id] || (tags.at[x.id] = { first: n, last: 0, looks: 0 }); if (n - c.last > Math.max(650, tags.every*3.4)) { c.first = n; c.looks = 0; if (n - c.last > 2500) c.away = false; } c.last = n; const was = c.looks++ ? { ...c } : null, mm = f.mir ? -1 : 1, z = sizeOf(x.id), turn = v => qRot(f.q, [v[0]*mm, -v[1], -v[2]]);
+    c.p = turn(x.t).map((v, i) => v*z + f.pos[i]); c.up = turn(x.up); c.out = turn(x.out); if (!isPad(x.id)) return c;
+    const v = c.p.map((x, i) => x - f.pos[i]), o = lieFlat(c, [0, 1, 0], v); c.up = o.up; c.out = o.out;
+    // the small pad is only a few dozen dots wide, so each look is a little off, mostly in how far away it is. While it lies still the looks are averaged, and what stands on it stays calm
+    if (x.id === CARD.PAD && was) { const d = Math.hypot(...v), e = c.p.map((x, i) => x - was.p[i]), a = e.reduce((s, x, i) => s + x*v[i], 0)/d, q = Math.min(1, .12 + Math.max(Math.abs(a)/(.03*d), Math.hypot(...e.map((x, i) => x - v[i]/d*a))/(.012*d))**2); for (const k of ['p', 'up', 'out']) c[k] = c[k].map((x, i) => was[k][i] + (x - was[k][i])*q); }
+    return c;
   }
 
   /* ---------- a box around every card in view, and a small window above each ---------- */
@@ -48,13 +61,13 @@ export function makeCards(D) {
   // In the headset the boxes hang as far away as the theatre, in the card's own direction: at the card itself they'd be too close for your two eyes to join.
   const FAR = 2000, MANY = 10, PX = 900, stereo = () => S.mode === 'stereo', marks = new Map(), slots = Array(MANY).fill(null);
   const wanted = () => { try { return ((JSON.parse(localStorage.getItem('ostory')) || {}).opt || {}).cards !== false; } catch { return true; } };      // "Read printed cards" in oStory's options turns this off too
-  const LETTER = { [CARD.A]: 'A', [CARD.B]: 'B', [CARD.C]: 'C', [CARD.D]: 'D' }, NAME = { [CARD.HELP]: 'Help', [CARD.DONE]: 'Done', [CARD.STAGE]: 'oStory', [CARD.FLOOR]: 'Landing pad' };
+  const LETTER = { [CARD.A]: 'A', [CARD.B]: 'B', [CARD.C]: 'C', [CARD.D]: 'D' }, NAME = { [CARD.HELP]: 'Help', [CARD.DONE]: 'Done', [CARD.STAGE]: 'oStory', [CARD.FLOOR]: 'Landing pad', [CARD.PAD]: 'Landing pad' };
   // what a card's window says: { name, act, go, letter, cross }. Without act it's only a name. null: no box at all
-  const outside = id => PHOTO[id] ? READY.has(id) ? { name: PHOTO[id], go: '▶ Play', act: `tcard:${id}`, cross: true } : { name: PHOTO[id], cross: true } : id === CARD.STAGE ? { name: 'oStory', go: 'Choose a story', act: `tcard:${id}`, cross: true } : id === CARD.FLOOR ? { name: 'Landing pad', go: 'Choose what lands', act: `tcard:${id}`, cross: true } : { letter: LETTER[id], name: LETTER[id] ? '' : NAME[id], cross: true };
+  const outside = id => PHOTO[id] ? READY.has(id) ? { name: PHOTO[id], go: '▶ Play', act: `tcard:${id}`, cross: true } : { name: PHOTO[id], cross: true } : id === CARD.STAGE ? { name: 'oStory', go: 'Choose a story', act: `tcard:${id}`, cross: true } : isPad(id) ? { name: 'Landing pad', go: 'Choose what lands', act: `tcard:${id}`, cross: true } : { letter: LETTER[id], name: LETTER[id] ? '' : NAME[id], cross: true };
   let what = outside, depth = () => FAR;
   const known = id => PHOTO[id] || LETTER[id] || NAME[id];
   function spotted(id, c) {
-    if (id === CARD.FLOOR && D.floorTaken()) return;      // a game stands on it: no box
+    if (isPad(id) && D.floorTaken()) return;      // a game stands on it: no box
     if (!known(id) || c.looks < 2 || now() - c.first < 180 || c.away || covered(c)) return; const d = Math.hypot(...c.p.map((x, i) => x - head().pos[i])); if (!(d > .08 && d < (id === CARD.FLOOR ? 3.4 : 2.5))) return;
     let m = marks.get(id); if (!m) { const n = slots.indexOf(null); if (n < 0) return; slots[n] = id; marks.set(id, m = { id, n, w: D.WIN['talec' + n], c, up: 0, html: '', fresh: true }); } m.c = c;
   }
@@ -91,7 +104,7 @@ export function makeCards(D) {
   function show(dt) {
     if (!marks.size) { level = null; dot(false); return; } const n = now(), on = cardOf(), D0 = stereo() ? depth() : PX; setLevel(dt);
     for (const m of [...marks.values()]) {
-      const old = n - m.c.last; if (m.id === on) { m.up = n; lastOn = m.id; } const i = m.c.away || m.id === CARD.FLOOR && D.floorTaken() || old > (n - m.up < 400 ? 3000 : Math.max(900, tags.every*4)) || covered(m.c) ? null : what(m.id, m.c); if (!i) { drop(m); continue; }
+      const old = n - m.c.last; if (m.id === on) { m.up = n; lastOn = m.id; } const i = m.c.away || isPad(m.id) && D.floorTaken() || old > (n - m.up < 400 ? 3000 : Math.max(900, tags.every*4)) || covered(m.c) ? null : what(m.id, m.c); if (!i) { drop(m); continue; }
       const w = m.w, a = aimOf(m); if (a.pitch > 80*D2R || a.pitch < -80*D2R) { w.open = false; continue; } draw(m, i);
       if (m.fresh) { m.fresh = false; w.yaw = a.yaw; w.pitch = a.pitch; w.roll = a.roll; m.q = a.q; m.go = false; w.open = true; each(m, '.tcm', x => { x.classList.remove('in'); void x.offsetWidth; x.classList.add('in'); }); if (!on && what === outside) D.click(); }
       const e = Math.max(Math.hypot(wrap(a.yaw - w.yaw)*Math.cos(a.pitch), a.pitch - w.pitch), Math.max(...a.q.map((x, j) => Math.abs(x - m.q[j])))/PX*.6); if (e > .3*D2R) m.go = true; else if (e < .05*D2R) m.go = false;
