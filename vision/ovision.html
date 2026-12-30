@@ -1143,7 +1143,7 @@ a.suagain{display:inline-flex;align-items:center;padding:0 6px;text-decoration:n
   <button class="install" id="usbBtn" hidden></button>
   <button class="install" id="macBtn" hidden></button>
   <a class="suagain" id="macGet" href="mac-app/">See and control your Mac in the headset</a>
-  <a class="suagain" id="tagGet" href="floor-tag.pdf" download="Oddly-floor-tag.pdf">Print the floor tag: 3D games stand on it</a>
+  <a class="suagain" id="tagGet" href="floor-tag.pdf" download="Oddly-landing-pad.pdf">Print the landing pad: 3D games and oStory stand on it</a>
   <button class="install" id="folderBtn" hidden><b>📁 See your files in the headset</b><span>Choose a folder once. After that, Upload works without taking the phone out.</span></button>
   <button class="install" id="installBtn" hidden><b>Install oVision UnPro</b><span>Adds it to your home screen. It opens fullscreen and works offline.</span></button>
   <ul>
@@ -6088,7 +6088,7 @@ const WAR = (() => {
     if (!G.css) { scopeCSS(); G.css = true; }
     G.ready = true; G.loading = false; placeMap(); placeGlobe(); loadMsg();
   }
-  function loadMsg() { bindHTML('war:load', G.err ? `<h2>Iron Meridian</h2><p>${esc(G.err)}</p>` : `<h2>Iron Meridian</h2><p>Loading the war room…</p><p>Have the printed floor tag? Look at it, and the map lies down on it.</p>`);
+  function loadMsg() { bindHTML('war:load', G.err ? `<h2>Iron Meridian</h2><p>${esc(G.err)}</p>` : `<h2>Iron Meridian</h2><p>Loading the war room…</p><p>Have the printed landing pad? Look at it, and the map lies down on it.</p>`);
     const w = WIN.warload; if (!G.ready) { if (!w.open) { placeInFront(w); w.open = true; } } }
 
   /* ---------- this runs INSIDE the game's frame, with direct access to its globals ---------- */
@@ -6156,7 +6156,7 @@ const WAR = (() => {
   // the floor tag moved it (or Recenter turned the room by `turn`): the way you turned the map yourself stays
   function onFloor(turn) { const my = turn != null ? G.map.yaw + turn : null, gy = turn != null ? G.globe.yaw + turn : null; placeMap(); placeGlobe(); if (my != null) { G.map.yaw = my; G.globe.yaw = gy; } }
   const floorAt = () => G.map.o && { p: G.map.o.slice(), yaw: G.map.yaw };
-  const label = () => { bind('warmapsz', `${G.map.size.toFixed(1)} m · ${onTag() ? 'on your floor tag' : G.map.table ? 'table' : 'floor'}`); bind('wartag', onTag() ? 'Off the tag' : 'Floor tag'); };
+  const label = () => { bind('warmapsz', `${G.map.size.toFixed(1)} m · ${onTag() ? 'on your pad' : G.map.table ? 'table' : 'floor'}`); bind('wartag', onTag() ? 'Off the pad' : 'On the pad'); };
   const ry = (v, a) => { const c = Math.cos(a), s = Math.sin(a); return [v[0]*c + v[2]*s, v[1], -v[0]*s + v[2]*c]; };
   const scale = () => G.map.size / (G.st ? G.st.size : 1800);
   // game point → room (metres)
@@ -6262,7 +6262,7 @@ const WAR = (() => {
     const [a, b, c] = v.split(':');
     if (a === 'c') return clickMirror(b, c);
     if (a === 'here') { if (FLOOR) FLOOR.leave(); placeMap(); placeGlobe(); return; }
-    if (a === 'tag') { if (onTag()) { FLOOR.leave(); placeMap(); placeGlobe(); label(); } else { if (FLOOR) FLOOR.back(); toast('Look at your floor tag, and the map stands on it', 2600); } return; }
+    if (a === 'tag') { if (onTag()) { FLOOR.leave(); placeMap(); placeGlobe(); label(); } else { if (FLOOR) FLOOR.back(); toast('Look at your landing pad, and the map stands on it', 2600); } return; }
     if (a === 'turn') { G.map.yaw += (+b)*D2R; G.globe.yaw += (+b)*D2R; return; }
     if (a === 'size') { G.map.size = clamp(+(G.map.size*(+b > 0 ? 1.25 : .8)).toFixed(2), .6, 6); saveP(); return; }
     if (a === 'table') { if (FLOOR) FLOOR.leave(); G.map.table = !G.map.table; saveP(); placeMap(); placeGlobe(); return; }
@@ -6332,7 +6332,7 @@ const WAR = (() => {
   const mapRow = () => `<div class="warmap"><span>🗺 Map</span><div class="btnp hit" ${k('war:here', 'data-act="war:here"')}>📍 Put it here</div>
     <div class="btnp hit" ${k('war:tl', 'data-act="war:turn:45"')}>⟲</div><div class="btnp hit" ${k('war:tr', 'data-act="war:turn:-45"')}>⟳</div>
     <div class="btnp hit" ${k('war:s-', 'data-act="war:size:-1"')}>−</div><div class="btnp hit" ${k('war:s+', 'data-act="war:size:1"')}>+</div>
-    <div class="btnp hit" ${k('war:tb', 'data-act="war:table"')}>Floor / Table</div><div class="btnp hit" ${k('war:tag', 'data-act="war:tag"')} data-b="wartag">Floor tag</div><span data-b="warmapsz"></span><span class="sp"></span>
+    <div class="btnp hit" ${k('war:tb', 'data-act="war:table"')}>Floor / Table</div><div class="btnp hit" ${k('war:tag', 'data-act="war:tag"')} data-b="wartag">On the pad</div><span data-b="warmapsz"></span><span class="sp"></span>
     <div class="btnp hit" ${k('war:quit', 'data-act="war:quit"')}>Exit to oVision UnPro</div></div>`;
   const winHTML = key => () => `<div class="win warw warui" style="width:${(PANELS.find(p => p[0] === key) || [0, 0, 600])[2]}px"><div data-b="war:${key}"></div>${key === 'top' ? mapRow() : ''}</div>`;
   return { PANELS, winHTML, launch, quit, act, down, up, frame, drawEye, G, onFloor, floorAt, label, g2w, eyeView, get active() { return G.active; }, get ready() { return G.ready; }, get dragging() { return !!G.drag; } };
@@ -12413,7 +12413,7 @@ const DESK = (() => {
   const FULL = new Set(['coinquake', 'defender', 'escape', 'destroyer', 'beat', 'war', 'build', 'cannon', 'btd', 'tale']);
   const ROOM = new Set(['solar', 'dino', 'elements', 'elinfo', 'draw', 'cube', 'transl', 'fmask', 'fkeys', 'sticky', 'pet', 'focus', 'cal', 'recap', 'egg', 'gsays']);
   const G = { rs: null, mOn: false, mouse: { on: false, x: 0, y: 0, t: 0 } };
-  const list = () => [...APPS, ...UAPP.homeApps()], appOf = id => list().find(a => a[0] === id), NAMES = { floorpick: 'Floor tag', picture: 'Picture check', storage: 'Storage', elinfo: 'Element' };
+  const list = () => [...APPS, ...UAPP.homeApps()], appOf = id => list().find(a => a[0] === id), NAMES = { floorpick: 'Landing pad', picture: 'Picture check', storage: 'Storage', elinfo: 'Element' };
   const label = id => id === 'uapp' ? (UAPP.current || { name: 'App' }).name : (appOf(id) || [0, NAMES[id] || id])[1], art = a => a[3] || ICON[a[0]] || '';
   const gaming = () => !!(MC.active || DD.active || TH.imm || ESC.active || RD.active || CC.active || BTD.active || BP.active || WAR.active || BUILD.active || TALE.active);
   const free = () => !locked() && !SU.active && !USERS.blocking && !gaming();
@@ -12625,7 +12625,7 @@ const TALE = (() => {
 })();
 const WIN = {
   talemenu: { html: () => `<div class="win gsw talemw"><div data-b="talemenu"></div></div>` }, talebar: { noGlass: true, html: () => TALE.barHTML() }, ...Object.fromEntries(Array.from({ length: 10 }, (_, i) => ['talec' + i, { noGlass: true, zz: 82, html: () => TALE.cardHTML(i) }])),
-  upload: { html: FILES.html }, floorpick: { html: () => `<div class="win floorw"><h2>Floor tag</h2><p>Pick a game, and it stands on the tag.</p><div class="floorgs" data-b="floorpick"></div></div>${WCTL('floorpick')}` },
+  upload: { html: FILES.html }, floorpick: { html: () => `<div class="win floorw"><h2>Landing pad</h2><p>Pick one, and it stands on the pad.</p><div class="floorgs" data-b="floorpick"></div></div>${WCTL('floorpick')}` },
   create: { html: () => CYO.html() }, mac: { html: () => MAC.html() }, macpop: { noGlass: true, zz: 70, html: () => MAC.popHTML() },
   air: { html: () => AIR.html() }, amenu: { noGlass: true, zz: 84, dist: 800, html: () => AIR.menuHTML() },
   hbtn: { noGlass: true, zz: 86, dist: 820, html: () => `<div class="hbtnw hit" ${k('hbtn', 'data-act="hb:go"')}><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7M6.500 9.500V19.500h11V9.500"/></svg><span data-b="hbtn">Home</span></div>` },
@@ -15914,13 +15914,13 @@ const DD = (() => {
    glide over from there), and puts itself in place: on the tag when there is one, and in front of you as always when there isn't. */
 const FLOORS_ON = [[() => WAR, () => WAR.active && WAR.ready], [() => BTD, () => BTD.active], [() => BUILD, () => BUILD.active], [() => DINO, () => DINO.active], [() => SS, () => SS.active && SS.G.mode === 'model']];
 let floorBusy = false;
-// looking at the floor tag with nothing open: a window with the games that can stand on it
-const FLOOR_GAMES = ['war', 'btd', 'build', 'dino', 'solar'];
+// looking at the floor tag with nothing open: a window with all that can stand on it: the games, and oStory's theatre, which finds the pad by itself (story.js)
+const FLOOR_GAMES = ['war', 'btd', 'build', 'dino', 'solar', 'tale'];
 function floorList() {
   bindHTML('floorpick', FLOOR_GAMES.map(id => { const a = APPS.find(x => x[0] === id); return `<div class="floorg hit" ${k('floorpick:' + id, `data-act="floorgo:${id}"`)}><i style="background:${a[2]}">${a[3] || ICON[id] || ''}</i><b>${a[1]}</b></div>`; }).join(''));
-  const w = WIN.floorpick; w.box = null; w.wsize = null; w.layers = []; w.s = 1; placeInFront(w); w.open = true; focusWin(w); click();
+  const w = WIN.floorpick; w.box = null; w.wsize = null; w.layers = []; w.s = 1; placeInFront(w); w.open = true; focusWin(w); WIN.home.open = false; click();
 }
-function floorGo(id) { if (!FLOOR_GAMES.includes(id)) return; closeWin('floorpick'); if (FLOOR) FLOOR.back(); openWin(id); }
+function floorGo(id) { if (!FLOOR_GAMES.includes(id)) return; closeWin('floorpick'); if (id === 'tale') return TALE.launch(20); if (FLOOR) FLOOR.back(); openWin(id); }
 function floorTick(dt) {
   if (FLOOR) return FLOOR.frame(dt); if (floorBusy || !stream || S.env !== 'reality' || !FLOORS_ON.some(g => g[1]())) return; floorBusy = true;
   import('./floor.js').then(m => { FLOOR = m.makeFloor({ S, D2R, clamp, qRot, qMul, qConj, eyes, WIN, get head() { return head; }, viewMap: () => TR._t.viewMap(), hasCam: () => frontCam(), toRoom: t => ORI.ready ? qMul(qAxis(0, 1, 0, -(head.yawOffset + head.corr)), ORI.at(t)) : null, toast: (t, ms) => toast(t, ms), dotAt, onWindow: () => !!(act0.src ? act0.el : aim && aim.el),

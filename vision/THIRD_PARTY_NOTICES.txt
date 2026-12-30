@@ -171,7 +171,7 @@ oVision source code is published on GitHub.
      Source:   https://github.com/usefulsensors/moonshine
 
 
-16. AprilTag (reads the printed story cards and the floor tag)
+16. AprilTag (reads the printed story cards and the landing pad)
    Files:    tags.wasm, used by tag-worker.js; built with
              story-tags/build.sh. The tag patterns in story-cards.pdf and floor-tag.pdf
    Author:   APRIL Robotics Laboratory, University of Michigan
