@@ -1275,7 +1275,7 @@ a.suagain{display:inline-flex;align-items:center;padding:0 6px;text-decoration:n
 </script>
 
 <!-- the version makes sure that a new page never runs with parts saved from an older one. Bump it with sw.js -->
-<script type="importmap">{ "imports": { "./mac.js": "./mac.js?v=4.6.0", "./air.js": "./air.js?v=4.6.0", "./create-kit.js": "./create-kit.js?v=4.6.0", "./create.js": "./create.js?v=4.6.0", "./brains.js": "./brains.js?v=4.6.0", "./senses.js": "./senses.js?v=4.6.0", "./storage.js": "./storage.js?v=4.6.0", "./picture.js": "./picture.js?v=4.6.0", "./calibrate.js": "./calibrate.js?v=4.6.0", "./cards.js": "./cards.js?v=4.6.0", "./floor.js": "./floor.js?v=4.6.0", "./story.js": "./story.js?v=4.6.0", "./story-stage.js": "./story-stage.js?v=4.6.0", "./story-cast.js": "./story-cast.js?v=4.6.0", "./story-quarter.js": "./story-quarter.js?v=4.6.0", "./story-kit.js": "./story-kit.js?v=4.6.0", "./story-west.js": "./story-west.js?v=4.6.0", "./story-name.js": "./story-name.js?v=4.6.0", "./story-number.js": "./story-number.js?v=4.6.0", "./story-robot.js": "./story-robot.js?v=4.6.0", "./story-dinner.js": "./story-dinner.js?v=4.6.0", "./story-fab.js": "./story-fab.js?v=4.6.0", "./story-road.js": "./story-road.js?v=4.6.0", "./story-katana.js": "./story-katana.js?v=4.6.0", "./story-lift.js": "./story-lift.js?v=4.6.0", "./story-tv.js": "./story-tv.js?v=4.6.0", "./story-store.js": "./story-store.js?v=4.6.0", "./story-park.js": "./story-park.js?v=4.6.0", "./story-tag.js": "./story-tag.js?v=4.6.0", "./story-pool.js": "./story-pool.js?v=4.6.0", "./story-fountain.js": "./story-fountain.js?v=4.6.0" } }</script>
+<script type="importmap">{ "imports": { "./mac.js": "./mac.js?v=4.6.1", "./air.js": "./air.js?v=4.6.1", "./tap.js": "./tap.js?v=4.6.1", "./create-kit.js": "./create-kit.js?v=4.6.1", "./create.js": "./create.js?v=4.6.1", "./brains.js": "./brains.js?v=4.6.1", "./senses.js": "./senses.js?v=4.6.1", "./storage.js": "./storage.js?v=4.6.1", "./picture.js": "./picture.js?v=4.6.1", "./calibrate.js": "./calibrate.js?v=4.6.1", "./cards.js": "./cards.js?v=4.6.1", "./floor.js": "./floor.js?v=4.6.1", "./story.js": "./story.js?v=4.6.1", "./story-stage.js": "./story-stage.js?v=4.6.1", "./story-cast.js": "./story-cast.js?v=4.6.1", "./story-quarter.js": "./story-quarter.js?v=4.6.1", "./story-kit.js": "./story-kit.js?v=4.6.1", "./story-west.js": "./story-west.js?v=4.6.1", "./story-name.js": "./story-name.js?v=4.6.1", "./story-number.js": "./story-number.js?v=4.6.1", "./story-robot.js": "./story-robot.js?v=4.6.1", "./story-dinner.js": "./story-dinner.js?v=4.6.1", "./story-fab.js": "./story-fab.js?v=4.6.1", "./story-road.js": "./story-road.js?v=4.6.1", "./story-katana.js": "./story-katana.js?v=4.6.1", "./story-lift.js": "./story-lift.js?v=4.6.1", "./story-tv.js": "./story-tv.js?v=4.6.1", "./story-store.js": "./story-store.js?v=4.6.1", "./story-park.js": "./story-park.js?v=4.6.1", "./story-tag.js": "./story-tag.js?v=4.6.1", "./story-pool.js": "./story-pool.js?v=4.6.1", "./story-fountain.js": "./story-fountain.js?v=4.6.1" } }</script>
 <script type="module">
 import { makeMac } from './mac.js';
 import { makeAir } from './air.js';
@@ -1286,6 +1286,7 @@ import { makeSenses } from './senses.js';
 import { makeStorage, storageHTML } from './storage.js';
 import { makePicture, pictureHTML } from './picture.js';
 import { makeCalibration } from './calibrate.js';
+import { makeTap, handFacts, sortHands, OWN_REACH } from './tap.js';
 {
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -8019,7 +8020,7 @@ const GS = (() => {
   }
   function sense(dt) {
     const now = performance.now();
-    const list = hands.filter(h => h && h.lm && !(h.size < FAR_HAND));   // a small hand far across the room is someone else's
+    const list = hands.filter(h => h && h.lm);
     cur = new Set(); you = 'none';
     for (const h of list) { const s = shape(h.lm); if (s !== 'none') { cur.add(s); if (you === 'none') you = s; } }
     if (list.length) seen = now;
@@ -12729,7 +12730,7 @@ const WIN = {
     ${toggle('stats', 'Show stats')}${actRow('rerunsetup', 'Run setup again', 'Start')}${actRow('out:setup', 'Hardware Setup (leaves the headset view)', 'Open')}${actRow('out:start', 'Back to the start page', 'Leave')}${actRow('recenter2', 'Recenter', 'Now')}${actRow('reset', 'Reset display settings', 'Reset')}
     <div style="height:20px"></div></div></div></div>${WCTL('settings')}` },
   about: { html: () => `<div class="win about"><div class="top"><svg viewBox="0 0 1024 1024">${LOGO_STATIC}</svg>
-    <div><h2>oVision UnPro 4.6.0</h2><div class="sub">Spatial interface for phone headsets, by Oddly, Inc.</div></div></div>
+    <div><h2>oVision UnPro 4.6.1</h2><div class="sub">Spatial interface for phone headsets, by Oddly, Inc.</div></div></div>
     <div class="spec"><div><span>Camera</span><span data-b="ab:cam">–</span></div><div><span>Video</span><span data-b="ab:res">–</span></div><div><span>Lap camera</span><span data-b="ab:lap">–</span></div><div><span>Room tracking</span><span data-b="ab:trk">–</span></div>
     <div><span>Hand tracking</span><span data-b="ab:hands">–</span></div><div><span>Glass renderer</span><span data-b="ab:gl">–</span></div>
     <div><span>Library</span><span data-b="ab:lib">–</span></div><div><span>Storage used</span><span data-b="ab:store">–</span></div>
@@ -13812,8 +13813,20 @@ function setHover(key, still = 0) {
   const t = performance.now(); if (key !== soon) { soon = key; soonT = t; } if (t - soonT < (key ? still : still*2)) return;
   if (lit) cls(lit, 'hov', false); lit = key; if (key) cls(key, 'hov', true);
 }
+const taps = [];                                                 // the last few presses by hand: which camera, and when the fingers closed
+/* A tap is sometimes only sure once the fingers part again, and by then you may already look somewhere else. So it lands on what you looked at when they closed. */
+const looked = [];
+function noteLook() { const t = performance.now(); if (aim.by !== 'head') { looked.length = 0; return; } looked.push({ t, el: aim.el, pt: aim.pt.slice() }); while (looked.length > 2 && t - looked[0].t > 900) looked.shift(); }
+function lookedAt(t) { let b = null; for (const q of looked) if (!b || Math.abs(q.t - t) < Math.abs(b.t - t)) b = q; if (!b || Math.abs(b.t - t) > 150 || !b.el || !b.el.isConnected || !b.el.getClientRects().length || b.el.closest('.dim,.hidden')) return null; return { pt: b.pt, by: 'head', el: b.el }; }
 function pinchStart(src) {
-  if (act0.src) return;
+  // both cameras can see the same tap, one a little later than the other: it counts once
+  const cam = src.id === 'lap' ? 'lap' : src.id.startsWith('hand') ? 'front' : '', at = cam && src.at || performance.now();
+  if (cam && taps.some(q => q.cam !== cam && Math.abs(q.at - at) < 300)) return;
+  if (act0.src) {                                               // a hand that closed on nothing, or on a button that already went off, doesn't keep the other one waiting
+    const o = act0.src; if (!cam || o === src || !(o.id === 'lap' || o.id.startsWith('hand')) || !['none', 'fired', 'picked', 'cancel'].includes(act0.mode) || performance.now() - act0.t < 400) return;
+    pinchEnd(o); if (act0.src) return;
+  }
+  if (cam) { taps.push({ cam, at }); if (taps.length > 6) taps.shift(); }
   if (src.id !== 'mouse') DESK.G.mouse.on = false;
   if (CUBE.realBusy && src.id.startsWith('hand')) return;      // your fingers are busy solving a real puzzle
   let a;
@@ -13821,8 +13834,9 @@ function pinchStart(src) {
   else if (src.id === 'mouse') a = aim;
   else if (src.id === 'button' || src.id === 'lap') a = computeAim(false);
   else a = (aim.by === 'point' && aim.src !== src) ? computeAim() : aim;
+  if (cam && a.by === 'head' && performance.now() - at > 110) a = lookedAt(at) || a;
   let el = a.el && a.el.isConnected ? a.el : null; if (!el && src.id !== 'touch') el = barNear(a.pt, a.by);
-  Object.assign(act0, { src, el, key: el && el.dataset.k, sx: src.x, sy: src.y, moved: 0, mode: 'none', t: performance.now(), by: a.by });
+  Object.assign(act0, { src, el, key: el && el.dataset.k, sx: src.x, sy: src.y, moved: 0, mode: 'none', t: performance.now(), by: a.by, pt: a.pt, brief: !!src.brief });
   act0.onWin = !!winAt(...a.pt) || (WIN.home.open && [[0, -1], [0, 1], [-1, 0], [1, 0]].some(([x, y]) => winAt(a.pt[0] + x*E0.h*.07, a.pt[1] + y*E0.h*.07) === WIN.home));      // a near miss on Home isn't a pinch beside it
   PILOT.yours(el);                                              // your own hand always wins
   if (AIR.down(src, el) && act0.key !== 'hbtn') { if (act0.mode === 'none') act0.mode = 'picked'; return; }      // the right click menu
@@ -13913,9 +13927,10 @@ function pinchEnd(src) {
   if (mode === 'uapp') UAPP.up();
   if (mode === 'pet' || mode === 'petgo' || mode === 'petball') PET.release(mode, src, act0.petPt, performance.now() - act0.t);
   if (mode === 'game') { if (!act0.walking) MC.action(act0.gamePt); MC.setWalk(0); act0.walking = false; }
-  if (mode === 'press' && el) {
+  if (mode === 'press' && el && src.slow) cls(act0.key, 'press', false);      // closed for a while and then moved: that was for pulling the list, not for pressing what's in it
+  else if (mode === 'press' && el) {
     cls(act0.key, 'press', false);
-    const pt = act0.by === 'point' ? [src.x, src.y] : center();
+    const pt = act0.by === 'point' ? [src.x, src.y] : act0.brief ? act0.pt : center();
     const r = el.getBoundingClientRect(), m = 16, x = E0.x + pt[0], y = E0.y + pt[1];
     if (el.isConnected && el.dataset.act && x > r.left - m && x < r.right + m && y > r.top - m && y < r.bottom + m) { act(el.dataset.act, el); click(); }
   }
@@ -13976,7 +13991,7 @@ function dropPress() {
   act0.mode = 'cancel';
 }
 function twoHands() {
-  const p = handSrcs.filter(s => s.pinching && !s.keep), t = performance.now();
+  const p = handSrcs.filter(s => s.pinching && !s.keep && !s.far), t = performance.now();
   if (p.length < 2) { resize = null; twoHands.t = 0; return; }
   if (!twoHands.t) twoHands.t = t; if (!resize && (t - twoHands.t < 170 || (act0.src && act0.moved > E0.h*.07))) return;      // both really pinching; and what you're already dragging stays in that hand
   if (locked() || MC.active || DD.active || RD.active || CC.active || BTD.active || BP.active || WAR.active || BUILD.active || TALE.active || DRAW.active || CUBE.dragging || EGG.playing || UAPP.pressing) return;
@@ -14067,23 +14082,18 @@ function euro(st, key, x, t) {
   const fc = (4 - 3.4*S.smooth) + .02*Math.abs(f.dx);
   f.x += (x - f.x)*alpha(fc); return f.x;
 }
-const FAR_HAND = .055;
-/* Is this really a pinch? The model only says how close the thumb and finger look, and three other things look the same:
-   - a hand closing into a fist or curling up to rest. Its fingertip ends up by its own knuckle; in a pinch it stays out in front.
-     When it's not clear yet, one more look decides. If your pinches keep getting taken for that, two quick tries and oVision stops being picky.
-   - a hand that comes into view already closed. It has to be seen open once.
-   - a fist that wobbles. Once it's a fist, it stays one until it opens. */
-function realPinch(st, lm, ratio, was, ax) {
-  const now = performance.now(); if (ratio > S.pinchOn*1.2) st.open = true;
-  if (!st.pinching) { if (st.not && st.not.fold && now - st.not.t < 420) { st.tries = (st.tries || []).filter(t => now - t < 6000); st.tries.push(now); if (st.tries.length >= 2 && !S.pinchFold) { S.pinchFold = true; save(); toast('Got it. I’ve adjusted to your pinch, so try once more.', 3600); } }
-    const tap = st.look && st.look.tip >= .62; st.not = st.look = null; return !!tap; }                      // open again before the second look: a very quick tap
-  if (st.not) return false; if (was && !st.look) return true;                      // already pressing
-  const d = (a, b) => Math.hypot((lm[a].x - lm[b].x)*ax, lm[a].y - lm[b].y, (lm[a].z - lm[b].z)*ax), tip = d(5, 8)/(d(0, 9) || 1e-3);
-  if (!was && !st.open) { st.not = { t: now }; return false; }
-  if (S.pinchFold) return true;
-  if (!st.look) { if (tip > .73) return true; if (tip < .5) { st.not = { t: now, fold: true }; return false; } st.look = { tip, t: now }; return false; }
-  const m = (st.look.tip + tip)/2; st.look = null; if (m < .6) { st.not = { t: now, fold: true }; return false; } return true;
+/* Which hands are yours, and whether closing fingers are meant as a pinch: tap.js decides, for both cameras.
+   Hands that aren't yours are gone before anything else here sees them, so they can't press, hold up your own pinches, wave at the pet or carry a dot. */
+/* A button goes off when your fingers part again, because a hand that settles down, or picks up a cup, closes too, but stays closed. Holding works where
+   holding means something. 3: games, drawing, a window's bar, a slider: they feel your fingers close at once. 1: things that want a moment. 2: lists, once your hand moves. 0: only taps */
+function holdKind(a) {
+  const el = a.el || barNear(a.pt, a.by), d = el && el.dataset; if (!el) return DESK.gaming || DRAW.active || CUBE.active || EGG.playing || BUILD.active ? 3 : PET.out || DINO.active || SS.active || WIN.uapp.open ? 1 : 0;
+  if (d.grab || d.rsz || d.slider || ['macv', 'webv', 'lockgrid', 'airpull', 'egg', 'ux'].some(k => d[k] != null)) return 3; return el.closest('[data-scroll]') || el.matches('[data-pan]') ? 2 : 0;
 }
+const closing = () => { const t = performance.now(); return !act0.src && (hState.some(s => s && s.shut && t - s.shutAt < 700) || lapSeen.some(h => h.shut && t - h.at < 700)); };      // the dot turns green as soon as fingers meet, before it's clear that it was a tap
+const pinchMem = { front: {}, lap: {} };
+const pinchHow = late => ({ k: S.pinchOn/.4, late, fold: S.pinchFold });
+const farHand = ax => clamp(OWN_REACH*(ax/2/Math.tan(S.camFov/2*D2R)), .05, .1);          // how small your own hand can look, at arm's length, in the front picture
 /* The camera drops things: a pinch looks open for a frame, or the hand is gone for a moment. What you hold stays in your hand. */
 const lost = { src: null, t: 0, rx: 0, ry: 0 }, KEEP = 170, GONE = 450;
 const carrying = () => { const m = act0.mode, moved = act0.moved > E0.h*.02; return ['drag', 'rsz', 'airpull', 'slider'].includes(m) ? moved || performance.now() - act0.t > 400 : ['scroll', 'mac', 'web'].includes(m) && moved; };      // a quick tap still ends at once
@@ -14095,11 +14105,11 @@ function keepHold(s, h, t) {
 // the hand that was holding something is back: same place, still closed
 function backAgain(h) {
   const s = lost.src; if (!s || act0.src !== s) return null; if (Math.hypot(h.ax - lost.rx, h.ay - lost.ry) > E0.h*.3) return null;
-  lost.src = null; s.id = 'hand' + h.slot; const st = hState[h.slot]; st.open = true; st.not = st.look = null; if (h.ratio < S.pinchOn*1.45) { st.pinching = h.pinching = true; s.ox = s.x - h.ax; s.oy = s.y - h.ay; } return s;
+  lost.src = null; s.id = 'hand' + h.slot; const st = hState[h.slot]; if (h.ratio < S.pinchOn*1.45) { st.tap.set(true, h.t); st.pinching = h.pinching = true; s.ox = s.x - h.ax; s.oy = s.y - h.ay; } return s;
 }
 // No news from the tracker for a while (it is starting again, or the camera stands still): then nobody knows where your hands are. The last
 // ones it saw used to stay in view for good, still pinching, and everything went on waiting for them to let go.
-let handsAt = 0, sentAt = 0, wakes = 0;
+let others = 0, dropped = [], handsAt = 0, sentAt = 0, wakes = 0;
 function staleHands() {
   const t = performance.now();
   if (hands.length && t - handsAt > 900) processHands([]);
@@ -14111,6 +14121,8 @@ function staleHands() {
 }
 function letGoLost() { const s = lost.src; if (!s) return; if (act0.src !== s) { lost.src = null; return; } if (performance.now() - lost.t > GONE) { lost.src = null; s.pinching = false; pinchEnd(s); } }
 function processHands(list, tCap = performance.now()) {
+  const v = E0.video, ax = (v.videoWidth || 16) / (v.videoHeight || 9);
+  { const H = sortHands(list, ax, farHand(ax), hState.filter(s => s && s.pinching && s.prevLm).map(s => s.prevLm[0])); others = H.others; list = H.mine; }
   const p0 = hState[0] && hState[0].prevLm && hState[0].prevLm[0], p1 = hState[1] && hState[1].prevLm && hState[1].prevLm[0];
   const wd = (lm, p) => p ? Math.hypot(lm[0].x - p.x, lm[0].y - p.y) : 0;
   if (list.length === 2 && p0 && wd(list[1], p0) + wd(list[0], p1) < wd(list[0], p0) + wd(list[1], p1)) list = [list[1], list[0]];
@@ -14119,20 +14131,21 @@ function processHands(list, tCap = performance.now()) {
     for (const s of handSrcs) s.id = s.id === 'hand0' ? 'hand1' : s.id === 'hand1' ? 'hand0' : s.id;
     const g = GES.state; if (g.length > 1) [g[0], g[1]] = [g[1], g[0]];
   }
-  const v = E0.video, ax = (v.videoWidth || 16) / (v.videoHeight || 9);
   const d = (a, b) => Math.hypot((a.x - b.x)*ax, a.y - b.y, (a.z - b.z)*ax);
+  let kd = null; const kind = () => kd == null ? kd = act0.src ? 0 : holdKind(aim) : kd;
   hands = list.map((lm, i) => {
-    const st = hState[i] || (hState[i] = { pinching: false, x: null, y: null });
+    const st = hState[i] || (hState[i] = { pinching: false, x: null, y: null, tap: (dropped.find(q => tCap - q.t < 350 && Math.hypot((q.p.x - lm[0].x)*ax, q.p.y - lm[0].y) < .15) || { tap: makeTap(pinchMem.front) }).tap });
     const ratio = d(lm[4], lm[8]) / (d(lm[0], lm[9]) || 1e-3);
     // the model answers a frame or two late, so look ahead: fingers closing fast that are nearly touching count as a pinch
     // now (and opening fast as a release), instead of one model frame later
     const late = Math.min(100, Math.max(0, performance.now() - tCap)), fresh = st.rT && tCap > st.rT && tCap - st.rT < 200;
     st.rv = fresh ? (st.rv || 0)*.4 + (ratio - st.r)/(tCap - st.rT)*.6 : 0; st.r = ratio; st.rT = tCap;
-    const soon = ratio + st.rv*(late + 15);
     const was = st.pinching;
-    if (!st.pinching && (ratio < S.pinchOn || (st.rv < 0 && soon < S.pinchOn*.75 && ratio < S.pinchOn*1.15))) st.pinching = true;
-    else if (st.pinching && (ratio > S.pinchOn*1.45 || (st.rv > 0 && soon > S.pinchOn*1.8 && ratio > S.pinchOn*1.3))) st.pinching = false;
-    const pressing = realPinch(st, lm, ratio, was, ax);
+    const F = handFacts(lm, ax), hx = (lm[0].x + lm[9].x)/2*ax, hy = (lm[0].y + lm[9].y)/2, s0 = handSrcs.find(s => s.id === 'hand' + i), now3 = !!(s0 && s0.air) || ratio < .7 && kind() === 3;      // the arrow at your fingertip is a hand in use: that clicks at once too
+    const got = st.tap.see(tCap, ratio, F.tip, hx, hy, F.size, { ...pinchHow(late), calm: !was && !now3 }); if (got.at !== st.shutAt) { st.shutAt = got.at; st.sx = hx; st.sy = hy; }
+    if (got.hold && !got.on && (now3 || kind() === 1 || kind() === 2 && Math.hypot(hx - st.sx, hy - st.sy) > F.size*.25)) { st.tap.set(true); got.on = true; st.slow = kind() === 2; } else if (got.quick || !got.on) st.slow = false;
+    if (!got.on && s0 && s0.keep && act0.src === s0 && ratio < S.pinchOn) { st.tap.set(true); got.on = true; }      // it only looked open for a moment: still holding
+    const pressing = st.pinching = got.on; st.shut = got.st === 'wait';
     const [px, py] = toEye(E0, { x: (lm[4].x + lm[8].x)/2, y: (lm[4].y + lm[8].y)/2 });
     const ox = st.x, oy = st.y, oT = st.cT;
     st.x = euro(st, 'fx', px, tCap); st.y = euro(st, 'fy', py, tCap); st.cT = tCap;
@@ -14146,16 +14159,15 @@ function processHands(list, tCap = performance.now()) {
     else st.vel = null;
     st.prevLm = lm; st.prevT = tCap;
     const ah = S.handPredict ? late : 0;
-    return { lm, ratio, pinching: pressing, x: st.x, y: st.y, ax: st.x + st.vx*ah, ay: st.y + st.vy*ah, vx: st.vx, vy: st.vy, slot: i, palm: Math.hypot(lm[0].x - lm[9].x, lm[0].y - lm[9].y), size: d(lm[0], lm[9]), vel: st.vel, t: tCap };
+    return { lm, ratio, pinching: pressing, x: st.x, y: st.y, ax: st.x + st.vx*ah, ay: st.y + st.vy*ah, vx: st.vx, vy: st.vy, slot: i, palm: Math.hypot(lm[0].x - lm[9].x, lm[0].y - lm[9].y), size: d(lm[0], lm[9]), vel: st.vel, t: tCap, at: got.at, brief: got.quick, slow: st.slow, hold: got.hold };
   });
+  dropped = hState.slice(list.length).filter(s => s && s.prevLm).map(s => ({ tap: s.tap, p: s.prevLm[0], t: s.prevT })).concat(dropped.filter(q => tCap - q.t < 350 && !hState.some(s => s && s.tap === q.tap)));      // out of sight for a picture or two isn't a new hand
+  if (hands.length === 2 && hands.every(h => h.hold || h.pinching && !h.brief) && hands.some(h => !h.pinching)) hands.forEach((h, i) => { hState[i].tap.set(true); hState[i].pinching = h.pinching = true; });      // both hands closed and holding: that's for making things bigger
   hState.length = list.length;
   const prev = handSrcs;
-  handSrcs = hands.map(h => { const s = prev.find(p => p.id === 'hand' + h.slot) || backAgain(h) || { id: 'hand' + h.slot, pinching: false, ox: 0, oy: 0 }; s.was = s.pinching; if (!s.was) s.ox = s.oy = 0; s.rx = h.ax; s.ry = h.ay; s.palm = h.palm; s.pinching = h.pinching;
+  handSrcs = hands.map(h => { const s = prev.find(p => p.id === 'hand' + h.slot) || backAgain(h) || { id: 'hand' + h.slot, pinching: false, ox: 0, oy: 0 }; s.was = s.pinching; if (!s.was) s.ox = s.oy = 0; s.rx = h.ax; s.ry = h.ay; s.palm = h.palm; s.pinching = h.pinching; s.at = h.at; s.brief = h.brief; s.slow = h.slow;
     keepHold(s, h, tCap); if (!s.keep) { s.x = h.ax + s.ox; s.y = h.ay + s.oy; }
-    // a hand that looks small to the camera is far away: someone else's, across the room. It can't start a pinch.
-    // (your own hand, within arm's reach of the phone, palm is ~0.12+ of the picture's height; a person 2m+ away is under ~0.05)
-    // With two hands seen, one much smaller than the other is someone else's too.
-    s.far = h.size < FAR_HAND || hands.some(o => o !== h && h.size < o.size*.55); return s; });
+    s.far = false; return s; });
   AIR.hands(hands, handSrcs, hState, tCap, ax);
   if (!act0.src) { aim = computeAim(); noteBar(); }
   for (const s of handSrcs) {
@@ -14313,7 +14325,7 @@ function sendHands(slot, v, t) {
   const light = slot === 'main' ? LIGHT.forHands() : null, w = slot === 'lap' ? Math.min(960, v.videoWidth || 640) : light && light[0] > 6 && v.videoWidth >= 960 ? 960 : 480, h = Math.round(w * (v.videoHeight || 720) / (v.videoWidth || 1280));
   const grab = SENDDIRECT ? createImageBitmap(v, { resizeWidth: w, resizeHeight: h, resizeQuality: 'medium' }).catch(() => { SENDDIRECT = false; return createImageBitmap(handFrame(v, slot)); })
                           : createImageBitmap(handFrame(v, slot));
-  grab.then(bmp => handW.postMessage({ type: 'frame', slot, bmp, t, light, turn: slot === 'lap' ? S.lapTurn : 0 }, [bmp])).catch(e => { console.warn(e); handBusy[slot] = false; });
+  grab.then(bmp => handW.postMessage({ type: 'frame', slot, bmp, t, light, turn: slot === 'lap' ? S.lapTurn : 0, far: slot === 'main' ? farHand(w/h) : 0 }, [bmp])).catch(e => { console.warn(e); handBusy[slot] = false; });
 }
 function onHands(m) {
   handBusy[m.slot] = false;
@@ -14324,7 +14336,7 @@ function onHands(m) {
     hLat = hLat*.8 + (now - m.t)*.2;                     // camera picture → result, the delay you feel
     if (!m.skip) processHands(m.landmarks || [], m.t);            // skip: the tracker fell over on this picture, so it says nothing about your hands
     track();                                               // a newer camera picture may already be waiting: start on it now
-  } else if (m.slot === 'lap' && m.landmarks) lapHands(m.landmarks, m.turn || 0);
+  } else if (m.slot === 'lap' && m.landmarks) lapHands(m.landmarks, m.turn || 0, m.t);
 }
 let handDelegate = '';
 async function loadHands() {
@@ -14399,7 +14411,7 @@ const USBCAM = (() => {
     const d = G.cams.find(c => c.deviceId === id); if (!d) return Promise.reject(new DOMException('The USB camera isn’t there', 'NotFoundError'));
     return new Promise((yes, no) => {
       const want = { w: pickNum(v.width, 1280), h: pickNum(v.height, 720), fps: pickNum(v.frameRate, 30) }, size = { w: want.w, h: want.h };
-      const w = new Worker('usbcam-worker.js?v=4.6.0'); let track, out = null, ink = null, ok = false, over = false;
+      const w = new Worker('usbcam-worker.js?v=4.6.1'); let track, out = null, ink = null, ok = false, over = false;
       if (window.MediaStreamTrackGenerator) { track = new MediaStreamTrackGenerator({ kind: 'video' }); out = track.writable; }
       else { const c = document.createElement('canvas'); c.width = want.w; c.height = want.h; ink = c.getContext('bitmaprenderer'); track = c.captureStream().getVideoTracks()[0]; }
       const stop = track.stop.bind(track), shut = () => { if (over) return; over = true; G.open.delete(track); w.postMessage({ type: 'close' }); setTimeout(() => w.terminate(), 1500); stop(); };
@@ -14561,7 +14573,7 @@ const lapInFront = () => !!S.lapOnly && S.camId === S.lapOnly, frontCam = () => 
 function closeLap() {
   if (lapSrc.pinching) { lapSrc.pinching = false; pinchEnd(lapSrc); }
   if (LAP.stream) LAP.stream.getTracks().forEach(t => t.stop());
-  LAP.stream = null; LAP.ratio = null; LAP.fps = 0;
+  LAP.stream = null; LAP.ratio = null; LAP.fps = 0; lapSeen.length = 0; lapSrc.brief = false;
   if (LAP.video) LAP.video.srcObject = null;
 }
 async function openLap(id) {
@@ -14642,7 +14654,7 @@ function trackLap() {
   if (handW) { if (handBusy.lap) return; LAP.lastVT = LAP.video.currentTime; LAP.lastT = now; sendHands('lap', LAP.video, now); return; }
   LAP.lastVT = LAP.video.currentTime; LAP.lastT = now;
   let r; try { r = LAP.marker.look(LAP.video, LAP.video.videoWidth, LAP.video.videoHeight, S.lapTurn, now); } catch (e) { console.warn(e); return; }
-  lapHands(r.landmarks || []);
+  lapHands(r.landmarks || [], S.lapTurn, now);
 }
 /* The lap camera sits whichever way fits the headset, and its picture is turned here instead: S.lapTurn quarter turns to the right, until up in the
    picture is away from you. The hand model gets the turned picture too, so everything it says about your hand already goes the right way. */
@@ -14651,31 +14663,43 @@ function drawTurned(g, v, w, h, turn, fill) {
   const W = v.videoWidth || v.width, H = v.videoHeight || v.height, side = turn & 1, m = (fill ? Math.max : Math.min)(w/(side ? H : W), h/(side ? W : H));
   g.save(); g.translate(w/2, h/2); g.rotate(turn*Math.PI/2); g.drawImage(v, -W*m/2, -H*m/2, W*m, H*m); g.restore();
 }
-function lapHands(landmarks, turn = S.lapTurn) {
+/* Each hand in the lap has its own fingers to follow: a hand that's asleep next to the one you tap with used to count as closed all the time, and then
+   no tap ever got through. */
+const lapSeen = [];
+function lapBrief() { if (lapSrc.brief && performance.now() > LAP.until) { lapSrc.brief = false; lapSrc.pinching = false; pinchEnd(lapSrc); } }
+function lapHands(landmarks, turn = S.lapTurn, tc = performance.now()) {
   if (!LAP.stream || !LAP.video || turn !== S.lapTurn) return;       // the lap camera was unplugged or turned while the worker was busy
   const now = performance.now();
-  LAP.n++; if (now - LAP.stamp > 1000) { LAP.fps = LAP.n*1000/(now - LAP.stamp); LAP.n = 0; LAP.stamp = now; }
+  lapBrief(); LAP.n++; if (now - LAP.stamp > 1000) { LAP.fps = LAP.n*1000/(now - LAP.stamp); LAP.n = 0; LAP.stamp = now; }
   const v = LAP.video, W = v.videoWidth || 4, H = v.videoHeight || 3, side = turn & 1, pw = side ? H : W, ph = side ? W : H, ax = pw/ph;
-  const d = (a, b) => Math.hypot((a.x - b.x)*ax, a.y - b.y, (a.z - b.z)*ax);
-  let best = null;
-  for (const lm of landmarks) {
-    const ratio = d(lm[4], lm[8])/(d(lm[0], lm[9]) || 1e-3);
-    if (!best || ratio < best.ratio) best = { ratio, x: (lm[4].x + lm[8].x)/2, y: (lm[4].y + lm[8].y)/2 };
+  const mine = sortHands(landmarks, ax, OWN_REACH*.86*.398*Math.max(W, H)/ph, lapSeen.filter(h => h.hold).map(h => h.w), 1.2).mine, left = new Set(mine);
+  if (LAP.turn !== turn) { for (const h of lapSeen) if (!h.hold) h.gone = true; }
+  // the same hand as in the last picture is the nearest one
+  const pairs = []; for (const h of lapSeen) for (const lm of mine) { const q = Math.hypot((lm[0].x - h.w.x)*ax, lm[0].y - h.w.y); if (h.gone || q > Math.max(.16, h.size*2)) continue; pairs.push([q, h, lm]); }
+  for (const h of lapSeen) h.lm = null; for (const [, h, lm] of pairs.sort((a, b) => a[0] - b[0])) if (!h.lm && left.has(lm)) { h.lm = lm; left.delete(lm); }
+  for (const lm of left) lapSeen.push({ tap: makeTap(pinchMem.lap), lm, was: false, hold: false, seen: now });
+  let near = null, ending = false; const c = center(), gx = E0.w*1.2*pw/W, gy = E0.h*1.2*ph/H;       // moving the pinched hand drags, like a trackpad: just as far whichever way the camera sits
+  for (const h of lapSeen) {
+    if (!h.lm) { if (h.gone || now - h.seen > (h.hold ? 280 : 420)) { h.gone = true; if (h.hold) ending = true; } continue; }                 // lost sight of the hand for a moment: a drag carries on
+    const lm = h.lm, F = handFacts(lm, ax), px = (lm[0].x + lm[9].x)/2, py = (lm[0].y + lm[9].y)/2, x = (lm[4].x + lm[8].x)/2, y = (lm[4].y + lm[8].y)/2; h.w = lm[0]; h.size = F.size; h.seen = now; h.ratio = F.ratio;
+    const r = h.tap.see(tc, F.ratio, F.tip, px*ax, py, F.size, { ...pinchHow(now - tc), calm: !h.hold }), closed = r.at !== h.at; if (closed) { h.at = r.at; h.sx = px; h.sy = py; }
+    if (!near || F.ratio < near.ratio) near = h;
+    if (h.hold) {
+      if (r.on) h.open = 0; else if (F.ratio < S.pinchOn*.8 && r.lv - F.ratio > .1) { h.tap.set(true); h.open = 0; } else if (!h.open) h.open = tc;      // it can look open for one picture: then you're still holding
+      if (h.open && (tc - h.open > 90 || F.ratio > S.pinchOn*1.9)) { ending = true; h.hold = h.was = false; continue; }
+      if (LAP.turn !== turn) { LAP.sx = x - (lapSrc.x - c[0])/gx; LAP.sy = y - (lapSrc.y - c[1])/gy; }      // turned halfway through a drag: carry on from the same spot
+      lapSrc.x = c[0] + (x - LAP.sx)*gx; lapSrc.y = c[1] + (y - LAP.sy)*gy; if (act0.src === lapSrc) pinchMove(lapSrc);
+    } else if (r.on && !h.was) {                                 // a tap
+      if (!lapSrc.pinching) { Object.assign(lapSrc, { x: c[0], y: c[1], at: r.at, brief: true, slow: false, pinching: true }); LAP.until = now + 90; pinchStart(lapSrc); if (act0.src !== lapSrc) lapSrc.pinching = lapSrc.brief = false; }
+    } else if (r.hold && !lapSrc.pinching && !act0.src) {        // closed and staying closed, where that means something
+      const can = holdKind(lookedAt(r.at) || computeAim(false)); if (can === 3 || can === 1 || can === 2 && Math.hypot((px - h.sx)*ax, py - h.sy) > F.size*.25) { LAP.sx = x; LAP.sy = y; Object.assign(lapSrc, { x: c[0], y: c[1], at: r.at, brief: false, slow: can === 2, pinching: true }); pinchStart(lapSrc);
+        if (act0.src === lapSrc) { h.hold = true; h.open = 0; h.tap.set(true); h.was = true; continue; } lapSrc.pinching = false; }
+    }
+    h.was = r.on; h.shut = r.st === 'wait';
   }
-  LAP.ratio = best ? best.ratio : null;
-  const was = lapSrc.pinching;
-  if (best) LAP.seenAt = now;
-  if (was && !best && now - LAP.seenAt < 280) return;          // lost sight of the hand for a moment: a drag carries on
-  let on = !!best && (was ? best.ratio < S.pinchOn*1.45 : best.ratio < S.pinchOn);
-  if (on && !was && act0.src) on = false;            // a pinch the front camera already started wins
-  if (best) {
-    const c = center(), gx = E0.w*1.2*pw/W, gy = E0.h*1.2*ph/H;       // moving the pinched hand drags, like a trackpad: just as far whichever way the camera sits
-    if (!was) { LAP.sx = best.x; LAP.sy = best.y; }
-    else if (LAP.turn !== turn) { LAP.sx = best.x - (lapSrc.x - c[0])/gx; LAP.sy = best.y - (lapSrc.y - c[1])/gy; }      // turned halfway through a drag: carry on from the same spot
-    lapSrc.x = c[0] + (best.x - LAP.sx)*gx; lapSrc.y = c[1] + (best.y - LAP.sy)*gy; LAP.turn = turn;
-  }
-  lapSrc.pinching = on;
-  if (on && !was) pinchStart(lapSrc); else if (on && was) pinchMove(lapSrc); else if (!on && was) pinchEnd(lapSrc);
+  LAP.turn = turn; LAP.ratio = near ? near.ratio : null; if (near) LAP.seenAt = now;
+  if (ending && lapSrc.pinching && !lapSrc.brief) { lapSrc.pinching = false; pinchEnd(lapSrc); }
+  for (let i = lapSeen.length; i--;) if (lapSeen[i].gone) lapSeen.splice(i, 1);
 }
 function drawLapPreview() {
   const live = LAP.stream && LAP.video && LAP.video.readyState >= 2;
@@ -16029,13 +16053,13 @@ function loop() {
   updateHead(); pollPad(); track(); trackLap(); bootTick(); TRK.frame(dt); SND.tick();
   if (act0.mode === 'game' && !act0.walking && nowT - act0.gameT > 260) { act0.walking = true; MC.setWalk(1); }
   floorTick(dt); MC.frame(dt); DD.frame(dt); TH.frame(dt); near(SS.frame, dt); PET.frame(dt); ESC.frame(dt); RD.frame(dt); CC.frame(dt); near(BTD.frame, dt); TALE.frame(dt); near(DINO.frame, dt); EL.frame(dt); BP.frame(dt); near(WAR.frame, dt); FOCUS.frame(dt); DRAW.frame(dt); near(BUILD.frame, dt); CUBE.frame(dt); EGG.frame(dt); GS.frame(dt); TR.frame(dt); FM.frame(dt); FK.frame(dt); TRC.frame(dt); SN.frame(dt); UAPP.tick(dt); ORB.frame(dt); MAC.frame(dt); AIR.frame(dt);
-  letGoLost(); staleHands();
-  if (!act0.src) { aim = computeAim(); noteBar(); }
+  letGoLost(); staleHands(); lapBrief();
+  if (!act0.src) { aim = computeAim(); noteBar(); noteLook(); }
   CALIB.tick(nowT); twoHands(); DESK.tick(dt); PILOT.tick(dt); HB.tick(dt);
   render();
   setHover(act0.src ? hovKey : aim.el && aim.el.dataset.k, act0.src ? 0 : aim.by === 'head' ? 130 : 60);
   // the dot turns green for a pinch, and only for one: a closed hand that rests in view, or one that isn't yours, used to keep it green
-  const qi = qConj(head.q), pinching = [...handSrcs, touchSrc, btnSrc, lapSrc, mouseSrc].some(s => s.pinching && !s.far), idleHold = !act0.src || (act0.mode === 'none' || act0.mode === 'picked' || act0.mode === 'press') && nowT - act0.t > 1200;
+  const qi = qConj(head.q), pinching = [...handSrcs, touchSrc, btnSrc, lapSrc, mouseSrc].some(s => s.pinching && !s.far) || closing(), idleHold = !act0.src || (act0.mode === 'none' || act0.mode === 'picked' || act0.mode === 'press') && nowT - act0.t > 1200;
   retStep(dt);
   for (const e of eyes) if (e.on) {
     e.ret.classList.toggle('pinch', pinching && !idleHold && act0.by !== 'point'); e.ret.classList.toggle('hov', !!hovKey && (!pinching || idleHold) && aim.by === 'head');
@@ -16069,7 +16093,7 @@ function loop() {
     if (LK.until > Date.now() && LK.mode === 'locked') bind('lockmsg', `Too many tries. Wait ${Math.ceil((LK.until - Date.now())/1000)} seconds`);
     if (S.stats) bind('stats', `${fps.toFixed(0)} fps · hands ${landmarker ? trackFps.toFixed(0) + ' fps ' + trackMs.toFixed(0) + ' ms' + (handW ? ' (delay ' + hLat.toFixed(0) + ' ms)' : '') + ' ' + handDelegate + (handW ? ' worker' : '') : handsFailed ? 'off' : 'loading'} · head ${ORI.kind} · cam delay ${Math.round(ORI.camDelay())} ms${S.camDelay >= 0 ? ' (set)' : ORI.CAM.estN ? ' (measured)' : ORI.CAM.auto ? ' (camera)' : ' (guess)'} · light ×${LIGHT.G.slope.toFixed(1)}\n` +
       `${head.gyro ? 'gyro' : 'drag'} yaw ${(head.yaw/D2R).toFixed(0)}° pitch ${(head.pitch/D2R).toFixed(0)}° · ${S.zoom.toFixed(1)}× · ${GL.ok ? 'glass' : 'basic'}\n` +
-      (hands.map((h, i) => `hand ${i + 1} ${h.pinching ? 'PINCH' : 'open'} ${h.ratio.toFixed(2)}`).join(' · ') || 'no hands') +
+      (hands.map((h, i) => `hand ${i + 1} ${h.pinching ? 'PINCH' : 'open'} ${h.ratio.toFixed(2)}`).join(' · ') || 'no hands') + (others ? ` · ${others} not yours` : '') +
       (LAP.stream ? `\nlap ${LAP.fps.toFixed(0)} fps · ${LAP.ratio == null ? 'no hand' : (lapSrc.pinching ? 'PINCH ' : 'open ') + LAP.ratio.toFixed(2)}` : ''));
   }
   requestAnimationFrame(loop);
@@ -16544,7 +16568,7 @@ const USERS = (() => {
 })();
 USERS.boot();
 const CALIB = makeCalibration({ S, save, KEEPUP, LIGHT, GL, USBCAM, FACTS, video: () => E0.video, head, busy: () => UP.on || PICT.G.busy === 'flick' || document.visibilityState !== 'visible' || !started || !booted || S.env !== 'reality', toast: (m, t) => toast(m, t), sync: () => syncSettings() });
-const PICT = makePicture({ hand: () => { const l = LIGHT.forHands(); return `${!landmarker ? 'not started' : handDelegate}, ${trackMs.toFixed(0)} ms each, ${hLat.toFixed(0)} ms behind, ${l ? 'brightened x' + l[0].toFixed(1) : 'as it comes'}`; }, k, CALIB, S, KEEPUP, SHARP, FACTS, LIGHT, GL, ORI, USBCAM, video: () => E0.video, head, fps: () => fps, esc, bind: (b, t) => bind(b, t), bindHTML: (b, h) => bindHTML(b, h), toast: (m, t) => toast(m, t), version: '4.6.0' });
+const PICT = makePicture({ hand: () => { const l = LIGHT.forHands(); return `${!landmarker ? 'not started' : handDelegate}, ${trackMs.toFixed(0)} ms each, ${hLat.toFixed(0)} ms behind, ${l ? 'brightened x' + l[0].toFixed(1) : 'as it comes'}`; }, k, CALIB, S, KEEPUP, SHARP, FACTS, LIGHT, GL, ORI, USBCAM, video: () => E0.video, head, fps: () => fps, esc, bind: (b, t) => bind(b, t), bindHTML: (b, h) => bindHTML(b, h), toast: (m, t) => toast(m, t), version: '4.6.1' });
 PICT.startPage($('#picCopy'));
 // the way back that needs no hands: everything about the camera's picture, for this user, as it was on the first day
 $('#picReset').onclick = () => { CALIB.reset(); S.camSet = {}; Object.assign(S, { light: 0, lightAuto: true, grain: true, camSize: 'auto', camSlow: null }); save(); syncSettings(); $('#picReset').textContent = 'Picture reset ✓ Start whenever you like'; };
@@ -16782,7 +16806,7 @@ USBCAM.boot(); MAC.boot(); layout(); syncSettings(); WEL.boot();
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { stopDictation(); if (CAM.rec) stopRecording(); } });
 
 /* test hooks */
-window.__ov = { fitSet, FIT, get FLOOR() { return FLOOR; }, TALE, CALIB, KEEPUP, SHARP, FACTS, PICT, LIGHT, AIR, HB, lost, center, twoHands, realPinch, airRight, airWheel, CYO, KIT, MAC, USBCAM, WEL, HELLO, DESK, PILOT, FILES, UP, S, MUS, aimNow: () => computeAim(), TRC, BRAINS, PHONE, STORE, SENSES, STO, SN, FK, TR, FM, openWin, closeWin, WEB, SIRI, LLM, SND, VOICE, GES, CUBE, EGG, GS, UAPP, CC, BTD, CUBECORE, PYRACORE, LENS, UP, MUS, HW, SU, FOCUS, DRAW, BUILD, get handSrcs() { return handSrcs; }, qRot, WAR, DINO, EL, BP, TRK, ESC, RD, PET, SS, GES, DD, ST, TH, get LAP() { return LAP; }, get lapSrc() { return lapSrc; }, get stream() { return stream; }, MC, zlist, head, WIN, S, eyes, act0, pz, LK, CAM, V, NT, GL, setOrient: (a, b, g) => onOrient({ alpha: a, beta: b, gamma: g }), hands: processHands, recenter, act, showHome, showLock, lockTry: p => { LK.path = p.slice(); return submitPattern(); }, USERS,
+window.__ov = { fitSet, FIT, get FLOOR() { return FLOOR; }, TALE, CALIB, KEEPUP, SHARP, FACTS, PICT, LIGHT, AIR, HB, lost, center, twoHands, airRight, airWheel, CYO, KIT, MAC, USBCAM, WEL, HELLO, DESK, PILOT, FILES, UP, S, MUS, aimNow: () => computeAim(), TRC, BRAINS, PHONE, STORE, SENSES, STO, SN, FK, TR, FM, openWin, closeWin, WEB, SIRI, LLM, SND, VOICE, GES, CUBE, EGG, GS, UAPP, CC, BTD, CUBECORE, PYRACORE, LENS, UP, MUS, HW, SU, FOCUS, DRAW, BUILD, get handSrcs() { return handSrcs; }, qRot, WAR, DINO, EL, BP, TRK, ESC, RD, PET, SS, GES, DD, ST, TH, get LAP() { return LAP; }, get lapSrc() { return lapSrc; }, get stream() { return stream; }, MC, zlist, head, WIN, S, eyes, act0, pz, LK, CAM, V, NT, GL, setOrient: (a, b, g) => onOrient({ alpha: a, beta: b, gamma: g }), hands: processHands, recenter, act, showHome, showLock, lockTry: p => { LK.path = p.slice(); return submitPattern(); }, USERS,
   get media() { return media; }, get notes() { return notes; }, get noteSel() { return noteSel; },
   get hover() { return hovKey; }, get aim() { return { by: aim.by, key: aim.el && aim.el.dataset.k }; }, state: () => ({ count, playing, zoom: S.zoom, env: S.env, locked: locked(), lockMode: LK.mode }) };
 }

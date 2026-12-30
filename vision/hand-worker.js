@@ -1,13 +1,15 @@
 /* oVision UnPro hand tracking worker.
    Runs MediaPipe Hand Landmarker (Apache-2.0) off the main thread, so drawing the headset view
    never has to wait for the hand model. One landmarker per camera: 'main' (front) and 'lap'.
-   In:  { type: 'init', mpUrl, wasm, model }   { type: 'frame', slot, bmp, t, light, turn }
+   In:  { type: 'init', mpUrl, wasm, model }   { type: 'frame', slot, bmp, t, light, turn, far }
    Out: { type: 'ready', delegate }   { type: 'fail', error }   { type: 'hands', slot, t, ms, landmarks, turn }
    landmarks is null while that camera's landmarker is still starting.
    light (only for a dim picture): how much to brighten it first, the same curve as LIGHT in ovision.html.
+   far (only for the front camera): how small your own hand can look, in picture heights.
    turn (only for the lap camera): quarter turns to the right that the picture gets first; the landmarks belong to the turned picture. */
 
 import { makeLapLook } from './lap-look.js';
+import { sortHands } from './tap.js';
 
 // MediaPipe loads its wasm glue with importScripts, which module workers don't have,
 // so load it with a plain synchronous request instead (allowed in workers).
@@ -33,9 +35,11 @@ async function make1(n, slow) {
 }
 /* Faster tracking. Asked for two hands while only one is in view, the model runs its slow "find a hand" step on every
    frame, looking for the second. So one hand is followed by a one-hand tracker (which skips that step), and every
-   tenth frame a two-hand tracker looks for a second hand; once both are in view, it follows them. */
+   tenth frame a two-hand tracker looks for a second hand; once both are in view, it follows them.
+   Someone else's hands used to take those places, and then yours weren't followed at all. So as long as hands are in view that can't be yours (tap.js),
+   a tracker for four hands does the looking. It costs more, so it's only made and used then. */
 async function make() {
-  const T = { one: await make1(1), two: null }, N = { one: 1, two: 2 }, falls = { one: 0, two: 0 }; let cur = 'one', n = 0;
+  const T = { one: await make1(1), two: null, many: null }, N = { one: 1, two: 2, many: 4 }, falls = { one: 0, two: 0, many: 0 }; let cur = 'one', n = 0, crowd = -1e9, asked = false, met = 0;
   try { T.two = await make1(2); } catch (e) { console.warn('hand worker: second tracker failed', e); N.one = 2; const o = T.one; T.one = await make1(2); o.close && o.close(); }
   // now and then the model's own code gives up inside the graphics chip, and that tracker never answers again. Hands used to be gone from
   // then on, until oVision was opened again. So a tracker that fell over is made anew while the other one carries on
@@ -44,13 +48,14 @@ async function make() {
     const cpu = ++falls[k] > 2; setTimeout(() => make1(N[k], cpu).then(x => { T[k] = x; }).catch(e => { console.warn('hand worker', e); if (falls[k] < 9) { falls[k]++; setTimeout(() => make1(N[k], true).then(x => { T[k] = x; }).catch(() => {}), 3000); } }), falls[k] > 1 ? 1500 : 0);      // the graphics chip gets two more tries, then the slow and sure way
   }
   return {
-    detectForVideo(img, t) {
-      const k = T.two && (cur === 'two' || !T.one || ++n % 10 === 0) ? 'two' : 'one', m = T[k]; if (!m) return { landmarks: [] };
-      let r; try { r = m.detectForVideo(img, t); } catch (e) { fell(k, e); if (k === 'two') cur = 'one'; return { landmarks: [], fell: true }; }
+    detectForVideo(img, t, far) {
+      const k = T.many && t - crowd < 2500 ? 'many' : T.two && (cur === 'two' || !T.one || ++n % 10 === 0) ? 'two' : 'one', m = T[k]; if (!m) return { landmarks: [] };
+      let r; try { r = m.detectForVideo(img, t); } catch (e) { fell(k, e); if (k !== 'one') cur = 'one'; return { landmarks: [], fell: true }; }
       if (k === 'two') cur = (r.landmarks || []).length >= 2 ? 'two' : 'one';
+      if (far && r.landmarks && r.landmarks.length && sortHands(r.landmarks, img.width/img.height, far).others) { met = t - crowd < 3000 ? met + 1 : 1; crowd = t; if (!asked && met > 5) { asked = true; make1(4).then(x => { T.many = x; }).catch(e => console.warn('hand worker: tracker for more hands failed', e)); } }
       return r;
     },
-    close() { for (const x of [T.one, T.two]) x && x.close && x.close(); }
+    close() { for (const x of [T.one, T.two, T.many]) x && x.close && x.close(); }
   };
 }
 let crashes = 0, lap = null;
@@ -101,7 +106,7 @@ onmessage = async ({ data: m }) => {
     return;
   }
   const t0 = performance.now(); let landmarks = [], skip = false;
-  try { const pic = m.light ? brighten(m.bmp, m.light) : m.bmp, r = mk.detectForVideo(pic, m.t); landmarks = r.landmarks || []; skip = !!r.fell; if (pic !== m.bmp) pic.close(); } catch (e) { console.warn('hand worker', e); }
+  try { const pic = m.light ? brighten(m.bmp, m.light) : m.bmp, r = mk.detectForVideo(pic, m.t, m.far); landmarks = r.landmarks || []; skip = !!r.fell; if (pic !== m.bmp) pic.close(); } catch (e) { console.warn('hand worker', e); }
   m.bmp.close();
   postMessage({ type: 'hands', slot: m.slot, t: m.t, ms: performance.now() - t0, landmarks, skip, crashes });
 };
