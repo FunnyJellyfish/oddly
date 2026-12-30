@@ -1073,6 +1073,7 @@ a.suagain{display:inline-flex;align-items:center;padding:0 6px;text-decoration:n
 .mackb{display:none;margin-top:12px}.mackb.on{display:block}.maccuts{display:flex;gap:8px;justify-content:center;margin-bottom:8px}.maccuts .btnp{height:44px;padding:0 15px}.mackb .ytk{max-width:78px;height:50px;font-size:21px}.mackb .ytk.wide{max-width:104px;font-size:17px}.mackb .ytk.space{max-width:380px;font-size:17px}.mackb .macgo{background:var(--violet)}.mackb .armed{background:rgba(46,233,165,.45);box-shadow:inset 0 0 0 2px var(--mint)}
 .macpopw{display:flex;align-items:center;gap:10px;font-family:var(--body)}.macpopw.in{animation:macin .42s cubic-bezier(.2,1.4,.4,1)}@keyframes macin{from{transform:scale(.4);opacity:0}}
 .macpill{display:flex;align-items:center;gap:13px;height:72px;padding:0 12px 0 24px;border-radius:36px;background:rgba(38,40,62,.92);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.26),0 12px 34px rgba(0,0,0,.4);font-size:21px}.macpill svg{width:31px;height:31px}.macpn{max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.macpill b{background:#fff;color:#1b1c2e;border-radius:25px;height:50px;padding:0 22px;display:grid;place-items:center;font-size:19px;text-shadow:none}.macpill.hov b{background:var(--mint)}
+.floorw{width:640px;padding:24px 26px 28px;text-align:center}.floorw h2{margin:0 0 4px;font-size:27px}.floorw p{margin:0 0 18px;color:var(--dim);font-size:17px}.floorgs{display:flex;justify-content:center;gap:10px}.floorg{flex:1;padding:12px 4px;border-radius:20px;display:flex;flex-direction:column;align-items:center;gap:9px}.floorg i{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;overflow:hidden}.floorg i svg{width:44px;height:44px}.floorg b{font-size:15.5px;font-weight:600;line-height:1.15}
 .tcm{position:relative;width:0;height:0;font-family:var(--body);pointer-events:none}.tcm.in .tcmk{animation:tcin .3s ease-out}@keyframes tcin{from{opacity:0}}
 .tcmk{position:absolute;left:0;top:0;width:0;height:0}.tcmk.hit,.tcmk.hit.hov,.tcmk.hit.press{background:none;box-shadow:none;transform:none}.tcq{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible}.tcq polygon{fill:rgba(123,79,255,.12);stroke:#fff;stroke-width:5;stroke-linejoin:round;paint-order:stroke;filter:none}.hit>.tcq polygon,.hit>.tcp{pointer-events:auto}.tcmk.hov .tcq polygon{stroke:var(--mint);stroke-width:8;fill:rgba(46,233,165,.12)}.tcmk.press .tcq polygon{fill:rgba(46,233,165,.42)}.quiet .tcq polygon{stroke:rgba(255,255,255,.5);stroke-width:3;fill:none}
 .tcp{position:absolute;left:0;top:0;width:max-content;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:5px 10px;box-sizing:border-box;padding:8px 12px;border-radius:22px;background:rgba(22,20,44,.97);box-shadow:inset 0 0 0 2px rgba(255,255,255,.28);font-size:24px;line-height:1.1;font-weight:650;text-align:center}.tcp b{background:#ffd54a;color:#1c1636;border-radius:17px;padding:5px 14px;font-size:22px;white-space:nowrap;text-shadow:none}.tcp i{font-style:normal;font-weight:800;background:#7b4fff;border-radius:9px;min-width:36px;height:36px;display:grid;place-items:center;font-size:23px}.tcp.plain{padding:7px 12px}.tcmk.hov .tcp{box-shadow:inset 0 0 0 4px var(--mint)}.quiet .tcp{opacity:.8;font-size:21px}.off .tcp{opacity:.45;text-decoration:line-through}.tcx{position:absolute;left:0;top:0;width:46px;height:46px;background:rgba(22,20,44,.97);visibility:hidden}.near .tcx{visibility:visible;pointer-events:auto}
@@ -12412,7 +12413,7 @@ const DESK = (() => {
   const FULL = new Set(['coinquake', 'defender', 'escape', 'destroyer', 'beat', 'war', 'build', 'cannon', 'btd', 'tale']);
   const ROOM = new Set(['solar', 'dino', 'elements', 'elinfo', 'draw', 'cube', 'transl', 'fmask', 'fkeys', 'sticky', 'pet', 'focus', 'cal', 'recap', 'egg', 'gsays']);
   const G = { rs: null, mOn: false, mouse: { on: false, x: 0, y: 0, t: 0 } };
-  const list = () => [...APPS, ...UAPP.homeApps()], appOf = id => list().find(a => a[0] === id), NAMES = { picture: 'Picture check', storage: 'Storage', elinfo: 'Element' };
+  const list = () => [...APPS, ...UAPP.homeApps()], appOf = id => list().find(a => a[0] === id), NAMES = { floorpick: 'Floor tag', picture: 'Picture check', storage: 'Storage', elinfo: 'Element' };
   const label = id => id === 'uapp' ? (UAPP.current || { name: 'App' }).name : (appOf(id) || [0, NAMES[id] || id])[1], art = a => a[3] || ICON[a[0]] || '';
   const gaming = () => !!(MC.active || DD.active || TH.imm || ESC.active || RD.active || CC.active || BTD.active || BP.active || WAR.active || BUILD.active || TALE.active);
   const free = () => !locked() && !SU.active && !USERS.blocking && !gaming();
@@ -12613,7 +12614,7 @@ const TALE = (() => {
     aim: () => aim, gaze: () => aim.by === 'head' && !act0.src ? aim : gazeAim(), dotAt, handsFailed: () => handsFailed, viewMap: () => TR._t.viewMap(), hasCam: () => !!stream, VOICE: { pause: w => VOICE.pause(w), resume: w => VOICE.resume(w) } };
   // the printed cards: read a little outside oStory too, so that a window can appear above one (cards.js)
   let C = null, asked = 0; const free = () => DESK.free() && !(T && T.active) && !GS.playing && !EGG.playing && !CUBE.realOn && !CUBE.realBusy && !UP.on;
-  const getCards = async () => C || (C = (await import('./cards.js')).makeCards({ S, D2R, clamp, qRot, eyes, esc, k, get head() { return head; }, get WIN() { return WIN; }, viewMap: () => TR._t.viewMap(), hasCam: () => !!stream, free, own: id => DESK.OWN.has(id), aimed: () => aim.by === 'head' || act0.src ? gazeAim().el : aim.el, bindHTML: (b, h) => bindHTML(b, h), unfocus: w => unfocus(w), click: () => click(), toast: (m, t) => toast(m, t), dotAt, play: id => launch(id) }));
+  const getCards = async () => C || (C = (await import('./cards.js')).makeCards({ S, D2R, clamp, qRot, eyes, esc, k, get head() { return head; }, get WIN() { return WIN; }, viewMap: () => TR._t.viewMap(), hasCam: () => !!stream, free, own: id => DESK.OWN.has(id), aimed: () => aim.by === 'head' || act0.src ? gazeAim().el : aim.el, bindHTML: (b, h) => bindHTML(b, h), unfocus: w => unfocus(w), click: () => click(), toast: (m, t) => toast(m, t), dotAt, floorTaken: () => FLOORS_ON.some(g => g[1]()) || WAR.active || WIN.floorpick.open, play: id => id === 20 ? floorList() : launch(id) }));
   function cardTick(dt) { if (C) return C.frame(dt, !!act0.src); if (!asked && stream && S.env === 'reality' && free()) { asked = performance.now(); setTimeout(() => getCards().catch(e => console.warn(e)), 3000); } }
   async function launch(card) {
     if (busy) return; if (!T) { busy = true; if (card != null) toast('Starting the story', 2500); try { await getCards(); T = (await import('./story.js')).makeStory(deps); } catch (e) { console.warn(e); toast('Could not open oStory. Connect to the internet once, then try again.', 3500); return; } finally { busy = false; } }
@@ -12624,7 +12625,7 @@ const TALE = (() => {
 })();
 const WIN = {
   talemenu: { html: () => `<div class="win gsw talemw"><div data-b="talemenu"></div></div>` }, talebar: { noGlass: true, html: () => TALE.barHTML() }, ...Object.fromEntries(Array.from({ length: 10 }, (_, i) => ['talec' + i, { noGlass: true, zz: 82, html: () => TALE.cardHTML(i) }])),
-  upload: { html: FILES.html },
+  upload: { html: FILES.html }, floorpick: { html: () => `<div class="win floorw"><h2>Floor tag</h2><p>Pick a game, and it stands on the tag.</p><div class="floorgs" data-b="floorpick"></div></div>${WCTL('floorpick')}` },
   create: { html: () => CYO.html() }, mac: { html: () => MAC.html() }, macpop: { noGlass: true, zz: 70, html: () => MAC.popHTML() },
   air: { html: () => AIR.html() }, amenu: { noGlass: true, zz: 84, dist: 800, html: () => AIR.menuHTML() },
   hbtn: { noGlass: true, zz: 86, dist: 820, html: () => `<div class="hbtnw hit" ${k('hbtn', 'data-act="hb:go"')}><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7M6.500 9.500V19.500h11V9.500"/></svg><span data-b="hbtn">Home</span></div>` },
@@ -13546,7 +13547,7 @@ function act(a, el) {
     case 'rd': return RD.act(v);
     case 'cc': return CC.act(v);
     case 'tale': return TALE.act(v);
-    case 'tcard': return TALE.card(v);
+    case 'tcard': return TALE.card(v); case 'floorgo': return floorGo(v);
     case 'btd': return BTD.act(v);
     case 'su': return SU.act(v);
     case 'calpin': ALIGN.pin(); return;
@@ -15908,6 +15909,13 @@ const DD = (() => {
    glide over from there), and puts itself in place: on the tag when there is one, and in front of you as always when there isn't. */
 const FLOORS_ON = [[() => WAR, () => WAR.active && WAR.ready], [() => BTD, () => BTD.active], [() => BUILD, () => BUILD.active], [() => DINO, () => DINO.active], [() => SS, () => SS.active && SS.G.mode === 'model']];
 let floorBusy = false;
+// looking at the floor tag with nothing open: a window with the games that can stand on it
+const FLOOR_GAMES = ['war', 'btd', 'build', 'dino', 'solar'];
+function floorList() {
+  bindHTML('floorpick', FLOOR_GAMES.map(id => { const a = APPS.find(x => x[0] === id); return `<div class="floorg hit" ${k('floorpick:' + id, `data-act="floorgo:${id}"`)}><i style="background:${a[2]}">${a[3] || ICON[id] || ''}</i><b>${a[1]}</b></div>`; }).join(''));
+  const w = WIN.floorpick; w.box = null; w.wsize = null; w.layers = []; w.s = 1; placeInFront(w); w.open = true; focusWin(w); click();
+}
+function floorGo(id) { if (!FLOOR_GAMES.includes(id)) return; closeWin('floorpick'); if (FLOOR) FLOOR.back(); openWin(id); }
 function floorTick(dt) {
   if (FLOOR) return FLOOR.frame(dt); if (floorBusy || !stream || S.env !== 'reality' || !FLOORS_ON.some(g => g[1]())) return; floorBusy = true;
   import('./floor.js').then(m => { FLOOR = m.makeFloor({ S, D2R, clamp, qRot, qMul, qConj, eyes, WIN, get head() { return head; }, viewMap: () => TR._t.viewMap(), hasCam: () => !!stream, toRoom: t => ORI.ready ? qMul(qAxis(0, 1, 0, -(head.yawOffset + head.corr)), ORI.at(t)) : null, toast: (t, ms) => toast(t, ms), dotAt, onWindow: () => !!(act0.src ? act0.el : aim && aim.el),

@@ -3,16 +3,16 @@
    windows do while it's open. Outside oStory it only looks now and then, and a story card's window starts that story. It never touches the camera or its picture, and the reading runs beside the page.
 
    A new card needs its number in PHOTO (the photo cards, an inch and a half wide) and a story behind it. */
-export const CARD = { STORY: 0, A: 1, B: 2, C: 3, D: 4, HELP: 5, DONE: 6, STAGE: 7 };
+export const CARD = { STORY: 0, A: 1, B: 2, C: 3, D: 4, HELP: 5, DONE: 6, STAGE: 7, FLOOR: 20 };
 export const PHOTO = { 0: 'The Missing Quarter', 10: 'Wanted', 11: 'Stephen Stubborn', 12: 'Stephen Stupid', 13: 'Vincenzo', 14: 'The Business Dinner', 15: 'Oddly Terafab', 16: 'Oddly Roadster' };
 const READY = new Set([CARD.STORY, 10, 11, 12, 13, 14, 15, 16]);      // the photo cards whose story is there. The others say that theirs is on its way
-// the theatre card works with every story: outside oStory it opens the list of stories. Number 20 is kept free for a card on the floor
+// the theatre card works with every story: outside oStory it opens the list of stories. Number 20 is the full-page floor tag (floor.js): its window lists the games that can stand on it
 
 export function makeCards(D) {
   const { S, D2R, clamp, qRot, eyes, esc, k } = D, E0 = eyes[0], now = () => performance.now(), head = () => D.head;
   const tags = { w: null, ready: false, busy: false, next: 0, seen: false, at: {}, fail: false, ms: 0, looks: 0, every: 200, lastT: 0 };
-  // how wide a card's black square is, metres: the big card 12 cm, the photo cards an inch and a half, the others 6 cm
-  const sizeOf = i => i === CARD.STAGE ? .12 : PHOTO[i] ? .0381 : .06;
+  // how wide a card's black square is, metres: the floor tag 19 cm, the big card 12 cm, the photo cards an inch and a half, the others 6 cm
+  const sizeOf = i => i === CARD.FLOOR ? .1905 : i === CARD.STAGE ? .12 : PHOTO[i] ? .0381 : .06;
   const camOn = () => S.env === 'reality' && D.hasCam();
   let on = null;                                              // who wants to know right now: the story, or nobody
   function start() {
@@ -46,13 +46,14 @@ export function makeCards(D) {
   // In the headset the boxes hang as far away as the theatre, in the card's own direction: at the card itself they'd be too close for your two eyes to join.
   const FAR = 2000, MANY = 10, PX = 900, stereo = () => S.mode === 'stereo', marks = new Map(), slots = Array(MANY).fill(null);
   const wanted = () => { try { return ((JSON.parse(localStorage.getItem('ostory')) || {}).opt || {}).cards !== false; } catch { return true; } };      // "Read printed cards" in oStory's options turns this off too
-  const LETTER = { [CARD.A]: 'A', [CARD.B]: 'B', [CARD.C]: 'C', [CARD.D]: 'D' }, NAME = { [CARD.HELP]: 'Help', [CARD.DONE]: 'Done', [CARD.STAGE]: 'oStory' };
+  const LETTER = { [CARD.A]: 'A', [CARD.B]: 'B', [CARD.C]: 'C', [CARD.D]: 'D' }, NAME = { [CARD.HELP]: 'Help', [CARD.DONE]: 'Done', [CARD.STAGE]: 'oStory', [CARD.FLOOR]: 'Floor tag' };
   // what a card's window says: { name, act, go, letter, cross }. Without act it's only a name. null: no box at all
-  const outside = id => PHOTO[id] ? READY.has(id) ? { name: PHOTO[id], go: '▶ Play', act: `tcard:${id}`, cross: true } : { name: PHOTO[id], cross: true } : id === CARD.STAGE ? { name: 'oStory', go: 'Choose a story', act: `tcard:${id}`, cross: true } : { letter: LETTER[id], name: LETTER[id] ? '' : NAME[id], cross: true };
+  const outside = id => PHOTO[id] ? READY.has(id) ? { name: PHOTO[id], go: '▶ Play', act: `tcard:${id}`, cross: true } : { name: PHOTO[id], cross: true } : id === CARD.STAGE ? { name: 'oStory', go: 'Choose a story', act: `tcard:${id}`, cross: true } : id === CARD.FLOOR ? { name: 'Floor tag', go: 'Choose a game', act: `tcard:${id}`, cross: true } : { letter: LETTER[id], name: LETTER[id] ? '' : NAME[id], cross: true };
   let what = outside, depth = () => FAR;
   const known = id => PHOTO[id] || LETTER[id] || NAME[id];
   function spotted(id, c) {
-    if (!known(id) || c.looks < 2 || now() - c.first < 180 || c.away || covered(c)) return; const d = Math.hypot(...c.p.map((x, i) => x - head().pos[i])); if (!(d > .08 && d < 2.5)) return;
+    if (id === CARD.FLOOR && (on || D.floorTaken())) return;      // a game stands on it, or a story is on: no box
+    if (!known(id) || c.looks < 2 || now() - c.first < 180 || c.away || covered(c)) return; const d = Math.hypot(...c.p.map((x, i) => x - head().pos[i])); if (!(d > .08 && d < (id === CARD.FLOOR ? 3.4 : 2.5))) return;
     let m = marks.get(id); if (!m) { const n = slots.indexOf(null); if (n < 0) return; slots[n] = id; marks.set(id, m = { id, n, w: D.WIN['talec' + n], c, up: 0, html: '', fresh: true }); } m.c = c;
   }
   const wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), each = (m, q, f) => { for (const el of m.w.els) for (const x of el.querySelectorAll(q)) f(x); };
@@ -88,7 +89,7 @@ export function makeCards(D) {
   function show(dt) {
     if (!marks.size) { level = null; dot(false); return; } const n = now(), on = cardOf(), D0 = stereo() ? depth() : PX; setLevel(dt);
     for (const m of [...marks.values()]) {
-      const old = n - m.c.last; if (m.id === on) { m.up = n; lastOn = m.id; } const i = m.c.away || old > (n - m.up < 400 ? 3000 : Math.max(900, tags.every*4)) || covered(m.c) ? null : what(m.id, m.c); if (!i) { drop(m); continue; }
+      const old = n - m.c.last; if (m.id === on) { m.up = n; lastOn = m.id; } const i = m.c.away || m.id === CARD.FLOOR && D.floorTaken() || old > (n - m.up < 400 ? 3000 : Math.max(900, tags.every*4)) || covered(m.c) ? null : what(m.id, m.c); if (!i) { drop(m); continue; }
       const w = m.w, a = aimOf(m); if (a.pitch > 80*D2R || a.pitch < -80*D2R) { w.open = false; continue; } draw(m, i);
       if (m.fresh) { m.fresh = false; w.yaw = a.yaw; w.pitch = a.pitch; w.roll = a.roll; m.q = a.q; m.go = false; w.open = true; each(m, '.tcm', x => { x.classList.remove('in'); void x.offsetWidth; x.classList.add('in'); }); if (!on && what === outside) D.click(); }
       const e = Math.max(Math.hypot(wrap(a.yaw - w.yaw)*Math.cos(a.pitch), a.pitch - w.pitch), Math.max(...a.q.map((x, j) => Math.abs(x - m.q[j])))/PX*.6); if (e > .3*D2R) m.go = true; else if (e < .05*D2R) m.go = false;
