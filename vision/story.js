@@ -25,12 +25,13 @@ import robot from './story-robot.js';
 import dinner from './story-dinner.js';
 import fab from './story-fab.js';
 import road from './story-road.js';
+import katana from './story-katana.js';
 import { CARD, PHOTO } from './cards.js';
 
 import { elevator } from './story-cast.js';
 
 // every story, in the order of the list. A story's own file says what it needs; its card's number is `num`, and cards.js has to know that it's there (READY)
-const ADVENTURES = [quarter, west, name, number, robot, dinner, fab, road], byCard = i => ADVENTURES.find(a => a.num === +i);
+const ADVENTURES = [quarter, west, name, number, robot, dinner, fab, road, katana], byCard = i => ADVENTURES.find(a => a.num === +i);
 // the numbers on the printed cards are in cards.js: 0 is the photo card of The Missing Quarter, 7 the big one that a theatre stands on
 const LETTERS = 'ABCD';
 const STOP = Symbol('story stopped');
