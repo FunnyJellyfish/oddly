@@ -79,6 +79,7 @@ These are phone-sized apps that open on their own or inside oOS 2.0. Adding `?oo
 - `lorem.html`: Lorem Ipsum (served at lorem.oddly-inc.com).
 - `book.pdf`: The Oddly Book.
 - `interview.md`: the oPhone 1 launch interview.
+- `media/ces-2027-teaser.mp4` and `media/ces-2027-teaser-poster.jpg`: the 1:15 CES 2027 teaser on the homepage, right above the keynote film. Close-ups of the Roadster 2, the Human 2 and the Tornado Maker, 3D rendered with an original soundtrack and Stephen Stubborn's recorded voice.
 - `media/oddly-keynote.mp4` and `media/oddly-keynote-poster.jpg`: the 1:51 keynote film on the homepage. It is 3D rendered with an original soundtrack and runs from the Roadster to the oSiri 2.0 finale.
 - `terafab-3d.js` and `terafab-entrance.jpg`: assets for the Terafab page.
 - `favicon.svg`: the Oddly logo.

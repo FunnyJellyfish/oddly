@@ -386,15 +386,17 @@ a.pending:hover{transform:none!important;box-shadow:none!important}
 
 [hidden]{display:none!important}
 
-/* keynote film */
-#keynote .film{position:relative;border-radius:22px;overflow:hidden;border:1px solid var(--line);background:#000;aspect-ratio:16/9;box-shadow:0 40px 120px -40px rgba(123,79,255,.45)}
-#keynote video{display:block;width:100%;height:100%;object-fit:cover;background:#000}
-#keynote .play{position:absolute;inset:0;display:grid;place-items:center;border:0;padding:0;cursor:pointer;background:linear-gradient(180deg,rgba(0,0,0,0) 40%,rgba(0,0,0,.55));color:#fff;font:inherit}
-#keynote .play span{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.14);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:14px 24px 14px 18px;font-weight:600;font-size:1.02rem;transition:transform .2s,background .2s}
-#keynote .play:hover span{transform:scale(1.04);background:rgba(255,255,255,.22)}
-#keynote .play svg{width:30px;height:30px}
-#keynote .play[hidden]{display:none}
-#keynote .cap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:14px;font-family:var(--mono);font-size:.78rem;color:var(--dim)}
+/* films: the CES teaser and the keynote */
+:is(#ces,#keynote) .film{position:relative;border-radius:22px;overflow:hidden;border:1px solid var(--line);background:#000;aspect-ratio:16/9;box-shadow:0 40px 120px -40px rgba(123,79,255,.45)}
+:is(#ces,#keynote) video{display:block;width:100%;height:100%;object-fit:cover;background:#000}
+:is(#ces,#keynote) .play{position:absolute;inset:0;display:grid;place-items:center;border:0;padding:0;cursor:pointer;background:linear-gradient(180deg,rgba(0,0,0,0) 40%,rgba(0,0,0,.55));color:#fff;font:inherit}
+:is(#ces,#keynote) .play span{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.14);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:14px 24px 14px 18px;font-weight:600;font-size:1.02rem;transition:transform .2s,background .2s}
+:is(#ces,#keynote) .play:hover span{transform:scale(1.04);background:rgba(255,255,255,.22)}
+#ces .play span{background:rgba(8,10,20,.58)}
+#ces .play:hover span{background:rgba(8,10,20,.72)}
+:is(#ces,#keynote) .play svg{width:30px;height:30px}
+:is(#ces,#keynote) .play[hidden]{display:none}
+:is(#ces,#keynote) .cap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:14px;font-family:var(--mono);font-size:.78rem;color:var(--dim)}
 .rv{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
 .rv.in{opacity:1;transform:none}
 .toast{
@@ -532,6 +534,24 @@ a.pending:hover{transform:none!important;box-shadow:none!important}
     <div class="stat"><b>0</b><span>Safety certifications completed</span></div>
   </div>
 </div>
+
+<!-- ═════════ CES 2027 TEASER ═════════ -->
+<section id="ces">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div>
+        <div class="eyebrow">CES 2027 — The Teaser</div>
+        <h2>You didn’t ask. We heard you.</h2>
+      </div>
+      <p>Human 2. Roadster 2. And the all-new Tornado Maker, for indoor use. We are not showing you the whole thing. That is called a teaser.</p>
+    </div>
+    <div class="film rv">
+      <video id="cesVideo" src="media/ces-2027-teaser.mp4" poster="media/ces-2027-teaser-poster.jpg" preload="none" playsinline controls aria-label="Oddly, Inc. CES 2027 teaser: close-ups of the Roadster 2, the Human 2 and the Tornado Maker"></video>
+      <button class="play" id="cesPlay" type="button" aria-label="Play the CES 2027 teaser with sound"><span><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="15" fill="#fff"/><path d="M12 9.5v11l9-5.5z" fill="#080A14"/></svg>Watch the teaser</span></button>
+    </div>
+    <div class="cap rv"><span>Roadster 2 · Human 2 · Tornado Maker · Certification: Pending</span><span>1:15 · Sound on · Flashing lights</span></div>
+  </div>
+</section>
 
 <!-- ═════════ KEYNOTE FILM ═════════ -->
 <section id="keynote">
@@ -1166,11 +1186,14 @@ const io = new IntersectionObserver(es=>es.forEach(en=>{
 }),{threshold:.1,rootMargin:'0px 0px -30px 0px'});
 document.querySelectorAll('.rv').forEach((el,i)=>{ el.style.transitionDelay=(i%4)*60+'ms'; io.observe(el); });
 
-// keynote film: play button overlay
-(()=>{const v=document.getElementById('keynoteVideo'),b=document.getElementById('keynotePlay');if(!v||!b)return;
-  v.controls=false;
-  b.addEventListener('click',()=>{b.hidden=true;v.controls=true;v.muted=false;const p=v.play();if(p&&p.catch)p.catch(()=>{b.hidden=false;});});
-  v.addEventListener('ended',()=>{b.hidden=false;v.controls=false;try{v.currentTime=0;}catch(e){}});
+// films: play button overlay. Starting one pauses the other
+(()=>{const films=['ces','keynote'].map(id=>[document.getElementById(id+'Video'),document.getElementById(id+'Play')]).filter(([v,b])=>v&&b);
+  films.forEach(([v,b])=>{
+    v.controls=false;
+    b.addEventListener('click',()=>{b.hidden=true;v.controls=true;v.muted=false;const p=v.play();if(p&&p.catch)p.catch(()=>{b.hidden=false;});});
+    v.addEventListener('play',()=>films.forEach(([o])=>{if(o!==v)o.pause();}));
+    v.addEventListener('ended',()=>{b.hidden=false;v.controls=false;try{v.currentTime=0;}catch(e){}});
+  });
 })();
 </script>
 </body>
