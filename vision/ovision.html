@@ -1194,7 +1194,7 @@ a.suagain{display:inline-flex;align-items:center;padding:0 6px;text-decoration:n
   const legacy = ['ovision', 'ovision-setup-done', 'ovision-lock', 'ovision-notes'].some(k => rget(k) != null);
 
   // how the headset is put together (lens, cameras, eye spacing) survives clearing a user's data
-  const HWSET = ['mode', 'ipd', 'eyeSize', 'eyeY', 'depth', 'camFov', 'zoom', 'camId', 'usbOff', 'mirror', 'lapId', 'lapFlip', 'camRoll', 'camDX', 'camDY', 'lens', 'lensGrid', 'camDelay', 'camLever', 'headSensor', 'fovAuto', 'fovFor', 'syncCam', 'handPredict', 'camSize'];
+  const HWSET = ['mode', 'ipd', 'eyeSize', 'eyeY', 'depth', 'camFov', 'zoom', 'camId', 'usbOff', 'mirror', 'lapId', 'lapOnly', 'lapFlip', 'camRoll', 'camDX', 'camDY', 'lens', 'lensGrid', 'camDelay', 'camLever', 'headSensor', 'fovAuto', 'fovFor', 'syncCam', 'handPredict', 'camSize'];
   function wipeNow(entry) {
     const [id, keepHw] = String(entry).split('+'), p = pre(id), keys = [];
     let hw = null; if (keepHw) try { const s = JSON.parse(rget(p + 'ovision') || 'null'); if (s) { hw = {}; for (const f of HWSET) if (f in s) hw[f] = s[f]; } } catch {}
@@ -1269,7 +1269,7 @@ a.suagain{display:inline-flex;align-items:center;padding:0 6px;text-decoration:n
 </script>
 
 <!-- the version makes sure that a new page never runs with parts saved from an older one. Bump it with sw.js -->
-<script type="importmap">{ "imports": { "./mac.js": "./mac.js?v=4.4.1", "./air.js": "./air.js?v=4.4.1", "./create-kit.js": "./create-kit.js?v=4.4.1", "./create.js": "./create.js?v=4.4.1", "./brains.js": "./brains.js?v=4.4.1", "./senses.js": "./senses.js?v=4.4.1", "./storage.js": "./storage.js?v=4.4.1", "./picture.js": "./picture.js?v=4.4.1", "./calibrate.js": "./calibrate.js?v=4.4.1", "./cards.js": "./cards.js?v=4.4.1", "./floor.js": "./floor.js?v=4.4.1", "./story.js": "./story.js?v=4.4.1", "./story-stage.js": "./story-stage.js?v=4.4.1", "./story-cast.js": "./story-cast.js?v=4.4.1", "./story-quarter.js": "./story-quarter.js?v=4.4.1", "./story-kit.js": "./story-kit.js?v=4.4.1", "./story-west.js": "./story-west.js?v=4.4.1", "./story-name.js": "./story-name.js?v=4.4.1", "./story-number.js": "./story-number.js?v=4.4.1", "./story-robot.js": "./story-robot.js?v=4.4.1", "./story-dinner.js": "./story-dinner.js?v=4.4.1", "./story-fab.js": "./story-fab.js?v=4.4.1", "./story-road.js": "./story-road.js?v=4.4.1" } }</script>
+<script type="importmap">{ "imports": { "./mac.js": "./mac.js?v=4.5.0", "./air.js": "./air.js?v=4.5.0", "./create-kit.js": "./create-kit.js?v=4.5.0", "./create.js": "./create.js?v=4.5.0", "./brains.js": "./brains.js?v=4.5.0", "./senses.js": "./senses.js?v=4.5.0", "./storage.js": "./storage.js?v=4.5.0", "./picture.js": "./picture.js?v=4.5.0", "./calibrate.js": "./calibrate.js?v=4.5.0", "./cards.js": "./cards.js?v=4.5.0", "./floor.js": "./floor.js?v=4.5.0", "./story.js": "./story.js?v=4.5.0", "./story-stage.js": "./story-stage.js?v=4.5.0", "./story-cast.js": "./story-cast.js?v=4.5.0", "./story-quarter.js": "./story-quarter.js?v=4.5.0", "./story-kit.js": "./story-kit.js?v=4.5.0", "./story-west.js": "./story-west.js?v=4.5.0", "./story-name.js": "./story-name.js?v=4.5.0", "./story-number.js": "./story-number.js?v=4.5.0", "./story-robot.js": "./story-robot.js?v=4.5.0", "./story-dinner.js": "./story-dinner.js?v=4.5.0", "./story-fab.js": "./story-fab.js?v=4.5.0", "./story-road.js": "./story-road.js?v=4.5.0", "./story-katana.js": "./story-katana.js?v=4.5.0" } }</script>
 <script type="module">
 import { makeMac } from './mac.js';
 import { makeAir } from './air.js';
@@ -1292,7 +1292,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 
 /* ================= settings ================= */
 const DEF = { mode: 'stereo', ipd: 400, eyeSize: 1, eyeY: 0, depth: 60, camFov: 100, zoom: 1, camId: '', usbOff: false, mirror: null,
-  pinchOn: 0.4, pinchFold: false, homeUp: false, smooth: 0.5, skeleton: true, handCursor: false, air: true, airReach: 1, airSeen: false, frosted: false, stats: false, env: 'reality', timer: 0, lapId: '', lapFlip: false, track: false, camRoll: 0, camDX: 0, camDY: 0, lens: 0, lensGrid: false, camDelay: -1, camLever: .1, handPredict: true, syncCam: false, headSensor: 'classic', fovAuto: true, fovFor: '', spatial: true, voice: false, lightAuto: true, light: 0, camSize: 'auto', camSlow: null, grain: true, camSet: {}, camHand: {}, calib: null };
+  pinchOn: 0.4, pinchFold: false, homeUp: false, smooth: 0.5, skeleton: true, handCursor: false, air: true, airReach: 1, airSeen: false, frosted: false, stats: false, env: 'reality', timer: 0, lapId: '', lapOnly: '', lapFlip: false, track: false, camRoll: 0, camDX: 0, camDY: 0, lens: 0, lensGrid: false, camDelay: -1, camLever: .1, handPredict: true, syncCam: false, headSensor: 'classic', fovAuto: true, fovFor: '', spatial: true, voice: false, lightAuto: true, light: 0, camSize: 'auto', camSlow: null, grain: true, camSet: {}, camHand: {}, calib: null };
 const S = { ...DEF };
 try { Object.assign(S, JSON.parse(localStorage.getItem('ovision') || '{}')); } catch {}
 // your head aims and a pinch only clicks: aiming with the hand circle made too many accidental presses (switched once for everyone)
@@ -11651,7 +11651,7 @@ const SU = (() => {
     try {
       if (i === 1 && LAP.stream) {               // Camera B is really the front one: swap them
         const oldFront = S.camId, newFront = S.lapId;
-        closeLap(); S.lapId = '';
+        closeLap(); S.lapId = S.lapOnly = '';
         await openCam(newFront);
         try { await openLap(oldFront); S.lapId = oldFront; } catch (e) { console.warn(e); }
       }
@@ -12611,10 +12611,10 @@ const AIR = makeAir({ $, $$, k, WCTL, clamp, D2R, eyes, qRot, retDX, toggle, S, 
 const TALE = (() => {
   let T = null, busy = false; const idle = { phase: 'title', paused: false };
   const deps = { get CARDS() { return C; }, eyes, clamp, D2R, qRot, qConj, dirOf, S, k, esc, get WIN() { return WIN; }, get head() { return head; }, startHTML, retDX, audio: () => audio(), click: () => click(), toast: (m, t) => toast(m, t), bindHTML: (b, h) => bindHTML(b, h), focusWin: w => focusWin(w), unfocus: w => unfocus(w), placeInFront: w => placeInFront(w), showHome: () => showHome(),
-    aim: () => aim, gaze: () => aim.by === 'head' && !act0.src ? aim : gazeAim(), dotAt, handsFailed: () => handsFailed, viewMap: () => TR._t.viewMap(), hasCam: () => !!stream, VOICE: { pause: w => VOICE.pause(w), resume: w => VOICE.resume(w) } };
+    aim: () => aim, gaze: () => aim.by === 'head' && !act0.src ? aim : gazeAim(), dotAt, handsFailed: () => handsFailed, viewMap: () => TR._t.viewMap(), hasCam: () => frontCam(), VOICE: { pause: w => VOICE.pause(w), resume: w => VOICE.resume(w) } };
   // the printed cards: read a little outside oStory too, so that a window can appear above one (cards.js)
   let C = null, asked = 0; const free = () => DESK.free() && !(T && T.active) && !GS.playing && !EGG.playing && !CUBE.realOn && !CUBE.realBusy && !UP.on;
-  const getCards = async () => C || (C = (await import('./cards.js')).makeCards({ S, D2R, clamp, qRot, eyes, esc, k, get head() { return head; }, get WIN() { return WIN; }, viewMap: () => TR._t.viewMap(), hasCam: () => !!stream, free, own: id => DESK.OWN.has(id), aimed: () => aim.by === 'head' || act0.src ? gazeAim().el : aim.el, bindHTML: (b, h) => bindHTML(b, h), unfocus: w => unfocus(w), click: () => click(), toast: (m, t) => toast(m, t), dotAt, floorTaken: () => FLOORS_ON.some(g => g[1]()) || WAR.active || WIN.floorpick.open, play: id => id === 20 ? floorList() : launch(id) }));
+  const getCards = async () => C || (C = (await import('./cards.js')).makeCards({ S, D2R, clamp, qRot, eyes, esc, k, get head() { return head; }, get WIN() { return WIN; }, viewMap: () => TR._t.viewMap(), hasCam: () => frontCam(), free, own: id => DESK.OWN.has(id), aimed: () => aim.by === 'head' || act0.src ? gazeAim().el : aim.el, bindHTML: (b, h) => bindHTML(b, h), unfocus: w => unfocus(w), click: () => click(), toast: (m, t) => toast(m, t), dotAt, floorTaken: () => FLOORS_ON.some(g => g[1]()) || WAR.active || WIN.floorpick.open, play: id => id === 20 ? floorList() : launch(id) }));
   function cardTick(dt) { if (C) return C.frame(dt, !!act0.src); if (!asked && stream && S.env === 'reality' && free()) { asked = performance.now(); setTimeout(() => getCards().catch(e => console.warn(e)), 3000); } }
   async function launch(card) {
     if (busy) return; if (!T) { busy = true; if (card != null) toast('Starting the story', 2500); try { await getCards(); T = (await import('./story.js')).makeStory(deps); } catch (e) { console.warn(e); toast('Could not open oStory. Connect to the internet once, then try again.', 3500); return; } finally { busy = false; } }
@@ -12714,7 +12714,7 @@ const WIN = {
     ${toggle('stats', 'Show stats')}${actRow('rerunsetup', 'Run setup again', 'Start')}${actRow('recenter2', 'Recenter', 'Now')}${actRow('reset', 'Reset display settings', 'Reset')}
     <div style="height:20px"></div></div></div></div>${WCTL('settings')}` },
   about: { html: () => `<div class="win about"><div class="top"><svg viewBox="0 0 1024 1024">${LOGO_STATIC}</svg>
-    <div><h2>oVision UnPro 4.4.1</h2><div class="sub">Spatial interface for phone headsets, by Oddly, Inc.</div></div></div>
+    <div><h2>oVision UnPro 4.5.0</h2><div class="sub">Spatial interface for phone headsets, by Oddly, Inc.</div></div></div>
     <div class="spec"><div><span>Camera</span><span data-b="ab:cam">–</span></div><div><span>Video</span><span data-b="ab:res">–</span></div><div><span>Lap camera</span><span data-b="ab:lap">–</span></div><div><span>Room tracking</span><span data-b="ab:trk">–</span></div>
     <div><span>Hand tracking</span><span data-b="ab:hands">–</span></div><div><span>Glass renderer</span><span data-b="ab:gl">–</span></div>
     <div><span>Library</span><span data-b="ab:lib">–</span></div><div><span>Storage used</span><span data-b="ab:store">–</span></div>
@@ -14373,7 +14373,7 @@ const USBCAM = (() => {
     const d = G.cams.find(c => c.deviceId === id); if (!d) return Promise.reject(new DOMException('The USB camera isn’t there', 'NotFoundError'));
     return new Promise((yes, no) => {
       const want = { w: pickNum(v.width, 1280), h: pickNum(v.height, 720), fps: pickNum(v.frameRate, 30) }, size = { w: want.w, h: want.h };
-      const w = new Worker('usbcam-worker.js?v=4.4.1'); let track, out = null, ink = null, ok = false, over = false;
+      const w = new Worker('usbcam-worker.js?v=4.5.0'); let track, out = null, ink = null, ok = false, over = false;
       if (window.MediaStreamTrackGenerator) { track = new MediaStreamTrackGenerator({ kind: 'video' }); out = track.writable; }
       else { const c = document.createElement('canvas'); c.width = want.w; c.height = want.h; ink = c.getContext('bitmaprenderer'); track = c.captureStream().getVideoTracks()[0]; }
       const stop = track.stop.bind(track), shut = () => { if (over) return; over = true; G.open.delete(track); w.postMessage({ type: 'close' }); setTimeout(() => w.terminate(), 1500); stop(); };
@@ -14482,7 +14482,7 @@ const label = d => (d && d.label) || 'Camera';
 async function openCam(deviceId) {
   if (CAM.rec) stopRecording();
   if (stream) stream.getTracks().forEach(t => t.stop()); GL.cut && GL.cut();
-  if (deviceId && deviceId === S.lapId) { closeLap(); S.lapId = ''; save(); }
+  if (deviceId && deviceId === S.lapId) { S.lapOnly = deviceId; closeLap(); S.lapId = ''; save(); }
   const z = USBCAM.is(deviceId) ? KEEPUP.size() : [1280, 720]; KEEPUP.begin();
   const base = { width: { ideal: z[0] }, height: { ideal: z[1] }, frameRate: { ideal: 60 } };
   stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: deviceId ? { ...base, deviceId: { exact: deviceId } } : { ...base, facingMode: { ideal: 'environment' } } });
@@ -14491,7 +14491,7 @@ async function openCam(deviceId) {
   if (E0.video.requestVideoFrameCallback && !E0.video.__handCb) { E0.video.__handCb = true; const cb = () => { try { track(); } catch {} E0.video.requestVideoFrameCallback(cb); }; E0.video.requestVideoFrameCallback(cb); }
   if (!GL.ok) { eyes[1].video.srcObject = stream; eyes[1].video.play().catch(() => {}); }
   const tr = stream.getVideoTracks()[0], st = tr.getSettings();
-  S.camId = st.deviceId || deviceId || '';
+  S.camId = st.deviceId || deviceId || ''; if (S.camId && S.camId === S.lapId) S.lapOnly = S.camId;
   if (S.mirror == null) S.mirror = st.facingMode === 'user';
   bind('cam', tr.label || 'Camera');
   await new Promise(r => E0.video.readyState >= 1 ? r() : E0.video.addEventListener('loadedmetadata', r, { once: true }));
@@ -14511,7 +14511,7 @@ async function nextCamera() {
   cams = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
   if (cams.length < 2) { toast('Only one camera found'); return; }
   const i = cams.findIndex(d => d.deviceId === S.camId), nx = cams[(i + 1) % cams.length];
-  try { await openCam(nx.deviceId); S.mirror = /front|user/i.test(nx.label) && !USBCAM.is(nx.deviceId); S.usbOff = USBCAM.paired && !USBCAM.is(nx.deviceId); localStorage.setItem('ovision-cam-chosen', '1'); save(); syncSettings(); fit(); toast(label(nx)); ensureLap(true); }
+  try { await openCam(nx.deviceId); if (S.lapOnly === S.camId) S.lapOnly = ''; S.mirror = /front|user/i.test(nx.label) && !USBCAM.is(nx.deviceId); S.usbOff = USBCAM.paired && !USBCAM.is(nx.deviceId); localStorage.setItem('ovision-cam-chosen', '1'); save(); syncSettings(); fit(); toast(label(nx)); ensureLap(true); }
   catch (e) { toast('That camera would not open'); console.warn(e); }
 }
 
@@ -14521,6 +14521,10 @@ async function nextCamera() {
 const LAP = { pending: null, badId: null, stream: null, video: null, marker: null, making: false, lastVT: -1, lastT: 0, fps: 0, n: 0, stamp: performance.now(),
   ratio: null, label: '', w: 0, h: 0, rate: 0, sx: 0, sy: 0 };
 const lapSrc = { id: 'lap', x: 0, y: 0, pinching: false };
+/* Printed tags are read from the front camera only, never from the lap camera. The readers (cards.js, floor.js) look at the front picture and at nothing else.
+   But when the front camera is gone, the lap camera can stand in as the front picture. lapOnly remembers which one it is, so nothing is read then either,
+   until you change cameras yourself. Which picture you see isn't touched by any of this. */
+const lapInFront = () => !!S.lapOnly && S.camId === S.lapOnly, frontCam = () => !!stream && !lapInFront();
 function closeLap() {
   if (lapSrc.pinching) { lapSrc.pinching = false; pinchEnd(lapSrc); }
   if (LAP.stream) LAP.stream.getTracks().forEach(t => t.stop());
@@ -14533,6 +14537,7 @@ async function openLap(id) {
   LAP.stream = await navigator.mediaDevices.getUserMedia({ audio: false,
     video: { deviceId: { exact: id }, width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 15, max: 15 } } });
   const tr = LAP.stream.getVideoTracks()[0], st = tr.getSettings();
+  if (!lapInFront()) S.lapOnly = id;
   Object.assign(LAP, { label: tr.label || 'Camera', w: st.width || 0, h: st.height || 0, rate: st.frameRate || 15, lastVT: -1 });
   LAP.video.srcObject = LAP.stream; LAP.video.play().catch(() => {});
   tr.addEventListener('ended', () => { closeLap(); syncSettings(); toast('Lap camera disconnected'); });
@@ -15918,7 +15923,7 @@ function floorList() {
 function floorGo(id) { if (!FLOOR_GAMES.includes(id)) return; closeWin('floorpick'); if (id === 'tale') return TALE.launch(20); if (FLOOR) FLOOR.back(); openWin(id); }
 function floorTick(dt) {
   if (FLOOR) return FLOOR.frame(dt); if (floorBusy || !stream || S.env !== 'reality' || !FLOORS_ON.some(g => g[1]())) return; floorBusy = true;
-  import('./floor.js').then(m => { FLOOR = m.makeFloor({ S, D2R, clamp, qRot, qMul, qConj, eyes, WIN, get head() { return head; }, viewMap: () => TR._t.viewMap(), hasCam: () => !!stream, toRoom: t => ORI.ready ? qMul(qAxis(0, 1, 0, -(head.yawOffset + head.corr)), ORI.at(t)) : null, toast: (t, ms) => toast(t, ms), dotAt, onWindow: () => !!(act0.src ? act0.el : aim && aim.el),
+  import('./floor.js').then(m => { FLOOR = m.makeFloor({ S, D2R, clamp, qRot, qMul, qConj, eyes, WIN, get head() { return head; }, viewMap: () => TR._t.viewMap(), hasCam: () => frontCam(), toRoom: t => ORI.ready ? qMul(qAxis(0, 1, 0, -(head.yawOffset + head.corr)), ORI.at(t)) : null, toast: (t, ms) => toast(t, ms), dotAt, onWindow: () => !!(act0.src ? act0.el : aim && aim.el),
     dotScale: k => { const d = RET_D; RET_D = d*k; return () => { RET_D = d; }; }, changed: () => { if (WAR.active) WAR.label(); }, games: FLOORS_ON.map(([m, on]) => ({ on, at: () => m().floorAt(), place: turn => m().onFloor(turn) })) }); }).catch(e => { console.warn('floor tag', e); setTimeout(() => { floorBusy = false; }, 15000); });
 }
 const near = (f, ...a) => FLOOR ? FLOOR.near(f, ...a) : f(...a), nearEye = (f, e, qi) => FLOOR ? FLOOR.eye(f, e, qi) : f(e, qi);
@@ -16117,7 +16122,7 @@ const HW = (() => {
   function stopUnused() { const keep = H.step === 0 ? H.cams.map(d => d.deviceId) : H.step === 1 ? [H.front] : []; for (const [id, s] of Object.entries(H.streams)) if (!keep.includes(id)) { s.getTracks().forEach(t => t.stop()); delete H.streams[id]; } }
   function finishCams() {
     if (H.front) { S.camId = H.front; S.usbOff = USBCAM.paired && !USBCAM.is(H.front); localStorage.setItem('ovision-cam-chosen', '1'); S.mirror = false; }
-    S.lapId = H.lap || ''; save();
+    S.lapId = S.lapOnly = H.lap || ''; save();
   }
   async function onClick(ev) {
     const cam = ev.target.closest('.hwcam'), hw = ev.target.closest('[data-hw]'), fov = ev.target.closest('[data-fov]'), sit = ev.target.closest('[data-sit]');
@@ -16454,7 +16459,7 @@ const USERS = (() => {
 })();
 USERS.boot();
 const CALIB = makeCalibration({ S, save, KEEPUP, LIGHT, GL, USBCAM, FACTS, video: () => E0.video, head, busy: () => UP.on || PICT.G.busy === 'flick' || document.visibilityState !== 'visible' || !started || !booted || S.env !== 'reality', toast: (m, t) => toast(m, t), sync: () => syncSettings() });
-const PICT = makePicture({ hand: () => { const l = LIGHT.forHands(); return `${!landmarker ? 'not started' : handDelegate}, ${trackMs.toFixed(0)} ms each, ${hLat.toFixed(0)} ms behind, ${l ? 'brightened x' + l[0].toFixed(1) : 'as it comes'}`; }, k, CALIB, S, KEEPUP, SHARP, FACTS, LIGHT, GL, ORI, USBCAM, video: () => E0.video, head, fps: () => fps, esc, bind: (b, t) => bind(b, t), bindHTML: (b, h) => bindHTML(b, h), toast: (m, t) => toast(m, t), version: '4.4.1' });
+const PICT = makePicture({ hand: () => { const l = LIGHT.forHands(); return `${!landmarker ? 'not started' : handDelegate}, ${trackMs.toFixed(0)} ms each, ${hLat.toFixed(0)} ms behind, ${l ? 'brightened x' + l[0].toFixed(1) : 'as it comes'}`; }, k, CALIB, S, KEEPUP, SHARP, FACTS, LIGHT, GL, ORI, USBCAM, video: () => E0.video, head, fps: () => fps, esc, bind: (b, t) => bind(b, t), bindHTML: (b, h) => bindHTML(b, h), toast: (m, t) => toast(m, t), version: '4.5.0' });
 PICT.startPage($('#picCopy'));
 // the way back that needs no hands: everything about the camera's picture, for this user, as it was on the first day
 $('#picReset').onclick = () => { CALIB.reset(); S.camSet = {}; Object.assign(S, { light: 0, lightAuto: true, grain: true, camSize: 'auto', camSlow: null }); save(); syncSettings(); $('#picReset').textContent = 'Picture reset ✓ Start whenever you like'; };
@@ -16606,7 +16611,7 @@ const WEL = (() => {
   }
   function camSave() {
     const d = C.list.find(x => x.deviceId === C.front); if (!d) return;
-    S.camId = C.front; S.usbOff = USBCAM.paired && !USBCAM.is(C.front); S.lapId = C.lap || ''; S.mirror = false; localStorage.setItem('ovision-cam-chosen', '1'); save(); fit();
+    S.camId = C.front; S.usbOff = USBCAM.paired && !USBCAM.is(C.front); S.lapId = S.lapOnly = C.lap || ''; S.mirror = false; localStorage.setItem('ovision-cam-chosen', '1'); save(); fit();
   }
 
   /* ---------- presses ---------- */

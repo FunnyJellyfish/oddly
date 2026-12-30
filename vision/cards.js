@@ -4,8 +4,8 @@
 
    A new card needs its number in PHOTO (the photo cards, an inch and a half wide) and a story behind it. */
 export const CARD = { STORY: 0, A: 1, B: 2, C: 3, D: 4, HELP: 5, DONE: 6, STAGE: 7, FLOOR: 20 };
-export const PHOTO = { 0: 'The Missing Quarter', 10: 'Wanted', 11: 'Stephen Stubborn', 12: 'Stephen Stupid', 13: 'Vincenzo', 14: 'The Business Dinner', 15: 'Oddly Terafab', 16: 'Oddly Roadster' };
-const READY = new Set([CARD.STORY, 10, 11, 12, 13, 14, 15, 16]);      // the photo cards whose story is there. The others say that theirs is on its way
+export const PHOTO = { 0: 'The Missing Quarter', 10: 'Wanted', 11: 'Stephen Stubborn', 12: 'Stephen Stupid', 13: 'Vincenzo', 14: 'The Business Dinner', 15: 'Oddly Terafab', 16: 'Oddly Roadster', 17: 'Katana AI' };
+const READY = new Set([CARD.STORY, 10, 11, 12, 13, 14, 15, 16, 17]);      // the photo cards whose story is there. The others say that theirs is on its way
 // Number 20 is the landing pad, one full page for everything that stands in the room: the 3D games (floor.js) and oStory's theatre. With nothing open its window lists them all.
 // Number 7 was a theatre card of its own, once printed. It isn't any more, but one that lies about still works
 export const isStage = id => id === CARD.FLOOR || id === CARD.STAGE;
@@ -15,7 +15,7 @@ export function makeCards(D) {
   const tags = { w: null, ready: false, busy: false, next: 0, seen: false, at: {}, fail: false, ms: 0, looks: 0, every: 200, lastT: 0 };
   // how wide a card's black square is, metres: the landing pad 19 cm, the old theatre card 12 cm, the photo cards an inch and a half, the others 6 cm
   const sizeOf = i => i === CARD.FLOOR ? .1905 : i === CARD.STAGE ? .12 : PHOTO[i] ? .0381 : .06;
-  const camOn = () => S.env === 'reality' && D.hasCam();
+  const camOn = () => S.env === 'reality' && D.hasCam();      // only ever the front camera's picture, E0.video. hasCam says no while the lap camera stands in for it: the lap camera never reads tags
   let on = null;                                              // who wants to know right now: the story, or nobody
   function start() {
     if (tags.w || tags.fail || !camOn()) return;
