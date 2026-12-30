@@ -36,5 +36,29 @@
   "accent": "it",
   "lang": "Italian",
   "text": "Ciao. I am Vincenzo. My 'air shines by itself. Eet was born dis way. I made pasta. 'E made robots. Dat takes eleven minutes. I do eet by waking up. De robot is not lost. Eet is 'aving dinner. My 'air is fine."
+ },
+ "r": {
+  "ref": "voice-out/r1-2.wav",
+  "text": "Hello. I am the register. I am very glad to see you. Ten, twenty, thirty. Please help me with the numbers. I may cry a little. It is a good kind of crying."
+ },
+ "f": {
+  "ref": "voice-out/f1-2.wav",
+  "text": "Oh! Visitors! Come in, come in, dear. We called the elevator in nineteen ninety-eight. Tea? It has been ready for a while. It is strong now."
+ },
+ "t": {
+  "ref": "voice-out/t1-2.wav",
+  "text": "Hello? I am lost. I can see something brown. It is very close. It is maybe a wall. Or a sandwich. Please come and find me. I will wait here."
+ },
+ "c": {
+  "ref": "voice-out/c1-2.wav",
+  "text": "Captain on deck! I have seen things in that pool. Leaves. Big leaves. One of them had a face. Load the torpedoes! And bring me a towel."
+ },
+ "d": {
+  "ref": "voice-out/d1-2.wav",
+  "text": "I have tested everything here. I have been upside down for a whole Tuesday. I am fine. I was always like this. Please keep your arms where you can count them."
+ },
+ "s": {
+  "ref": "voice-out/s1-3.wav",
+  "text": "Good morning. I am the inspector. I left my office two years ago. It is across the street. I have brought my own pen."
  }
 }
