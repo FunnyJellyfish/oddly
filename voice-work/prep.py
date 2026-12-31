@@ -7,7 +7,12 @@ from tiny_voca.config import Config
 from tiny_voca.prepare import extract
 C = Config(); REC, OUT = Path(sys.argv[1]), Path(sys.argv[2])
 src = open(Path(__file__).parent/'record.py').read(); ns = {'re': re}                     # the same number words the recordings were made with
-exec(src[src.index('ONE ='):src.index('FRENCH =')], ns); spoken = ns['spoken']
+exec(src[src.index('ONE ='):src.index('FRENCH =')], ns)
+# the same respelling as vision/osiri-speaker.js, so he learns the words the way the phone will hand them to him
+def spoken(t):
+    t = ns['spoken'](t)
+    for a, b in [(r'\bo(?=[A-Z][A-Za-z])', 'oh '), (r'(?i)\bwi-?fi\b', 'why fye'), (r'\bYouTube\b', 'You Tube')]: t = re.sub(a, b, t)
+    return t
 
 def stories():
     for f in sorted(glob.glob('vision/*.voices')):

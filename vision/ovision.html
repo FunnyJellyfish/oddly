@@ -1275,7 +1275,7 @@ a.suagain{display:inline-flex;align-items:center;padding:0 6px;text-decoration:n
 </script>
 
 <!-- the version makes sure that a new page never runs with parts saved from an older one. Bump it with sw.js -->
-<script type="importmap">{ "imports": { "./mac.js": "./mac.js?v=4.6.3", "./air.js": "./air.js?v=4.6.3", "./tap.js": "./tap.js?v=4.6.3", "./create-kit.js": "./create-kit.js?v=4.6.3", "./create.js": "./create.js?v=4.6.3", "./brains.js": "./brains.js?v=4.6.3", "./senses.js": "./senses.js?v=4.6.3", "./storage.js": "./storage.js?v=4.6.3", "./picture.js": "./picture.js?v=4.6.3", "./calibrate.js": "./calibrate.js?v=4.6.3", "./cards.js": "./cards.js?v=4.6.3", "./floor.js": "./floor.js?v=4.6.3", "./story.js": "./story.js?v=4.6.3", "./story-stage.js": "./story-stage.js?v=4.6.3", "./story-cast.js": "./story-cast.js?v=4.6.3", "./story-quarter.js": "./story-quarter.js?v=4.6.3", "./story-kit.js": "./story-kit.js?v=4.6.3", "./story-west.js": "./story-west.js?v=4.6.3", "./story-name.js": "./story-name.js?v=4.6.3", "./story-number.js": "./story-number.js?v=4.6.3", "./story-robot.js": "./story-robot.js?v=4.6.3", "./story-dinner.js": "./story-dinner.js?v=4.6.3", "./story-fab.js": "./story-fab.js?v=4.6.3", "./story-road.js": "./story-road.js?v=4.6.3", "./story-katana.js": "./story-katana.js?v=4.6.3", "./story-lift.js": "./story-lift.js?v=4.6.3", "./story-tv.js": "./story-tv.js?v=4.6.3", "./story-store.js": "./story-store.js?v=4.6.3", "./story-park.js": "./story-park.js?v=4.6.3", "./story-tag.js": "./story-tag.js?v=4.6.3", "./story-pool.js": "./story-pool.js?v=4.6.3", "./story-fountain.js": "./story-fountain.js?v=4.6.3" } }</script>
+<script type="importmap">{ "imports": { "./mac.js": "./mac.js?v=4.6.3", "./air.js": "./air.js?v=4.6.3", "./tap.js": "./tap.js?v=4.6.3", "./create-kit.js": "./create-kit.js?v=4.6.3", "./create.js": "./create.js?v=4.6.3", "./brains.js": "./brains.js?v=4.6.3", "./senses.js": "./senses.js?v=4.6.3", "./osiri-voice.js": "./osiri-voice.js?v=4.6.3", "./storage.js": "./storage.js?v=4.6.3", "./picture.js": "./picture.js?v=4.6.3", "./calibrate.js": "./calibrate.js?v=4.6.3", "./cards.js": "./cards.js?v=4.6.3", "./floor.js": "./floor.js?v=4.6.3", "./story.js": "./story.js?v=4.6.3", "./story-stage.js": "./story-stage.js?v=4.6.3", "./story-cast.js": "./story-cast.js?v=4.6.3", "./story-quarter.js": "./story-quarter.js?v=4.6.3", "./story-kit.js": "./story-kit.js?v=4.6.3", "./story-west.js": "./story-west.js?v=4.6.3", "./story-name.js": "./story-name.js?v=4.6.3", "./story-number.js": "./story-number.js?v=4.6.3", "./story-robot.js": "./story-robot.js?v=4.6.3", "./story-dinner.js": "./story-dinner.js?v=4.6.3", "./story-fab.js": "./story-fab.js?v=4.6.3", "./story-road.js": "./story-road.js?v=4.6.3", "./story-katana.js": "./story-katana.js?v=4.6.3", "./story-lift.js": "./story-lift.js?v=4.6.3", "./story-tv.js": "./story-tv.js?v=4.6.3", "./story-store.js": "./story-store.js?v=4.6.3", "./story-park.js": "./story-park.js?v=4.6.3", "./story-tag.js": "./story-tag.js?v=4.6.3", "./story-pool.js": "./story-pool.js?v=4.6.3", "./story-fountain.js": "./story-fountain.js?v=4.6.3" } }</script>
 <script type="module">
 import { makeMac } from './mac.js';
 import { makeAir } from './air.js';
@@ -1283,6 +1283,7 @@ import * as KIT from './create-kit.js';
 import { makeCreate } from './create.js';
 import { makeStore, makeMind, oneAtATime, whyStopped } from './brains.js';
 import { makeSenses } from './senses.js';
+import { makeOsiriVoice, VOICE_FILE, VOICE_MB } from './osiri-voice.js';
 import { makeStorage, storageHTML } from './storage.js';
 import { makePicture, pictureHTML } from './picture.js';
 import { makeCalibration } from './calibrate.js';
@@ -3089,6 +3090,11 @@ const APPLE = /iPhone|iPod/.test(navigator.userAgent) ? 'iPhone' : /iPad/.test(n
 
 const STORE = makeStore();                // finds, measures and deletes model files (brains.js)
 const SENSES = makeSenses({ PHONE, MP_URL, MP_WASM, audio: () => audio() });      // seeing and hearing, for any app (senses.js)
+/* oSiri's voice, for oSiri and oSiri Parachute Failure: Stephen Stubborn, spoken on this phone (osiri-voice.js) */
+const TALK = makeOsiriVoice({ audio: () => audio(), progress: p => { if (p >= 1) PHONE.set('voice'); },
+  // the browser's own voice, only when his can't be had (no internet the first time)
+  plain: (t, done) => { if (!window.speechSynthesis) return done(); try { const u = new SpeechSynthesisUtterance(t); u.rate = 1.04; u.lang = navigator.language || 'en-US'; u.onend = u.onerror = done; speechSynthesis.speak(u); } catch { done(); } },
+  quiet: () => { try { speechSynthesis.cancel(); } catch {} } });
 
 /* =====================================================================
    LLM — one open-source language model that runs on the phone, shared by every app that thinks: oSiri, oPet,
@@ -3497,11 +3503,10 @@ const SIRI = (() => {
   /* ---------- talking ---------- */
   let spoken = 0, talkT = 0;
   function speakOut(text) {
-    if (!G.speak || !window.speechSynthesis || !text.trim()) return;
+    text = sayable(text); if (!G.speak || !text) return;
     if (G.st !== 'speak') { G.st = 'speak'; VOICE.pause('siri'); orb(); }   // so the headset doesn't hear itself
-    try { const u = new SpeechSynthesisUtterance(sayable(text)); u.rate = 1.04; u.lang = navigator.language || 'en-US'; speechSynthesis.speak(u); } catch {}
-    clearInterval(talkT);
-    talkT = setInterval(() => { if (G.live == null && !speechSynthesis.speaking && !speechSynthesis.pending) doneTalking(); }, 300);
+    TALK.say(text); clearInterval(talkT);
+    talkT = setInterval(() => { if (G.live == null && !TALK.busy) doneTalking(); }, 300);
   }
   // say each sentence as soon as the model has finished writing it
   function speakNew(full, final) {
@@ -3512,7 +3517,7 @@ const SIRI = (() => {
   function doneTalking() { clearInterval(talkT); if (G.st === 'speak') { G.st = 'idle'; orb(); } VOICE.resume('siri'); }
   function hush() {          // stop talking and thinking right now
     G.gen++; if (G.live != null) LLM.stop(); clearInterval(talkT);   // (only while it's writing: a stray stop could cut off the next answer)
-    try { if (G.st === 'speak') speechSynthesis.cancel(); } catch {}
+    if (G.st === 'speak') TALK.hush();
     if (G.live != null) { if (G.live.trim()) G.msgs.push({ role: 'assistant', content: G.live.trim() + ' …' }); G.live = null; store(); }
     if (G.st === 'speak') VOICE.resume('siri');
     if (G.st !== 'listen') G.st = 'idle';
@@ -3684,14 +3689,14 @@ const SIRI = (() => {
         toast((LLM.chip === 'cpu' ? 'Smooth: oSiri thinks on the phone’s processor, so the view keeps moving.' : 'Fast: oSiri thinks on the graphics chip. Quicker answers, but the view can stutter.') + (LLM.loaded ? get : ''));
         if (LLM.loaded || LLM.has(key)) return loadBrain(key);
         return render(); }
-      case 'speak': G.speak = !G.speak; store(); if (!G.speak && G.st === 'speak') { try { speechSynthesis.cancel(); } catch {} doneTalking(); } return bar();
+      case 'speak': G.speak = !G.speak; store(); if (!G.speak && G.st === 'speak') { TALK.hush(); doneTalking(); } else if (G.speak) TALK.warm(); return bar();
       case 'clear': hush(); G.msgs = []; store(); return render();
       case 'orbmode': return setOrb(true);
       case 'full': return setOrb(false);
     }
   }
   // opening oSiri always gives the full window
-  function opened() { setOrb(false); render(); if (!LLM.loaded && !LLM.loadingKey && LLM.supported && !LLM.wary && (LLM.has(LLM.pick) || LLM.arriving(LLM.pick) != null)) loadBrain(LLM.pick); }     // already downloading for everyone: show that one
+  function opened() { setOrb(false); render(); if (G.speak) TALK.warm(); if (!LLM.loaded && !LLM.loadingKey && LLM.supported && !LLM.wary && (LLM.has(LLM.pick) || LLM.arriving(LLM.pick) != null)) loadBrain(LLM.pick); }     // already downloading for everyone: show that one
   function closed() { hush(); if (G.mic) try { G.mic.abort(); } catch {} G.mic = null; G.st = 'idle'; VOICE.resume('siri-mic'); orb(); }
   // "Hey oSiri, …" from anywhere
   function summon(rest) { if (!WIN.siri.open) openWin('siri'); else focusWin(WIN.siri); if (rest && rest.trim()) ask(rest); else setTimeout(listen, 250); }
@@ -12330,8 +12335,8 @@ const PILOT = (() => {
   function yours(el) { if (!busy() || G.st === 'teach' || G.held) return; if (el && el.closest && el.closest('[data-win=dpilot]')) return; G.held = true; draw(); }
 
   /* ---------- hearing you ---------- */
-  function hush() { G.say = null; try { if (G.talk) speechSynthesis.cancel(); } catch {} if (G.talk) VOICE.resume('pilot-talk'); G.talk = false; }
-  function speak(t, then) { if (!window.speechSynthesis || !t) return then && then(); try { hush(); const u = new SpeechSynthesisUtterance(t); u.rate = 1.06; G.talk = true; VOICE.pause('pilot-talk'); u.onend = u.onerror = () => { if (G.say !== u) return; G.say = null; G.talk = false; VOICE.resume('pilot-talk'); draw(); if (then) then(); }; G.say = u; speechSynthesis.speak(u); } catch { G.talk = false; if (then) then(); } }
+  function hush() { G.say = null; if (G.talk) { G.talk = false; TALK.hush(); VOICE.resume('pilot-talk'); } }
+  function speak(t, then) { if (!t) return then && then(); hush(); const me = G.say = {}; G.talk = true; VOICE.pause('pilot-talk'); TALK.say(t, { done: () => { if (G.say !== me) return; G.say = null; G.talk = false; VOICE.resume('pilot-talk'); draw(); if (then) then(); } }); }
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   function said(text) {      // something you finished saying, or typed
     text = String(text).trim(); if (!text) return; const n = norm(text), spoke = G.byVoice; G.byVoice = false; G.heard = ''; ears(false);
@@ -16286,6 +16291,7 @@ const BRAINS = (() => {
     llm('main-gpu', 'main', 'gpu', { ic: '🎮', title: 'Thinking on the graphics chip', apps: ['oSiri', 'oPet'], uses: 'Used by oSiri and oPet when set to Fast', rare: true }),
     llm('quick-gpu', 'quick', 'gpu', { ic: '🎮', title: 'Quick thinking on the graphics chip', apps: ['oSiri', 'oPet'], uses: 'Used by oSiri and oPet when set to Fast', rare: true }),
     { id: 'hands', ic: '🖐', name: 'the hand finder', title: 'Seeing your hands', apps: [], uses: 'Pinching and Air Fingers, everywhere', mb: () => 8, files: url(MODEL), can: () => !!window.caches, has: () => { const v = PHONE.get('hands'); return v === undefined ? !!PHONE.get('small') : !!v; }, get: p => SENSES.keep(MODEL, p).then(() => { PHONE.set('hands'); PHONE.done('hands'); }), setup: true, fixed: true },
+    { id: 'voice', ic: '🗣', name: 'oSiri’s voice', title: 'oSiri’s voice', apps: ['oSiri', 'oSiri Parachute Failure'], mb: () => VOICE_MB, files: url(new URL(VOICE_FILE, location.href).href), can: () => !!window.caches && typeof Worker !== 'undefined', has: () => !!PHONE.get('voice'), get: p => SENSES.keep(new URL(VOICE_FILE, location.href).href, p).then(() => { PHONE.set('voice'); PHONE.done('voice'); }), setup: true, fixed: true },
     sense('things', 12, url(SENSES.MODELS.things), { ic: '👀', name: 'the thing finder', title: 'Spotting everyday things', apps: ['Find My Keys', 'Mac'] }),
     sense('faces', 4, url(SENSES.MODELS.faces), { ic: '🙂', name: 'the face finder', title: 'Finding faces', apps: ['Friend Masks'] }),
     sense('names', 158, { hf: SENSES.MODELS.names, parts: SENSES.PARTS.names }, { ic: '🔍', name: 'the finder that knows names', title: 'Finding anything you name', apps: ['Find My Keys'], setup: big }),
