@@ -24,7 +24,7 @@ jobs:
         with: { repository: n4ze3m/dizione, ref: 8cd889e4de7be6bd1dd2e6891344a0729fa14dd4, path: dz, persist-credentials: false }
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
-      - run: pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu && pip install -q 'numpy<3' soundfile 'librosa<1' scipy 'transformers<5' 'huggingface-hub<2'
+      - run: sudo apt-get install -y ffmpeg > /dev/null; pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu && pip install -q 'numpy<3' soundfile 'librosa<1' scipy 'transformers<5' 'huggingface-hub<2'
       - run: python -c "from huggingface_hub import snapshot_download as s;s('n4ze3m/tiny-voca',local_dir='hf',allow_patterns=['tiny-voca.pt','phonemizer/*','config.json']);s('facebook/wav2vec2-lv-60-espeak-cv-ft')"
       - run: |
           mkdir rec; for r in ${{ needs.plan.outputs.from }}; do gh run download $r -D rec/$r -p 'stu-*' || true; done; find rec -name '*.flac' | wc -l

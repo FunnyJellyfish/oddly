@@ -1,1 +1,1 @@
-{"data": "", "from": "", "few": "60", "runs": [{"name": "smoke", "more": "", "args": "--steps 60 --gan-start 30 --gan-ramp 10 --teacher-hold 10 --teacher-ramp 20 --warmup 20 --save-every 1000 --keep-every 1000 --log-every 5 --validation-size 8 --batch-frames 6000 --max-batch 16"}]}
+{"data": "", "from": "", "few": "", "runs": [{"name": "smoke", "more": "", "args": "--steps 60 --gan-start 30 --gan-ramp 10 --teacher-hold 10 --teacher-ramp 20 --warmup 20 --save-every 1000 --keep-every 1000 --log-every 5 --validation-size 8 --batch-frames 6000 --max-batch 16"}]}
