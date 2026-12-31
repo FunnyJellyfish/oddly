@@ -215,7 +215,7 @@ export function makeStory(D) {
 
   /* ---------- where the stage stands in the room ---------- */
   // o: the middle of its floor, metres; yaw: which way it faces; w: how wide, metres
-  const A = { o: [0, 0, -1], yaw: 0, rake: 0, w: .9, by: '', M: null, card: 0, seen: 0, want: 0, to: null };      // want: the pad you chose oStory on, when there are two
+  const A = { o: [0, 0, -1], yaw: 0, rake: 0, w: .9, by: '', M: null, card: 0, seen: 0, want: null, to: null };      // want: the pad you chose oStory on, null: none. Not 0, that's The Missing Quarter's own card
   const fitTan = () => E0.w/2/(E0.persp || 600);
   // In the headset the theatre, its bar, its menus and the dot share one depth, well beyond the windows: your eyes rest on
   // the room, which looks far away, and two pictures of something close by don't join then. FAR: the steps of Closer and Farther.
@@ -244,8 +244,8 @@ export function makeStory(D) {
   function saw(x, c, f) {
     if (!G.active) return; const n = now();
     if (!tags.seen && c.looks > 1) { tags.seen = true; top(); if (G.ask && G.phase === 'play') G.repaint = true; }
-    // the theatre stands on its own card or on the landing pad, and stays on the one it began on for as long as that's there
-    const a = byCard(x.id), W = A.want !== x.id && tags.at[A.want]; if ((isStage(x.id) || a === G.adv) && !(A.by === 'card' && A.card !== x.id && n - A.seen < 4000) && !(W && isPad(x.id) && n - W.last < 4000)) stand(c, f, x.id);
+    // the theatre stands on its own card or on the landing pad, and stays on the one it began on for as long as that's there. Chosen on a pad, it waits for that pad
+    const a = byCard(x.id), W = A.want !== x.id && tags.at[A.want]; if ((isStage(x.id) || a === G.adv) && !(A.by === 'card' && A.card !== x.id && n - A.seen < 4000) && !(W && n - W.last < 4000)) stand(c, f, x.id);
   }
   // what the small window above each card says, now. Nothing is picked because a card is there: you choose it, like a button
   function cardSays(id, c) {
@@ -374,7 +374,7 @@ export function makeStory(D) {
   function toMenu() { halt(); if (P.tutoring) { delete P.tutoring; G.adv = G.back || G.adv; } getVoices(); G.phase = 'title'; G.titleT = now(); WIN.talebar.open = false; menu('title'); }
   function pause() { if (G.page === 'quick' && G.phase === 'title') return toMenu(); if (G.phase !== 'play') return; G.phase = 'paused'; if (G.film) G.film.pause(); hush(); ear.stop(); menu('pause'); }
   function resume() { if (G.phase !== 'paused') return; closeMenu(); G.phase = 'play'; if (G.film) G.film.play().catch(() => {}); if (t && t.last) { if (!G.ask || G.ask.kind === 'wait') speak(...t.last); else ear.start(); } }
-  function launch(card) { if (G.active) return; G.active = true; if (pack.state === 'off' || pack.state === 'later') pack.url = ''; document.body.classList.add('tale'); document.body.classList.toggle('talefar', stereo()); for (const w of Object.values(WIN)) if (!w.id.startsWith('tale')) { w.open = false; D.unfocus(w); } A.by = ''; A.want = isPad(card) ? +card : 0; D.audio(); stage.start(); micState(); CARDS.use(saw, cardSays, () => far()*1000); if (!P.opt.cards) tagStop(); const a = card != null && byCard(card); if (a) return quick(a); G.adv = ADVENTURES.find(a => a.id === P.last) || quarter; toMenu(); if (card != null && isStage(+card)) menu('list'); }
+  function launch(card) { if (G.active) return; G.active = true; if (pack.state === 'off' || pack.state === 'later') pack.url = ''; document.body.classList.add('tale'); document.body.classList.toggle('talefar', stereo()); for (const w of Object.values(WIN)) if (!w.id.startsWith('tale')) { w.open = false; D.unfocus(w); } A.by = ''; A.want = isPad(card) ? +card : null; D.audio(); stage.start(); micState(); CARDS.use(saw, cardSays, () => far()*1000); if (!P.opt.cards) tagStop(); const a = card != null && byCard(card); if (a) return quick(a); G.adv = ADVENTURES.find(a => a.id === P.last) || quarter; toMenu(); if (card != null && isStage(+card)) menu('list'); }
   function clear() { for (const e of eyes) { const c = e.actx; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, e.ar.width, e.ar.height); } }
   function quit() { halt(); G.active = false; G.phase = 'title'; CARDS.use(null); closeMenu(); WIN.talebar.open = false; D.unfocus(WIN.talebar); document.body.classList.remove('tale', 'talefar'); D.dotAt(0); clear(); stage.stop(); D.showHome(); }
   // Closer and Farther: the theatre moves where it stands, and the bar, the menu and the dot go with it
