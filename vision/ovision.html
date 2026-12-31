@@ -3500,7 +3500,7 @@ const SIRI = (() => {
   const CHIPS = APPLE ? ['Open oMusic', 'What can you do?'] : ['Tell me a fun fact', 'Explain black holes simply', 'Write a haiku about pizza', 'Give me a riddle', 'Open oMusic', 'What can you do?'];
   const KR = ['1234567890', 'qwertyuiop', "asdfghjkl'", 'zxcvbnm,.?'];
   const KC = { "'": 'ap', ',': 'cm', '.': 'dt', '?': 'qm' }, KV = { ap: "'", cm: ',', dt: '.', qm: '?' };
-  const CAN = "I can answer questions, explain things, tell jokes and stories, and help you write. I also run the headset: say things like open oMusic, search YouTube for cats, search the web for volcanoes, take a photo, or go home.";
+  const CAN = "I answer questions. I explain things. I tell stories, and I help you write. I also run this headset. Say open oMusic, search YouTube for cats, search the web for volcanoes, take a photo, or go home. Simple.";
 
   function prompt() {
     // the date only (not the minute), so the start of the conversation stays the same and the model can pick up where it left off
@@ -3563,15 +3563,15 @@ const SIRI = (() => {
     let said = null;
     if (VOICE.run(cmd, m => { said = m; })) { G.msgs.push({ role: 'cmd', content: '✓ ' + (said || 'Done') }); store(); keepTip(); render(); return; }
     if (!LLM.loaded) {
-      if (APPLE) return reply(`I can't think on an ${APPLE}: it doesn't give me enough memory. I can still run commands like open oMusic.`);
-      if (!LLM.supported) return reply("I can't think on this browser: my brain needs a newer browser, like Chrome. I can still run commands like open oMusic.");
-      if (LLM.loadingKey) return reply("Give me a moment, I'm still loading my brain.");
+      if (APPLE) return reply(`I do not think on an ${APPLE}. It has too little memory for my brain. That can be improved. Commands work. Say open oMusic.`);
+      if (!LLM.supported) return reply("I do not think in this browser. My brain needs a newer one, like Chrome. Commands work. Say open oMusic.");
+      if (LLM.loadingKey) return reply("One moment. My brain is still loading. It is a premium brain.");
       if (LLM.has(LLM.pick)) {       // downloaded before: load it from the phone, then answer
-        const q = G.msgs[G.msgs.length - 1]; reply('Waking up my brain, one moment…'); const w = G.msgs[G.msgs.length - 1];
+        const q = G.msgs[G.msgs.length - 1]; reply('One moment. I am waking up my brain.'); const w = G.msgs[G.msgs.length - 1];
         loadBrain(LLM.pick).then(() => { if (!LLM.loaded) return; G.msgs = G.msgs.filter(m => m !== q && m !== w); ask(text); });
         return;
       }
-      return reply('First I need to download my brain. Pinch Quick or Smart above, and ask me again.');
+      return reply('First, I need my brain. Pinch Quick or Smart above to download it. Then ask me again.');
     }
     const my = ++G.gen; G.st = 'think'; G.live = ''; spoken = 0; render();
     let hist = history(); while (hist.length && hist[0].role !== 'user') hist.shift();
@@ -3582,14 +3582,14 @@ const SIRI = (() => {
         showLive(); speakNew(G.live, false);
       });
       if (my !== G.gen) return;
-      const out = tidy(full) || "Sorry, I'm not sure what to say.";
+      const out = tidy(full) || "I have no answer to that. Ask it another way.";
       G.live = null; G.msgs.push(full && out !== full ? { role: 'assistant', content: out, raw: full } : { role: 'assistant', content: out }); store(); keepTip();
       speakNew(out, true);
       if (G.st === 'think' || G.st === 'write') G.st = 'idle';
       render();
     } catch (e) {
       if (my !== G.gen) return; console.warn(e);
-      G.live = null; G.st = 'idle'; reply(LLM.loaded ? 'Sorry, my brain hiccupped. Please try again.' : 'Sorry, my brain dozed off. Ask again and I’ll wake it up.');
+      G.live = null; G.st = 'idle'; reply(LLM.loaded ? 'My brain stopped for a moment. Ask me again.' : 'My brain was resting. Ask again, and I will wake it up.');
     }
   }
 
@@ -3665,7 +3665,7 @@ const SIRI = (() => {
   }
   function render() {
     let h = setupCard();
-    if (!G.msgs.length && G.live == null) h += `<div class="sihello"><div class="sihi">Hi! What can I do for you?</div><div class="sichips">${CHIPS.map((c, i) => `<div class="sichip hit" ${k('siri:chip:' + i, `data-act="siri:chip:${i}"`)}>${esc(c)}</div>`).join('')}</div></div>`;
+    if (!G.msgs.length && G.live == null) h += `<div class="sihello"><div class="sihi">Hello. Ask me something.</div><div class="sichips">${CHIPS.map((c, i) => `<div class="sichip hit" ${k('siri:chip:' + i, `data-act="siri:chip:${i}"`)}>${esc(c)}</div>`).join('')}</div></div>`;
     for (const m of G.msgs) h += `<div class="sb ${m.role === 'user' ? 'u' : m.role === 'cmd' ? 'c' : 'a'}">${esc(m.content)}</div>`;
     if (G.live != null) h += `<div class="sb a" data-b="sirilive">${esc(G.live)}</div>${G.live ? '' : '<div class="sidots"><i></i><i></i><i></i></div>'}`;
     bindHTML('siribody', h); bar(); orb(); followBottom();
