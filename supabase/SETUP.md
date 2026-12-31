@@ -27,19 +27,31 @@ In **Authentication**:
   - `https://oddly-inc.com/**`
   - `https://war.oddly-inc.com/**`
 - **Sign In / Providers → Email:** on. Keep "Confirm email" on.
-- **Emails → Templates:** in both **Magic Link** and **Confirm signup**, add the code so people can type it instead of tapping the link (this matters for oVision in a headset and for oOS). For example:
-
-  ```
-  <h2>Your Oddly ID code</h2>
-  <p>Type this code on oddly-inc.com:</p>
-  <p style="font-size:28px;letter-spacing:6px"><b>{{ .Token }}</b></p>
-  <p>Or <a href="{{ .ConfirmationURL }}">tap here to sign in</a> on this device.</p>
-  <p>Certification: Pending.</p>
-  ```
 
 ### Email delivery (needed before anyone else can sign in)
 
-Supabase's built-in email only sends to people on the Supabase project's team, and only 2 emails an hour. To send codes to visitors, connect a mail service under **Authentication → Emails → SMTP Settings**. Any SMTP service works (for example your Zoho Mail mailbox, Resend or Brevo). Use a no-reply style sender address on oddly-inc.com.
+Supabase's built-in email only sends to people on the Supabase project's team, and only a couple of emails an hour. To send codes to visitors, connect a mail service under **Authentication → Emails → SMTP Settings**. Supabase then allows 30 emails an hour to start with; change it in **Authentication → Rate Limits**.
+
+Don't use a normal Zoho Mail mailbox for this. Its usage policy doesn't allow automated or transactional email, sign-in codes included, and Zoho may block the mailbox. Resend is a good fit: its free plan sends up to 100 emails a day and 3,000 a month, and the account holder must be 18 or older.
+
+1. In Resend, add the domain `mail.oddly-inc.com` and choose **Auto Configure**. Its DNS records sit under that subdomain, so the Zoho mailbox on `oddly-inc.com` keeps working. Leave open and click tracking off, because it breaks the links in Supabase's emails.
+2. Make an API key with **Sending access** only. The key goes in the Supabase dashboard and nowhere else, never in this repo.
+3. In **SMTP Settings**, switch on **Enable custom SMTP** and fill in: sender email `no-reply@mail.oddly-inc.com`, sender name `Oddly, Inc.`, host `smtp.resend.com`, port `465`, username `resend`, password: the API key.
+
+### The code in the email
+
+Do this after the mail service is connected. On the Free plan, projects made since June 3, 2026 can't change the email templates before that.
+
+In **Authentication → Emails → Templates**, put this in both **Confirm sign up** (new people get this one) and **Magic link or OTP** (everyone after that), with the subject `Your Oddly ID code`:
+
+```
+<h2>Your Oddly ID code</h2>
+<p>Type this code on oddly-inc.com:</p>
+<p style="font-size:28px;letter-spacing:6px"><b>{{ .Token }}</b></p>
+<p>Or <a href="{{ .ConfirmationURL }}">tap here to sign in</a> on this device.</p>
+```
+
+Without this, the email only has a link, and there is no code to type in a headset or in oOS.
 
 ### Google sign-in (optional)
 
