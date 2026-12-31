@@ -57,4 +57,5 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: '${{ matrix.run.name }}', path: "run/last.pt\nrun/inference.pt\nrun/metrics.jsonl\nsay", retention-days: 10 }
+      - run: python voice-work/like.py say
       - run: bash voice-work/show.sh
