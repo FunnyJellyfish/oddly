@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.oddlyinc.ocall">
+    <uses-sdk android:minSdkVersion="31" android:targetSdkVersion="36"/>
+    <uses-feature android:name="android.hardware.telephony" android:required="false"/>
+    <!-- place a call, hang up or answer, and know when a call starts and ends -->
+    <uses-permission android:name="android.permission.CALL_PHONE"/>
+    <uses-permission android:name="android.permission.ANSWER_PHONE_CALLS"/>
+    <uses-permission android:name="android.permission.READ_PHONE_STATE"/>
+    <!-- "call Mom" -->
+    <uses-permission android:name="android.permission.READ_CONTACTS"/>
+    <!-- send a text. It never asks to read the phone's texts: new ones come from their notifications, if you allow that -->
+    <uses-permission android:name="android.permission.SEND_SMS"/>
+    <!-- come back to oVision after the phone's call screen has covered it -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>
+    <!-- needed even for a server that only this phone can reach -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/>
+    <queries>
+        <package android:name="com.android.chrome"/>
+        <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="https" android:host="www.oddly-inc.com"/></intent>
+    </queries>
+    <application android:label="@string/app" android:icon="@mipmap/icon" android:theme="@style/App" android:allowBackup="false" android:hasFragileUserData="false">
+        <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask" android:configChanges="keyboard|keyboardHidden|navigation|uiMode">
+            <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+            <intent-filter><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><category android:name="android.intent.category.BROWSABLE"/><data android:scheme="ovisioncall"/></intent-filter>
+        </activity>
+        <service android:name=".OnService" android:exported="false" android:foregroundServiceType="specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Lets oVision, open in Chrome on this phone, make calls and send texts when its user asks"/>
+        </service>
+        <service android:name=".Ears" android:exported="false" android:label="@string/app" android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter><action android:name="android.service.notification.NotificationListenerService"/></intent-filter>
+            <!-- only conversations and calls, never quiet or background notes -->
+            <meta-data android:name="android.service.notification.default_filter_types" android:value="conversations|alerting"/>
+        </service>
+    </application>
+</manifest>

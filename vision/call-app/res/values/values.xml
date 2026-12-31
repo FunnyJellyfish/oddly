@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app">oCall Helper</string>
+    <string name="title">oCall Helper for oVision</string>
+    <string name="channel">oCall is ready</string>
+    <string name="note">oCall is ready</string>
+    <string name="note_more">oVision can call and text when you ask it to.</string>
+    <string name="off">Turn off</string>
+    <string name="open">Open oVision</string>
+    <string name="skip">Skip this one</string>
+    <string name="copy">Copy details for troubleshooting</string>
+    <string name="copied">Copied. No names, numbers or texts are in it.</string>
+    <string name="forget">Disconnect every oVision</string>
+    <string name="forgot">Disconnected. Tap Open oVision to connect again.</string>
+    <string name="settings">Open settings</string>
+    <string name="s_phone">Calls and contacts</string>
+    <string name="s_text">Sending texts</string>
+    <string name="s_hear">New texts and who’s calling</string>
+    <string name="s_back">Come back to oVision by itself</string>
+    <string name="h_phone">Calls and contacts</string>
+    <string name="m_phone">So you can say “call Mom” in oVision. A call only starts after you say yes to it.</string>
+    <string name="b_phone">Allow calls</string>
+    <string name="m_settings">Tap Open settings, then Permissions. Allow Contacts and Phone, and come back here.</string>
+    <string name="h_text">Sending texts</string>
+    <string name="m_text">So you can say “text Mom I’m on my way”. A text only goes out after you say yes to it.</string>
+    <string name="b_text">Allow texts</string>
+    <string name="h_careful">Android wants to be sure</string>
+    <string name="m_careful">It’s careful with texting apps that didn’t come from Google Play. Do this once:\n\n1. Tap Open settings.\n2. Tap the three dots in the top corner, then Allow restricted settings.\n3. Tap Permissions, then SMS, then Allow.\n4. Come back here.</string>
+    <string name="h_hear">New texts and who’s calling</string>
+    <string name="m_hear">Android puts these in notifications. Turn on the switch for oCall Helper. It only looks at your texting app and your call app, and skips all others.</string>
+    <string name="m_hear_again">Turn on the switch for oCall Helper. If Android won’t let you, open this app’s info in Settings, tap the three dots in the top corner, then Allow restricted settings, and try again.</string>
+    <string name="b_hear">Open the switch</string>
+    <string name="h_back">Come back by itself</string>
+    <string name="m_back">When a call starts, the phone’s call screen covers oVision. With this switch on, oVision comes back on its own, so you can keep the headset on.</string>
+    <string name="m_back_again">Turn on the switch for oCall Helper. If it’s grey, open this app’s info in Settings, tap the three dots in the top corner, then Allow restricted settings, and try again.</string>
+    <string name="b_back">Open the switch</string>
+    <string name="h_none">Nothing is allowed yet</string>
+    <string name="m_none">oCall needs calls or texts to be of any use.</string>
+    <string name="b_none">Start again</string>
+    <string name="h_ready">You’re all set</string>
+    <string name="m_ready">Open oVision with the button below. That connects it. If Chrome asks to reach apps on this device, tap Allow.</string>
+    <string name="h_linked">oVision is connected</string>
+    <string name="m_linked">Say “call” or “text” and a name, or open oCall on Home.</string>
+    <string name="promise">Your contacts and texts stay on this phone. This app only talks to oVision, and only after you’ve opened oVision from here.</string>
+    <string name="trouble">Something is in the way</string>
+    <string name="port_taken">Another app on this phone is using the same connection. Restart the phone and try again.</string>
+    <string name="no_chrome">oVision needs Chrome on this phone</string>
+    <color name="green">#2EE9A5</color>
+    <color name="back">#071A14</color>
+    <style name="App" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:colorPrimary">#2EE9A5</item><item name="android:colorAccent">#2EE9A5</item>
+        <item name="android:windowBackground">@color/back</item><item name="android:statusBarColor">@color/back</item><item name="android:navigationBarColor">@color/back</item>
+    </style>
+</resources>
