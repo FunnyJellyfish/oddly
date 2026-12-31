@@ -59,10 +59,10 @@ export const named = q => new RegExp(`\\b${US}\\b`, 'i').test(q) ? NAME + ' ' : 
 
 /* ---------- the brain's words, in his manner ---------- */
 const WRITES = /\b(?:write|draft|compose|rewrite|translate|text|message|letter|e-?mail|poem|haiku|song|story|stories|joke|riddle|rhyme|rap|speech|script|caption)\b|\bhow (?:do|would) (?:you|i) say\b/i;
-const SOFT = /\b(?:sad|scared|afraid|lonely|cry(?:ing)?|depress\w*|anxious|worried|bull(?:y|ied|ying)|hurts?|pain|sick|ill|bleed\w*|bleeding|burn(?:ed|t)|broke(?:n)?|died|dead|death|dying|funeral|emergency|doctor|hospital|medicine|pills?|poison\w*|toxic|allerg\w*|fever|bad day|miss (?:him|her|them|my)|abus\w*|divorc\w*|war|kill\w*)\b/i;
+const SOFT = /\b(?:sad|scared|afraid|lonely|cry(?:ing)?|depress\w*|anxious|worried|bull(?:y|ied|ying)|hurts?|pain|sick|ill|bleed\w*|bleeding|burn(?:ed|t)|broke(?:n)?|died|dead|death|dying|funeral|emergency|doctor|hospital|medicine|pills?|poison\w*|toxic|allerg\w*|dangerous|fever|bad day|miss (?:him|her|them|my)|abus\w*|divorc\w*|war|kill\w*)\b/i;
 export function dress(a, q = '') {
   if (WRITES.test(q) || SOFT.test(q)) return a;
-  a = a.replace(/^(?:(?:sure(?: thing)?|absolutely|certainly|of course|great question|good question|no problem|great|oh)\s*[!,.]\s*)+/i, '').replace(/(^|[^¡\w])(\p{L}[^¡!]*?)!+/gu, '$1$2.');
+  a = a.replace(/^(?:(?:sure(?: thing)?|absolutely|certainly|of course|great question|good question|no problem|great|oh)\s*[!,.]\s*)+/i, '').replace(/^I(?:'m|’m| am) (?:so )?sorry,? but /i, '').replace(/(^|[^¡\w])(\p{L}[^¡!]*?)!+/gu, '$1$2.');
   a = a.replace(/’(?=(?:s|t|re|ll|m|ve|d)\b)/g, "'").replace(/\blet's\b/gi, m => (m[0] === 'L' ? 'L' : 'l') + 'et us')
     .replace(/(\b(?:why|how|what|who|where)\s+)?\b(ca|wo|do|does|did|is|are|was|were|has|have|had|could|would|should)n't\b/gi, (m, w, v) => w ? m : /^ca$/i.test(v) ? v + 'nnot' : /^wo$/i.test(v) ? v[0] + 'ill not' : v + ' not')
     .replace(/\b(I)'m\b/g, '$1 am').replace(/\b(you|we|they)'re\b/gi, '$1 are').replace(/\b(I|you|he|she|it|we|they|that)'ll\b/gi, '$1 will')
