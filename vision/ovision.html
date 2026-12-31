@@ -1291,7 +1291,7 @@ a.suagain{display:inline-flex;align-items:center;padding:0 6px;text-decoration:n
 </script>
 
 <!-- the version makes sure that a new page never runs with parts saved from an older one. Bump it with sw.js -->
-<script type="importmap">{ "imports": { "./mac.js": "./mac.js?v=4.8.0", "./ocall.js": "./ocall.js?v=4.8.0", "./air.js": "./air.js?v=4.8.0", "./tap.js": "./tap.js?v=4.8.0", "./create-kit.js": "./create-kit.js?v=4.8.0", "./create.js": "./create.js?v=4.8.0", "./brains.js": "./brains.js?v=4.8.0", "./senses.js": "./senses.js?v=4.8.0", "./osiri-voice.js": "./osiri-voice.js?v=4.8.0", "./storage.js": "./storage.js?v=4.8.0", "./picture.js": "./picture.js?v=4.8.0", "./calibrate.js": "./calibrate.js?v=4.8.0", "./cards.js": "./cards.js?v=4.8.0", "./floor.js": "./floor.js?v=4.8.0", "./story.js": "./story.js?v=4.8.0", "./story-stage.js": "./story-stage.js?v=4.8.0", "./story-cast.js": "./story-cast.js?v=4.8.0", "./story-quarter.js": "./story-quarter.js?v=4.8.0", "./story-kit.js": "./story-kit.js?v=4.8.0", "./story-west.js": "./story-west.js?v=4.8.0", "./story-name.js": "./story-name.js?v=4.8.0", "./story-number.js": "./story-number.js?v=4.8.0", "./story-robot.js": "./story-robot.js?v=4.8.0", "./story-dinner.js": "./story-dinner.js?v=4.8.0", "./story-fab.js": "./story-fab.js?v=4.8.0", "./story-road.js": "./story-road.js?v=4.8.0", "./story-katana.js": "./story-katana.js?v=4.8.0", "./story-lift.js": "./story-lift.js?v=4.8.0", "./story-tv.js": "./story-tv.js?v=4.8.0", "./story-store.js": "./story-store.js?v=4.8.0", "./story-park.js": "./story-park.js?v=4.8.0", "./story-tag.js": "./story-tag.js?v=4.8.0", "./story-pool.js": "./story-pool.js?v=4.8.0", "./story-fountain.js": "./story-fountain.js?v=4.8.0" } }</script>
+<script type="importmap">{ "imports": { "./mac.js": "./mac.js?v=4.8.0", "./ocall.js": "./ocall.js?v=4.8.0", "./air.js": "./air.js?v=4.8.0", "./tap.js": "./tap.js?v=4.8.0", "./create-kit.js": "./create-kit.js?v=4.8.0", "./create.js": "./create.js?v=4.8.0", "./brains.js": "./brains.js?v=4.8.0", "./senses.js": "./senses.js?v=4.8.0", "./osiri-voice.js": "./osiri-voice.js?v=4.8.0", "./osiri-way.js": "./osiri-way.js?v=4.8.0", "./storage.js": "./storage.js?v=4.8.0", "./picture.js": "./picture.js?v=4.8.0", "./calibrate.js": "./calibrate.js?v=4.8.0", "./cards.js": "./cards.js?v=4.8.0", "./floor.js": "./floor.js?v=4.8.0", "./story.js": "./story.js?v=4.8.0", "./story-stage.js": "./story-stage.js?v=4.8.0", "./story-cast.js": "./story-cast.js?v=4.8.0", "./story-quarter.js": "./story-quarter.js?v=4.8.0", "./story-kit.js": "./story-kit.js?v=4.8.0", "./story-west.js": "./story-west.js?v=4.8.0", "./story-name.js": "./story-name.js?v=4.8.0", "./story-number.js": "./story-number.js?v=4.8.0", "./story-robot.js": "./story-robot.js?v=4.8.0", "./story-dinner.js": "./story-dinner.js?v=4.8.0", "./story-fab.js": "./story-fab.js?v=4.8.0", "./story-road.js": "./story-road.js?v=4.8.0", "./story-katana.js": "./story-katana.js?v=4.8.0", "./story-lift.js": "./story-lift.js?v=4.8.0", "./story-tv.js": "./story-tv.js?v=4.8.0", "./story-store.js": "./story-store.js?v=4.8.0", "./story-park.js": "./story-park.js?v=4.8.0", "./story-tag.js": "./story-tag.js?v=4.8.0", "./story-pool.js": "./story-pool.js?v=4.8.0", "./story-fountain.js": "./story-fountain.js?v=4.8.0" } }</script>
 <script type="module">
 import { makeMac } from './mac.js';
 import { makeCall } from './ocall.js';
@@ -1301,6 +1301,7 @@ import { makeCreate } from './create.js';
 import { makeStore, makeMind, oneAtATime, whyStopped } from './brains.js';
 import { makeSenses } from './senses.js';
 import { makeOsiriVoice, VOICE_FILE, VOICE_MB } from './osiri-voice.js';
+import * as WAY from './osiri-way.js';
 import { makeStorage, storageHTML } from './storage.js';
 import { makePicture, pictureHTML } from './picture.js';
 import { makeCalibration } from './calibrate.js';
@@ -3411,7 +3412,7 @@ const LLM = (() => {
   // the shared brain has just been downloaded: wake it once and let it read every app's instructions. That's a minute or
   // two of quiet reading in the background, only ever once, and every app answers sooner from its first question on
   // It waits for any other downloads, so the phone never does two big things at once
-  const LEARN = 1;                         // one higher when any app's instructions change, so phones read them again
+  const LEARN = 2;                         // one higher when any app's instructions change, so phones read them again
   let teach = { list: () => [], wait: () => false };       // set further down, once the apps are there. list(): [[who, their fixed messages], ...]
   // Never on a phone where waking it once closed oVision
   const learnSoon = () => setTimeout(() => teach.wait() ? learnSoon() : learn(), 4000);
@@ -3491,8 +3492,8 @@ const LLM = (() => {
    ===================================================================== */
 const SIRI = (() => {
   const G = { msgs: [], q: '', kb: false, fresh: false, st: 'idle', mic: null, live: null, gen: 0, prog: 0, err: '', orb: false, orbTold: false };
-  try { const d = JSON.parse(localStorage.getItem('osiri') || '{}'); G.msgs = Array.isArray(d.msgs) ? d.msgs.slice(-30) : []; G.speak = d.speak !== false; G.orbTold = !!d.orbTold; } catch { G.speak = true; }
-  const store = () => { if (INSIDE) return; try { localStorage.setItem('osiri', JSON.stringify({ msgs: G.msgs.slice(-30), speak: G.speak, orbTold: G.orbTold })); } catch {} };
+  try { const d = JSON.parse(localStorage.getItem('osiri') || '{}'); G.msgs = Array.isArray(d.msgs) ? d.msgs.slice(-30) : []; if (d.way !== 1) for (const m of G.msgs) if (m.role === 'assistant') m.role = 'note'; G.speak = d.speak !== false; G.orbTold = !!d.orbTold; } catch { G.speak = true; }
+  const store = () => { if (INSIDE) return; try { localStorage.setItem('osiri', JSON.stringify({ way: 1, msgs: G.msgs.slice(-30), speak: G.speak, orbTold: G.orbTold })); } catch {} };
   // the answer being written is shown at most once per frame (each update makes the page measure itself)
   let liveT = 0;
   function showLive() { if (liveT) return; liveT = requestAnimationFrame(() => { liveT = 0; if (G.live == null) return; if (G.orb) return tip(); bind('sirilive', G.live); followBottom(); }); }
@@ -3502,18 +3503,9 @@ const SIRI = (() => {
   const KC = { "'": 'ap', ',': 'cm', '.': 'dt', '?': 'qm' }, KV = { ap: "'", cm: ',', dt: '.', qm: '?' };
   const CAN = "I answer questions. I explain things. I tell stories, and I help you write. I also run this headset. Say open oMusic, search YouTube for cats, search the web for volcanoes, take a photo, or go home. Simple.";
 
-  function prompt() {
-    // the date only (not the minute), so the start of the conversation stays the same and the model can pick up where it left off
-    // instead of rereading everything for each question ("what time is it" is a headset command that answers straight away)
-    const now = new Date().toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
-    return 'You are oSiri, the friendly, upbeat voice assistant inside oVision UnPro, a headset that turns a phone into mixed-reality glasses. ' +
-      'You run entirely on the phone with no internet, so you cannot know the weather, news, prices, scores or anything live. Never make one up: say you can\'t check that, and suggest saying "search the web for ..." instead. ' +
-      'Your words are read out loud: answer in 1 to 3 short, clear sentences unless asked for more. No markdown, no emoji, no lists unless asked. ' +
-      'Keep everything kind and family-friendly. If you are not sure of a fact, say so rather than guessing. ' +
-      `The headset's apps are: ${APPS.map(a => a[1]).join(', ')}. ` +
-      'You can\'t press things yourself. If the user wants the headset to do something, tell them the exact words to say, such as "open oMusic", "search YouTube for cats", "search the web for volcanoes", "take a photo", "play music" or "go home". ' +
-      `Today is ${now}.`;                    // last, so everything before it stays the same from day to day (see LLM: what it already read)
-  }
+  // who it is and how it talks: like Stephen Stubborn (osiri-way.js). The start of every conversation with the brain, the same each time,
+  // so the model can pick up where it left off instead of rereading everything for each question
+  const manner = () => WAY.fixed(APPS.map(a => a[1]));
   // what the model writes, made fit to show and to say
   const tidy = s => s.replace(/\*\*|__|`/g, '').replace(/^#+\s*/gm, '').replace(/^\s*[-*]\s+/gm, '• ').trim();
   const sayable = s => s.replace(/[•*_#>]/g, ' ').replace(/\p{Extended_Pictographic}/gu, '').replace(/\s+/g, ' ').trim();
@@ -3562,27 +3554,30 @@ const SIRI = (() => {
     if (/^(what can you do|help|what do you do)\b/i.test(cmd)) return reply(CAN);
     let said = null;
     if (VOICE.run(cmd, m => { said = m; })) { G.msgs.push({ role: 'cmd', content: '✓ ' + (said || 'Done') }); store(); keepTip(); render(); return; }
+    const line = WAY.ready(cmd); if (line) return reply(line);
+    const name = WAY.named(text);
     if (!LLM.loaded) {
-      if (APPLE) return reply(`I do not think on an ${APPLE}. It has too little memory for my brain. That can be improved. Commands work. Say open oMusic.`);
-      if (!LLM.supported) return reply("I do not think in this browser. My brain needs a newer one, like Chrome. Commands work. Say open oMusic.");
+      if (APPLE) return reply(name + `I do not think on an ${APPLE}. It has too little memory for my brain. That can be improved. Commands work. Say open oMusic.`);
+      if (!LLM.supported) return reply(name + "I do not think in this browser. My brain needs a newer one, like Chrome. Commands work. Say open oMusic.");
       if (LLM.loadingKey) return reply("One moment. My brain is still loading. It is a premium brain.");
       if (LLM.has(LLM.pick)) {       // downloaded before: load it from the phone, then answer
         const q = G.msgs[G.msgs.length - 1]; reply('One moment. I am waking up my brain.'); const w = G.msgs[G.msgs.length - 1];
         loadBrain(LLM.pick).then(() => { if (!LLM.loaded) return; G.msgs = G.msgs.filter(m => m !== q && m !== w); ask(text); });
         return;
       }
-      return reply('First, I need my brain. Pinch Quick or Smart above to download it. Then ask me again.');
+      return reply(name + 'First, I need my brain. Pinch Quick or Smart above to download it. Then ask me again.');
     }
-    const my = ++G.gen; G.st = 'think'; G.live = ''; spoken = 0; render();
+    const my = ++G.gen, his = s => name + WAY.dress(tidy(s), text); G.st = 'think'; G.live = name; spoken = 0; render(); if (name) speakNew(name, false);
     let hist = history(); while (hist.length && hist[0].role !== 'user') hist.shift();
+    const start = manner();
     try {
-      const full = await LLM.stream([{ role: 'system', content: prompt() }, ...hist], { max_tokens: LLM.loaded === 'main' ? 220 : 160, temperature: .7, fixed: 1 }, s => {
+      const full = await LLM.stream([...start, ...hist], { max_tokens: LLM.loaded === 'main' ? 220 : 160, temperature: .7, fixed: start.length }, s => {
         if (my !== G.gen) return;
-        G.live = tidy(s); if (G.st === 'think' && !G.speak) { G.st = 'write'; orb(); }
+        G.live = his(s); if (G.st === 'think' && !G.speak) { G.st = 'write'; orb(); }
         showLive(); speakNew(G.live, false);
       });
       if (my !== G.gen) return;
-      const out = tidy(full) || "I have no answer to that. Ask it another way.";
+      let out = his(full); out = tidy(full) ? out + WAY.remark(out, text) : name + 'I have no answer to that. Ask it another way.';
       G.live = null; G.msgs.push(full && out !== full ? { role: 'assistant', content: out, raw: full } : { role: 'assistant', content: out }); store(); keepTip();
       speakNew(out, true);
       if (G.st === 'think' || G.st === 'write') G.st = 'idle';
@@ -3599,7 +3594,7 @@ const SIRI = (() => {
     G.err = ''; G.prog = 0; LLM.pick = key;
     try { const on = LLM.load(key, p => { G.prog = p; bind('siriprog', Math.round(p*100) + '%'); $$('[data-siribar]').forEach(b => b.style.width = Math.round(p*100) + '%'); }); render(); await on; }
     catch (e) { console.warn(e); G.err = e && e.message === 'nogpu' ? 'nogpu' : 'error'; }
-    if (!G.err && G.live == null) LLM.prime('siri', [{ role: 'system', content: prompt() }]);
+    if (!G.err && G.live == null) LLM.prime('siri', manner());
     render();
   }
 
@@ -3720,7 +3715,7 @@ const SIRI = (() => {
   function summon(rest) { if (!WIN.siri.open) openWin('siri'); else focusWin(WIN.siri); if (rest && rest.trim()) ask(rest); else setTimeout(listen, 250); }
   // after you've been talking to oSiri, things you say that aren't commands go to it
   const wants = () => WIN.siri.open && zlist.filter(w => w.open && w.id !== 'home' && w.id !== 'lock' && w.id !== 'vorb').pop() === WIN.siri && !G.mic;
-  return { act, opened, closed, kbHTML, ask, summon, wants, G, fixed: () => [{ role: 'system', content: prompt() }], render, setOrb };
+  return { act, opened, closed, kbHTML, ask, summon, wants, G, fixed: manner, render, setOrb };
 })();
 
 /* ---------- the voice orb: while voice commands are on, a little orb floats low on your left.

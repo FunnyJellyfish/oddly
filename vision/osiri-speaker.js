@@ -5,7 +5,7 @@ import { fromGGUF } from './voca/dizione/engine.js';
 import { utterancesOf, limited } from './voca/text.js';
 
 // names the reader would trip over, spelled the way they sound: "oMusic" is "oh Music", and Stephen Stubborn is very particular about his
-const SOUNDS = [[/\bSte(?:ph|v)en Stubborn\b/g, 'Steffen Stoo-born'], [/\bStephen\b/g, 'Steffen'], [/\b[Ss]t[uū]-[Bb]orn\b/g, 'Stoo-born'], [/\bo(?=[A-Z][A-Za-z])/g, 'oh '], [/\bWi-?Fi\b/gi, 'why fye'], [/\bYouTube\b/g, 'You Tube']];
+const SOUNDS = [[/\bSte(?:ph|v)en Stubborn\b/g, 'Steffen Stoo-born'], [/\bSte(?:ph|f)en\b/g, 'Steffen'], [/\b[Ss]t[uū]-[Bb]orn\b/g, 'Stoo-born'], [/\bo(?=[A-Z][A-Za-z])/g, 'oh '], [/\bWi-?Fi\b/gi, 'why fye'], [/\bYouTube\b/g, 'You Tube']];
 export const respell = t => SOUNDS.reduce((s, [a, b]) => s.replace(a, b), t);
 
 export async function makeSpeaker(buffer) {
