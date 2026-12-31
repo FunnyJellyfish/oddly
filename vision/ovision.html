@@ -16586,6 +16586,7 @@ if (!INSIDE) setTimeout(async () => {
   try {
     const L = await BRAINS.look(); if (LLM.has('main', 'cpu') && !LLM.learnt) LLM.learnSoon();        // it was here already, or never got to finish reading
     USERS.resume();
+    { const v = BRAINS.ITEMS.find(i => i.id === 'voice'); if (v.can() && !v.has() && SIRI.G.speak && navigator.onLine !== false && !BRAINS.mobile()) BRAINS.fetch(v).catch(e => console.warn('oSiri’s voice: later, then', e)); }      // phones from before oSiri had a voice of its own: a few MB, fetched quietly
     if (!L.old) return; const n = await BRAINS.tidy();
     if (n) { console.info('old brains removed:', STORE.bytes(n)); toast(`Old AI brains cleared out: ${STORE.bytes(n)} freed. One brain does it all now`, 4200); }
   } catch (e) { console.warn('brain check', e); }
