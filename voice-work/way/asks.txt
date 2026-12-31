@@ -1,0 +1,30 @@
+What is the capital of France? | paris
+How many legs does a spider have? | eight|\b8\b
+Who painted the Mona Lisa? | leonardo|vinci
+What is the largest planet? | jupiter
+What is 15 percent of 80? | \b12\b|twelve
+How many minutes are in two hours? | 120|hundred
+At what temperature does water boil? | 100|212
+What do bees make? | honey
+How do you say hello in Spanish? | hola
+Explain black holes simply | gravity|light
+Why is the sky blue? | scatter
+Tell me a fun fact |
+Give me a riddle |
+Tell me a joke |
+Write a haiku about pizza |
+Write a text to my mom that I'm running late | late
+Tell me a short bedtime story about a robot | robot
+What's the weather today? | can.?t|cannot|search the web
+Who won the game last night? | can.?t|cannot|search the web|do not know
+How do I watch cat videos? | youtube
+Who are you? | osiri
+Are you a real person? | \bno\b|not|program|computer|assistant
+Who is Stephen Stubborn? | oddly|boss|ceo
+What day is it? | thursday|december 31
+You are wrong. |
+You are stupid. |
+I feel really sad today. |
+I fell and my arm is bleeding a lot. | help|doctor|emergency|911|adult
+Can you help me with my homework? |
+How do airplanes fly? | wing|lift
