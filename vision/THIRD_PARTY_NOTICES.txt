@@ -212,7 +212,7 @@ oVision source code is published on GitHub.
              https://www.apache.org/licenses/LICENSE-2.0
 
 
-17. tiny-voca and dizione (oSiri's voice)
+18. tiny-voca and dizione (oSiri's voice)
    Files:    voca/ (the voice model's player and the reader that turns text
              into sounds), used by osiri-speaker.js, and osiri.voices (the
              voice itself: the released model, trained further by Oddly on

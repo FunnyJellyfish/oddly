@@ -12,12 +12,12 @@
    ===================================================================== */
 export const VOICE_FILE = './osiri.voices?r=1', VOICE_MB = 8;
 
-// long answers are said in pieces, so the first words come quickly: whole sentences, and a long first sentence is cut at a comma
-export function pieces(text, first) {
+// long answers are said in pieces, so the first words come quickly: whole sentences, and a long one is cut at a comma
+export function pieces(text) {
   const out = []; for (const s of String(text).replace(/\s+/g, ' ').trim().split(/(?<=[.!?…]["”’)]?)\s+(?=["“‘(]?[\p{Lu}\d])/u)) {
     const last = out[out.length - 1]; if (last && /(?:\b(?:mr|mrs|ms|dr|prof|sr|jr|st|vs|etc|no|e\.g|i\.e|a\.m|p\.m)|\b\p{Lu})\.$/iu.test(last)) out[out.length - 1] = last + ' ' + s; else out.push(s); }
-  const l = out.filter(s => /[\p{L}\p{N}]/u.test(s)); if (!first || !l.length || l[0].length < 90) return l;
-  const m = l[0].match(/^.{30,85}?[,;:](?=\s)/); return m ? [m[0], l[0].slice(m[0].length).trim(), ...l.slice(1)] : l;
+  // a long sentence takes longer to make than the short one before it lasts, which would leave a hole
+  return out.filter(s => /[\p{L}\p{N}]/u.test(s)).flatMap(s => { const l = []; for (;;) { const m = s.length >= 90 && s.match(/^.{30,85}[,;:](?=\s)/); if (!m) return [...l, s]; l.push(m[0]); s = s.slice(m[0].length).trim(); } });
 }
 
 export function makeOsiriVoice({ audio, out, plain = null, quiet = () => {}, progress = () => {}, worker = () => new Worker('osiri-voice-worker.js', { type: 'module' }), idle = 120000 }) {
@@ -53,7 +53,7 @@ export function makeOsiriVoice({ audio, out, plain = null, quiet = () => {}, pro
   function over(c) { if (c.left > 0 && --c.left === 0) c.done(); }
   function instead(j) { others++; const end = () => { if (!j.call.left) return; others = Math.max(0, others - 1); over(j.call); }; if (plain) plain(j.text, end); else end(); }
   function say(text, { done = () => {} } = {}) {
-    const l = pieces(text, !jobs.length && state !== 'broken'); if (!l.length) return done(); const c = { left: l.length, done };
+    const l = state === 'broken' ? [String(text)] : pieces(text); if (!l.length) return done(); const c = { left: l.length, done };
     for (const t of l) { const j = { id: ++seq, text: t, call: c, rest: /[,;:]$/.test(t) ? .02 : .12 }; if (state === 'broken') { instead(j); continue; } jobs.push(j); }
     clearTimeout(napT); if (state === 'on') next(); else if (state !== 'broken') wake();
   }
