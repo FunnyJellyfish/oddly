@@ -1,4 +1,4 @@
-/* oVision UnPro: the floor tag, which people know as the landing pad. Lay the printed page (AprilTag 20: floor-tag.pdf) on the floor or a table, or the small one (AprilTag 26, a card) on a table, open a
+/* oVision UnPro: the floor tag, which people know as the landing pad. Lay the printed page (AprilTag 20: floor-tag.pdf) on the floor or a table, or the small one (AprilTag 26, beside the answer cards) on a table, open a
    game that stands in the room, and it stands on the tag, at the floor's real height.
 
    Your head's turning comes from the phone, as always. The tag adds what the phone can't feel: where your head is. While the

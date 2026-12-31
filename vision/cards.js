@@ -7,12 +7,12 @@ export const CARD = { STORY: 0, A: 1, B: 2, C: 3, D: 4, HELP: 5, DONE: 6, STAGE:
 export const PHOTO = { 0: 'The Missing Quarter', 10: 'Wanted', 11: 'Stephen Stubborn', 12: 'Stephen Stupid', 13: 'Vincenzo', 14: 'The Business Dinner', 15: 'Oddly Terafab', 16: 'Oddly Roadster', 17: 'Katana AI', 18: 'The Elevator’s Day Off', 19: 'Oddly TV Pro', 21: 'Stephen Stupid’s Store', 22: 'oAction Park', 23: 'Lost oTag', 24: 'Pool Patrol', 25: 'oFountain' };
 const READY = new Set([CARD.STORY, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 21, 22, 23, 24, 25]);      // the photo cards whose story is there. The others say that theirs is on its way
 // The landing pad is for everything that stands in the room: the 3D games (floor.js) and oStory's theatre. With nothing open its window lists them all.
-// There are two, and both do the same. 20 is a full page, for the floor. 26 is a card like the photo cards, for a table: it has to be about five times as near.
+// There are two, and both do the same. 20 is a full page, for the floor. 26 is the one beside the answer cards, for a table: it has to be about twice as near.
 // A picture doesn't tell how big a printed tag is, so each size needs its own number. PADS: how wide the black square is, metres
-export const PADS = { [CARD.FLOOR]: .1905, [CARD.PAD]: .0381 }, isPad = id => id in PADS;
+export const PADS = { [CARD.FLOOR]: .1905, [CARD.PAD]: .0889 }, isPad = id => id in PADS;
 // Number 7 was a theatre card of its own, once printed. It isn't any more, but one that lies about still works
 export const isStage = id => isPad(id) || id === CARD.STAGE;
-// A tag that's only a few dozen dots wide fits the picture nearly as well tipped the other way in depth, and now and then the reader takes that one.
+// A tag that's far away and only a few dozen dots wide fits the picture nearly as well tipped the other way in depth, and now and then the reader takes that one.
 // A pad lies flat, so when its tag seems to stand up and the other way would lie flat, it's the other way. y: straight up, v: from the camera to the tag
 export function lieFlat(o, y, v) {
   const dot = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2]; if (dot(o.out, y) > .8) return o; const l = dot(v, v) || 1, a = 2*dot(o.out, v)/l, out = o.out.map((x, i) => a*v[i] - x); if (dot(out, y) < .94) return o;
@@ -22,8 +22,8 @@ export function lieFlat(o, y, v) {
 export function makeCards(D) {
   const { S, D2R, clamp, qRot, eyes, esc, k } = D, E0 = eyes[0], now = () => performance.now(), head = () => D.head;
   const tags = { w: null, ready: false, busy: false, next: 0, seen: false, at: {}, fail: false, ms: 0, looks: 0, every: 200, lastT: 0 };
-  // how wide a card's black square is, metres: the landing pads as in PADS, the old theatre card 12 cm, the photo cards an inch and a half, the others 6 cm
-  const sizeOf = i => PADS[i] ? PADS[i] : i === CARD.STAGE ? .12 : PHOTO[i] ? .0381 : .06;
+  // how wide a card's black square is, metres: the landing pads as in PADS, the old theatre card 12 cm, the photo cards an inch and a half, the answer cards 2.1 inches
+  const sizeOf = i => PADS[i] ? PADS[i] : i === CARD.STAGE ? .12 : PHOTO[i] ? .0381 : .0533;
   const camOn = () => S.env === 'reality' && D.hasCam();      // only ever the front camera's picture, E0.video. hasCam says no while the lap camera stands in for it: the lap camera never reads tags
   let on = null;                                              // who wants to know right now: the story, or nobody
   function start() {
@@ -51,7 +51,7 @@ export function makeCards(D) {
     const n = now(), c = tags.at[x.id] || (tags.at[x.id] = { first: n, last: 0, looks: 0 }); if (n - c.last > Math.max(650, tags.every*3.4)) { c.first = n; c.looks = 0; if (n - c.last > 2500) c.away = false; } c.last = n; const was = c.looks++ ? { ...c } : null, mm = f.mir ? -1 : 1, z = sizeOf(x.id), turn = v => qRot(f.q, [v[0]*mm, -v[1], -v[2]]);
     c.p = turn(x.t).map((v, i) => v*z + f.pos[i]); c.up = turn(x.up); c.out = turn(x.out); if (!isPad(x.id)) return c;
     const v = c.p.map((x, i) => x - f.pos[i]), o = lieFlat(c, [0, 1, 0], v); c.up = o.up; c.out = o.out;
-    // the small pad is only a few dozen dots wide, so each look is a little off, mostly in how far away it is. While it lies still the looks are averaged, and what stands on it stays calm
+    // the small pad is only some dozens of dots wide, so each look is a little off, mostly in how far away it is. While it lies still the looks are averaged, and what stands on it stays calm
     if (x.id === CARD.PAD && was) { const d = Math.hypot(...v), e = c.p.map((x, i) => x - was.p[i]), a = e.reduce((s, x, i) => s + x*v[i], 0)/d, q = Math.min(1, .12 + Math.max(Math.abs(a)/(.03*d), Math.hypot(...e.map((x, i) => x - v[i]/d*a))/(.012*d))**2); for (const k of ['p', 'up', 'out']) c[k] = c[k].map((x, i) => was[k][i] + (x - was[k][i])*q); }
     return c;
   }
