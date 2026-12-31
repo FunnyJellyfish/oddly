@@ -163,6 +163,7 @@
           const u = session ? session.user : null;
           const changed = (u && u.id) !== (state.user && state.user.id);
           state.user = u;
+          if (changed) notes = null;
           if (!u) { state.profile = null; emit(); return; }
           if (changed) setTimeout(() => afterSignIn(), 0); // outside the auth callback, as Supabase asks
           else emit();
@@ -374,6 +375,7 @@
     afterP = (async () => {
       try { await loadProfile(); } catch (e) { state.error = friendly(e); }
       emit();
+      if (document.querySelector('[data-oddly-bell]')) loadNotes(true).catch(e => console.warn('Notifications did not load', e));
       const reload = await syncWatched();
       if (reload && api.reloadOnRestore !== false) {
         const guard = 'oddly-id-reloaded';
@@ -409,6 +411,8 @@
     return m || 'Something went wrong.';
   }
 
+  const friendlyRead = e => /fetch|network|load failed/i.test(String((e && e.message) || e)) ? 'Could not reach the Oddly Cloud. Check the internet connection and try again.' : friendly(e);
+
   /* ── Small toast, for pages that don't have their own ── */
   function toast(msg) {
     try {
@@ -421,6 +425,49 @@
     } catch (e) {}
   }
 
+  /* ── Notifications: the same list for everyone, with each person's own read marks ── */
+  let notes = null, notesP = null;
+  function loadNotes(fresh) {
+    if (!state.user || !client) return Promise.resolve([]);
+    if (notes && !fresh) return Promise.resolve(notes);
+    if (notesP) return notesP;
+    const uid = state.user.id;
+    notesP = Promise.all([
+      client.from('notifications').select('id,title,body,link,publish_at').order('publish_at', { ascending: false }).limit(30),
+      client.from('notification_reads').select('notification_id').eq('user_id', uid),
+    ]).then(([list, marks]) => {
+      if (list.error) throw list.error;
+      if (marks.error) throw marks.error;
+      if (!state.user || state.user.id !== uid) return []; // signed out, or someone else signed in, while this loaded
+      const read = new Set(marks.data.map(r => r.notification_id));
+      notes = list.data.map(n => ({ id: n.id, title: n.title, body: n.body, link: n.link, at: n.publish_at, read: read.has(n.id) }));
+      paintBells();
+      return notes;
+    }).finally(() => { notesP = null; });
+    return notesP;
+  }
+  async function markRead(pick) {
+    const list = await loadNotes(), ids = list.filter(n => !n.read && pick(n)).map(n => n.id);
+    if (!ids.length || !state.user) return;
+    const { error } = await client.from('notification_reads')
+      .upsert(ids.map(id => ({ user_id: state.user.id, notification_id: id })), { onConflict: 'user_id,notification_id', ignoreDuplicates: true });
+    if (error) throw error;
+    list.forEach(n => { if (ids.includes(n.id)) n.read = true; });
+    paintBells();
+  }
+
+  /* ── Any link with data-oddly-bell becomes the Notifications bell, shown when signed in ── */
+  function paintBells() {
+    document.querySelectorAll('[data-oddly-bell]').forEach(el => {
+      el.hidden = !state.user;
+      if (!state.user) return;
+      const n = (notes || []).filter(x => !x.read).length;
+      const badge = el.querySelector('b');
+      if (badge) { badge.hidden = !n; badge.textContent = n > 9 ? '9+' : String(n); }
+      el.setAttribute('aria-label', n ? 'Notifications, ' + n + ' unread' : 'Notifications');
+    });
+  }
+
   /* ── Any element with data-oddly-id becomes a sign-in / account button ── */
   function paintButtons() {
     document.querySelectorAll('[data-oddly-id]').forEach(el => {
@@ -430,6 +477,7 @@
       if (el.tagName === 'A' && !el.getAttribute('href')) el.setAttribute('href', ACCOUNT_PAGE);
       el.title = state.user ? 'Your Oddly ID' : 'Sign in with Oddly ID';
     });
+    paintBells();
   }
 
   /* ── What pages can call ── */
@@ -481,7 +529,7 @@
       try { await Promise.all([...watched].filter(a => getMeta(a).dirty).map(a => syncApp(a))); } catch (e) {}
       await client.auth.signOut({ scope: 'local' }).catch(() => {});
       sessionStore.removeItem(STORAGE_KEY);
-      state.user = null; state.profile = null; state.error = ''; emit();
+      state.user = null; state.profile = null; state.error = ''; notes = null; emit();
     },
     async updateProfile(p) {
       need(); if (!state.user) throw new Error('Sign in first.');
@@ -529,7 +577,29 @@
       Object.keys(APPS).forEach(a => lsDel(META + a));
       await client.auth.signOut({ scope: 'local' }).catch(() => {});
       sessionStore.removeItem(STORAGE_KEY);
-      state.user = null; state.profile = null; emit();
+      state.user = null; state.profile = null; notes = null; emit();
+    },
+    async notifications() {
+      need(); if (!state.user) return [];
+      try { return await loadNotes(true); } catch (e) { throw new Error(friendlyRead(e)); }
+    },
+    // link: mark the one that opens this address. Nothing: mark them all.
+    async markNotificationsRead(link) {
+      need(); if (!state.user) return;
+      try { await markRead(n => !link || n.link === link); } catch (e) { throw new Error(friendlyRead(e)); }
+    },
+    // The newsletter. The database only answers people who are signed in.
+    async issues() {
+      need(); if (!state.user) return [];
+      const { data, error } = await client.from('newsletter_issues').select('number,headline,publish_at').order('number', { ascending: false });
+      if (error) throw new Error(friendlyRead(error));
+      return data;
+    },
+    async issue(number) {
+      need(); if (!state.user) return null;
+      const { data, error } = await client.from('newsletter_issues').select('number,headline,body,publish_at').eq('number', number).maybeSingle();
+      if (error) throw new Error(friendlyRead(error));
+      return data;
     },
     toast,
   };

@@ -210,3 +210,25 @@ oVision source code is published on GitHub.
    Source:   https://github.com/QwenLM/Qwen3-TTS
    License:  Apache License 2.0
              https://www.apache.org/licenses/LICENSE-2.0
+
+
+18. tiny-voca and dizione (oSiri's voice)
+   Files:    voca/ (the voice model's player and the reader that turns text
+             into sounds), used by osiri-speaker.js, and osiri.voices (the
+             voice itself: the released model, trained further by Oddly on
+             computer-made recordings of Stephen Stubborn, and the reader's
+             dictionary)
+   Author:   Muhammed Nazeem
+   Source:   https://github.com/n4ze3m/tiny-voca
+             https://github.com/n4ze3m/dizione
+   License:  Apache License 2.0 (voca/LICENSE)
+             https://www.apache.org/licenses/LICENSE-2.0
+   The dictionary comes from the CMU Pronouncing Dictionary,
+     Copyright (C) 1993-2015 Carnegie Mellon University. All rights reserved.
+     http://www.speech.cs.cmu.edu/cgi-bin/cmudict (BSD 2-Clause License, same
+     text as in item 16, with this copyright holder), and from the Wikipedia
+     Homograph Data by Google (Apache License 2.0),
+     https://github.com/google-research-datasets/WikipediaHomographData
+   Stephen Stubborn's voice belongs to no real person. It was made with
+     Qwen3-TTS by Alibaba Cloud (the Qwen team), Apache License 2.0
+     https://github.com/QwenLM/Qwen3-TTS

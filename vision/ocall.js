@@ -100,7 +100,7 @@ export function makeCall(o) {
   }
   function callEnded(was) { quiet(false); if (was === 'live') toast('Call ended'); if (was === 'ringing') toast('They hung up'); G.saidNo = false; show(); fullAgain(); }
   // a call takes the microphone, so everything here that listens or talks stops until it's over
-  function quiet(on) { if (on === G.muted) return; G.muted = on; if (on) { stopTalk(); hushSpeech(); VOICE.pause('ocall-call'); G.song = o.music(false); } else { VOICE.resume('ocall-call'); if (G.song) o.music(true); G.song = false; } }
+  function quiet(on) { if (on === G.muted) return; G.muted = on; if (on) { stopTalk(); hushSpeech(); o.osiri(); VOICE.pause('ocall-call'); G.song = o.music(false); } else { VOICE.resume('ocall-call'); if (G.song) o.music(true); G.song = false; } }
   async function answer() { if (!ringing()) return; G.full = !!document.fullscreenElement; const why = await ask({ t: 'answer', back: inHeadset(), pwa: app() }); if (why) result('Couldn’t answer', why === 'allow' ? 'Open oCall Helper on the phone and allow calls.' : SAD[why] || ''); }
   async function end() { const r = ringing(); G.saidNo = r; const why = await ask({ t: 'end' }); if (why && why !== 'gone') result(r ? 'Couldn’t decline' : 'Couldn’t hang up', 'Use the phone for this one.'); }
 
@@ -153,7 +153,7 @@ export function makeCall(o) {
   function stopTalk() { const r = R.r; R.r = null; R.what = ''; if (r) try { r.abort(); } catch {} if (G.draft && r) G.draft.at = now(); if (R.paused) { R.paused = false; VOICE.resume('ocall'); } }
   let speaking = null;
   function hushSpeech() { if (!speaking) return; speaking = null; try { speechSynthesis.cancel(); } catch {} VOICE.resume('ocall-read'); }
-  function speak(t, then) { if (!window.speechSynthesis || !t || live()) return then && then(); hushSpeech(); try { speechSynthesis.cancel(); } catch {} const u = new SpeechSynthesisUtterance(t); u.lang = navigator.language || 'en-US'; speaking = u; VOICE.pause('ocall-read'); u.onend = u.onerror = () => { if (speaking !== u) return; speaking = null; VOICE.resume('ocall-read'); if (then) then(); }; speechSynthesis.speak(u); }
+  function speak(t, then) { if (!window.speechSynthesis || !t || live()) return then && then(); hushSpeech(); o.osiri(); try { speechSynthesis.cancel(); } catch {} const u = new SpeechSynthesisUtterance(t); u.lang = navigator.language || 'en-US'; speaking = u; VOICE.pause('ocall-read'); u.onend = u.onerror = () => { if (speaking !== u) return; speaking = null; VOICE.resume('ocall-read'); if (then) then(); }; speechSynthesis.speak(u); }
   function hush() { hushSpeech(); stopTalk(); }
   function read(id) { const c = chats.get(id); if (!c) return; const l = c.l.filter(x => !x.me).slice(-Math.max(1, Math.min(5, c.new))); c.new = 0; if (G.note && G.note.id === id) G.note.at = now(); speak((c.group ? `${c.name}. ` : '') + l.map((x, i) => (i && l[i - 1].from === x.from ? '' : `${x.from} says: `) + x.text).join('. ')); paint(); }
 

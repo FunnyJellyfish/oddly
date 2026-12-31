@@ -1291,7 +1291,7 @@ a.suagain{display:inline-flex;align-items:center;padding:0 6px;text-decoration:n
 </script>
 
 <!-- the version makes sure that a new page never runs with parts saved from an older one. Bump it with sw.js -->
-<script type="importmap">{ "imports": { "./mac.js": "./mac.js?v=4.7.1", "./ocall.js": "./ocall.js?v=4.7.1", "./air.js": "./air.js?v=4.7.1", "./tap.js": "./tap.js?v=4.7.1", "./create-kit.js": "./create-kit.js?v=4.7.1", "./create.js": "./create.js?v=4.7.1", "./brains.js": "./brains.js?v=4.7.1", "./senses.js": "./senses.js?v=4.7.1", "./storage.js": "./storage.js?v=4.7.1", "./picture.js": "./picture.js?v=4.7.1", "./calibrate.js": "./calibrate.js?v=4.7.1", "./cards.js": "./cards.js?v=4.7.1", "./floor.js": "./floor.js?v=4.7.1", "./story.js": "./story.js?v=4.7.1", "./story-stage.js": "./story-stage.js?v=4.7.1", "./story-cast.js": "./story-cast.js?v=4.7.1", "./story-quarter.js": "./story-quarter.js?v=4.7.1", "./story-kit.js": "./story-kit.js?v=4.7.1", "./story-west.js": "./story-west.js?v=4.7.1", "./story-name.js": "./story-name.js?v=4.7.1", "./story-number.js": "./story-number.js?v=4.7.1", "./story-robot.js": "./story-robot.js?v=4.7.1", "./story-dinner.js": "./story-dinner.js?v=4.7.1", "./story-fab.js": "./story-fab.js?v=4.7.1", "./story-road.js": "./story-road.js?v=4.7.1", "./story-katana.js": "./story-katana.js?v=4.7.1", "./story-lift.js": "./story-lift.js?v=4.7.1", "./story-tv.js": "./story-tv.js?v=4.7.1", "./story-store.js": "./story-store.js?v=4.7.1", "./story-park.js": "./story-park.js?v=4.7.1", "./story-tag.js": "./story-tag.js?v=4.7.1", "./story-pool.js": "./story-pool.js?v=4.7.1", "./story-fountain.js": "./story-fountain.js?v=4.7.1" } }</script>
+<script type="importmap">{ "imports": { "./mac.js": "./mac.js?v=4.8.1", "./ocall.js": "./ocall.js?v=4.8.1", "./air.js": "./air.js?v=4.8.1", "./tap.js": "./tap.js?v=4.8.1", "./create-kit.js": "./create-kit.js?v=4.8.1", "./create.js": "./create.js?v=4.8.1", "./brains.js": "./brains.js?v=4.8.1", "./senses.js": "./senses.js?v=4.8.1", "./osiri-voice.js": "./osiri-voice.js?v=4.8.1", "./osiri-way.js": "./osiri-way.js?v=4.8.1", "./storage.js": "./storage.js?v=4.8.1", "./picture.js": "./picture.js?v=4.8.1", "./calibrate.js": "./calibrate.js?v=4.8.1", "./cards.js": "./cards.js?v=4.8.1", "./floor.js": "./floor.js?v=4.8.1", "./story.js": "./story.js?v=4.8.1", "./story-stage.js": "./story-stage.js?v=4.8.1", "./story-cast.js": "./story-cast.js?v=4.8.1", "./story-quarter.js": "./story-quarter.js?v=4.8.1", "./story-kit.js": "./story-kit.js?v=4.8.1", "./story-west.js": "./story-west.js?v=4.8.1", "./story-name.js": "./story-name.js?v=4.8.1", "./story-number.js": "./story-number.js?v=4.8.1", "./story-robot.js": "./story-robot.js?v=4.8.1", "./story-dinner.js": "./story-dinner.js?v=4.8.1", "./story-fab.js": "./story-fab.js?v=4.8.1", "./story-road.js": "./story-road.js?v=4.8.1", "./story-katana.js": "./story-katana.js?v=4.8.1", "./story-lift.js": "./story-lift.js?v=4.8.1", "./story-tv.js": "./story-tv.js?v=4.8.1", "./story-store.js": "./story-store.js?v=4.8.1", "./story-park.js": "./story-park.js?v=4.8.1", "./story-tag.js": "./story-tag.js?v=4.8.1", "./story-pool.js": "./story-pool.js?v=4.8.1", "./story-fountain.js": "./story-fountain.js?v=4.8.1" } }</script>
 <script type="module">
 import { makeMac } from './mac.js';
 import { makeCall } from './ocall.js';
@@ -1300,6 +1300,8 @@ import * as KIT from './create-kit.js';
 import { makeCreate } from './create.js';
 import { makeStore, makeMind, oneAtATime, whyStopped } from './brains.js';
 import { makeSenses } from './senses.js';
+import { makeOsiriVoice, VOICE_FILE, VOICE_MB } from './osiri-voice.js';
+import * as WAY from './osiri-way.js';
 import { makeStorage, storageHTML } from './storage.js';
 import { makePicture, pictureHTML } from './picture.js';
 import { makeCalibration } from './calibrate.js';
@@ -3107,6 +3109,11 @@ const APPLE = /iPhone|iPod/.test(navigator.userAgent) ? 'iPhone' : /iPad/.test(n
 
 const STORE = makeStore();                // finds, measures and deletes model files (brains.js)
 const SENSES = makeSenses({ PHONE, MP_URL, MP_WASM, audio: () => audio() });      // seeing and hearing, for any app (senses.js)
+/* oSiri's voice, for oSiri and oSiri Parachute Failure: Stephen Stubborn, spoken on this phone (osiri-voice.js) */
+const TALK = makeOsiriVoice({ audio: () => audio(), progress: p => { if (p >= 1) PHONE.set('voice'); },
+  // the browser's own voice, only when his can't be had (no internet the first time)
+  plain: (t, done) => { if (!window.speechSynthesis) return done(); try { const u = new SpeechSynthesisUtterance(t); u.rate = 1.04; u.lang = navigator.language || 'en-US'; u.onend = u.onerror = done; speechSynthesis.speak(u); } catch { done(); } },
+  quiet: () => { try { speechSynthesis.cancel(); } catch {} } });
 
 /* =====================================================================
    LLM — one open-source language model that runs on the phone, shared by every app that thinks: oSiri, oPet,
@@ -3405,7 +3412,7 @@ const LLM = (() => {
   // the shared brain has just been downloaded: wake it once and let it read every app's instructions. That's a minute or
   // two of quiet reading in the background, only ever once, and every app answers sooner from its first question on
   // It waits for any other downloads, so the phone never does two big things at once
-  const LEARN = 1;                         // one higher when any app's instructions change, so phones read them again
+  const LEARN = 2;                         // one higher when any app's instructions change, so phones read them again
   let teach = { list: () => [], wait: () => false };       // set further down, once the apps are there. list(): [[who, their fixed messages], ...]
   // Never on a phone where waking it once closed oVision
   const learnSoon = () => setTimeout(() => teach.wait() ? learnSoon() : learn(), 4000);
@@ -3485,8 +3492,8 @@ const LLM = (() => {
    ===================================================================== */
 const SIRI = (() => {
   const G = { msgs: [], q: '', kb: false, fresh: false, st: 'idle', mic: null, live: null, gen: 0, prog: 0, err: '', orb: false, orbTold: false };
-  try { const d = JSON.parse(localStorage.getItem('osiri') || '{}'); G.msgs = Array.isArray(d.msgs) ? d.msgs.slice(-30) : []; G.speak = d.speak !== false; G.orbTold = !!d.orbTold; } catch { G.speak = true; }
-  const store = () => { if (INSIDE) return; try { localStorage.setItem('osiri', JSON.stringify({ msgs: G.msgs.slice(-30), speak: G.speak, orbTold: G.orbTold })); } catch {} };
+  try { const d = JSON.parse(localStorage.getItem('osiri') || '{}'); G.msgs = Array.isArray(d.msgs) ? d.msgs.slice(-30) : []; if (d.way !== 1) for (const m of G.msgs) if (m.role === 'assistant') m.role = 'note'; G.speak = d.speak !== false; G.orbTold = !!d.orbTold; } catch { G.speak = true; }
+  const store = () => { if (INSIDE) return; try { localStorage.setItem('osiri', JSON.stringify({ way: 1, msgs: G.msgs.slice(-30), speak: G.speak, orbTold: G.orbTold })); } catch {} };
   // the answer being written is shown at most once per frame (each update makes the page measure itself)
   let liveT = 0;
   function showLive() { if (liveT) return; liveT = requestAnimationFrame(() => { liveT = 0; if (G.live == null) return; if (G.orb) return tip(); bind('sirilive', G.live); followBottom(); }); }
@@ -3494,20 +3501,11 @@ const SIRI = (() => {
   const CHIPS = APPLE ? ['Open oMusic', 'What can you do?'] : ['Tell me a fun fact', 'Explain black holes simply', 'Write a haiku about pizza', 'Give me a riddle', 'Open oMusic', 'What can you do?'];
   const KR = ['1234567890', 'qwertyuiop', "asdfghjkl'", 'zxcvbnm,.?'];
   const KC = { "'": 'ap', ',': 'cm', '.': 'dt', '?': 'qm' }, KV = { ap: "'", cm: ',', dt: '.', qm: '?' };
-  const CAN = "I can answer questions, explain things, tell jokes and stories, and help you write. I also run the headset: say things like open oMusic, search YouTube for cats, search the web for volcanoes, take a photo, or go home.";
+  const CAN = "I answer questions. I explain things. I tell stories, and I help you write. I also run this headset. Say open oMusic, search YouTube for cats, search the web for volcanoes, take a photo, or go home. Simple.";
 
-  function prompt() {
-    // the date only (not the minute), so the start of the conversation stays the same and the model can pick up where it left off
-    // instead of rereading everything for each question ("what time is it" is a headset command that answers straight away)
-    const now = new Date().toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
-    return 'You are oSiri, the friendly, upbeat voice assistant inside oVision UnPro, a headset that turns a phone into mixed-reality glasses. ' +
-      'You run entirely on the phone with no internet, so you cannot know the weather, news, prices, scores or anything live. Never make one up: say you can\'t check that, and suggest saying "search the web for ..." instead. ' +
-      'Your words are read out loud: answer in 1 to 3 short, clear sentences unless asked for more. No markdown, no emoji, no lists unless asked. ' +
-      'Keep everything kind and family-friendly. If you are not sure of a fact, say so rather than guessing. ' +
-      `The headset's apps are: ${APPS.map(a => a[1]).join(', ')}. ` +
-      'You can\'t press things yourself. If the user wants the headset to do something, tell them the exact words to say, such as "open oMusic", "search YouTube for cats", "search the web for volcanoes", "take a photo", "play music" or "go home". ' +
-      `Today is ${now}.`;                    // last, so everything before it stays the same from day to day (see LLM: what it already read)
-  }
+  // who it is and how it talks: like Stephen Stubborn (osiri-way.js). The start of every conversation with the brain, the same each time,
+  // so the model can pick up where it left off instead of rereading everything for each question
+  const manner = () => WAY.fixed(APPS.map(a => a[1]));
   // what the model writes, made fit to show and to say
   const tidy = s => s.replace(/\*\*|__|`/g, '').replace(/^#+\s*/gm, '').replace(/^\s*[-*]\s+/gm, '• ').trim();
   const sayable = s => s.replace(/[•*_#>]/g, ' ').replace(/\p{Extended_Pictographic}/gu, '').replace(/\s+/g, ' ').trim();
@@ -3515,11 +3513,10 @@ const SIRI = (() => {
   /* ---------- talking ---------- */
   let spoken = 0, talkT = 0;
   function speakOut(text) {
-    if (!G.speak || !window.speechSynthesis || !text.trim()) return;
+    text = sayable(text); if (!G.speak || !text) return;
     if (G.st !== 'speak') { G.st = 'speak'; VOICE.pause('siri'); orb(); }   // so the headset doesn't hear itself
-    try { const u = new SpeechSynthesisUtterance(sayable(text)); u.rate = 1.04; u.lang = navigator.language || 'en-US'; speechSynthesis.speak(u); } catch {}
-    clearInterval(talkT);
-    talkT = setInterval(() => { if (G.live == null && !speechSynthesis.speaking && !speechSynthesis.pending) doneTalking(); }, 300);
+    TALK.say(text); clearInterval(talkT);
+    talkT = setInterval(() => { if (G.live == null && !TALK.busy) doneTalking(); }, 300);
   }
   // say each sentence as soon as the model has finished writing it
   function speakNew(full, final) {
@@ -3530,7 +3527,7 @@ const SIRI = (() => {
   function doneTalking() { clearInterval(talkT); if (G.st === 'speak') { G.st = 'idle'; orb(); } VOICE.resume('siri'); }
   function hush() {          // stop talking and thinking right now
     G.gen++; if (G.live != null) LLM.stop(); clearInterval(talkT);   // (only while it's writing: a stray stop could cut off the next answer)
-    try { if (G.st === 'speak') speechSynthesis.cancel(); } catch {}
+    if (G.st === 'speak') TALK.hush();
     if (G.live != null) { if (G.live.trim()) G.msgs.push({ role: 'assistant', content: G.live.trim() + ' …' }); G.live = null; store(); }
     if (G.st === 'speak') VOICE.resume('siri');
     if (G.st !== 'listen') G.st = 'idle';
@@ -3557,34 +3554,37 @@ const SIRI = (() => {
     if (/^(what can you do|help|what do you do)\b/i.test(cmd)) return reply(CAN);
     let said = null;
     if (VOICE.run(cmd, m => { said = m; })) { G.msgs.push({ role: 'cmd', content: '✓ ' + (said || 'Done') }); store(); keepTip(); render(); return; }
+    const line = WAY.ready(cmd); if (line) return reply(line);
+    const name = WAY.named(text);
     if (!LLM.loaded) {
-      if (APPLE) return reply(`I can't think on an ${APPLE}: it doesn't give me enough memory. I can still run commands like open oMusic.`);
-      if (!LLM.supported) return reply("I can't think on this browser: my brain needs a newer browser, like Chrome. I can still run commands like open oMusic.");
-      if (LLM.loadingKey) return reply("Give me a moment, I'm still loading my brain.");
+      if (APPLE) return reply(name + `I do not think on an ${APPLE}. It has too little memory for my brain. That can be improved. Commands work. Say open oMusic.`);
+      if (!LLM.supported) return reply(name + "I do not think in this browser. My brain needs a newer one, like Chrome. Commands work. Say open oMusic.");
+      if (LLM.loadingKey) return reply("One moment. My brain is still loading. It is a premium brain.");
       if (LLM.has(LLM.pick)) {       // downloaded before: load it from the phone, then answer
-        const q = G.msgs[G.msgs.length - 1]; reply('Waking up my brain, one moment…'); const w = G.msgs[G.msgs.length - 1];
+        const q = G.msgs[G.msgs.length - 1]; reply('One moment. I am waking up my brain.'); const w = G.msgs[G.msgs.length - 1];
         loadBrain(LLM.pick).then(() => { if (!LLM.loaded) return; G.msgs = G.msgs.filter(m => m !== q && m !== w); ask(text); });
         return;
       }
-      return reply('First I need to download my brain. Pinch Quick or Smart above, and ask me again.');
+      return reply(name + 'First, I need my brain. Pinch Quick or Smart above to download it. Then ask me again.');
     }
-    const my = ++G.gen; G.st = 'think'; G.live = ''; spoken = 0; render();
+    const my = ++G.gen, his = s => name + WAY.dress(tidy(s), text); G.st = 'think'; G.live = name; spoken = 0; render(); if (name) speakNew(name, false);
     let hist = history(); while (hist.length && hist[0].role !== 'user') hist.shift();
+    const start = manner();
     try {
-      const full = await LLM.stream([{ role: 'system', content: prompt() }, ...hist], { max_tokens: LLM.loaded === 'main' ? 220 : 160, temperature: .7, fixed: 1 }, s => {
+      const full = await LLM.stream([...start, ...hist], { max_tokens: LLM.loaded === 'main' ? 220 : 160, temperature: .7, fixed: start.length }, s => {
         if (my !== G.gen) return;
-        G.live = tidy(s); if (G.st === 'think' && !G.speak) { G.st = 'write'; orb(); }
+        G.live = his(s); if (G.st === 'think' && !G.speak) { G.st = 'write'; orb(); }
         showLive(); speakNew(G.live, false);
       });
       if (my !== G.gen) return;
-      const out = tidy(full) || "Sorry, I'm not sure what to say.";
+      let out = his(full); out = tidy(full) ? out + WAY.remark(out, text) : name + 'I have no answer to that. Ask it another way.';
       G.live = null; G.msgs.push(full && out !== full ? { role: 'assistant', content: out, raw: full } : { role: 'assistant', content: out }); store(); keepTip();
       speakNew(out, true);
       if (G.st === 'think' || G.st === 'write') G.st = 'idle';
       render();
     } catch (e) {
       if (my !== G.gen) return; console.warn(e);
-      G.live = null; G.st = 'idle'; reply(LLM.loaded ? 'Sorry, my brain hiccupped. Please try again.' : 'Sorry, my brain dozed off. Ask again and I’ll wake it up.');
+      G.live = null; G.st = 'idle'; reply(LLM.loaded ? 'My brain stopped for a moment. Ask me again.' : 'My brain was resting. Ask again, and I will wake it up.');
     }
   }
 
@@ -3594,7 +3594,7 @@ const SIRI = (() => {
     G.err = ''; G.prog = 0; LLM.pick = key;
     try { const on = LLM.load(key, p => { G.prog = p; bind('siriprog', Math.round(p*100) + '%'); $$('[data-siribar]').forEach(b => b.style.width = Math.round(p*100) + '%'); }); render(); await on; }
     catch (e) { console.warn(e); G.err = e && e.message === 'nogpu' ? 'nogpu' : 'error'; }
-    if (!G.err && G.live == null) LLM.prime('siri', [{ role: 'system', content: prompt() }]);
+    if (!G.err && G.live == null) LLM.prime('siri', manner());
     render();
   }
 
@@ -3660,7 +3660,7 @@ const SIRI = (() => {
   }
   function render() {
     let h = setupCard();
-    if (!G.msgs.length && G.live == null) h += `<div class="sihello"><div class="sihi">Hi! What can I do for you?</div><div class="sichips">${CHIPS.map((c, i) => `<div class="sichip hit" ${k('siri:chip:' + i, `data-act="siri:chip:${i}"`)}>${esc(c)}</div>`).join('')}</div></div>`;
+    if (!G.msgs.length && G.live == null) h += `<div class="sihello"><div class="sihi">Hello. Ask me something.</div><div class="sichips">${CHIPS.map((c, i) => `<div class="sichip hit" ${k('siri:chip:' + i, `data-act="siri:chip:${i}"`)}>${esc(c)}</div>`).join('')}</div></div>`;
     for (const m of G.msgs) h += `<div class="sb ${m.role === 'user' ? 'u' : m.role === 'cmd' ? 'c' : 'a'}">${esc(m.content)}</div>`;
     if (G.live != null) h += `<div class="sb a" data-b="sirilive">${esc(G.live)}</div>${G.live ? '' : '<div class="sidots"><i></i><i></i><i></i></div>'}`;
     bindHTML('siribody', h); bar(); orb(); followBottom();
@@ -3702,20 +3702,20 @@ const SIRI = (() => {
         toast((LLM.chip === 'cpu' ? 'Smooth: oSiri thinks on the phone’s processor, so the view keeps moving.' : 'Fast: oSiri thinks on the graphics chip. Quicker answers, but the view can stutter.') + (LLM.loaded ? get : ''));
         if (LLM.loaded || LLM.has(key)) return loadBrain(key);
         return render(); }
-      case 'speak': G.speak = !G.speak; store(); if (!G.speak && G.st === 'speak') { try { speechSynthesis.cancel(); } catch {} doneTalking(); } return bar();
+      case 'speak': G.speak = !G.speak; store(); if (!G.speak && G.st === 'speak') { TALK.hush(); doneTalking(); } else if (G.speak) TALK.warm(); return bar();
       case 'clear': hush(); G.msgs = []; store(); return render();
       case 'orbmode': return setOrb(true);
       case 'full': return setOrb(false);
     }
   }
   // opening oSiri always gives the full window
-  function opened() { setOrb(false); render(); if (!LLM.loaded && !LLM.loadingKey && LLM.supported && !LLM.wary && (LLM.has(LLM.pick) || LLM.arriving(LLM.pick) != null)) loadBrain(LLM.pick); }     // already downloading for everyone: show that one
+  function opened() { setOrb(false); render(); if (G.speak) TALK.warm(); if (!LLM.loaded && !LLM.loadingKey && LLM.supported && !LLM.wary && (LLM.has(LLM.pick) || LLM.arriving(LLM.pick) != null)) loadBrain(LLM.pick); }     // already downloading for everyone: show that one
   function closed() { hush(); if (G.mic) try { G.mic.abort(); } catch {} G.mic = null; G.st = 'idle'; VOICE.resume('siri-mic'); orb(); }
   // "Hey oSiri, …" from anywhere
   function summon(rest) { if (!WIN.siri.open) openWin('siri'); else focusWin(WIN.siri); if (rest && rest.trim()) ask(rest); else setTimeout(listen, 250); }
   // after you've been talking to oSiri, things you say that aren't commands go to it
   const wants = () => WIN.siri.open && zlist.filter(w => w.open && w.id !== 'home' && w.id !== 'lock' && w.id !== 'vorb').pop() === WIN.siri && !G.mic;
-  return { act, opened, closed, kbHTML, ask, summon, wants, G, fixed: () => [{ role: 'system', content: prompt() }], render, setOrb };
+  return { act, opened, closed, kbHTML, ask, summon, wants, G, fixed: manner, render, setOrb };
 })();
 
 /* ---------- the voice orb: while voice commands are on, a little orb floats low on your left.
@@ -12348,8 +12348,8 @@ const PILOT = (() => {
   function yours(el) { if (!busy() || G.st === 'teach' || G.held) return; if (el && el.closest && el.closest('[data-win=dpilot]')) return; G.held = true; draw(); }
 
   /* ---------- hearing you ---------- */
-  function hush() { G.say = null; try { if (G.talk) speechSynthesis.cancel(); } catch {} if (G.talk) VOICE.resume('pilot-talk'); G.talk = false; }
-  function speak(t, then) { if (!window.speechSynthesis || !t) return then && then(); try { hush(); const u = new SpeechSynthesisUtterance(t); u.rate = 1.06; G.talk = true; VOICE.pause('pilot-talk'); u.onend = u.onerror = () => { if (G.say !== u) return; G.say = null; G.talk = false; VOICE.resume('pilot-talk'); draw(); if (then) then(); }; G.say = u; speechSynthesis.speak(u); } catch { G.talk = false; if (then) then(); } }
+  function hush() { G.say = null; if (G.talk) { G.talk = false; TALK.hush(); VOICE.resume('pilot-talk'); } }
+  function speak(t, then) { if (!t) return then && then(); hush(); const me = G.say = {}; G.talk = true; VOICE.pause('pilot-talk'); TALK.say(t, { done: () => { if (G.say !== me) return; G.say = null; G.talk = false; VOICE.resume('pilot-talk'); draw(); if (then) then(); } }); }
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   function said(text) {      // something you finished saying, or typed
     text = String(text).trim(); if (!text) return; const n = norm(text), spoke = G.byVoice; G.byVoice = false; G.heard = ''; ears(false);
@@ -12642,7 +12642,7 @@ const MAC = makeMac({ SENSES, $, $$, k, esc, WCTL, clamp, D2R, eyes, qRot, qConj
   bind: (b, t) => bind(b, t), bindHTML: (b, h) => bindHTML(b, h), onFlag: (f, v) => onFlag(f, v), cls: (a, b, c) => cls(a, b, c), toast: (m, t) => toast(m, t), openWin: id => openWin(id), closeWin: id => closeWin(id),
   get WIN() { return WIN; }, get head() { return head; }, get FK() { return FK; }, get TR() { return TR; }, aim: () => aim, free: () => DESK.free(), hasCam: () => !!stream && S.env === 'reality', SND: () => click() });
 /* ================= oCall (ocall.js): phone calls and texts ================= */
-const OCALL = makeCall({ $, k, esc, WCTL, clamp, D2R, S, INSIDE, bindHTML: (b, h) => bindHTML(b, h), toast: (m, t) => toast(m, t), VOICE: { pause: w => VOICE.pause(w), resume: w => VOICE.resume(w) }, openWin: id => openWin(id), closeWin: id => closeWin(id),
+const OCALL = makeCall({ osiri: () => TALK.hush(), $, k, esc, WCTL, clamp, D2R, S, INSIDE, bindHTML: (b, h) => bindHTML(b, h), toast: (m, t) => toast(m, t), VOICE: { pause: w => VOICE.pause(w), resume: w => VOICE.resume(w) }, openWin: id => openWin(id), closeWin: id => closeWin(id),
   get WIN() { return WIN; }, kbHTML: (...a) => DESK.kbHTML(...a), angleTo: w => angleTo(w), placeInFront: (w, p) => placeInFront(w, p), locked: () => locked() || USERS.blocking, setup: () => SU.active, gaming: () => DESK.gaming, hov: () => hovKey, leave: () => leaveVR('start'),
   audio: () => audio(), chime: () => { const a = audio(); if (a) { blip(784, a.currentTime, .1, .05, 'triangle'); blip(1175, a.currentTime + .11, .16, .05, 'triangle'); } }, music: on => { if (on) { MUS.setPlaying(true); return true; } const was = playing; if (was) MUS.setPlaying(false); return was; } });
 /* ================= Air Fingers (air.js): a pointing finger is a mouse ================= */
@@ -12754,7 +12754,7 @@ const WIN = {
     ${toggle('stats', 'Show stats')}${actRow('rerunsetup', 'Run setup again', 'Start')}${actRow('out:setup', 'Hardware Setup (leaves the headset view)', 'Open')}${actRow('out:start', 'Back to the start page', 'Leave')}${actRow('recenter2', 'Recenter', 'Now')}${actRow('reset', 'Reset display settings', 'Reset')}
     <div style="height:20px"></div></div></div></div>${WCTL('settings')}` },
   about: { html: () => `<div class="win about"><div class="top"><svg viewBox="0 0 1024 1024">${LOGO_STATIC}</svg>
-    <div><h2>oVision UnPro 4.7.1</h2><div class="sub">Spatial interface for phone headsets, by Oddly, Inc.</div></div></div>
+    <div><h2>oVision UnPro 4.8.1</h2><div class="sub">Spatial interface for phone headsets, by Oddly, Inc.</div></div></div>
     <div class="spec"><div><span>Camera</span><span data-b="ab:cam">–</span></div><div><span>Video</span><span data-b="ab:res">–</span></div><div><span>Lap camera</span><span data-b="ab:lap">–</span></div><div><span>Room tracking</span><span data-b="ab:trk">–</span></div>
     <div><span>Hand tracking</span><span data-b="ab:hands">–</span></div><div><span>Glass renderer</span><span data-b="ab:gl">–</span></div>
     <div><span>Library</span><span data-b="ab:lib">–</span></div><div><span>Storage used</span><span data-b="ab:store">–</span></div>
@@ -14437,7 +14437,7 @@ const USBCAM = (() => {
     const d = G.cams.find(c => c.deviceId === id); if (!d) return Promise.reject(new DOMException('The USB camera isn’t there', 'NotFoundError'));
     return new Promise((yes, no) => {
       const want = { w: pickNum(v.width, 1280), h: pickNum(v.height, 720), fps: pickNum(v.frameRate, 30) }, size = { w: want.w, h: want.h };
-      const w = new Worker('usbcam-worker.js?v=4.7.1'); let track, out = null, ink = null, ok = false, over = false;
+      const w = new Worker('usbcam-worker.js?v=4.8.1'); let track, out = null, ink = null, ok = false, over = false;
       if (window.MediaStreamTrackGenerator) { track = new MediaStreamTrackGenerator({ kind: 'video' }); out = track.writable; }
       else { const c = document.createElement('canvas'); c.width = want.w; c.height = want.h; ink = c.getContext('bitmaprenderer'); track = c.captureStream().getVideoTracks()[0]; }
       const stop = track.stop.bind(track), shut = () => { if (over) return; over = true; G.open.delete(track); w.postMessage({ type: 'close' }); setTimeout(() => w.terminate(), 1500); stop(); };
@@ -16311,6 +16311,7 @@ const BRAINS = (() => {
     llm('main-gpu', 'main', 'gpu', { ic: '🎮', title: 'Thinking on the graphics chip', apps: ['oSiri', 'oPet'], uses: 'Used by oSiri and oPet when set to Fast', rare: true }),
     llm('quick-gpu', 'quick', 'gpu', { ic: '🎮', title: 'Quick thinking on the graphics chip', apps: ['oSiri', 'oPet'], uses: 'Used by oSiri and oPet when set to Fast', rare: true }),
     { id: 'hands', ic: '🖐', name: 'the hand finder', title: 'Seeing your hands', apps: [], uses: 'Pinching and Air Fingers, everywhere', mb: () => 8, files: url(MODEL), can: () => !!window.caches, has: () => { const v = PHONE.get('hands'); return v === undefined ? !!PHONE.get('small') : !!v; }, get: p => SENSES.keep(MODEL, p).then(() => { PHONE.set('hands'); PHONE.done('hands'); }), setup: true, fixed: true },
+    { id: 'voice', ic: '🗣', name: 'oSiri’s voice', title: 'oSiri’s voice', apps: ['oSiri', 'oSiri Parachute Failure'], mb: () => VOICE_MB, files: url(new URL(VOICE_FILE, location.href).href), can: () => !!window.caches && typeof Worker !== 'undefined', has: () => !!PHONE.get('voice'), get: p => SENSES.keep(new URL(VOICE_FILE, location.href).href, p).then(() => { PHONE.set('voice'); PHONE.done('voice'); }), setup: true, fixed: true },
     sense('things', 12, url(SENSES.MODELS.things), { ic: '👀', name: 'the thing finder', title: 'Spotting everyday things', apps: ['Find My Keys', 'Mac'] }),
     sense('faces', 4, url(SENSES.MODELS.faces), { ic: '🙂', name: 'the face finder', title: 'Finding faces', apps: ['Friend Masks'] }),
     sense('names', 158, { hf: SENSES.MODELS.names, parts: SENSES.PARTS.names }, { ic: '🔍', name: 'the finder that knows names', title: 'Finding anything you name', apps: ['Find My Keys'], setup: big }),
@@ -16595,7 +16596,7 @@ const USERS = (() => {
 })();
 USERS.boot();
 const CALIB = makeCalibration({ S, save, KEEPUP, LIGHT, GL, USBCAM, FACTS, video: () => E0.video, head, busy: () => UP.on || PICT.G.busy === 'flick' || document.visibilityState !== 'visible' || !started || !booted || S.env !== 'reality', toast: (m, t) => toast(m, t), sync: () => syncSettings() });
-const PICT = makePicture({ hand: () => { const l = LIGHT.forHands(); return `${!landmarker ? 'not started' : handDelegate}, ${trackMs.toFixed(0)} ms each, ${hLat.toFixed(0)} ms behind, ${l ? 'brightened x' + l[0].toFixed(1) : 'as it comes'}`; }, k, CALIB, S, KEEPUP, SHARP, FACTS, LIGHT, GL, ORI, USBCAM, video: () => E0.video, head, fps: () => fps, esc, bind: (b, t) => bind(b, t), bindHTML: (b, h) => bindHTML(b, h), toast: (m, t) => toast(m, t), version: '4.7.1' });
+const PICT = makePicture({ hand: () => { const l = LIGHT.forHands(); return `${!landmarker ? 'not started' : handDelegate}, ${trackMs.toFixed(0)} ms each, ${hLat.toFixed(0)} ms behind, ${l ? 'brightened x' + l[0].toFixed(1) : 'as it comes'}`; }, k, CALIB, S, KEEPUP, SHARP, FACTS, LIGHT, GL, ORI, USBCAM, video: () => E0.video, head, fps: () => fps, esc, bind: (b, t) => bind(b, t), bindHTML: (b, h) => bindHTML(b, h), toast: (m, t) => toast(m, t), version: '4.8.1' });
 PICT.startPage($('#picCopy'));
 // the way back that needs no hands: everything about the camera's picture, for this user, as it was on the first day
 $('#picReset').onclick = () => { CALIB.reset(); S.camSet = {}; Object.assign(S, { light: 0, lightAuto: true, grain: true, camSize: 'auto', camSlow: null }); save(); syncSettings(); $('#picReset').textContent = 'Picture reset ✓ Start whenever you like'; };
@@ -16605,6 +16606,7 @@ if (!INSIDE) setTimeout(async () => {
   try {
     const L = await BRAINS.look(); if (LLM.has('main', 'cpu') && !LLM.learnt) LLM.learnSoon();        // it was here already, or never got to finish reading
     USERS.resume();
+    { const v = BRAINS.ITEMS.find(i => i.id === 'voice'); if (v.can() && !v.has() && SIRI.G.speak && navigator.onLine !== false && !BRAINS.mobile()) BRAINS.fetch(v).catch(e => console.warn('oSiri’s voice: later, then', e)); }      // phones from before oSiri had a voice of its own: a few MB, fetched quietly
     if (!L.old) return; const n = await BRAINS.tidy();
     if (n) { console.info('old brains removed:', STORE.bytes(n)); toast(`Old AI brains cleared out: ${STORE.bytes(n)} freed. One brain does it all now`, 4200); }
   } catch (e) { console.warn('brain check', e); }
