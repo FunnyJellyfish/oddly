@@ -67,6 +67,10 @@ The publishable key is meant to be in public web pages. Row-level security is wh
 
 Deploy, then open `https://www.oddly-inc.com/account.html` and sign in.
 
+## The newsletter and Notifications
+
+`schema.sql` also makes `newsletter_issues`, `notifications` and `notification_reads`. Only people signed in with an Oddly ID can read an issue or a notification, only once its `publish_at` time has passed, and nobody can write either from the website. An issue is added in the Supabase SQL editor (or by whoever runs the database), never in this repo, which is public. Adding one makes its notification by itself.
+
 ## Good to know
 
 - **Free plan:** 50,000 monthly active users, a 500 MB database, and the project pauses after a week with no activity (opening it in the Supabase dashboard wakes it). Pro starts at $25 a month.

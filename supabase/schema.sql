@@ -96,3 +96,78 @@ revoke all on function public.delete_my_account() from public, anon;
 grant execute on function public.delete_my_account() to authenticated;
 revoke all on function public.oddly_new_profile() from public, anon, authenticated;
 revoke all on function public.oddly_touch_updated_at() from public, anon, authenticated;
+
+-- ═══════════════════════════════════════════════════════════════════════════
+-- The newsletter and Notifications, for people with an Oddly ID.
+-- An issue's words live only here, never in the website's files.
+-- ═══════════════════════════════════════════════════════════════════════════
+
+-- ── newsletter_issues: one row per issue ──
+-- body is the issue's text in the format newsletter.html reads.
+-- publish_at empty = a draft nobody can read. In the future = it appears by itself at that time.
+create table if not exists public.newsletter_issues (
+  number      integer primary key check (number > 0),
+  headline    text not null check (char_length(headline) between 1 and 200),
+  body        text not null check (char_length(body) between 1 and 100000),
+  publish_at  timestamptz,
+  created_at  timestamptz not null default now()
+);
+
+-- ── notifications: what shows up in everyone's Notifications ──
+create table if not exists public.notifications (
+  id          bigint generated always as identity primary key,
+  title       text not null check (char_length(title) between 1 and 120),
+  body        text not null default '' check (char_length(body) <= 300),
+  link        text not null check (link ~ '^/[A-Za-z0-9]'),
+  issue       integer unique references public.newsletter_issues (number) on delete cascade,
+  publish_at  timestamptz,
+  created_at  timestamptz not null default now()
+);
+create index if not exists notifications_publish_at on public.notifications (publish_at desc);
+
+-- ── notification_reads: a row means this person has read that notification ──
+create table if not exists public.notification_reads (
+  user_id          uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  notification_id  bigint not null references public.notifications (id) on delete cascade,
+  read_at          timestamptz not null default now(),
+  primary key (user_id, notification_id)
+);
+create index if not exists notification_reads_notification on public.notification_reads (notification_id);
+
+-- ── Every issue makes one notification, and keeps it in step ──
+create or replace function public.oddly_issue_notification()
+returns trigger language plpgsql set search_path = '' as $$
+begin
+  insert into public.notifications (title, body, link, issue, publish_at)
+  values ('This Can Be Improved, issue ' || new.number, new.headline, '/newsletter.html#issue-' || new.number, new.number, new.publish_at)
+  on conflict (issue) do update set body = excluded.body, publish_at = excluded.publish_at;
+  return new;
+end $$;
+revoke all on function public.oddly_issue_notification() from public, anon, authenticated;
+
+drop trigger if exists newsletter_issue_notification on public.newsletter_issues;
+create trigger newsletter_issue_notification after insert or update on public.newsletter_issues
+  for each row execute function public.oddly_issue_notification();
+
+-- ── Row-level security: signed-in people read what is out, and keep their own read marks ──
+alter table public.newsletter_issues enable row level security;
+alter table public.notifications enable row level security;
+alter table public.notification_reads enable row level security;
+
+drop policy if exists "Issues: signed in, once out" on public.newsletter_issues;
+create policy "Issues: signed in, once out" on public.newsletter_issues for select to authenticated
+  using (publish_at <= now() and (select coalesce((auth.jwt() ->> 'is_anonymous')::boolean, false)) = false);
+
+drop policy if exists "Notifications: signed in, once out" on public.notifications;
+create policy "Notifications: signed in, once out" on public.notifications for select to authenticated
+  using (publish_at <= now() and (select coalesce((auth.jwt() ->> 'is_anonymous')::boolean, false)) = false);
+
+drop policy if exists "Own read marks: see" on public.notification_reads;
+drop policy if exists "Own read marks: add" on public.notification_reads;
+create policy "Own read marks: see" on public.notification_reads for select to authenticated using ((select auth.uid()) = user_id);
+create policy "Own read marks: add" on public.notification_reads for insert to authenticated with check ((select auth.uid()) = user_id);
+
+-- Signed-out visitors get nothing at all, and nobody can write an issue or a notification from the website.
+revoke all on public.newsletter_issues, public.notifications, public.notification_reads from anon, authenticated;
+grant select on public.newsletter_issues, public.notifications to authenticated;
+grant select, insert on public.notification_reads to authenticated;

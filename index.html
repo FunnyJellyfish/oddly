@@ -73,6 +73,11 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .top-right{display:flex;align-items:center;gap:10px}
 .idbtn{font-size:.86rem;font-weight:600;padding:7px 14px;border-radius:999px;border:1px solid var(--line2);color:var(--text);white-space:nowrap;transition:background .15s,border-color .15s}
 .idbtn:hover{background:rgba(255,255,255,.06);border-color:var(--purple)}
+.bell{position:relative;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;border:1px solid var(--line2);flex:none}
+.bell:hover{background:rgba(255,255,255,.06);border-color:var(--purple)}
+.bell svg{width:18px;height:18px}
+.bell b{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--mint);color:#04140D;font:700 .68rem/18px var(--body);text-align:center}
+.bell[hidden],.bell b[hidden]{display:none}
 .pill{
   font-family:var(--mono);font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;
   color:var(--amber);border:1px solid rgba(245,166,35,.4);padding:6px 11px;border-radius:999px;white-space:nowrap;
@@ -468,6 +473,7 @@ a.pending:hover{transform:none!important;box-shadow:none!important}
     </nav>
     <div class="top-right">
       <span class="pill">Certification: Pending</span>
+      <a class="bell" href="account.html#notifications" data-oddly-bell hidden aria-label="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9.5a6 6 0 0 1 12 0c0 5 2 6.500 2 6.500H4s2-1.500 2-6.500z"/><path d="M10 19.500a2.200 2.200 0 0 0 4 0"/></svg><b hidden></b></a>
       <a class="idbtn" href="account.html" data-oddly-id>Oddly ID</a>
     </div>
   </div>
@@ -802,7 +808,7 @@ const SITES = [
     blurb:'A history of the company in the words of Stephen Stubborn, with timeline. No corrections will be issued.',
     href:'journey.html' },
   { id:'newsletter', name:'This Can Be Improved', model:'The newsletter',          cat:'corporate', accent:'#2EE9A5', on:'#04140D', icon:'book',
-    blurb:'The Oddly newsletter, by Stephen Stubborn. Finance wrote the first draft. It has been corrected in green.',
+    blurb:'The Oddly newsletter, by Stephen Stubborn. Finance writes the first draft. He corrects it in green. For people with an Oddly ID.',
     href:'newsletter.html' },
   { id:'tickelish', name:'Tickelish Shmock',     model:'Vertical video',            cat:'fun', accent:'#FE2C55', on:'#fff',    icon:'play',
     blurb:'A vertical feed with an algorithm nobody understands and an advertisement for a self-driving car.',
