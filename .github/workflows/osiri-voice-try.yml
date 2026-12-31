@@ -17,6 +17,7 @@ jobs:
           R=$(python3 -c "import json;print(json.load(open('voice-work/try-now.json'))['run'])"); N=$(python3 -c "import json;print(json.load(open('voice-work/try-now.json'))['name'])")
           if [ -n "$R" ]; then gh run download $R -n "$N" -D got; M=got/run/inference.pt; else M=hf/tiny-voca.pt; fi
           python voice-work/pack.py hf/gguf/tiny-voca-js.gguf $M vision/osiri.voices; lscpu | grep 'Model name'
+      - run: node voice-work/page.mjs
       - run: node voice-work/browser.mjs say
       - run: python voice-work/check.py say
       - uses: actions/upload-artifact@v4
