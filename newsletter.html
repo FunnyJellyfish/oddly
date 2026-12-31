@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>This Can Be Improved — The Oddly Newsletter</title>
+<meta name="description" content="The Oddly newsletter, by Stephen Stubborn. For people with an Oddly ID.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="only light">
+<meta property="og:title" content="This Can Be Improved">
+<meta property="og:description" content="The Oddly newsletter, by Stephen Stubborn. For people with an Oddly ID.">
+<meta property="og:image" content="https://www.oddly-inc.com/media/newsletter/stubborn.jpg">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Fraunces:opsz,wght@9..144,700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="/oddly-account.js"></script>
+<!-- The issues are not in this file. They live in the Oddly Cloud (supabase/schema.sql, newsletter_issues),
+     which only answers people who are signed in. This page fetches one and draws it. -->
+<style>
+:root{--navy:#050611;--ink:#15122B;--mint:#2EE9A5;--orange:#F7A02B;--purple:#4A1FC4;--soft:#B9B4D6;
+  --serif:Fraunces,Georgia,'Times New Roman',serif;--sans:'Space Grotesk','Helvetica Neue',Arial,sans-serif;--hand:Caveat,'Bradley Hand','Segoe Print',cursive}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--navy);color:#fff;font:400 18px/1.6 var(--sans);overflow-x:hidden}
+img{display:block;width:100%;height:auto;border-radius:14px}
+section,header,footer{padding:56px 24px}
+.in{max-width:632px;margin:auto}
+header{padding:26px 24px 48px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.top a{color:#fff;text-decoration:none}
+.logo{display:flex;align-items:center;gap:10px;font:700 19px/1.3 var(--serif)}
+.logo svg{width:28px;height:28px}
+.meta{font:500 14px/1.3 var(--sans);color:var(--soft);text-align:right}
+.name{margin:38px 0 6px;font:700 46px/1 var(--serif);letter-spacing:-.02em;color:var(--mint)}
+.by{margin:0 0 30px;font-size:16px;line-height:1.5;color:var(--soft)}
+.hero img{border-radius:0}
+h1{margin:22px 0 14px;font:700 60px/1 var(--serif);letter-spacing:-.025em}
+.cap{font-size:15px;line-height:1.5;color:var(--soft)}
+h2{margin:0 0 22px;font:700 38px/1.1 var(--serif);letter-spacing:-.01em}
+h3{margin:22px 0 12px;font:700 30px/1.1 var(--serif)}
+p+p,p+.btn,p+table,p+ul{margin-top:18px}
+del{color:var(--old,#9C97BD);text-decoration:line-through;text-decoration-color:var(--pen,var(--mint))}
+ins{display:inline-block;color:var(--pen,var(--mint));font-family:var(--hand);font-weight:700;font-size:1.36em;line-height:1.05;text-decoration:none}
+.btn{display:inline-block;padding:14px 22px;border:0;border-radius:10px;background:var(--mint);color:#04140D;font:600 16px/1.2 var(--sans);text-decoration:none;cursor:pointer}
+.btn:hover{filter:brightness(1.08)}
+.btn.white{background:#fff;color:#000}
+:focus-visible{outline:3px solid #8E68FF;outline-offset:3px}
+.white-band{background:#fff;color:var(--ink);--pen:#00805A;--old:#77738C}
+.letter p{font-size:20px}
+.products p,.feature p{font-size:17px;color:#DAD6EE}
+.item+.item{margin-top:56px}
+.number{background:var(--mint);color:#04140D}
+.number b{display:block;font:700 210px/.8 var(--serif);letter-spacing:-.04em}
+.number h2{margin:34px 0 8px;font-size:34px}
+.number p{color:#0A3B2A}
+.feature{background:#000}
+.feature h2{margin-top:22px}
+.finance{background:var(--orange);color:#231400}
+.finance h2{margin-top:22px;font-size:36px}
+.finance .who{font-size:16px;line-height:1.5;color:#4A2B00}
+.finance .who b{display:block;color:#231400}
+table{width:100%;border-collapse:collapse;font-size:16px;line-height:1.4}
+td{padding:12px 12px 12px 0;border-top:1px solid #9C5C06}
+td+td{padding-right:0;text-align:right;font-weight:600}
+.corrections ul{list-style:none}
+.corrections li{padding:18px 0;border-top:1px solid #CFCBE0;line-height:1.55}
+.sign{font:700 24px/1.2 var(--serif)}
+.sign small{display:block;margin-top:4px;font:400 16px/1.5 var(--sans);color:#DCD3FF}
+.past{background:var(--purple)}
+.past ul{list-style:none}
+.past a{display:block;padding:16px 0;border-top:1px solid rgba(255,255,255,.28);color:#fff;font-weight:600;text-decoration:none}
+.past a:hover{color:var(--mint)}
+.past small{display:block;font-weight:400;font-size:15px;color:#DCD3FF}
+footer{padding:28px 24px 40px;font-size:14px;color:var(--soft)}
+footer a{color:#fff}
+#wait{min-height:46vh}
+[hidden]{display:none!important}
+@media(max-width:480px){section,header,footer{padding-left:20px;padding-right:20px}.name{font-size:35px}h1{font-size:49px}h2,.number h2{font-size:31px}.letter p{font-size:18px}.number b{font-size:170px}}
+@media(min-width:960px){
+  .in{max-width:1000px}
+  section{padding:84px 40px}header{padding:30px 40px 0}footer{padding:30px 40px 44px}
+  .two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:56px;align-items:center}
+  .two h1,.two h2,.two h3{margin-top:0}
+  .flip{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}.flip>:first-child{order:2}
+  .hero{grid-template-columns:1fr 1fr}
+  .name{font-size:72px}h1{font-size:88px}h2,.number h2{font-size:46px}h3{font-size:36px}.finance h2{font-size:46px}
+  .item+.item{margin-top:88px}
+  .narrow .in{max-width:680px}.letter p{font-size:22px}
+  .number .in{display:grid;grid-template-columns:auto 1fr;gap:64px;align-items:center}.number b{font-size:300px}.number h2{margin-top:0}
+}
+</style>
+</head>
+<body>
+<main id="page" aria-live="polite"></main>
+<footer><div class="in">Oddly, Inc. is fictional. © 2027 Oddly, Inc. Certification: Pending. This is not a bug. <a href="/">oddly-inc.com</a></div></footer>
+
+<script>
+(() => {
+  const A = window.OddlyAccount, page = document.getElementById('page');
+
+  /* ── Text to HTML. Everything is escaped; ~~crossed out~~ and ++green pen++ are the only marks. ── */
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const pen = s => esc(s).replace(/~~(.+?)~~/g, '<del>$1</del>').replace(/\+\+(.+?)\+\+/g, '<ins>$1</ins>');
+  const paras = list => list.map(p => `<p>${pen(p)}</p>`).join('');
+  // Links and pictures may only point at this site.
+  const local = u => { try { const x = new URL(u, location.origin); return /^(www\.)?oddly-inc\.com$/.test(x.hostname) || x.origin === location.origin ? x.pathname + x.search + x.hash : '/'; } catch (e) { return '/'; } };
+  const pic = d => d.image ? `<img src="${esc(local(d.image.includes('/') ? d.image : '/media/newsletter/' + d.image))}" alt="${esc(d.alt)}">` : '';
+  const btn = (d, cls) => d.link ? `<a class="btn ${cls || ''}" href="${esc(local(d.link))}">${esc(d.button)}</a>` : '';
+  const two = (a, b, cls) => a ? `<div class="two ${cls || ''}"><div>${a}</div><div>${b}</div></div>` : b;
+  const band = (cls, html) => `<section class="${cls}"><div class="in">${html}</div></section>`;
+
+  /* ── The issue format: "=== section", "key: value" lines, then paragraphs ── */
+  function fields(body) {
+    const d = { row: [], item: [] }, text = [];
+    body.trim().split('\n').forEach(line => {
+      const m = /^([a-z]+): (.*)$/.exec(line);
+      if (m && (m[1] === 'row' || m[1] === 'item')) d[m[1]].push(m[2].split('|').map(x => x.trim()));
+      else if (m) d[m[1]] = m[2].trim();
+      else text.push(line);
+    });
+    d.text = text.join('\n').split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
+    return d;
+  }
+  const parse = body => body.replace(/\r/g, '').replace(/(\w)'(?=\w)/g, '$1’').split(/^=== /m).slice(1).map(c => { const i = c.indexOf('\n'); return [c.slice(0, i).trim(), c.slice(i + 1)]; });
+
+  const LOGO = '<svg viewBox="-128 -128 256 256" aria-hidden="true"><g fill="none" stroke-width="18" stroke-linecap="round"><path stroke="#8E68FF" d="M96.59 25.88A100 100 0 0 1 -96.59 25.88 M-96.59 -25.88A100 100 0 0 1 96.59 -25.88"/><path stroke="#2EE9A5" d="M-21.13 50.75A50 56 0 0 1 -21.13 -50.75 M21.13 -50.75A50 56 0 0 1 21.13 50.75"/></g></svg>';
+  const head = (meta, hero) => `<header><div class="in"><div class="top"><a class="logo" href="/">${LOGO}Oddly, Inc.</a><div class="meta">${meta}</div></div>
+    <p class="name">This Can Be Improved</p><p class="by">The Oddly newsletter, by Stephen Stubborn (stū-born), Chief Executive Officer</p>${hero}</div></header>`;
+
+  const DRAW = {
+    issue: b => { const d = fields(b); return head(`Issue ${esc(d.number)}<br>${esc(d.date)}`, two(pic({ image: d.photo, alt: d.alt }), `<h1>${esc(d.headline)}</h1><p class="cap">${esc(d.caption)}</p>`, 'hero flip')); },
+    letter: b => band('letter narrow white-band', paras(fields(b).text)),
+    products: b => {
+      const [top, ...items] = b.split(/^--- /m);
+      return band('products', `<h2>${pen(fields(top).title)}</h2>` + items.map((it, n) => {
+        const i = it.indexOf('\n'), d = fields(it.slice(i + 1));
+        return `<div class="item">${two(pic(d), `<h3>${esc(it.slice(0, i).trim())}</h3>${paras(d.text)}${btn(d)}`, n % 2 ? 'flip' : '')}</div>`;
+      }).join(''));
+    },
+    number: b => { const d = fields(b); return band('number', `<b>${esc(d.figure)}</b><div><h2>${esc(d.label)}</h2><p>${esc(d.note)}</p></div>`); },
+    feature: b => { const d = fields(b); return band('feature', two(pic(d), `<h2>${pen(d.title)}</h2>${paras(d.text)}${btn(d, 'white')}`)); },
+    finance: b => { const d = fields(b); return band('finance', two(pic(d), `<h2>${pen(d.title)}</h2>${paras(d.text)}<p class="who"><b>${esc(d.name)}</b>${esc(d.role)}</p>` + (d.row.length ? `<table>${d.row.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('')}</table>` : ''), 'flip')); },
+    corrections: b => { const d = fields(b); return band('corrections narrow white-band', `<h2>${pen(d.title)}</h2><p>${pen(d.intro)}</p><ul>${d.item.map(r => `<li><b>${esc(r[0])}</b> ${esc(r[1])}</li>`).join('')}</ul>`); },
+    close: b => { const d = fields(b); return band('narrow', `<h2>${pen(d.line)}</h2><p class="sign">${esc(d.sign)}<small>${esc(d.role)}</small></p>` + paras([d.next, d.share].filter(Boolean))); },
+  };
+  const draw = body => parse(body).map(([kind, b]) => DRAW[kind] ? DRAW[kind](b) : '').join('');
+
+  /* ── What each visitor sees ── */
+  const photo = two('<img src="/media/newsletter/stubborn.jpg" alt="Stephen Stubborn, in a black suit and purple tie, not smiling">', '<h1>You are not signed in.</h1><p class="cap">He noticed.</p>', 'hero flip');
+  const signedOut = () => head('For people with<br>an Oddly ID', photo) + band('letter narrow white-band', paras([
+    '~~Everyone is welcome!~~ ++People with an Oddly ID are welcome.++',
+    'I write a newsletter. It is excellent. You may not read it, because I do not know who you are.',
+    'Sign in. Then I will know. An Oddly ID is free. We send you one email, and that is how you get in. There is no password to forget.',
+    'After that, every new issue waits for you in your Notifications. ~~We hope you enjoy it!~~ ++You will read it.++',
+  ]) + '<a class="btn" style="margin-top:24px;background:#00805A;color:#fff" href="/account.html?next=newsletter">Sign in with Oddly ID</a>');
+  const note = (title, text, again) => head('', '') + `<section id="wait" class="narrow"><div class="in"><h2>${esc(title)}</h2><p>${esc(text)}</p>${again ? '<button class="btn" id="again" style="margin-top:18px">Try again</button>' : ''}</div></section>`;
+  const day = iso => new Date(iso).toLocaleDateString([], { month: 'long', day: 'numeric', year: 'numeric' });
+
+  let shown = null, turn = 0;
+  const wanted = () => { const m = /^#issue-(\d{1,6})$/.exec(location.hash); return m ? +m[1] : null; };
+  async function openIssue() {
+    const mine = ++turn;
+    page.innerHTML = note('One moment.', 'The newsletter is being fetched. It is worth it.');
+    try {
+      const list = await A.issues(), n = wanted() || (list[0] && list[0].number);
+      const it = n ? await A.issue(n) : null;
+      if (mine !== turn) return;
+      if (!it) {
+        page.innerHTML = list.length ? note('That issue does not exist.', 'You may have imagined it. Here are the ones that do.') + past(list) : note('There is no issue today.', 'It is being corrected.');
+        return;
+      }
+      page.innerHTML = draw(it.body) + past(list.filter(x => x.number !== it.number));
+      document.title = 'This Can Be Improved, issue ' + it.number;
+      scrollTo(0, 0);
+      A.markNotificationsRead('/newsletter.html#issue-' + it.number).catch(e => console.warn('The read mark was not saved', e));
+    } catch (e) {
+      if (mine !== turn) return;
+      page.innerHTML = note('It did not arrive.', e.message, true);
+      document.getElementById('again').onclick = openIssue;
+    }
+  }
+  const past = list => list.length ? band('past narrow', `<h2>Other issues</h2><ul>${list.map(x => `<li><a href="#issue-${x.number}">${esc(x.headline)}<small>Issue ${x.number} · ${esc(day(x.publish_at))}</small></a></li>`).join('')}</ul>`) : '';
+
+  const draft = document.getElementById('draft');   // only in private drafts, never on the site
+  if (draft) { page.innerHTML = draw(draft.textContent); return; }
+
+  A.onChange(s => {
+    const view = !s.ready ? 'wait' : s.signedIn ? s.id : 'out';
+    if (view === shown) return;
+    shown = view; turn++;
+    if (view === 'wait') page.innerHTML = head('', '') + '<section id="wait"></section>';
+    else if (view === 'out') { document.title = 'This Can Be Improved — The Oddly Newsletter'; page.innerHTML = signedOut(); }
+    else openIssue();
+  });
+  addEventListener('hashchange', () => { if (A.state().signedIn) openIssue(); });
+})();
+</script>
+</body>
+</html>
