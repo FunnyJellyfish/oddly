@@ -1,3 +1,3 @@
 package com.oddlyinc.ocall;
 
-final class BuildInfo { static final String VERSION = "1.0"; }
+final class BuildInfo { static final String VERSION = "1.1"; }

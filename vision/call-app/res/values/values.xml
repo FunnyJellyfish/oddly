@@ -7,6 +7,7 @@
     <string name="note_more">oVision can call and text when you ask it to.</string>
     <string name="off">Turn off</string>
     <string name="open">Open oVision</string>
+    <string name="open_now">Open oVision now</string>
     <string name="skip">Skip this one</string>
     <string name="copy">Copy details for troubleshooting</string>
     <string name="copied">Copied. No names, numbers or texts are in it.</string>
@@ -31,8 +32,8 @@
     <string name="m_hear_again">Turn on the switch for oCall Helper. If Android won’t let you, open this app’s info in Settings, tap the three dots in the top corner, then Allow restricted settings, and try again.</string>
     <string name="b_hear">Open the switch</string>
     <string name="h_back">Come back by itself</string>
-    <string name="m_back">When a call starts, the phone’s call screen covers oVision. With this switch on, oVision comes back on its own, so you can keep the headset on.</string>
-    <string name="m_back_again">Turn on the switch for oCall Helper. If it’s grey, open this app’s info in Settings, tap the three dots in the top corner, then Allow restricted settings, and try again.</string>
+    <string name="m_back">When a call starts, the phone’s call screen covers oVision. With this switch on, oVision comes back on its own, so you can keep the headset on. Calls and texts work without it.</string>
+    <string name="m_back_again">Turn on the switch for oCall Helper. Calls and texts work without it. If it’s grey, open this app’s info in Settings, tap the three dots in the top corner, then Allow restricted settings, and try again.</string>
     <string name="b_back">Open the switch</string>
     <string name="h_none">Nothing is allowed yet</string>
     <string name="m_none">oCall needs calls or texts to be of any use.</string>
