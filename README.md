@@ -122,7 +122,7 @@ Several pages remember things in your browser's `localStorage`: oSiri's one prom
 
 ### Oddly ID
 
-Oddly ID is one sign-in for the whole site. When someone is signed in, `oddly-account.js` copies the saves of oVision UnPro, oOS 2.0, Oddly OS and Pending Victory to their account (a Supabase database) and brings them back on other devices. Apps keep saving to the browser as before; the script notices those saves and backs them up a few seconds later. Passwords, passcodes, screen locks, API keys and headset setup never leave the device. oOS's Oddly Account and oCloud use the real Oddly ID once it is switched on.
+Oddly ID is one sign-in for the whole site. When someone is signed in, `oddly-account.js` copies the saves of oVision UnPro, oOS 2.0, Oddly OS and Pending Victory to their account (a Supabase database) and brings them back on other devices. Apps keep saving to the browser as before; the script notices those saves and backs them up a few seconds later. Passwords, passcodes, API keys and headset setup never leave the device. oOS's Oddly Account and oCloud use the real Oddly ID once it is switched on.
 
 Until `CONFIG` in `oddly-account.js` has a Supabase project URL and key, Oddly ID is off and nothing is sent anywhere. [`supabase/SETUP.md`](supabase/SETUP.md) has the steps to switch it on.
 
