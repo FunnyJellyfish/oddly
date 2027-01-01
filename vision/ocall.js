@@ -17,15 +17,22 @@ export function makeCall(o) {
   const android = /Android/i.test(navigator.userAgent), win = () => o.WIN.ocall, pop = () => o.WIN.ocallpop, now = () => performance.now();
 
   // state: off (never connected), looking, on, blocked, stranger
-  const G = { secret: '', cand: '', state: 'off', ws: null, tries: 0, timer: 0, got: false, can: {}, call: { state: 'idle' }, view: 'people', back: [], page: 0, find: '', kb: '', who: null, num: '', chat: '', draft: null, ask: null, note: null, choose: null, busy: '', result: null, drawn: 0, popKind: '', popAt: 0, missed: '', last: null, hide: false, gone: false, full: false, muted: false, aloud: false };
+  const G = { secret: '', cand: '', state: 'off', ws: null, tries: 0, timer: 0, got: false, can: {}, call: { state: 'idle' }, view: 'people', back: [], page: 0, find: '', kb: '', who: null, num: '', chat: '', draft: null, ask: null, note: null, choose: null, busy: '', result: null, drawn: 0, popKind: '', popAt: 0, missed: '', last: null, hide: false, perm: '', gone: false, full: false, muted: false, aloud: false };
   try { G.aloud = localStorage.getItem(KEY + '-aloud') === '1'; } catch {}
   let people = [], parts = [], chats = new Map(), nextId = 1; const waiting = new Map();
 
   /* ---------- the line to the helper ---------- */
+  // The helper opens oVision as whoever used it last. If someone else is then picked, the line is meant for them: NEW holds it
+  // in this tab until somebody is in, so the next page can hand it on
+  const NEW = 'ovision-ocall-new', me = () => { const U = window.OVU; return U && U.cur ? U.cur.id : 'u0'; };
+  const held = () => { try { const h = JSON.parse(sessionStorage.getItem(NEW) || 'null'); return h && Date.now() - h.at < 600000 ? h : null; } catch { return null; } }, letGo = () => { if (holding) try { sessionStorage.removeItem(NEW); } catch {} holding = false; };
+  let holding = false;
   function readSecret() {
-    const m = /(?:^#|&)ocall=([0-9a-f]{32,96})(?:&|$)/.exec(location.hash); if (!m) return false;
-    history.replaceState(history.state, '', location.pathname + location.search); G.cand = m[1]; return true;
+    const m = /(?:^#|&)ocall=([0-9a-f]{32,96})(?:&|$)/.exec(location.hash);
+    if (!m) { const h = held(); if (!h) return false; holding = true; if (h.to !== me()) { G.cand = h.s; if (h.first && window.OVU) OVU.unset(h.to, KEY); hold(h.s); } return true; }
+    history.replaceState(history.state, '', location.pathname + location.search); G.cand = m[1]; if (window.OVU && OVU.users.length > 1) hold(m[1]); return true;
   }
+  function hold(s) { holding = true; try { sessionStorage.setItem(NEW, JSON.stringify({ s, to: me(), first: !G.secret, at: Date.now() })); } catch {} }
   function connect() {
     clearTimeout(G.timer); const sec = G.cand || G.secret; if (!sec || G.ws || document.visibilityState === 'hidden') return;
     let w; try { w = G.ws = new WebSocket(T.base + '/phone'); } catch (e) { console.warn(e); return; }
@@ -35,8 +42,8 @@ export function makeCall(o) {
     w.onclose = async e => {
       if (G.ws !== w) return; G.ws = null; lost();
       if (e.code === 4401) { if (G.cand && G.secret && G.cand !== G.secret) { G.cand = ''; return connect(); } G.cand = ''; try { localStorage.removeItem(KEY); } catch {} G.secret = ''; set('stranger'); return; }
-      let no = false; try { no = (await navigator.permissions.query({ name: 'loopback-network' })).state === 'denied'; } catch {}
-      if (!G.ws) { set(no ? 'blocked' : 'looking'); G.timer = setTimeout(connect, Math.min(5000, 600*++G.tries)); }
+      let q = ''; try { q = (await navigator.permissions.query({ name: 'loopback-network' })).state; } catch {}     // only this name: asking about the older one can crash some Chromes
+      if (!G.ws) { const had = G.perm; G.perm = q; set(q === 'denied' ? 'blocked' : 'looking'); if (had !== q || G.tries < 4) { card(); paint(); } G.timer = setTimeout(connect, Math.min(5000, 600*++G.tries)); }
     };
   }
   const say = m => { if (G.ws && G.ws.readyState === 1) { G.ws.send(JSON.stringify(m)); return true; } return false; };
@@ -45,13 +52,24 @@ export function makeCall(o) {
   function lost() { for (const f of waiting.values()) f('lost'); waiting.clear(); people = []; parts = []; if (G.call.state !== 'idle') { G.call = { state: 'idle' }; callEnded(); } }
   function set(s) { if (G.state === s) return; G.state = s; card(); paint(); }
 
+  // which piece is missing, in words: [title, what to do on the phone's start page, what to do from inside the headset]
+  const OUT = 'Take the phone out for a minute. ', NOSIM = 'Your phone says it has no active SIM, so it may not be able to call or text.';
+  function piece() {
+    if (G.state === 'blocked') return ['Chrome is keeping oCall Helper out', 'Tap the icon left of the web address, open Permissions, and allow apps on this device. Then reload.', OUT + 'Tap the icon left of the web address, open Permissions, and allow apps on this device. Then reload.'];
+    if (G.state === 'looking') return G.tries >= 3 && G.perm === 'prompt' ? ['oCall Helper isn’t answering', 'Tap here to wake it. If Chrome then asks to reach apps on this device, tap Allow.', OUT + 'On oVision’s start page, tap the oCall button. If Chrome then asks to reach apps on this device, tap Allow.'] : G.tries < 3 ? ['Looking for oCall Helper…', 'Tap to wake it. If Chrome asks to reach apps on this device, tap Allow.', 'One moment.'] : ['oCall Helper isn’t running', 'It’s closed or turned off. Tap here to wake it.', OUT + 'oCall Helper is closed or turned off. Open it, and it connects by itself.'];
+    if (G.state === 'stranger') return ['Connect oCall again', 'Tap here, or open oCall Helper and tap Open oVision.', OUT + 'Open oCall Helper and tap <b>Open oVision</b>.'];
+    if (G.state === 'off') return ['oCall isn’t connected yet', 'Once oCall Helper is installed, tap here to connect it. Or open it and tap Open oVision.', OUT + 'Open oCall Helper and tap <b>Open oVision</b>. Don’t have it yet? Tap <b>Calls and texts in the headset</b> on oVision’s start page.'];
+    return null;
+  }
+  const lacking = () => [!G.can.call && 'calls', !G.can.names && 'contacts', !G.can.text && 'texts'].filter(Boolean), joined = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1] : l.join('');
+
   function hear(m, sec) {
     if (m.t === 'hello') { G.tries = 0; if (G.secret !== sec) { G.secret = sec; try { localStorage.setItem(KEY, sec); } catch {} } G.cand = ''; G.can = m.can || {}; set('on'); say({ t: 'contacts' }); for (const x of m.texts || []) got(x, true); onCall(m.call); card(); paint(); }
     else if (m.t === 'can') { const names = G.can.names; G.can = m.can || {}; if (G.can.names && !names) say({ t: 'contacts' }); card(); paint(); }
     else if (m.t === 'contacts') { if (m.part === 0) parts = []; parts[m.part] = m.list || []; if (parts.filter(Boolean).length >= m.of) { people = parts.flat().map((p, i) => ({ id: i, name: String(p.name), star: !!p.star, w: norm(p.name).split(' '), n: (p.n || []).map(q => ({ num: String(q[0]), kind: String(q[1] || ''), cell: !!q[2], main: !!q[3] })) })); parts = []; paint(); } }
     else if (m.t === 'done') { const f = waiting.get(m.id); if (f) { waiting.delete(m.id); f(String(m.why || '')); } }
     else if (m.t === 'call') onCall(m.call);
-    else if (m.t === 'nocall') { G.dialing = null; result('The call didn’t start', 'Look at the phone: it may be asking something, or have no signal.'); }
+    else if (m.t === 'nocall') { G.dialing = null; result('The call didn’t start', G.can.sim === false ? NOSIM : 'Look at the phone: it may be asking something, or have no signal.'); }
     else if (m.t === 'text') got(m.text, false);
   }
 
@@ -128,7 +146,7 @@ export function makeCall(o) {
     if (why === 'gone' && d.key && d.num) { G.draft = { ...d, key: '', going: false, at: now(), note: 'That chat was closed on the phone. This sends it as a plain text instead.' }; show(); return paint(); }
     if (G.draft === d) G.draft = null;
     if (!why || why === 'waiting') { const id = d.id || 'p:' + norm(d.name), c = chats.get(id) || { id, name: d.name, num: d.num, l: [], new: 0 }; chats.set(id, c); c.l.push({ me: true, text: d.text, at: Date.now(), slow: !!why }); if (G.kb === 'text') G.kb = ''; o.chime(); result(why ? 'Still sending' : `Sent to ${esc(d.name)}`, why ? 'The phone hasn’t said yet whether it went out.' : '', 3500); }
-    else { G.lost = d; result('Not sent', { allow: 'Texts aren’t allowed yet. Open oCall Helper on the phone and allow them.', signal: 'The phone has no signal.', slow: 'That’s a lot of texts at once. Wait a minute.', gone: 'That chat was closed on the phone. Text them by name instead.', lost: 'oVision lost touch with oCall Helper. Look in your texting app before you send it again.', number: 'That number doesn’t look right.' }[why] || SAD[why] || 'The phone couldn’t send it.', 9000); }
+    else { G.lost = d; result('Not sent', { allow: 'Texts aren’t allowed yet. Open oCall Helper on the phone and allow them.', signal: G.can.sim === false ? NOSIM : 'The phone has no signal.', slow: 'That’s a lot of texts at once. Wait a minute.', gone: 'That chat was closed on the phone. Text them by name instead.', lost: 'oVision lost touch with oCall Helper. Look in your texting app before you send it again.', number: 'That number doesn’t look right.' }[why] || SAD[why] || 'The phone couldn’t send it.', 9000); }
     paint();
   }
   const replyTo = c => { const n = c.num || (people.find(p => norm(p.name) === norm(c.name)) || { n: [] }).n.length && numOf(people.find(p => norm(p.name) === norm(c.name)), true).num || ''; return c.key || n ? { id: c.id, name: c.name, key: c.key || '', num: c.group ? '' : n } : null; };
@@ -191,10 +209,8 @@ export function makeCall(o) {
   const when = t => new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
   const bar = (title, right = '') => `<div class="ochead">${btn('back', '‹ Back')}<h2>${title}</h2><span class="sp"></span>${right}</div>`;
   function body() {
-    if (G.state === 'blocked') return big('🔒', 'Chrome is keeping your phone app out', 'On the phone, tap the icon left of the web address, open Permissions and allow apps on this device. Then reload.');
-    if (G.state !== 'on') return !android ? big('📞', 'oCall needs an Android phone', 'It works through a small helper app that only Android phones can run.')
-      : G.state === 'looking' ? big('📞', 'Looking for oCall Helper…', 'Open it on the phone if this takes more than a moment.')
-      : big('📞', G.state === 'stranger' ? 'Connect oCall again' : 'Call and text from in here', 'Take the phone out for a minute. On oVision’s start page, tap <b>Calls and texts in the headset</b>, install oCall Helper, and follow its steps.', btn('out', 'Go to the start page', 'pri'));
+    if (!android && G.state !== 'on') return big('📞', 'oCall needs an Android phone', 'It works through a small helper app that only Android phones can run.');
+    { const q = piece(); if (q) return big(G.state === 'blocked' ? '🔒' : '📞', q[0], q[2], q[2].startsWith(OUT) ? btn('out', 'Go to the start page', 'pri') : ''); }
     if (!G.can.call && !G.can.text) return big('📞', 'oCall Helper isn’t allowed to do anything yet', 'Open it on the phone and allow calls, texts, or both.');
     const onCallBar = live() || ringing() ? `<div class="ocbar"><b>${esc(G.call.who || (live() ? 'On a call' : 'Someone is calling'))}</b><span class="sp"></span>${ringing() ? btn('w:answer', 'Answer', 'go') : ''}${btn('w:end', live() ? 'Hang up' : 'Decline', 'warn')}</div>` : '';
     if (G.view === 'pick' && G.choose) return onCallBar + bar(G.choose.text != null ? 'Text which one?' : 'Call which one?') + `<div class="ocgrid">${G.choose.l.slice(0, N).map((p, i) => row('ch:' + i, p.name, p.n.length > 1 ? `${p.n.length} numbers` : [p.n[0].kind, pretty(p.n[0].num)].filter(Boolean).join(' · '))).join('')}</div>`;
@@ -219,6 +235,7 @@ export function makeCall(o) {
   /* ---------- every frame ---------- */
   let tick = 0;
   function frame() {
+    if (holding && o.inside() && !o.locked() && !o.setup()) letGo();                       // somebody is in: the line stays theirs
     if (G.state === 'off' && !pop().open) return; const t = now();
     if (R.r) { if (R.heard && R.settled && t - R.heard > 1900 || !R.heard && t - R.t0 > 12000 || R.heard && t - R.heard > 6000) { const none = !R.heard; stopTalk(); if (none) toast('I didn’t hear anything'); show(); paint(); } }
     if (t - tick < 250) return; tick = t;
@@ -291,30 +308,35 @@ export function makeCall(o) {
     if (q.do === 'read') { const n = sorted().filter(c => c.new); if (q.show || !n.length) { o.openWin('ocall'); go('chats'); if (!q.show) toast('No new texts'); } else { G.note = null; read(n[0].id); } return true; }
     if (q.do === 'reply') { const c = sorted().find(c => c.l.some(x => !x.me) && replyTo(c)); if (!c) return null; reply(c.id, q.text); return true; }
     if (q.do === 'redial') { const l = G.last; if (!l) return null; askCall(l.name, l.num, ''); return true; }
-    if (q.do === 'call') { if (!G.can.call) { toast('Allow calls in oCall Helper first', 3000); return true; } const n = asNumber(q.name); if (n) { G.missed = ''; const p = byNumber(n); askCall(p ? p.name : n, n, ''); return true; } const l = find(q.name); if (!l.length) return miss(q.name); G.missed = ''; return l.length > 1 ? choose(l, null, q.kind) : callTo(l[0], q.kind); }
-    if (q.do === 'text') { if (!G.can.text) { toast('Allow texts in oCall Helper first', 3000); return true; } const s = split(q.rest); if (!s) return miss(q.rest.split(/\s+/).slice(0, 2).join(' ')); G.missed = ''; if (s.num) { const p = byNumber(s.num); write({ name: p ? p.name : pretty(s.num), num: s.num }, s.text); return true; } return s.l.length > 1 ? choose(s.l, s.text) : textTo(s.l[0], s.text); }
+    if (q.do === 'call') { if (!G.can.call) { toast('Calls aren’t allowed yet. Allow them in oCall Helper', 3500); return true; } const n = asNumber(q.name); if (n) { G.missed = ''; const p = byNumber(n); askCall(p ? p.name : n, n, ''); return true; } const l = find(q.name); if (!l.length) return miss(q.name); G.missed = ''; return l.length > 1 ? choose(l, null, q.kind) : callTo(l[0], q.kind); }
+    if (q.do === 'text') { if (!G.can.text) { toast('Texts aren’t allowed yet. Allow them in oCall Helper', 3500); return true; } const s = split(q.rest); if (!s) return miss(q.rest.split(/\s+/).slice(0, 2).join(' ')); G.missed = ''; if (s.num) { const p = byNumber(s.num); write({ name: p ? p.name : pretty(s.num), num: s.num }, s.text); return true; } return s.l.length > 1 ? choose(s.l, s.text) : textTo(s.l[0], s.text); }
     return null;
   }
   // is this for the phone? (Parachute Failure asks, so it hands the whole sentence over instead of cutting it at "and")
-  function mine(said) { if (G.state !== 'on') return false; const q = intent(said); return !!q && (q.do === 'call' ? !!(asNumber(q.name) || find(q.name).length) : q.do === 'text' ? !!split(q.rest) : q.do !== 'reply' || chats.size > 0); }
+  function mine(said) { const q = intent(said); if (G.state !== 'on') return android && !!q && (q.do === 'call' && q.name.split(' ').length < 4 || q.do === 'text');        // the app then says what's missing, rather than the brain making something up
+    return !!q && (q.do === 'call' ? !!(asNumber(q.name) || find(q.name).length) : q.do === 'text' ? !!split(q.rest) : q.do !== 'reply' || chats.size > 0); }
 
   /* ---------- the start page ---------- */
   const APK = () => $('#callGet').getAttribute('href');
-  const NEXT = 'Open the download and tap Install. Then open oCall Helper and follow its steps.';
+  const NEXT = 'Open the download and tap Install. Then tap here, and oCall Helper takes you through the rest.';
   function card() {
-    const b = $('#callBtn'), g = $('#callGet'); if (!b || INSIDE) return; const U = window.OVU, me = U && U.users.length > 1 && U.cur ? ` for ${esc(U.cur.name)}` : '', L = [G.can.call && 'calls', G.can.text && 'texts'].filter(Boolean).join(' and ');
-    const t = { on: L ? [`oCall is ready${me} ✓`, `Say “call” or “text” and a name in the headset.${G.can.call && !G.can.back ? ' To come back here by itself when a call starts, allow that in oCall Helper.' : ''}`] : ['oCall Helper needs your OK', 'Open it and allow calls, texts, or both.'],
-      looking: ['Turn on oCall Helper', 'Tap to wake it. If Chrome asks to reach apps on this device, tap Allow.'], blocked: ['Chrome is keeping oCall Helper out', 'Tap the icon left of the web address, open Permissions, and allow apps on this device. Then reload.'],
-      stranger: ['Connect oCall again', 'Open oCall Helper and tap Open oVision.'], off: G.got ? ['oCall Helper is downloading', NEXT] : null }[G.state];
-    b.hidden = !t; if (t) b.innerHTML = `<b>📞 ${t[0]}</b><span>${t[1]}</span>`; g.hidden = !android || G.state !== 'off' || G.got;
+    const b = $('#callBtn'), g = $('#callGet'), h = $('#callHave'); if (!b || INSIDE) return; const U = window.OVU, whose = U && U.users.length > 1 && U.cur ? ` for ${esc(U.cur.name)}` : '', no = lacking();
+    const t = G.state === 'on' ? G.can.call || G.can.text ? [`oCall is ready${whose} ✓`, (no.length ? `Not allowed yet: ${joined(no)}. Tap to allow them in oCall Helper.` : 'Say “call” or “text” and a name in the headset.' + (!G.can.back ? ' When a call starts, switch back to Chrome yourself, or allow “Come back by itself” in oCall Helper.' : '')) + (G.can.sim === false ? ' ' + NOSIM : '')] : ['oCall Helper needs your OK', 'Open it and allow calls, texts, or both.']
+      : G.state === 'off' ? G.got ? ['Finish connecting oCall', NEXT] : null : piece();
+    b.hidden = !t; if (t) b.innerHTML = `<b>📞 ${t[0]}</b><span>${t[1]}</span>`; g.hidden = !android || G.state !== 'off' || G.got; h.hidden = !android || G.state !== 'off' || G.got;
   }
-  const wake = () => { if (G.state === 'looking' || G.state === 'stranger' || G.state === 'on') location.href = `intent://open#Intent;scheme=ovisioncall;package=com.oddlyinc.ocall;S.browser_fallback_url=${encodeURIComponent(new URL(APK(), location.href).href)};end`; };
+  // link: the helper opens oVision again with the secret. open: it only has to wake up. allow: its screen stays, to allow more
+  const helper = what => { location.href = `intent://${what}#Intent;scheme=ovisioncall;package=com.oddlyinc.ocall;S.browser_fallback_url=${encodeURIComponent(new URL(APK(), location.href).href)};end`; };
+  const wake = () => { if (G.state === 'blocked') return; helper(G.state === 'on' ? 'allow' : G.state === 'looking' ? 'open' : 'link'); };
   function opened() { memo = ''; if (G.view === 'write' && !G.draft || G.view === 'pick' && !G.choose) G.view = 'people'; if (G.state === 'on' && !people.length) say({ t: 'contacts' }); if (G.state === 'looking') { G.tries = 0; connect(); } G.hide = false; paint(); show(); }
   function closed() { if (R.what === 'name') stopTalk(); if (G.view === 'write') { G.draft = null; stopTalk(); G.view = 'people'; } G.choose = null; G.kb = ''; G.find = ''; if (G.view === 'pick' || G.view === 'person') G.view = 'people'; G.back = []; memo = ''; show(); }
+  // connected in another tab meanwhile
+  function late() { if (G.secret || G.cand) return; try { G.secret = localStorage.getItem(KEY) || ''; } catch {} if (G.secret) { G.tries = 0; connect(); } }
   function boot() {
-    if (INSIDE) return; try { G.secret = localStorage.getItem(KEY) || ''; } catch {} readSecret(); card(); connect(); $('#callBtn').onclick = wake; $('#callGet').addEventListener('click', () => { G.got = true; setTimeout(card, 50); });
+    if (INSIDE) return; try { G.secret = localStorage.getItem(KEY) || ''; G.got = localStorage.getItem(KEY + '-got') === '1'; } catch {} readSecret(); card(); connect(); $('#callBtn').onclick = wake; $('#callHave').onclick = () => helper('link'); $('#callGet').addEventListener('click', () => { G.got = true; try { localStorage.setItem(KEY + '-got', '1'); } catch {} setTimeout(card, 50); });
+    addEventListener('storage', late);
     addEventListener('hashchange', () => { if (readSecret()) { G.tries = 0; if (G.ws) { const w = G.ws; G.ws = null; w.onclose = null; w.close(); lost(); } connect(); } });
-    document.addEventListener('visibilitychange', () => { away(); if (document.visibilityState === 'visible') { G.tries = 0; connect(); if (G.state === 'on') say({ t: 'can' }); } else if (R.r) { stopTalk(); } });
+    document.addEventListener('visibilitychange', () => { away(); if (document.visibilityState === 'visible') { late(); G.tries = 0; connect(); if (G.state === 'on') say({ t: 'can' }); } else if (R.r) { stopTalk(); } });
     addEventListener('blur', () => setTimeout(away, 60)); addEventListener('focus', away);
   }
   return { boot, html, popHTML, frame, act, voice, mine, opened, closed, show, G, T, get people() { return people; }, get chats() { return chats; }, _t: { find, split, intent, asNumber, pretty, hear, R, body, popBody } };

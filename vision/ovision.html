@@ -1163,7 +1163,8 @@ a.suagain{display:inline-flex;align-items:center;padding:0 6px;text-decoration:n
   <button class="install" id="usbBtn" hidden></button>
   <button class="install" id="macBtn" hidden></button>
   <button class="install" id="callBtn" hidden></button>
-  <a class="suagain" id="callGet" href="oCall-Helper-1.0.apk" download hidden>Calls and texts in the headset (Android)</a>
+  <a class="suagain" id="callGet" href="oCall-Helper-1.1.apk" download hidden>Calls and texts in the headset (Android)</a>
+  <button class="suagain" id="callHave" hidden>Already installed oCall Helper? Connect it</button>
   <a class="suagain" id="macGet" href="mac-app/">See and control your Mac in the headset</a>
   <a class="suagain" id="tagGet" href="floor-tag.pdf" download="Oddly-landing-pad.pdf">Print the landing pad: 3D games and oStory stand on it</a>
   <button class="install" id="folderBtn" hidden><b>📁 See your files in the headset</b><span>Choose a folder once. After that, Upload works without taking the phone out.</span></button>
@@ -1282,6 +1283,8 @@ a.suagain{display:inline-flex;align-items:center;padding:0 6px;text-decoration:n
     remove(id) { if (!find(id)) return false; const here = id === curId; reg.users = reg.users.filter(u => u.id !== id);
       if (here) { reg.wipe = [...(reg.wipe || []), id]; reg.cur = reg.users.length ? reg.users[0].id : null; } else wipeNow(id);
       saveReg(); return here; },
+    // take back one saved thing of another user
+    unset(id, k) { if (find(id)) rrm(pre(id) + k); },
     // where Iron Meridian's frame keeps its save k for the user in use
     warKey(k) { return prefix + 'ovwar:' + String(k); },
     // made with "download the AI brain" ticked: true once, on its first start
@@ -1291,7 +1294,7 @@ a.suagain{display:inline-flex;align-items:center;padding:0 6px;text-decoration:n
 </script>
 
 <!-- the version makes sure that a new page never runs with parts saved from an older one. Bump it with sw.js -->
-<script type="importmap">{ "imports": { "./mac.js": "./mac.js?v=4.8.1", "./ocall.js": "./ocall.js?v=4.8.1", "./air.js": "./air.js?v=4.8.1", "./tap.js": "./tap.js?v=4.8.1", "./create-kit.js": "./create-kit.js?v=4.8.1", "./create.js": "./create.js?v=4.8.1", "./brains.js": "./brains.js?v=4.8.1", "./senses.js": "./senses.js?v=4.8.1", "./osiri-voice.js": "./osiri-voice.js?v=4.8.1", "./osiri-way.js": "./osiri-way.js?v=4.8.1", "./storage.js": "./storage.js?v=4.8.1", "./picture.js": "./picture.js?v=4.8.1", "./calibrate.js": "./calibrate.js?v=4.8.1", "./cards.js": "./cards.js?v=4.8.1", "./floor.js": "./floor.js?v=4.8.1", "./story.js": "./story.js?v=4.8.1", "./story-stage.js": "./story-stage.js?v=4.8.1", "./story-cast.js": "./story-cast.js?v=4.8.1", "./story-quarter.js": "./story-quarter.js?v=4.8.1", "./story-kit.js": "./story-kit.js?v=4.8.1", "./story-west.js": "./story-west.js?v=4.8.1", "./story-name.js": "./story-name.js?v=4.8.1", "./story-number.js": "./story-number.js?v=4.8.1", "./story-robot.js": "./story-robot.js?v=4.8.1", "./story-dinner.js": "./story-dinner.js?v=4.8.1", "./story-fab.js": "./story-fab.js?v=4.8.1", "./story-road.js": "./story-road.js?v=4.8.1", "./story-katana.js": "./story-katana.js?v=4.8.1", "./story-lift.js": "./story-lift.js?v=4.8.1", "./story-tv.js": "./story-tv.js?v=4.8.1", "./story-store.js": "./story-store.js?v=4.8.1", "./story-park.js": "./story-park.js?v=4.8.1", "./story-tag.js": "./story-tag.js?v=4.8.1", "./story-pool.js": "./story-pool.js?v=4.8.1", "./story-fountain.js": "./story-fountain.js?v=4.8.1" } }</script>
+<script type="importmap">{ "imports": { "./mac.js": "./mac.js?v=4.8.2", "./ocall.js": "./ocall.js?v=4.8.2", "./air.js": "./air.js?v=4.8.2", "./tap.js": "./tap.js?v=4.8.2", "./create-kit.js": "./create-kit.js?v=4.8.2", "./create.js": "./create.js?v=4.8.2", "./brains.js": "./brains.js?v=4.8.2", "./senses.js": "./senses.js?v=4.8.2", "./osiri-voice.js": "./osiri-voice.js?v=4.8.2", "./osiri-way.js": "./osiri-way.js?v=4.8.2", "./storage.js": "./storage.js?v=4.8.2", "./picture.js": "./picture.js?v=4.8.2", "./calibrate.js": "./calibrate.js?v=4.8.2", "./cards.js": "./cards.js?v=4.8.2", "./floor.js": "./floor.js?v=4.8.2", "./story.js": "./story.js?v=4.8.2", "./story-stage.js": "./story-stage.js?v=4.8.2", "./story-cast.js": "./story-cast.js?v=4.8.2", "./story-quarter.js": "./story-quarter.js?v=4.8.2", "./story-kit.js": "./story-kit.js?v=4.8.2", "./story-west.js": "./story-west.js?v=4.8.2", "./story-name.js": "./story-name.js?v=4.8.2", "./story-number.js": "./story-number.js?v=4.8.2", "./story-robot.js": "./story-robot.js?v=4.8.2", "./story-dinner.js": "./story-dinner.js?v=4.8.2", "./story-fab.js": "./story-fab.js?v=4.8.2", "./story-road.js": "./story-road.js?v=4.8.2", "./story-katana.js": "./story-katana.js?v=4.8.2", "./story-lift.js": "./story-lift.js?v=4.8.2", "./story-tv.js": "./story-tv.js?v=4.8.2", "./story-store.js": "./story-store.js?v=4.8.2", "./story-park.js": "./story-park.js?v=4.8.2", "./story-tag.js": "./story-tag.js?v=4.8.2", "./story-pool.js": "./story-pool.js?v=4.8.2", "./story-fountain.js": "./story-fountain.js?v=4.8.2" } }</script>
 <script type="module">
 import { makeMac } from './mac.js';
 import { makeCall } from './ocall.js';
@@ -12643,7 +12646,7 @@ const MAC = makeMac({ SENSES, $, $$, k, esc, WCTL, clamp, D2R, eyes, qRot, qConj
   get WIN() { return WIN; }, get head() { return head; }, get FK() { return FK; }, get TR() { return TR; }, aim: () => aim, free: () => DESK.free(), hasCam: () => !!stream && S.env === 'reality', SND: () => click() });
 /* ================= oCall (ocall.js): phone calls and texts ================= */
 const OCALL = makeCall({ osiri: () => TALK.hush(), $, k, esc, WCTL, clamp, D2R, S, INSIDE, bindHTML: (b, h) => bindHTML(b, h), toast: (m, t) => toast(m, t), VOICE: { pause: w => VOICE.pause(w), resume: w => VOICE.resume(w) }, openWin: id => openWin(id), closeWin: id => closeWin(id),
-  get WIN() { return WIN; }, kbHTML: (...a) => DESK.kbHTML(...a), angleTo: w => angleTo(w), placeInFront: (w, p) => placeInFront(w, p), locked: () => locked() || USERS.blocking, setup: () => SU.active, gaming: () => DESK.gaming, hov: () => hovKey, leave: () => leaveVR('start'),
+  get WIN() { return WIN; }, kbHTML: (...a) => DESK.kbHTML(...a), angleTo: w => angleTo(w), placeInFront: (w, p) => placeInFront(w, p), locked: () => locked() || USERS.blocking, setup: () => SU.active, inside: () => eyes[0].boot.classList.contains('gone'), gaming: () => DESK.gaming, hov: () => hovKey, leave: () => leaveVR('start'),
   audio: () => audio(), chime: () => { const a = audio(); if (a) { blip(784, a.currentTime, .1, .05, 'triangle'); blip(1175, a.currentTime + .11, .16, .05, 'triangle'); } }, music: on => { if (on) { MUS.setPlaying(true); return true; } const was = playing; if (was) MUS.setPlaying(false); return was; } });
 /* ================= Air Fingers (air.js): a pointing finger is a mouse ================= */
 const AIR = makeAir({ $, $$, k, WCTL, clamp, D2R, eyes, qRot, retDX, toggle, S, save: () => save(), bind: (b, t) => bind(b, t), bindHTML: (b, h) => bindHTML(b, h), onFlag: (f, v) => onFlag(f, v), cls: (a, b, c) => cls(a, b, c), toast: (m, t) => toast(m, t),
@@ -12754,7 +12757,7 @@ const WIN = {
     ${toggle('stats', 'Show stats')}${actRow('rerunsetup', 'Run setup again', 'Start')}${actRow('out:setup', 'Hardware Setup (leaves the headset view)', 'Open')}${actRow('out:start', 'Back to the start page', 'Leave')}${actRow('recenter2', 'Recenter', 'Now')}${actRow('reset', 'Reset display settings', 'Reset')}
     <div style="height:20px"></div></div></div></div>${WCTL('settings')}` },
   about: { html: () => `<div class="win about"><div class="top"><svg viewBox="0 0 1024 1024">${LOGO_STATIC}</svg>
-    <div><h2>oVision UnPro 4.8.1</h2><div class="sub">Spatial interface for phone headsets, by Oddly, Inc.</div></div></div>
+    <div><h2>oVision UnPro 4.8.2</h2><div class="sub">Spatial interface for phone headsets, by Oddly, Inc.</div></div></div>
     <div class="spec"><div><span>Camera</span><span data-b="ab:cam">–</span></div><div><span>Video</span><span data-b="ab:res">–</span></div><div><span>Lap camera</span><span data-b="ab:lap">–</span></div><div><span>Room tracking</span><span data-b="ab:trk">–</span></div>
     <div><span>Hand tracking</span><span data-b="ab:hands">–</span></div><div><span>Glass renderer</span><span data-b="ab:gl">–</span></div>
     <div><span>Library</span><span data-b="ab:lib">–</span></div><div><span>Storage used</span><span data-b="ab:store">–</span></div>
@@ -14437,7 +14440,7 @@ const USBCAM = (() => {
     const d = G.cams.find(c => c.deviceId === id); if (!d) return Promise.reject(new DOMException('The USB camera isn’t there', 'NotFoundError'));
     return new Promise((yes, no) => {
       const want = { w: pickNum(v.width, 1280), h: pickNum(v.height, 720), fps: pickNum(v.frameRate, 30) }, size = { w: want.w, h: want.h };
-      const w = new Worker('usbcam-worker.js?v=4.8.1'); let track, out = null, ink = null, ok = false, over = false;
+      const w = new Worker('usbcam-worker.js?v=4.8.2'); let track, out = null, ink = null, ok = false, over = false;
       if (window.MediaStreamTrackGenerator) { track = new MediaStreamTrackGenerator({ kind: 'video' }); out = track.writable; }
       else { const c = document.createElement('canvas'); c.width = want.w; c.height = want.h; ink = c.getContext('bitmaprenderer'); track = c.captureStream().getVideoTracks()[0]; }
       const stop = track.stop.bind(track), shut = () => { if (over) return; over = true; G.open.delete(track); w.postMessage({ type: 'close' }); setTimeout(() => w.terminate(), 1500); stop(); };
@@ -16596,7 +16599,7 @@ const USERS = (() => {
 })();
 USERS.boot();
 const CALIB = makeCalibration({ S, save, KEEPUP, LIGHT, GL, USBCAM, FACTS, video: () => E0.video, head, busy: () => UP.on || PICT.G.busy === 'flick' || document.visibilityState !== 'visible' || !started || !booted || S.env !== 'reality', toast: (m, t) => toast(m, t), sync: () => syncSettings() });
-const PICT = makePicture({ hand: () => { const l = LIGHT.forHands(); return `${!landmarker ? 'not started' : handDelegate}, ${trackMs.toFixed(0)} ms each, ${hLat.toFixed(0)} ms behind, ${l ? 'brightened x' + l[0].toFixed(1) : 'as it comes'}`; }, k, CALIB, S, KEEPUP, SHARP, FACTS, LIGHT, GL, ORI, USBCAM, video: () => E0.video, head, fps: () => fps, esc, bind: (b, t) => bind(b, t), bindHTML: (b, h) => bindHTML(b, h), toast: (m, t) => toast(m, t), version: '4.8.1' });
+const PICT = makePicture({ hand: () => { const l = LIGHT.forHands(); return `${!landmarker ? 'not started' : handDelegate}, ${trackMs.toFixed(0)} ms each, ${hLat.toFixed(0)} ms behind, ${l ? 'brightened x' + l[0].toFixed(1) : 'as it comes'}`; }, k, CALIB, S, KEEPUP, SHARP, FACTS, LIGHT, GL, ORI, USBCAM, video: () => E0.video, head, fps: () => fps, esc, bind: (b, t) => bind(b, t), bindHTML: (b, h) => bindHTML(b, h), toast: (m, t) => toast(m, t), version: '4.8.2' });
 PICT.startPage($('#picCopy'));
 // the way back that needs no hands: everything about the camera's picture, for this user, as it was on the first day
 $('#picReset').onclick = () => { CALIB.reset(); S.camSet = {}; Object.assign(S, { light: 0, lightAuto: true, grain: true, camSize: 'auto', camSlow: null }); save(); syncSettings(); $('#picReset').textContent = 'Picture reset ✓ Start whenever you like'; };
